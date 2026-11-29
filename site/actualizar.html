@@ -218,6 +218,7 @@ function render(){
   buildSlots();
   document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const v=b.dataset.ex.split("|");SLOTS.forEach((sl,i)=>{$("#u-"+sl.k).value=v[i]||""});SLOTS.forEach(sl=>status(sl));render()});
   $("#usetxt").onclick=()=>{fromText($("#txt").value);render()};
+  {const m=location.hash.match(/^#t=(.+)/);if(m){let t="";try{t=decodeURIComponent(m[1]).slice(0,300)}catch{}if(t){$("#txt").value=t;fromText(t);render()}}}   // act. 51: viene del asistente con el equipo escrito
   $("#go").onclick=render;
 })();
 </script>

@@ -58,7 +58,7 @@
 
   function parseBudget(raw) {
     const q = norm(raw);
-    if (!/presupuesto|\$|pesos|hasta|gastar|gasto|tengo|millon|\bmil\b|\d{2,3}[.,]\d{3}|\d+ ?k\b/.test(q)) return null;
+    if (!/presupuesto|\$|pesos|hasta|gastar|gasto|tengo|millon|\bmil\b|\d{2,3}[.,]\d{3}|\d+ ?k\b|\b\d{6,8}\b/.test(q)) return null;   // act. 51: «800000» sin puntos
     const m = q.match(/(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(millones|millon|mill|mil|k)?\b/);
     if (!m) return null;
     let s = m[1], n;
@@ -255,7 +255,14 @@
       const R = C.recommend(a); A.state.rec = null;
       const out = [];
       R.sections.forEach(s => (s.picks || []).slice(0, 2).forEach(pk => out.push(`${pk.label}: ${pk.c.g ? pk.c.g.name : "PC por componentes"} — ${CT.ARS(pk.c.total)}${pk.c.o ? " en " + pk.c.o.store : ""}`)));
-      if (!out.length) return reply([P(R.insufficient ? `No encontré opciones que cumplan lo que necesitás: ${R.insufficient.reason}.` + (R.insufficient.minTotal ? ` La opción más económica que cumple cuesta unos ${CT.ARS(R.insufficient.minTotal)}.` : "") : "No encontré opciones con stock que cumplan eso en el catálogo.")], { basis: "cat", links: [{ label: "Encontrá tu equipo", href: "encontra.html" }] });
+      if (!out.length) {   // act. 51: sin la frase repetida y con un camino para seguir
+        A.state.rec = Object.assign({}, st); delete A.state.rec.budget;   // sigue el mismo pedido si responde con otro presupuesto
+        const min = R.insufficient && R.insufficient.minTotal, why = R.insufficient && R.insufficient.reason || "";
+        const head = min && a.budget ? `Con ${CT.ARS(a.budget)} no encontré un equipo con stock que cumpla lo que necesitás. La opción más económica que lo cumple cuesta unos ${CT.ARS(min)}.`
+          : R.insufficient ? `No encontré opciones que cumplan lo que necesitás${/presupuesto/.test(why) ? " con ese presupuesto" : ": " + why}.` + (min ? ` La más económica que cumple cuesta unos ${CT.ARS(min)}.` : "") : "No encontré opciones con stock que cumplan eso en el catálogo.";
+        return reply([P(head), P("Podés subir el presupuesto, bajar la exigencia (por ejemplo jugar en 1080p) o ver todas las opciones en el cuestionario.")], { basis: "cat", links: [{ label: "Encontrá tu equipo", href: "encontra.html" }],
+          follow: min ? [`Mi presupuesto es ${CT.ARS(Math.ceil(min / 50000) * 50000)}`, "Quiero una notebook para estudiar"] : undefined });
+      }
       return reply([P("Según el catálogo actual, estas serían buenas opciones para lo que me contaste:"), UL(out.slice(0, 4)), P("Para ver el detalle (qué hace bien, limitaciones, datos pendientes) y ajustar prioridades, usá el cuestionario completo. " + stale())], { basis: "cat", links: [{ label: "Ver recomendaciones completas", href: "encontra.html" }] });
     }
 
@@ -287,11 +294,19 @@
         max *= /^(millon|millones|mill)$/.test(mm[3] || "") ? 1e6 : /^(mil|k)$/.test(mm[3] || "") ? 1e3 : 1; max = Math.round(max) || null; }
       const used = has(q, /outlet|usad|reacondicion/);
       const extra = norm(raw).split(/[^a-z0-9.]+/).filter(t => /\d/.test(t) && /[a-z]/.test(t) && !/^\d+(mil|k)$/.test(t));   // «165hz», «16gb», «b650»
+      // act. 51 (jueces): «RTX 5060 más barata» devolvía una GT 210 porque «5060» (solo números) no filtraba. Si la pregunta
+      // nombra un modelo de placa o procesador que conocemos, se filtra por ese modelo exacto; si no, por los números sueltos.
+      const hwOf = cat === "placas-de-video" ? n => C.hwGpu(n) : cat === "procesadores" ? n => C.hwCpu(n) : null;
+      const hwq = hwOf ? hwOf(raw) : null;
+      const nums = hwq ? [] : norm(raw).replace(mm ? mm[0] : "\u0000", " ").split(/[^a-z0-9]+/).filter(t => /^\d{3,5}$/.test(t));
+      const ssd = cat === "almacenamiento" && has(q, /\bssd\b|solido|nvme|m\.?2\b/) && !has(q, /extern/);   // «ssd 1tb»: sin discos externos ni rígidos
+      const typeOk = g => !ssd || (/\bssd\b|solido|nvme|\bm\.?2\b/.test(norm(g.name)) && !/extern|portatil|\bhdd\b|rigido/.test(norm(g.name)));
+      const modelOk = g => typeOk(g) && (hwq ? ((hwOf(g.name) || {}).id === hwq.id) : nums.every(t => new RegExp("(^|[^0-9])" + t + "([^0-9]|$)").test(norm(g.name))));
       const ACC = /grasa|pasta termica|contact frame|soporte|maletin|mochila|funda|protector|\bcable|adaptador|cargador|bolso|base (refrigerante|para)|limpieza|bracket|sticker|repuesto|bateria para|teclado para|pantalla para/;
-      const list = PR.filter(g => g.category === cat && (used || !CT.isUsed(g)) && !ACC.test(norm(g.name)) && (cat !== "notebooks" || (() => { const sp = CT.parse(g.name, "notebooks"); return sp.cpu && sp.ram; })()) && extra.every(t => norm(g.name).includes(t)))
+      const list = PR.filter(g => g.category === cat && (used || !CT.isUsed(g)) && !ACC.test(norm(g.name)) && (cat !== "notebooks" || (() => { const sp = CT.parse(g.name, "notebooks"); return sp.cpu && sp.ram; })()) && extra.every(t => norm(g.name).includes(t)) && modelOk(g))
         .map(g => ({ g, o: C.bestOffer(g) })).filter(x => x.o && CT.price(x.o) && x.o.stock !== false && (!max || CT.price(x.o) <= max))
         .sort((a, b) => CT.price(a.o) - CT.price(b.o)).slice(0, 5);
-      const what = CT.catName(cat).toLowerCase() + (extra.length ? " con " + extra.join(", ") : "") + (max ? " hasta " + CT.ARS(max) : "");
+      const what = (hwq ? CT.catName(cat).toLowerCase() + " " + hwq.name : CT.catName(cat).toLowerCase() + (nums.length ? " " + nums.join(" ") : "")) + (extra.length ? " con " + extra.join(", ") : "") + (max ? " hasta " + CT.ARS(max) : "");
       if (!list.length) return reply([P(`No encontré ${what} con stock en el catálogo.`), P(max ? "Probá subir el tope o sacar algún filtro." : "Probá con menos filtros.")], { basis: "cat", links: [{ label: "Ver " + CT.catName(cat), href: "productos.html?cat=" + cat }] });
       return reply([P(`Lo más barato en ${what}, con stock y nuevo${used ? " o usado (lo pediste)" : ""}:`),
         UL(list.map(x => `${x.g.name} — ${CT.ARS(CT.price(x.o))} en ${x.o.store}${x.o.stock === true ? "" : " (stock sin confirmar)"}`)),
@@ -467,6 +482,16 @@
       return null;
     }
 
+    // act. 51 (jueces): «tengo Ryzen 5 3600 y GTX 1660, ¿qué mejoro?» va a «¿Qué actualizar?» con lo que escribió
+    const UPG = /que (le )?(mejoro|actualizo|cambio primero|conviene (mejorar|cambiar|actualizar))|que (pieza|componente) (cambio|mejoro|actualizo)|(mejorar|actualizar) (mi|la) (pc|compu|computadora|equipo|maquina)|\bupgrade\b|cuello de botella (de|en) mi/;
+    function upgradeHint(raw) {
+      const cpu = C.hwCpu(raw), gpu = C.hwGpu(raw), seen = [cpu && cpu.name, gpu && gpu.name].filter(Boolean);
+      return reply([P(seen.length ? `Entendí que tenés ${seen.join(" y ")}.` : "Para decirte qué conviene mejorar necesito saber qué tenés (al menos el procesador o la placa de video)."),
+        P("En «¿Qué actualizar?» comparamos tu equipo con lo que hay en el catálogo y te decimos qué pieza limita, cuánto mejorarías y cuánto cuesta. Te dejo tu equipo ya cargado.")],
+        { basis: "app", links: [{ label: "Ver qué actualizar", href: "actualizar.html#t=" + encodeURIComponent(raw.slice(0, 300)) }] });
+    }
+    const OTHER = /\bvs\.?\b|versus|cuotas?|tiendas?\b|mas barat|(^|[^a-z])que (es|son|significa)\b|para que sirve|historial|bajo de precio|compatib|guia|que (le )?mejoro|actualiz/;
+
     /* ---- punto de entrada local ---- */
     A.local = (question, ctx) => {
       ctx = ctx || {};
@@ -476,7 +501,11 @@
       // actualización 41: «¿cómo se usa la web?» → guía rápida (js/guia.js abre cualquier enlace a «#guia»)
       if (has(q, /guia( rapida)?|tutorial|recorrido|primera vez|como (se )?(usa|uso|utiliza|funciona) (la|esta) (web|pagina|sitio)|como (se )?usa (kyranohard|esto)|no se (como )?usar/)) return reply([P("Tenemos una guía rápida que te muestra, sección por sección, para qué sirve cada parte de la web: Productos, Armado de PC, ¿Qué actualizar?, Encontrá tu equipo y Comparar hardware."), P("También la abrís cuando quieras con el botón «? Guía» de abajo a la izquierda.")], { basis: "app", links: [{ label: "Ver la guía rápida", href: "#guia" }] });
       const stores = Object.keys(STORE_ALIASES).filter(k => STORE_ALIASES[k].test(q));
-      if (A.state.rec && !has(q, /^(que es|cuanto|precio)/)) return recommend(question, ctx);
+      if (has(q, UPG)) { A.state.rec = null; return upgradeHint(question); }
+      if (A.state.rec && !has(q.replace(/^[^a-z0-9]+/, ""), /^(que es|que son|cuanto|precio)/)) {   // act. 51: si pregunta otra cosa, se responde eso (el recomendador queda en pausa)
+        const pr = parseRec(question);
+        if (pr.usos || pr.budget || pr.tipo || pr.dunno || pr.res || pr.vagueGaming || !has(q, OTHER)) return recommend(question, ctx);
+      }
       if (has(q, /etiqueta|verificado|estimado|pendiente de verif|sin datos|que significa (el|la) (cartel|marca)/)) return aboutTags();
       if (stores.length || has(q, /(que )?tiendas|donde (compro|conviene)|confiable|reputacion|opiniones de la tienda/)) {
         if (stores.length || has(q, /tiendas|confiable|reputacion/)) return aboutStores(q, stores);
@@ -600,14 +629,15 @@
       document.body.append(btn, p);
       const body = p.querySelector("#ctas-body"), chips = p.querySelector("#ctas-chips"), input = p.querySelector("#ctas-in"), mode = p.querySelector("#ctas-mode");
 
-      const render = (m, who) => {
+      const render = (m, who, at) => {
         const d = document.createElement("div"); d.className = "ctas-m " + (who === "u" ? "ctas-u" : "ctas-b" + (m.src === "ai" ? " ctas-ai" : ""));
         if (who === "u") d.textContent = m; else {
           d.innerHTML = m.blocks.map(b => b.t === "ul" ? "<ul>" + b.items.map(i => "<li>" + esc(i) + "</li>").join("") + "</ul>" : b.text ? "<p>" + esc(b.text) + "</p>" : "").join("") +
             (m.links.length ? '<div class="ctas-a">' + m.links.filter(l => l.href && l.href !== "#").map(l => `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener nofollow"' : ""}>${esc(l.label)}</a>`).join("") + "</div>" : "") +
             `<span class="ctas-src">${m.basis === "ai" ? "Respuesta generada por IA: puede equivocarse. Verificá los datos en el catálogo." : esc(eng ? eng.BASIS[m.basis] || "" : "")}</span>`;
         }
-        body.appendChild(d); body.scrollTop = body.scrollHeight;
+        if (at && at.parentNode) at.replaceWith(d); else body.appendChild(d);
+        body.scrollTop = body.scrollHeight;
       };
       const setChips = list => { chips.innerHTML = ""; (list || []).slice(0, 4).forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => send(t); chips.appendChild(b); }); };
       const send = async text => {
@@ -624,8 +654,9 @@
         p.classList.add("open"); p.classList.remove("min"); btn.style.display = "none"; btn.setAttribute("aria-expanded", "true");
         if (!body.children.length) {
           mode.textContent = "Cargando…";
-          try { const e = await load(); mode.textContent = e.endpoint ? "Asistente con reglas del catálogo + IA opcional (puede equivocarse). Se envía solo tu pregunta y un resumen de la página." : "Asistente local con reglas y datos del catálogo. No usa IA generativa y no envía tus datos a ningún servicio."; render(e.local("hola", ctx()), "b"); setChips(e.suggestions(ctx())); }
-          catch (err) { mode.textContent = "Sin conexión al catálogo"; }
+          const slot = document.createElement("div"); slot.className = "ctas-m ctas-b"; slot.textContent = "Cargando…"; body.appendChild(slot);   // act. 51: el saludo queda primero
+          try { const e = await load(); mode.textContent = e.endpoint ? "Asistente con reglas del catálogo + IA opcional (puede equivocarse). Se envía solo tu pregunta y un resumen de la página." : "Asistente local con reglas y datos del catálogo. No usa IA generativa y no envía tus datos a ningún servicio."; render(e.local("hola", ctx()), "b", slot); if (body.children.length === 1) setChips(e.suggestions(ctx())); }
+          catch (err) { slot.remove(); mode.textContent = "Sin conexión al catálogo"; }
         }
         input.focus();
       };
