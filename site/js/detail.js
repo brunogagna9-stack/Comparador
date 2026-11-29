@@ -10,7 +10,14 @@
   DET.chart = function (g, ctx) {
     const { HIST, META } = ctx, best = x => price(x.offers[0]);
 
-  const lines=g.offers.map((o,i)=>({o,c:COLORS[i%COLORS.length],s:(HIST[o.k]||[]).map(x=>[x[0],x[1]])})).filter(l=>l.s.length);
+  const allL=g.offers.map((o,i)=>({o,c:COLORS[i%COLORS.length],s:(HIST[o.k]||[]).map(x=>[x[0],x[1]])})).filter(l=>l.s.length);
+  // act. 51 (jueces): con 20+ tiendas el gráfico era una maraña. Se dibuja el mejor precio de cada día (todas las tiendas)
+  // y las 4 tiendas más baratas de hoy; el resto queda en la tabla de ofertas.
+  const MAXL=4,lines=allL.slice(0,MAXL),more=allL.length-lines.length;
+  if(allL.length>1){const ds=[...new Set(allL.flatMap(l=>l.s.map(x=>x[0]).filter(Boolean)))].sort(),bs=[];
+    ds.forEach(d=>{const v=allL.map(l=>{let p=null;for(const x of l.s){if(!x[0]||x[0]<=d)p=x[1];else break}return p}).filter(x=>x!=null);
+      if(v.length){const m=Math.min(...v);if(!bs.length||bs[bs.length-1][1]!==m)bs.push([d,m])}});
+    if(bs.length)lines.unshift({o:{store:"Mejor precio (todas las tiendas)"},c:"currentColor",w:3.4,best:1,s:bs})}
   const today=(META.updated||new Date().toISOString()).slice(0,10),D=d=>new Date(d).getTime();
   const all=lines.flatMap(l=>l.s.filter(x=>x[0]).map(x=>D(x[0])));
   const pts=lines.flatMap(l=>l.s.map(x=>x[1]));
@@ -24,9 +31,9 @@
   lines.forEach(l=>{let d="",prev=null;
     const s=l.s.map(x=>[x[0]?D(x[0]):t0,x[1]]);s.push([D(today),s[s.length-1][1]]);
     s.forEach(([t,p],i)=>{d+=i==0?`M${X(t)},${Y(p)}`:`H${X(t)}V${Y(p)}`});
-    svg+=`<path d="${d}" fill="none" stroke="${l.c}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    svg+=`<path d="${d}" fill="none" stroke="${l.c}" stroke-width="${l.w||2}" stroke-linejoin="round"${l.best?' opacity=".85"':' stroke-dasharray="5 3"'}/>`;
     const e=s[s.length-1];svg+=`<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="3.5" fill="${l.c}"/>`});
-  svg+=`</svg><div class="leg">${lines.map(l=>`<span><i style="background:${l.c}"></i>${esc(l.o.store)}</span>`).join("")}</div>`;
+  svg+=`</svg><div class="leg">${lines.map(l=>`<span><i style="background:${l.c}"></i>${l.best?"<b>"+esc(l.o.store)+"</b>":esc(l.o.store)}</span>`).join("")}${more>0?`<span class="sub">y ${more} tienda${more>1?"s":""} más (en la tabla)</span>`:""}</div>`;
   const n=Math.max(...lines.map(l=>l.s.length));
   const top=g.offers[0],ts=HIST[top.k]||[],tv=ts.map(x=>x[1]);
   const msg=tv.length>=3&&price(top)<=Math.min(...tv)?"Es el precio más bajo registrado de esta tienda.":tv.length?`Precio más bajo registrado en ${esc(top.store)}: ${ARS(Math.min(...tv))}.`:"";

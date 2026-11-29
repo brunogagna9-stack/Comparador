@@ -12,6 +12,8 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
@@ -35,7 +37,7 @@
 .qopts{display:flex;flex-wrap:wrap;gap:8px}.qopts label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;color:var(--tx);text-transform:none;letter-spacing:0;font-weight:500}
 .qopts label:has(input:checked){border-color:var(--pri,#2563eb);box-shadow:0 0 0 1px var(--pri,#2563eb) inset;font-weight:700}
 .qopts input{accent-color:var(--pri,#2563eb);width:18px;height:18px;margin:0}
-.qbud{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}.qbud label{flex-basis:100%}.qbud input{flex:1 1 200px;max-width:280px;min-height:44px}
+.qbud{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}.qbud label{flex-basis:100%}.qbud input{flex:1 1 200px;max-width:280px;min-height:44px;border:1px solid var(--line2,var(--line));border-radius:12px;background:var(--card);color:var(--tx);padding:10px 14px;font:16px var(--font)}.qbud input:focus{outline:2px solid var(--acc);outline-offset:1px}
 .qbud .btn{min-height:44px}
 .hero{margin:18px auto 0;border-radius:22px;background:var(--grad);color:#fff;padding:44px 34px 34px;box-shadow:var(--sh);position:relative;overflow:hidden}
 .hero:before{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.10)}

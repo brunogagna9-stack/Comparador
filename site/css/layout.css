@@ -290,3 +290,4 @@ label.tog2 .note{font-size:12.5px}
 /* act. 51 (jueces): entre 1181 y 1400 px el encabezado no entraba (los íconos de la derecha se salían o se aplastaban) */
 @media(min-width:1181px) and (max-width:1400px){header.site nav a{padding-left:8px;padding-right:8px;font-size:13.5px}header.site .hsearch{min-width:120px}}
 header.site .bell,header.site .thm,header.site .hist,header.site .acct,header.site .cart{flex-shrink:0}
+#kn-off{position:sticky;top:0;z-index:9991;background:#7c2d12;color:#fff;font:600 13px/1.35 var(--font);text-align:center;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}

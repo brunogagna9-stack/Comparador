@@ -67,6 +67,7 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       <li><a href="tiendas.html">Tiendas</a></li>
       <li><a href="contacto.html#tiendas">Sumá tu tienda</a></li>
       <li><a href="#guia" data-guia="inicio">Guía rápida</a></li>
+      <li><a href="preguntas.html#instalar" id="kn-inst">Instalar la app</a></li>
       <li><a href="preguntas.html">Preguntas frecuentes</a></li>
       <li><a href="index.html#confianza">Datos y confiabilidad</a></li>
       <li><a href="historial.html">Mi historial</a></li>
@@ -109,14 +110,14 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     ["armado.html", "Armar PC", "armado", '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'],
     ["encontra.html", "Encontrá", "encontra", '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>']];
   function mountTabs() {
-    if (document.getElementById("kn-tab") || page === "404") return;
+    if (document.getElementById("kn-tab")) return;
     const ico = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const cur = page === "armar" ? "armado" : page;
     document.body.insertAdjacentHTML("beforeend", `<nav id="kn-tab" aria-label="Navegación principal">${TABS.map(([h, t, id, d]) => `<a href="${h}"${id === cur ? ' aria-current="page"' : ""}>${ico(d)}<span>${t}</span></a>`).join("")}<button type="button" id="kn-tab-ai" aria-label="Abrir el asistente">${ico('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}<span>Asistente</span></button></nav>`);
     document.body.classList.add("has-tab");
     const ai = document.getElementById("kn-tab-ai");
     addEventListener("load", () => { if (location.hash === "#asistente" && window.CT && CT.CTAssistant && CT.CTAssistant.open) CT.CTAssistant.open(); });
-    ai.onclick = () => { const A = window.CT && CT.CTAssistant; if (A && A.open && document.getElementById("ctas-btn")) A.open(); else location.href = "index.html#asistente"; };
+    ai.onclick = () => { const A = window.CT && CT.CTAssistant; if (A && A.open && document.getElementById("ctas-btn")) A.open(); else location.href = (document.querySelector("base") ? "/" : "") + "index.html#asistente"; };
   }
 
   /* act. 51: el botón «atrás» del teléfono cierra la ventana abierta (asistente, ficha rápida, filtros, lista) en lugar de
@@ -147,6 +148,17 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       popped.add(id); const p = P.find(x => x[0] === id); if (p) p[2]();
       rs(history.state, "", keep);
     });
+  }
+
+  /* act. 51: aviso de «sin conexión» (la app instalada sigue mostrando lo último que guardó) y botón de instalar en Android */
+  function netAndInstall() {
+    const bar = () => { let b = document.getElementById("kn-off");
+      if (navigator.onLine) { if (b) b.remove(); return; }
+      if (!b) document.body.insertAdjacentHTML("afterbegin", '<div id="kn-off" role="status">Sin conexión: estás viendo los últimos precios guardados. Pueden haber cambiado.</div>'); };
+    addEventListener("online", bar); addEventListener("offline", bar); bar();
+    let ev = null;
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; const a = document.getElementById("kn-inst"); if (a) a.textContent = "Instalar la app ⤓"; });
+    document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("#kn-inst"); if (a && ev) { e.preventDefault(); ev.prompt(); ev = null; } });
   }
 
   function mountFooter() {
@@ -275,6 +287,6 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
   } catch (e) { /* sin precarga */ }
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => null); });
   if (document.body) mountHeader(); else document.addEventListener("DOMContentLoaded", mountHeader);
-const after = () => { mountFooter(); mountTabs(); setupReveal(); try { backCloses(); } catch (e) { } };
+const after = () => { mountFooter(); mountTabs(); setupReveal(); try { backCloses(); } catch (e) { } try { netAndInstall(); } catch (e) { } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", after); else after();
 })();
