@@ -74,7 +74,10 @@
       if (!under.length) return { picks: [], under: 0 };
       const byTotal = under.slice().sort((a, b) => a.total - b.total || b.score - a.score);
       const eco = byTotal[0];
-      const perfPool = budget ? under : under.filter(c => c.total <= eco.total * 2.5);   // sin presupuesto: hasta 2,5 veces la económica
+      let perfPool = budget ? under : under.filter(c => c.total <= eco.total * 2.5);   // sin presupuesto: hasta 2,5 veces la económica
+      // act. 51 (jueces): no se llama «de mayor rendimiento» a una notebook cuyo procesador no figura en el título
+      const known = perfPool.filter(c => c.cpuKnown !== false);
+      if (known.length) perfPool = known;
       const perf = perfPool.slice().sort((a, b) => b.score - a.score || a.total - b.total)[0];
       // la equilibrada queda en el medio: más cara que la económica y más barata que la de mayor rendimiento
       const mid = under.filter(c => c !== eco && c !== perf && c.total >= eco.total && c.total <= perf.total);
@@ -105,7 +108,7 @@
         const cpuT = CT.nbCpuTier(s.cpu || g.name);   // act. 50: el procesador pesa (antes ganaba un Ryzen 3 3200U de 2019 por tener más disco)
         if (cpuT === 0 && !n.gaming && (n.ram.min >= 8)) { excl.cpu = (excl.cpu || 0) + 1; return; }   // Celeron / Athlon: demasiado lentos para uso general
         const score = s.ram / 16 + s.ssd / 512 + cpuT * 0.9 + (s.gpu ? 1.5 + (rank || 20) / 20 : 0) + (s.hz ? s.hz / 240 : 0) + (pw ? Math.max(0, (2.4 - pw.v)) * 0.5 : 0);
-        cands.push({ kind: "notebook", g, o, total: CT.price(o), score, s });
+        cands.push({ kind: "notebook", g, o, total: CT.price(o), score, s, cpuKnown: !!s.cpu });
       });
       return { cands, excl };
     };

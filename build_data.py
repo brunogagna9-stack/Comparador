@@ -968,7 +968,7 @@ ENCONTRA_CATS = ("procesadores", "refrigeracion", "motherboards", "memorias-ram"
 ARMAR_OFFER = ("store", "url", "price_cash", "price_list", "stock", "cuotas", "anom")
 
 
-def armar_catalog(groups, cats=ARMAR_CATS):
+def armar_catalog(groups, cats=ARMAR_CATS, only_stock=False):
     """Catálogo reducido para «Armalo vos» (armar.json): solo las 9 categorías de piezas y los datos de oferta que usa la página.
     Así no descarga ni lee el catálogo entero (17 MB), que traba la página en equipos modestos.
     Con cats=ARMAR_PER_CATS arma armar_per.json (mouse, teclado y auriculares), que la página pide solo si hace falta."""
@@ -977,6 +977,12 @@ def armar_catalog(groups, cats=ARMAR_CATS):
         if g.get("category") not in cats:
             continue
         offs = [{k: o[k] for k in ARMAR_OFFER if o.get(k) is not None} for o in g.get("offers") or []]
+        # act. 51 (jueces: Encontrá 46/100 en celular): las ofertas sin stock no se usan para recomendar (recOffer/bestOffer
+        # las descartan), así que no se descargan si hay otra; en encontra.json tampoco los productos sin ninguna con stock.
+        con = [o for o in offs if o.get("stock") is not False]
+        if only_stock and not con:
+            continue
+        offs = con or offs
         if not offs:
             continue
         e = {k: g[k] for k in ("id", "name", "category", "brand", "image", "image_fb", "chg", "low", "dif", "spec") if g.get(k) is not None}
@@ -1256,7 +1262,7 @@ def main(only):
     (DATA / "history.json").write_text(json.dumps(hist, separators=(",", ":")))
     (DATA / "armar.json").write_text(json.dumps(armar_catalog(groups), ensure_ascii=False, separators=(",", ":")))
     (DATA / "armar_per.json").write_text(json.dumps(armar_catalog(groups, ARMAR_PER_CATS), ensure_ascii=False, separators=(",", ":")))
-    (DATA / "encontra.json").write_text(json.dumps(armar_catalog(groups, ENCONTRA_CATS), ensure_ascii=False, separators=(",", ":")))
+    (DATA / "encontra.json").write_text(json.dumps(armar_catalog(groups, ENCONTRA_CATS, only_stock=True), ensure_ascii=False, separators=(",", ":")))
     (DATA / "home.json").write_text(json.dumps(home_summary(groups), ensure_ascii=False, separators=(",", ":")))
     (DATA / "buscar.json").write_text(json.dumps(search_index(groups), ensure_ascii=False, separators=(",", ":")))
     write_shards(groups, hist)
