@@ -442,7 +442,74 @@ def merge_gpu_dupes(groups_items):
     return out, n
 
 
-def build(all_items, extra_images=None):
+def _url_key(u):
+    return (u or "").split("#")[0].split("?")[0].rstrip("/").lower()
+
+
+def stabilize_ids(groups, prev, prev_alias=None):
+    """act. 51 (jueces): ~50 fichas por corrida cambiaban de dirección (el id sale del código de producto o del nombre, y
+    cambia cuando una tienda suma o saca un código). Si un producto nuevo comparte publicaciones (misma URL de tienda) con
+    uno de la corrida anterior, conserva aquel id. Los ids que igual desaparecen y cuyas publicaciones pasaron a otro
+    producto quedan como alias. Devuelve {id viejo: id nuevo}."""
+    if not prev:
+        return {}
+    owner = {}
+    for pg in prev:
+        for o in pg.get("offers") or []:
+            if o.get("url"):
+                owner[_url_key(o["url"])] = pg["id"]
+    claims = []
+    for i, g in enumerate(groups):
+        cnt = {}
+        for o in g["offers"]:
+            pid = owner.get(_url_key(o.get("url")))
+            if pid:
+                cnt[pid] = cnt.get(pid, 0) + 1
+        for pid, c in cnt.items():
+            claims.append((-c, -len(g["offers"]), i, pid))
+    claims.sort()
+    taken, got = set(), {}
+    for _, _, i, pid in claims:   # cada id viejo, al producto que más publicaciones le heredó (uno por producto)
+        if i in got or pid in taken:
+            continue
+        got[i] = pid
+        taken.add(pid)
+    renamed = {}
+    for i, g in enumerate(groups):
+        if i in got and got[i] != g["id"]:
+            renamed[g["id"]] = got[i]
+            g["id"] = got[i]
+    used = {}
+    for i, g in enumerate(groups):   # los que no heredaron no pueden quedar con un id que ahora es de otro
+        if i not in got and g["id"] in taken:
+            base, n = g["id"], 1
+            while f"{base}-{n}" in taken or f"{base}-{n}" in used:
+                n += 1
+            g["id"] = f"{base}-{n}"
+        used[g["id"]] = i
+    ids = set(used)
+    alias = {}
+    now_of = {_url_key(o.get("url")): g["id"] for g in groups for o in g["offers"] if o.get("url")}
+    for pg in prev:   # id viejo que ya no existe: a dónde fue la mayoría de sus publicaciones
+        if pg["id"] in ids:
+            continue
+        cnt = {}
+        for o in pg.get("offers") or []:
+            nid = now_of.get(_url_key(o.get("url")))
+            if nid:
+                cnt[nid] = cnt.get(nid, 0) + 1
+        if cnt:
+            alias[pg["id"]] = max(cnt, key=cnt.get)
+    for old, new in (prev_alias or {}).items():   # los alias anteriores se conservan (siguiendo la cadena)
+        seen = 0
+        while new not in ids and new in alias and seen < 5:
+            new, seen = alias[new], seen + 1
+        if new in ids and old not in ids:
+            alias.setdefault(old, new)
+    return alias
+
+
+def build(all_items, extra_images=None, prev=None, prev_alias=None):
     from scrapers.common import is_service, is_non_hardware, fix_category
     fixed = []
     for i in all_items:
@@ -483,12 +550,18 @@ def build(all_items, extra_images=None):
         used[g["id"]] = n + 1
         if n:
             g["id"] += f"-{n}"
+    stable = stabilize_ids(groups, prev, prev_alias)
     ids = {g["id"] for g in groups}
     for i, olds in src_of.items():
         for o in olds:
             if o and o != groups[i]["id"] and o not in ids:
                 ALIASES[o] = groups[i]["id"]
     MERGED_FROM.clear()
+    for old, new in stable.items():
+        if old not in ids:
+            ALIASES.setdefault(old, new)
+    for old in [k for k, v in ALIASES.items() if v not in ids]:
+        ALIASES.pop(old)
     for g in groups:   # red de seguridad: si los precios difieren 3 veces o más, la web avisa que se verifique
         ps = [price_of(o) for o in g["offers"]]
         if len(ps) > 1 and max(ps) / min(ps) >= 3:
@@ -1058,7 +1131,14 @@ def main(only):
             old_stores.add(store)
         all_items += items
     today = dt.date.today().isoformat()
-    groups = build(all_items, load_extra_images())
+    def _prev(name, d):
+        try:
+            return json.loads((DATA / name).read_text())
+        except Exception:
+            return d
+    prev = _prev("products.json", [])
+    groups = build(all_items, load_extra_images(), prev=prev if isinstance(prev, list) and len(prev) > 1000 else None,
+                   prev_alias=_prev("alias.json", {}))
     if old_stores:
         print(f"[aviso] precios de {', '.join(sorted(old_stores))} sin actualizar hace más de {STALE_DEMOTE_DAYS} días: "
               f"{demote_stale(groups, old_stores)} dejan de contar como mejor precio", flush=True)

@@ -2107,3 +2107,20 @@ def test_actualizacion_51_cambios_reales():
     hist = {"a": [["2026-10-20", 188000], ["2026-11-20", 345620], ["2026-11-21", 188810]]}
     bd.annotate_changes([g], hist, "2026-11-22")
     assert not g.get("chg")
+
+
+def test_actualizacion_51_ids_estables():
+    import build_data as bd
+    prev = [{"id": "rtx-viejo", "offers": [{"url": "https://a.com/p/1?utm=x"}, {"url": "https://b.com/p/9"}]},
+            {"id": "se-fue", "offers": [{"url": "https://c.com/p/5"}]},
+            {"id": "solo-uno", "offers": [{"url": "https://d.com/p/7"}]}]
+    groups = [{"id": "rtx-nuevo", "offers": [{"url": "https://a.com/p/1"}, {"url": "https://b.com/p/9/"}]},
+              {"id": "otro", "offers": [{"url": "https://c.com/p/5"}, {"url": "https://e.com/x"}, {"url": "https://f.com/y"}]},
+              {"id": "solo-uno", "offers": [{"url": "https://z.com/q"}]}]
+    alias = bd.stabilize_ids(groups, prev, {"muy-viejo": "rtx-viejo"})
+    assert groups[0]["id"] == "rtx-viejo"          # hereda el id por compartir publicaciones
+    assert groups[1]["id"] == "se-fue"             # el único producto con una publicación de «se-fue»
+    assert groups[2]["id"] == "solo-uno"           # no comparte nada, conserva el suyo (nadie lo reclamó)
+    assert alias.get("muy-viejo") == "rtx-viejo"   # los alias anteriores siguen andando
+    assert len({g["id"] for g in groups}) == 3
+    assert bd.stabilize_ids(groups, None) == {}
