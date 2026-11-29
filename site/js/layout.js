@@ -46,7 +46,7 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
   function listCount() { try { const l = JSON.parse(localStorage.getItem("lista") || "[]"); return Array.isArray(l) ? l.length : 0; } catch { return 0; } }
 
   const header = `<header class="site"><div class="hin">
-    <a class="logo" href="index.html" aria-label="KyraNoHard, ir al inicio"><img src="img/logo.svg" width="30" height="30" alt=""><b>Kyra<i>No</i><span>Hard</span></b></a>
+    <a class="logo" href="index.html" style="min-height:44px" aria-label="KyraNoHard, ir al inicio"><img src="img/logo.svg" width="30" height="30" alt=""><b>Kyra<i>No</i><span>Hard</span></b></a>
     <nav aria-label="Secciones">${NAV.map(([h, t, id]) => `<a href="${h}"${id === page ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
     <div class="hsearch">${LENS}<input id="qh" type="search" placeholder="Buscar productos: ryzen 5 5500, rtx 4060…" aria-label="Buscar productos" autocomplete="off"></div>
     <button class="bell" id="abtn" hidden aria-haspopup="dialog" aria-label="Avisos de bajas de precio" title="Avisos de bajas de precio">🔔</button>
@@ -102,6 +102,53 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       document.head.appendChild(sc);
     }
   }
+  /* act. 51 (jueces, versión app): en el celular, barra de navegación fija abajo (como una app) en lugar de los botones
+     flotantes que tapaban el contenido (asistente, guía y «volver arriba»). */
+  const TABS = [["index.html", "Inicio", "index", '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>'],
+    ["productos.html", "Productos", "productos", '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
+    ["armado.html", "Armar PC", "armado", '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'],
+    ["encontra.html", "Encontrá", "encontra", '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>']];
+  function mountTabs() {
+    if (document.getElementById("kn-tab") || page === "404") return;
+    const ico = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const cur = page === "armar" ? "armado" : page;
+    document.body.insertAdjacentHTML("beforeend", `<nav id="kn-tab" aria-label="Navegación principal">${TABS.map(([h, t, id, d]) => `<a href="${h}"${id === cur ? ' aria-current="page"' : ""}>${ico(d)}<span>${t}</span></a>`).join("")}<button type="button" id="kn-tab-ai" aria-label="Abrir el asistente">${ico('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}<span>Asistente</span></button></nav>`);
+    document.body.classList.add("has-tab");
+    const ai = document.getElementById("kn-tab-ai");
+    addEventListener("load", () => { if (location.hash === "#asistente" && window.CT && CT.CTAssistant && CT.CTAssistant.open) CT.CTAssistant.open(); });
+    ai.onclick = () => { const A = window.CT && CT.CTAssistant; if (A && A.open && document.getElementById("ctas-btn")) A.open(); else location.href = "index.html#asistente"; };
+  }
+
+  /* act. 51: el botón «atrás» del teléfono cierra la ventana abierta (asistente, ficha rápida, filtros, lista) en lugar de
+     irse de la página, como en una app. Cada ventana que se abre suma un paso al historial; si se cierra con la ✕, se
+     quita ese paso. La dirección que la página haya actualizado mientras tanto (filtros) se conserva. */
+  function backCloses() {
+    const P = [["ctas", () => document.querySelector("#ctas-p.open"), () => { const x = document.getElementById("ctas-x"); if (x) x.click(); }],
+      ["qv", () => document.querySelector("#qv-modal.on"), () => { if (window.QV && QV.close) QV.close(); else { const m = document.getElementById("qv-modal"); if (m) m.classList.remove("on"); } }],
+      ["modal", () => document.querySelector(".modal.on:not(#qv-modal)"), () => document.querySelectorAll(".modal.on:not(#qv-modal)").forEach(m => m.classList.remove("on"))],
+      ["side", () => matchMedia("(max-width:800px)").matches && document.querySelector("#side.show"), () => { const x = document.getElementById("fclose"); if (x) x.click(); }]];
+    const stack = [], popped = new Set(), open = new Set();
+    let href = location.href;
+    const rs = history.replaceState.bind(history), ps = history.pushState.bind(history);
+    history.replaceState = (st, t, u) => { rs(st == null ? history.state : st, t, u); href = location.href; };
+    history.pushState = (st, t, u) => { ps(st, t, u); href = location.href; };
+    const check = () => P.forEach(([id, is]) => {
+      const on = !!is();
+      if (on && !open.has(id)) { open.add(id); stack.push(id); ps({ kn: id }, "", href); }
+      else if (!on && open.has(id)) { open.delete(id); const i = stack.lastIndexOf(id);
+        if (i >= 0) { stack.splice(i, 1); if (popped.has(id)) popped.delete(id); else if (history.state && history.state.kn === id) { popped.add("_ui"); history.back(); } } }
+    });
+    new MutationObserver(check).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+    addEventListener("popstate", () => {
+      const keep = href;
+      if (popped.has("_ui")) { popped.delete("_ui"); rs(history.state, "", keep); return; }   // vuelta por cerrar con la ✕
+      const id = stack[stack.length - 1];
+      if (!id) return;
+      popped.add(id); const p = P.find(x => x[0] === id); if (p) p[2]();
+      rs(history.state, "", keep);
+    });
+  }
+
   function mountFooter() {
     if (document.querySelector("footer.site")) return;
     document.body.insertAdjacentHTML("beforeend", footer);
@@ -228,5 +275,6 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
   } catch (e) { /* sin precarga */ }
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => null); });
   if (document.body) mountHeader(); else document.addEventListener("DOMContentLoaded", mountHeader);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { mountFooter(); setupReveal(); }); else { mountFooter(); setupReveal(); }
+const after = () => { mountFooter(); mountTabs(); setupReveal(); try { backCloses(); } catch (e) { } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", after); else after();
 })();

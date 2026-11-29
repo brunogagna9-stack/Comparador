@@ -57,7 +57,8 @@
       ["#cats", "1️⃣ Elegí la categoría", "Placas de video, procesadores, memorias y más."],
       ["#q", "2️⃣ Buscá y sumá productos", "Escribí el nombre o el modelo y tocá el resultado para sumarlo. También podés sumarlos desde Productos con «⚖ Comparar»."],
       ["#out", "📊 La comparación", "Acá aparecen la tabla, los gráficos y qué conviene según el uso. Con «Copiar enlace» la compartís."],
-      ["#kn-guia", "❓ ¿Te perdiste?", "Tocá este botón cuando quieras para volver a ver la guía. Y si tenés dudas, preguntale al asistente."]
+      ["#kn-guia", "❓ ¿Te perdiste?", "Tocá este botón cuando quieras para volver a ver la guía. Y si tenés dudas, preguntale al asistente."],
+      ["#kn-tab-ai", "💬 ¿Te perdiste?", "Tocá «Asistente» cuando tengas dudas. La guía la volvés a ver desde «Guía rápida», al final de cada página."]
     ] }
   ];
   const file = (location.pathname.split("/").pop() || "index.html").toLowerCase().replace(/\.html$/, "") || "index";
