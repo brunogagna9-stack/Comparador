@@ -2124,3 +2124,27 @@ def test_actualizacion_51_ids_estables():
     assert alias.get("muy-viejo") == "rtx-viejo"   # los alias anteriores siguen andando
     assert len({g["id"] for g in groups}) == 3
     assert bd.stabilize_ids(groups, None) == {}
+
+
+def test_actualizacion_51_categorias():
+    from scrapers.common import fix_category as f
+    casos = [("Cámara de Seguridad TP-Link Tapo C245D | Doble Lente 2K y Monitoreo Inteligente 360°", "monitores", "otros"),
+             ("CAMARA WEBCAM LOGITECH C922 PRO STREAM HD C/TRIP", "perifericos", "perifericos"),
+             ("Pantalla Inteligente Amazon Echo Show 5 5.5\" (3ra Gen) Alexa Charcoal", "monitores", None),
+             ("PROTECTOR DE PANTALLA DE CRISTAL TEMPLADO TRUST PARA NINTENDO SWITCH GXT1245", "monitores", None),
+             ("OXXEN CL-T3040UM-B CONTADORA Y CLASIFICADORA DE BILLETES", "monitores", None),
+             ("Volante Thermaltake XRW-G1 GT con Pantalla Táctil de 5 Pulgadas", "monitores", "perifericos"),
+             ("PANTALLA INTELAID PROYECTOR 86 PULGADAS COLGANTE IT-SPS86", "monitores", "otros"),
+             ("Water Cooling Tryx Holo 360 Argb White Pantalla Holográfica 3.5 280w", "monitores", "refrigeracion"),
+             ("Fuente Tramontina Rectangular Honda 28Cm", "fuentes", None),
+             ("UPS LYONN CTB-2000-AP LCD Display 2000VA 50Hz 4x Salidas", "fuentes", "otros"),
+             ("ROUTER Mikrotik RB4011iGS+5HACQ2HND S/FT 1733 MB WIFI 4 CON FUENTE INCLUIDA", "fuentes", "redes"),
+             ("Fuente 12V 1A switching netquality Certificada", "fuentes", "accesorios"),
+             ("Lector De Memoria 2 En 1 Noganet", "memorias-ram", "accesorios"),
+             ("Tarjeta Madre Msi B650m Gaming Wifi Lga Am5 2x Ddr5 2x M.2", "memorias-ram", "motherboards"),
+             ("Switch kit Ducky Kailh Midnight Pro", "perifericos", "perifericos"),
+             ("HD 8TB SEAGATE SKYHAWK SATA3 256MB CCTV 7200 RPM", "almacenamiento", "almacenamiento"),
+             ("Fuente Asus Rog Thor 1200W 80 Plus Platinum III Oled White Edition", "fuentes", "fuentes"),
+             ("Monitor Gamer Gigabyte MO34WQC2 34\" Curvo QD-OLED 240Hz", "monitores", "monitores")]
+    for n, c, want in casos:
+        assert f(n, c) == want, (n, f(n, c), want)
