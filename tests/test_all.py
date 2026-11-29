@@ -2081,3 +2081,29 @@ def test_actualizacion_50_datos():
     bd.annotate_changes([g], hist, "2026-11-27")
     assert g["offers"][0]["store"] == "A", "primero la de stock confirmado aunque sea más cara"
     assert "chg" not in g["offers"][0] and g["offers"][1]["chg"]["pct"] == -10.0, "0,3 % no se anuncia; 10 % sí"
+
+
+def test_actualizacion_51_cambios_reales():
+    import build_data as bd
+    # pico de un día: 188.000 durante semanas, 345.620 un día, vuelve a 188.810 → no es «bajó 45 %»
+    s = [["2026-10-20", 188000], ["2026-11-10", 188000], ["2026-11-20", 345620], ["2026-11-21", 188810]]
+    assert not bd.real_change(s)
+    # vaivén: 131.000 semanas, 234.747 unos días, 138.493 → vuelta al precio habitual
+    s = [["2026-11-01", 131000], ["2026-11-08", 131500], ["2026-11-15", 234747], ["2026-11-19", 138493]]
+    assert not bd.real_change(s)
+    # serie que alterna (Nickhard): 154.704 / 182.000 / 118.300 / 119.600 / 102.443 / 184.000 / 102.128 → no se anuncia
+    s = [["2026-11-24", 154704], ["2026-11-24", 182000], ["2026-11-24", 118300], ["2026-11-25", 119600],
+         ["2026-11-26", 102443], ["2026-11-26", 119600], ["2026-11-27", 184000], ["2026-11-28", 102128]]
+    assert not bd.real_change(s)
+    # una suba al día siguiente de otro cambio sí cuenta
+    assert bd.real_change([["2026-10-22", 120000], ["2026-10-22", 100000], ["2026-10-23", 110000]])
+    # baja genuina que se sostiene: sí se anuncia
+    s = [["2026-10-25", 200000], ["2026-11-05", 200000], ["2026-11-19", 170000]]
+    assert bd.real_change(s)
+    # suba genuina
+    assert bd.real_change([["2026-11-01", 100000], ["2026-11-10", 112000]])
+    # en annotate_changes el pico no deja «chg»
+    g = {"id": "x", "offers": [{"k": "a", "store": "t", "price_cash": 188810, "stock": True}]}
+    hist = {"a": [["2026-10-20", 188000], ["2026-11-20", 345620], ["2026-11-21", 188810]]}
+    bd.annotate_changes([g], hist, "2026-11-22")
+    assert not g.get("chg")

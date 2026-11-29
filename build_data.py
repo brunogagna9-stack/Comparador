@@ -568,6 +568,35 @@ def days_ago(date_str, today):
 MIN_CHG_PCT = 1.0
 
 
+def _d(x):
+    try:
+        return dt.date.fromisoformat(str(x)[:10])
+    except Exception:
+        return None
+
+
+def real_change(s):
+    """act. 51 (jueces): ¿el último cambio de la serie es un cambio de precio de verdad?
+    No lo es si (a) el precio anterior duró menos de 2 días y el nuevo vuelve al de antes (un pico o una lectura que
+    alternó entre lista y contado), o (b) el precio «nuevo» es en realidad la vuelta al precio habitual de los 30 días previos, después de
+    un salto (p. ej. 188.000 durante semanas → 345.620 un día → 188.810: eso no es «bajó 45 %»)."""
+    (d0, prev), (d1, now) = s[-2][:2], s[-1][:2]
+    a, b = _d(d0), _d(d1)
+    if a and b and (b - a).days < 2 and len(s) >= 3 and s[-3][1] and abs(now - s[-3][1]) / s[-3][1] <= 0.08:
+        return False   # A → B → A en menos de 2 días: fue un pico (una suba o baja real al día siguiente sí cuenta)
+    if b:   # serie que salta de un lado a otro (la tienda alterna precios): ningún cambio es confiable
+        rec = [x[1] for x in s if _d(x[0]) and 0 <= (b - _d(x[0])).days <= 14 and x[1]]
+        if sum(1 for u, v in zip(rec, rec[1:]) if abs(v - u) / u >= 0.15) >= 3:
+            return False
+    if a:
+        base = [v for d, v in ((x[0], x[1]) for x in s[:-2]) if _d(d) and 0 <= (a - _d(d)).days <= 30 and v]
+        if base:
+            med = sorted(base)[len(base) // 2]
+            if abs(now - med) / med <= 0.08 and abs(prev - med) / med >= 0.25:
+                return False
+    return True
+
+
 def annotate_changes(groups, hist, today):
     """Agrega a cada oferta y producto el último cambio de precio (bajó/subió) y si está en mínimo histórico."""
     for g in groups:
@@ -575,7 +604,7 @@ def annotate_changes(groups, hist, today):
             s = hist.get(o["k"], [])
             o.pop("prev_cash", None)
             if len(s) >= 2 and days_ago(s[-1][0], today) <= RECENT_DAYS and \
-                    abs(s[-1][1] - s[-2][1]) / s[-2][1] * 100 >= MIN_CHG_PCT:
+                    abs(s[-1][1] - s[-2][1]) / s[-2][1] * 100 >= MIN_CHG_PCT and real_change(s):
                 prev, now = s[-2][1], s[-1][1]
                 o["chg"] = {"prev": prev, "pct": round((now - prev) / prev * 100, 1), "date": s[-1][0]}
                 if o["chg"]["pct"] <= ANOM_DOWN or o["chg"]["pct"] >= ANOM_UP:
@@ -631,7 +660,8 @@ def home_summary(groups, recent_days=14):
         if c not in best or score > best[c][0]:
             best[c] = (score, {"id": g["id"], "name": g["name"], "image": g["image"], "image_fb": g.get("image_fb")})
     # en la portada solo bajas de hardware (no cables, accesorios ni «otros») y sin saltos raros de precio
-    ok = lambda g: (g.get("chg") and g["offers"] and not g["offers"][0].get("anom") and g["chg"]["pct"] < 0 and not g.get("dif")
+    ok = lambda g: (g.get("chg") and g["offers"] and not g["offers"][0].get("anom") and g["offers"][0].get("stock") is not False
+                    and g["chg"]["pct"] < 0 and not g.get("dif")
                     and g.get("category") not in ("otros", "accesorios", "redes"))
     drops = sorted((g for g in groups if ok(g)), key=lambda g: g["chg"]["pct"])
     slim = lambda g: {"id": g["id"], "name": g["name"], "category": g.get("category"), "image": g.get("image"), "chg": g["chg"],
