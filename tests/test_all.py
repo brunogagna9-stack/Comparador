@@ -2148,3 +2148,29 @@ def test_actualizacion_51_categorias():
              ("Monitor Gamer Gigabyte MO34WQC2 34\" Curvo QD-OLED 240Hz", "monitores", "monitores")]
     for n, c, want in casos:
         assert f(n, c) == want, (n, f(n, c), want)
+
+
+def test_actualizacion_51_monitores_y_fuentes():
+    import build_data as bd
+    k = lambda n, c="monitores": bd.model_key(n, c)
+    assert k('Monitor Solarmax SX24F2 24" FHD 75Hz 5ms HDMI') == k('Monitor Solarmax 24" Hdmi Vga Fhd Sx24f2') is not None
+    assert k("Monitor Gamer IPS 24.5\" Gigabyte GS25F2 FHD 200Hz") != k("Monitor Gamer IPS 24.5\" Gigabyte GS25F2A FHD 240Hz")
+    assert k("Monitor LG 27GP750-B 240Hz") == k("MONITOR LG 27 ULTRAGEAR 27GP750B FULL HD 240")
+    assert k("Monitor Gigabyte 27\" Gs27fa 180hz 1ms OUTLET") != k("MONITOR 27 GIGABYTE GS27FA GAMING IPS 180HZ")
+    assert k("Combo MiniPC Underwood VOT 5095 + Monitor 19\" Hikvision DS-D5019QE-B") is None
+    f = lambda n: bd.model_key(n, "fuentes")
+    assert f("Fuente 650W Gigabyte 80 Plus Silver GP-P650SS") == f("Fuente GIGABYTE P650SS 650W 80 PLUS Silver") is not None
+    assert f("FUENTE GAMER GIGABYTE P650SS ICE 650W 80 PLUS SILVER") != f("Fuente GIGABYTE P650SS 650W 80 PLUS Silver")   # blanca
+    assert f("Fuente Corsair Rm750x Shift 750w 80 Plus Gold") != f("Fuente Corsair RM750x 750w 80 Plus Gold")
+    assert f("Fuente Corsair RM1000e 1000W Cybenetics Gold") != f("Fuente CORSAIR RM1000e 1000W Cybenetics Platinum")
+    assert bd.model_key("Placa de video RTX 5060", "placas-de-video") is None
+
+
+def test_actualizacion_51_combo_no_se_une_al_procesador():
+    import build_data as bd
+    mk = lambda st, n: {"store": st, "name": n, "url": "https://" + st + "/" + n.replace(" ", "-"), "price_cash": 60000,
+                        "price_list": 60000, "stock": True, "category": "procesadores", "pn": None, "sku": None, "image": None}
+    gs = bd.build([mk("a.com", "Micro AMD Athlon 3000G Vega 3 DualCore AM4 BOX"), mk("b.com", "MICRO AMD ATHLON 3000G VEGA 3 BOX AM4"),
+                   mk("c.com", "Procesador Amd Athlon 3000g Cooler Asus Prime A520m-k 8gb")])
+    combo = [g for g in gs if "A520" in g["name"]]
+    assert combo and all(len(g["offers"]) == 1 for g in combo), [(g["name"], len(g["offers"])) for g in gs]

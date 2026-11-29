@@ -298,6 +298,10 @@ def mobo_variant(name):
     return "|".join([m.group(1)] + suf)
 
 
+CPU_COMBO = re.compile(r"\b(mother(board)?|placa madre|\b[abhxz]\d{3}m?(-[a-z]+)?\b(?=.*\b(prime|tuf|asus|msi|gigabyte|asrock|biostar|pro|plus|ds3h|k|e)\b)|"
+                       r"\d{1,3} ?gb\b(?! ?(l[23]|cach[eé]))|\bddr[45]\b.*\b\d+ ?gb|\+ ?(mother|placa|memoria|ram))", re.I)
+
+
 def split_conflicts(groups_items):
     """Separa los grupos (listas de ofertas) cuyas ofertas se contradicen. Devuelve la lista nueva y cuántos separó."""
     out, n = [], 0
@@ -310,6 +314,15 @@ def split_conflicts(groups_items):
             keyf = lambda o: (ddr_of(o["name"]), mobo_variant(o["name"]))
         elif cat == "placas-de-video":
             keyf = lambda o: (gpu_chip(o["name"]), (lambda m: int(m.group(1)) if m else None)(re.search(r"\b(\d{1,2})\s?gb?\b", o["name"].lower())))
+        if cat == "procesadores" and len(offers) > 1:
+            # act. 51 (jueces): «Procesador Athlon 3000G Cooler Asus Prime A520M-K 8GB» (un combo con placa y memoria) estaba
+            # en la misma ficha que el procesador suelto. Las ofertas que además traen placa o memoria van aparte.
+            combo = [o for o in offers if CPU_COMBO.search(o["name"])]
+            if combo and len(combo) < len(offers):
+                n += 1
+                out.append([o for o in offers if o not in combo])
+                out.append(combo)
+                continue
         if not keyf or len(offers) < 2:
             out.append(offers)
             continue
@@ -405,7 +418,7 @@ def merge_cpu_dupes(groups_items):
         if not offers or offers[0].get("category") != "procesadores":
             out.append(offers)
             continue
-        keys = {cpu_key(o["name"]) for o in offers}
+        keys = {None if CPU_COMBO.search(o["name"]) else cpu_key(o["name"]) for o in offers}   # act. 51: combos aparte
         if len(keys) != 1 or None in keys:
             out.append(offers)
             continue
@@ -434,6 +447,58 @@ def merge_gpu_dupes(groups_items):
         k = keys.pop()
         if k in by_key:
             MERGED_FROM.setdefault(id(by_key[k]), []).append(gid(offers))   # su id viejo pasa a ser un alias
+            by_key[k].extend(offers)
+            n += 1
+        else:
+            by_key[k] = list(offers)
+            out.append(by_key[k])
+    return out, n
+
+
+# act. 51 (jueces): el mismo monitor o la misma fuente quedaba en varias fichas (Solarmax SX24F2 en 13, Corsair RM750e en
+# 12) porque cada tienda escribe el título distinto y casi ninguna publica el código de fabricante aparte. Se unen por el
+# código de modelo del título, respetando color, revisión (V2, 2025, Shift, X24) y outlet.
+_SPEC_TOK = re.compile(r"\d+(hz|w|ms|mm|cm|gb|tb|va|v|a|p|k|in|nits|cd|bits?)|\d+w\w*|fhd\w*|uhd\w*|qhd\w*|wqhd\w*|ddr\d|"
+                       r"\d+x\d+|80plus\w*|usb\w*|hdmi\w*|\d*xhdmi|ips\d*|\d{3,4}p|g-?sync\w*|pcie\w*|atx\w*|\d+-?pin\w*|"
+                       r"\d{4}r|hdr\d+|12v\w*|dp\d\w*|displayport\w*|cat\d\w*|rgb\w*|argb\w*|20\d\d|x\d{2}|v\d|"
+                       r"\d+(\.\d+)?(pulgadas|ghz|mhz)|freesync\w*|vesa\w*|tuv\w*|ac\d+\w*|pg5w?|1ms\w*|\d+-\d+")
+_MODEL_CATS = ("monitores", "fuentes")
+
+
+def model_key(name, cat):
+    if cat not in _MODEL_CATS:
+        return None
+    low = name.lower().replace("″", '"')
+    if re.search(r"^(combo|kit|pack)\b|\s\+\s|\bmini ?pc\b|\bnotebook\b|\bpc (gamer|armada)\b|\bgabinete\b", low):
+        return None   # combos: nunca se unen con el producto suelto
+    toks = {t.replace("-", "") for t in re.findall(r"(?<![\w.-])(?=[a-z0-9-]*\d)(?=[a-z0-9-]*[a-z])[a-z0-9][a-z0-9-]{3,}[a-z0-9](?![\w-])", low)
+            if not _SPEC_TOK.fullmatch(t)}
+    toks = {re.sub(r"^gp(?=[a-z]\w*\d)", "", t) if t.startswith("gp") and len(t) > 6 else t for t in toks}   # GP-P650SS = P650SS
+    if len(toks) != 1:
+        return None
+    color = "w" if re.search(r"\b(white|blanc[oa]|ice|pg5w|snow)\b", low) else "p" if re.search(r"\b(pink|rosa)\b", low) else ""
+    rev = ",".join(sorted(set(re.findall(r"\b(v[2-9]|20[12]\d|shift|x2[4-9]|x3\d|ii|iii)\b", low))))
+    used = "u" if re.search(r"\b(outlet|usad[oa]|reacondicionad[oa]|open ?box|refurb\w*)\b", low) else ""
+    eff = (re.search(r"\b(bronze|bronce|silver|plata|gold|oro|platinum|titanium)\b", low) or [None])[0] if cat == "fuentes" else ""
+    eff = {"bronce": "bronze", "plata": "silver", "oro": "gold"}.get(eff, eff) or ""
+    return (cat, toks.pop(), color, rev, used, eff)
+
+
+def merge_model_dupes(groups_items):
+    out, by_key, n = [], {}, 0
+    for offers in groups_items:
+        cat = offers[0].get("category") if offers else None
+        if cat not in _MODEL_CATS:
+            out.append(offers)
+            continue
+        keys = {model_key(o["name"], cat) for o in offers} - {None}
+        codes = {k[1] for k in keys}
+        if len(keys) != 1:
+            out.append(offers)
+            continue
+        k = keys.pop()
+        if k in by_key:
+            MERGED_FROM.setdefault(id(by_key[k]), []).append(gid(offers))
             by_key[k].extend(offers)
             n += 1
         else:
@@ -523,6 +588,7 @@ def build(all_items, extra_images=None, prev=None, prev_alias=None):
                                          and not is_non_hardware(i["name"], i["category"])]))
     grouped, _ = merge_gpu_dupes(grouped)
     grouped, _ = merge_cpu_dupes(grouped)
+    grouped, _ = merge_model_dupes(grouped)
     ALIASES.clear()
     src_of = {}
     for offers in grouped:
