@@ -109,7 +109,7 @@ cpuModels.filter((m, i) => i % 9 === 2).forEach(m => add("dato técnico", `que s
 
 // 7. cuotas: solo las que publica la tienda, nunca de una oferta sin stock
 PR.filter(g => g.offers.some(o => o.cuotas && o.stock === true)).filter((g, i) => i % 400 === 0).slice(0, 12).forEach(g => {
-  const short = g.name.split(/\s+/).slice(0, 6).join(" ");
+  const short = g.name.split(/\s+/).slice(0, 10).join(" ");   // el nombre como lo copiaría alguien de la tienda
   add("cuotas", `en cuantas cuotas puedo comprar ${short}`, r => { const t = txt(r);
     const okC = g.offers.filter(o => o.cuotas && o.stock !== false).map(o => o.cuotas);
     const bad = g.offers.filter(o => o.cuotas && o.stock === false).map(o => o.store).filter(s => t.includes(s + ":"));
