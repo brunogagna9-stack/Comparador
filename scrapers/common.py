@@ -193,6 +193,20 @@ _FIX = [
     # actualización 45: casos claros que quedaban en «otros»
     (re.compile(r"^(c[aá]mara web|web ?cam)\b", re.I), "perifericos"),
     (re.compile(r"^(vga|video|placa de video)\b.*\b(quadro|rtx a\d{3,4}|rtx pro \d{4})\b", re.I), "placas-de-video"),
+    # act. 51 (jueces): lo que no es de PC y caía en «monitores», «fuentes» o «memorias» por una palabra del título
+    (re.compile(r"^(c[aá]mara|camara)\b.*\b(web ?cam|videoconferencia|streaming|stream)\b|^c[aá]mara\b.*\b(logitech|razer|elgato)\b", re.I), "perifericos"),
+    (re.compile(r"^(c[aá]mara|camara)\b|\bpara alarma\b|^(detector|sensor|contacto magn\w*)\b.*\balarma\b", re.I), "otros"),   # seguridad: no son monitores
+    (re.compile(r"contadora (y clasificadora )?de billetes|\btramontina\b|^pantalla inteligente\b|\becho show\b|"
+                r"^(televisor|smart ?tv)\b|^protector de pantalla\b.*\b(nintendo|switch|celular|iphone|samsung galaxy)\b|"
+                r"\bprotector de pantalla\b.*\bpara nintendo\b", re.I), None),
+    (re.compile(r"^(video ?proyector|proyector)\b|^pantalla\b.*\bproyector\b", re.I), "otros"),
+    (re.compile(r"^(simulador|volante)\b|^accesorio simulador\b", re.I), "perifericos"),
+    (re.compile(r"^(ups|estabilizador)\b|\bups\b.*\b\d{3,4} ?va\b", re.I), "otros"),
+    (re.compile(r"^(router|unifi|grandstream|access point)\b|^switch\b(?!.*\b(kit|kailh|gateron|cherry|outemu|ducky|teclado|mec[aá]nic\w*|joy-?con|nintendo)\b)|\bmikrotik\b.*\b(router|switch|ccr|crs|rb\d)", re.I), "redes"),
+    (re.compile(r"^fuente\b.*\b(cargador|\d{1,2}(\.\d)? ?v \d+(\.\d+)? ?a)\b|^fuente \d{1,2}v\b", re.I), "accesorios"),
+    (re.compile(r"^lector de (memoria|tarjetas?)\b", re.I), "accesorios"),
+    (re.compile(r"^tarjeta madre\b", re.I), "motherboards"),
+    (re.compile(r"^water ?cool\w*\b", re.I), "refrigeracion"),
     (re.compile(r"^usb \d{1,4} ?gb?\b", re.I), "almacenamiento"),
     (re.compile(r"^(conectores|kit herramientas|vertical graphics|hub\b|trafo\b|cargador\b|spliter|splitter|google chromecast|kit hpe)|"
                 r"para olt\b|\bsin fuente\b", re.I), "accesorios"),

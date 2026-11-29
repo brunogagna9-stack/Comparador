@@ -11,6 +11,8 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
@@ -218,6 +220,7 @@ function render(){
   buildSlots();
   document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const v=b.dataset.ex.split("|");SLOTS.forEach((sl,i)=>{$("#u-"+sl.k).value=v[i]||""});SLOTS.forEach(sl=>status(sl));render()});
   $("#usetxt").onclick=()=>{fromText($("#txt").value);render()};
+  {const m=location.hash.match(/^#t=(.+)/);if(m){let t="";try{t=decodeURIComponent(m[1]).slice(0,300)}catch{}if(t){$("#txt").value=t;fromText(t);render()}}}   // act. 51: viene del asistente con el equipo escrito
   $("#go").onclick=render;
 })();
 </script>

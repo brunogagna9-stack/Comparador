@@ -11,6 +11,8 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
@@ -189,6 +191,9 @@ function cardH(p,n,eco){
   if(p.cons.length)h+=`<div class="sec">Desventajas</div><div class="con">${li(p.cons)}</div>`;
   if(p.does.length)h+=`<div class="sec">Qué puede hacer bien</div>${li(p.does)}`;
   if(p.limits.length)h+=`<div class="sec">Limitaciones para tu uso</div>${li(p.limits)}`;
+  // act. 51 (jueces): una PC o notebook «FreeDOS / sin sistema» no trae Windows: se avisa antes de comprar
+  if(!isB&&/freedos|free dos|sin sistema|sin so\b|\bs\/so\b|sin windows/i.test(c.g.name))h+=`<div class="warn" style="margin-top:8px"><b>Viene sin Windows</b> (FreeDOS o sin sistema operativo). Para usarla tenés que instalar uno: Windows se compra aparte; Linux es gratis.</div>`;
+  if(!isB&&c.kind==="notebook"&&c.cpuKnown===false)h+=`<div class="note" style="margin-top:6px">El título de la tienda no dice qué procesador tiene: confirmalo antes de comprar.</div>`;
   h+=`<div class="sec">Por qué te lo recomendamos</div><div>${esc(whyTxt(p,n))}</div>`;
   h+=simH(p);
   h+=`<div class="sec">Posibles mejoras a futuro</div><div class="note">${c.kind==="notebook"?"En muchas notebooks se puede ampliar la memoria y el SSD, pero no lo sabemos de este modelo: consultalo en la tienda.":isB?"Podés cambiar la placa de video más adelante: la fuente sugerida deja margen. Verificá la BIOS y los slots libres.":"Consultá a la tienda qué componentes se pueden ampliar (memoria, SSD) y qué fuente trae."}</div></div>`;
@@ -245,21 +250,30 @@ function showResults(){
         :`<div class="warn"><b>No encontramos una opción con stock que cumpla todo lo que pediste.</b> Hoy el catálogo no tiene una combinación que reúna a la vez: ${esc((i.hard||[]).join(", "))}. Probá quitar alguno de los usos más exigentes o elegir otro tipo de equipo.`;
       if(i.alt.length){const c=i.alt[0].c;h+=`<br><br><b>Alternativa realista con ${ARS(i.budget)}:</b> bajar la exigencia a juego casual en 1080p. ${c.kind==="build"?esc(buildName(c)):esc(c.g.name)} a ${ARS(c.total)} rendiría ~${Math.round(c.fps||c.score)} FPS promedio en juegos exigentes (estimado).`}
       h+=i.budget?`<br><br>Otras opciones: subir el presupuesto, apuntar a una resolución menor, o comprar usado/por etapas (empezar por procesador y memoria y sumar la placa de video después).</div>`:`</div>`}
-    if(R.sections.every(s=>!s.picks.length)&&!R.insufficient)h+=`<div class="warn">No encontramos productos con stock que cumplan lo que pediste.</div>`;
+    if(R.sections.every(s=>!s.picks.length)&&!R.insufficient)h+=`<div class="warn">No encontramos productos con stock que cumplan lo que pediste.<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="redo2">← Cambiar respuestas</button><a class="btn" href="productos.html">Ver todos los productos</a><button type="button" class="btn" id="askai">Preguntarle al asistente</button></div></div>`;
   }
   h+=extrasH(n)+gamesNote();
   h+=`<div class="legend" style="margin-top:14px">${["ver","bench","est","pend","nd"].map(tagH).join(" ")}</div>`;
   $("#app").style.display="none";$("#out").innerHTML=h;QV.sync();
   $("#redo").onclick=()=>{draw();window.scrollTo(0,0)};
+  {const r2=$("#redo2");if(r2)r2.onclick=()=>{draw();window.scrollTo(0,0)};const ai=$("#askai");if(ai)ai.onclick=()=>{if(CT.CTAssistant&&CT.CTAssistant.open)CT.CTAssistant.open()}}
   const uc=$("#usedc");if(uc)uc.onchange=()=>{CT.setAllowUsed(uc.checked);C=CT.makeFinder(CT.create(HW,PR,META,SP,VER));showResults()};
   window.scrollTo(0,0);
 }
 let m,SP,VER;
 (async()=>{
   const j=async(u,d)=>{try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}};
-  [HW,PR,m,SP,VER]=await Promise.all([j("data/hardware.json",null),(async()=>{const r=await j("data/encontra.json",null);return Array.isArray(r)&&r.length?r:j("data/products.json",[])})(),j("data/meta.json",{}),j("data/specs.json",null),j("data/verified.json",null),REP.load()]);META=m;
-  if(!HW||!PR.length){$("#app").innerHTML='<div class="panel">No se pudieron cargar los datos de productos. Probá recargar la página.</div>';return}
-  C=CT.makeFinder(CT.create(HW,PR,META,SP,VER));QV.setData(PR);
+  // act. 51 (jueces: 46/100 en celular): las preguntas aparecen enseguida; el catálogo (varios MB) se descarga mientras
+  // respondés y las opciones se calculan recién cuando las pedís.
+  const READY=Promise.all([j("data/hardware.json",null),(async()=>{const r=await j("data/encontra.json",null);return Array.isArray(r)&&r.length?r:j("data/products.json",[])})(),j("data/meta.json",{}),j("data/specs.json",null),j("data/verified.json",null),REP.load()]).then(([h,p,mm,sp,ve])=>{
+    HW=h;PR=p;m=mm;SP=sp;VER=ve;META=m;
+    if(!HW||!PR.length)return false;
+    C=CT.makeFinder(CT.create(HW,PR,META,SP,VER));QV.setData(PR);return true});
+  const _show=showResults;
+  showResults=async function(){
+    if(!C){$("#out").innerHTML='<div class="panel" role="status">Buscando las mejores opciones en el catálogo…</div>';
+      if(!await READY){$("#out").innerHTML='<div class="panel">No se pudieron cargar los datos de productos. Probá recargar la página.</div>';return}}
+    return _show.apply(this,arguments)};
   $("#fine").textContent="Las recomendaciones usan solo productos y precios reales del comparador. Las especificaciones de PC armadas y notebooks se leen del título de la tienda y están pendientes de verificar. No es asesoramiento profesional: confirmá siempre con la tienda antes de comprar.";
   // act. 46: respuestas por enlace (pregunta rápida del inicio o recomendaciones compartidas):
   // encontra.html?uso=gaming_pesado&res=1440&b=1500000&tipo=componentes&ver=1

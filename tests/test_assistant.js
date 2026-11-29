@@ -68,7 +68,7 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     const B = mk(); const urls = new Set(PR.flatMap(g => g.offers.map(o => o.url)));
     let r = await B.ask("quiero jugar", { section: "encontra" }); assert(/qué juegos/.test(txt(r)) && r.follow.length);
     r = await B.ask("Valorant y Fortnite", {}); assert(/presupuesto/.test(txt(r)));
-    r = await B.ask("tengo 1.800.000 pesos", {}); const low = txt(r); assert(/No encontré opciones/.test(low) && /\$2\.030\.000/.test(low), "presupuesto insuficiente: lo dice y da el mínimo real: " + low);   // armado RTX 5060 Ti + Ryzen 5 9600X + disipador + gabinete (act. 24: procesador que cumpla el puntaje; act. 26: se suman disipador y gabinete)
+    r = await B.ask("tengo 1.800.000 pesos", {}); const low = txt(r); assert(/no encontré un equipo/.test(low) && /\$2\.030\.000/.test(low), "presupuesto insuficiente: lo dice y da el mínimo real: " + low);   // armado RTX 5060 Ti + Ryzen 5 9600X + disipador + gabinete (act. 24: procesador que cumpla el puntaje; act. 26: se suman disipador y gabinete)
     const B2 = mk(); await B2.ask("quiero jugar", {}); await B2.ask("Valorant y Fortnite", {}); r = await B2.ask("presupuesto 3 millones", {}); const s = txt(r); assert(/opciones/.test(s) && /\$/.test(s), s);
     const prices = [...s.matchAll(/\$([\d.]+)/g)].map(m => +m[1].replace(/\./g, "")); assert(prices.length && prices.every(p => p <= 3000000), "respeta el presupuesto: " + prices);
     assert(r.links[0].href === "encontra.html");
@@ -175,6 +175,14 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     assert(/No: según el fabricante/.test(s) && /DDR5/.test(s), s);
     const c = txt(await A.ask("¿tiene cooler?", { section: "precios", ids: [g.id] }));
     assert(/título de la tienda/.test(c) && !/Cable/.test(c), c);
+  });
+  await t("act. 51: «más barato» respeta el modelo; «qué mejoro» va a Actualizar; presupuesto sin puntos; salir del bucle", async () => {
+    const C1 = mk();
+    const r = txt(await C1.ask("RTX 5060 Ti más barata", {})); assert(/5060 Ti/i.test(r) && !/GT 210|GT 710|GTX 1650/i.test(r), r);
+    const u = await C1.ask("tengo Ryzen 5 3600 y GTX 1660, ¿qué mejoro?", {}); assert(u.links.some(l => /^actualizar\.html#t=/.test(l.href)) && /Ryzen 5 3600/.test(txt(u)), txt(u));
+    assert(/presupuesto/.test(txt(await C1.ask("quiero una pc para jugar a cyberpunk", {}))));
+    const v = txt(await C1.ask("¿qué es la VRAM?", {})); assert(/VRAM/.test(v) && !/presupuesto aproximado/.test(v), "no insiste con el presupuesto: " + v);
+    const b = txt(await C1.ask("800000", {})); assert(/\$800\.000/.test(b), "toma 800000 como presupuesto: " + b);
   });
   await t("act. 50: «A vs B» con chips conocidos compara piezas de la misma categoría", async () => {
     const r = await A.ask("Ryzen 5 7600 vs Ryzen 7 7800X3D", {});

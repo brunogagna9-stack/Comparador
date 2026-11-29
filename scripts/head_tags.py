@@ -32,6 +32,9 @@ def block(name, title, desc):
         '<link rel="icon" href="img/logo.svg" type="image/svg+xml">',
         '<link rel="apple-touch-icon" href="img/apple-touch-icon.png">',
         '<link rel="manifest" href="manifest.webmanifest">',
+        # act. 51: en iPhone, «Agregar a inicio» la abre a pantalla completa, con nombre corto y sin la barra de Safari
+        '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">',
+        '<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">',
         # act. 44: la barra de estado del celular toma el color del encabezado (blanco / azul noche), no el de la marca
         '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">',
         '<meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">',
@@ -74,6 +77,6 @@ def apply(path):
 
 
 if __name__ == "__main__":
-    for p in sorted(SITE_DIR.glob("*.html")):
+    for p in sorted(x for x in SITE_DIR.glob("*.html") if x.name != "404.html" and not x.name.startswith("precios-")):
         apply(p)
         print("ok", p.name)

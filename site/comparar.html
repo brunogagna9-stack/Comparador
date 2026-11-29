@@ -11,6 +11,8 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
@@ -180,7 +182,7 @@ function verdict(cmp){
   const uses=cmp.uses;if(!S.use||!uses.find(u=>u.use.id===S.use))S.use=uses[0].use.id;
   const cur=uses.find(u=>u.use.id===S.use),nm=i=>cmp.items[i].name;
   const anyWin=uses.some(u=>u.winner!=null);
-  let h=`<div class="panel verd"><h2>Conclusión</h2>${anyWin?`<div class="row" style="margin-bottom:8px"><div class="f" style="max-width:420px"><label>¿Qué es lo más importante para vos?</label><select id="use">${uses.map(u=>`<option value="${u.use.id}" ${u.use.id===S.use?"selected":""}>${esc(u.use.label)}</option>`).join("")}</select></div></div>`:""}`;
+  let h=`<div class="panel verd"><h2>Conclusión</h2>${anyWin?`<div class="row" style="margin-bottom:8px"><div class="f" style="max-width:420px"><label for="use">¿Qué es lo más importante para vos?</label><select id="use">${uses.map(u=>`<option value="${u.use.id}" ${u.use.id===S.use?"selected":""}>${esc(u.use.label)}</option>`).join("")}</select></div></div>`:""}`;
   if(cur.winner!=null){
     h+=`<p style="font-size:16px"><b>Para “${esc(cur.use.label.toLowerCase())}”, la opción más conveniente es: ${esc(nm(cur.winner))}</b> <span style="color:${COL[cur.winner]}">●</span></p>`;
     h+=`<p>Puntuación relativa: ${cmp.items.map((it,i)=>`<span style="color:${COL[i]}">●</span> ${Math.round(cur.scores[i]*100)} %`).join(" · ")} ${tagH("est")}. Se calculó con: ${cur.used.map(esc).join(", ")}.</p>`;

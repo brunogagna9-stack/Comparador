@@ -2081,3 +2081,96 @@ def test_actualizacion_50_datos():
     bd.annotate_changes([g], hist, "2026-11-27")
     assert g["offers"][0]["store"] == "A", "primero la de stock confirmado aunque sea más cara"
     assert "chg" not in g["offers"][0] and g["offers"][1]["chg"]["pct"] == -10.0, "0,3 % no se anuncia; 10 % sí"
+
+
+def test_actualizacion_51_cambios_reales():
+    import build_data as bd
+    # pico de un día: 188.000 durante semanas, 345.620 un día, vuelve a 188.810 → no es «bajó 45 %»
+    s = [["2026-10-20", 188000], ["2026-11-10", 188000], ["2026-11-20", 345620], ["2026-11-21", 188810]]
+    assert not bd.real_change(s)
+    # vaivén: 131.000 semanas, 234.747 unos días, 138.493 → vuelta al precio habitual
+    s = [["2026-11-01", 131000], ["2026-11-08", 131500], ["2026-11-15", 234747], ["2026-11-19", 138493]]
+    assert not bd.real_change(s)
+    # serie que alterna (Nickhard): 154.704 / 182.000 / 118.300 / 119.600 / 102.443 / 184.000 / 102.128 → no se anuncia
+    s = [["2026-11-24", 154704], ["2026-11-24", 182000], ["2026-11-24", 118300], ["2026-11-25", 119600],
+         ["2026-11-26", 102443], ["2026-11-26", 119600], ["2026-11-27", 184000], ["2026-11-28", 102128]]
+    assert not bd.real_change(s)
+    # una suba al día siguiente de otro cambio sí cuenta
+    assert bd.real_change([["2026-10-22", 120000], ["2026-10-22", 100000], ["2026-10-23", 110000]])
+    # baja genuina que se sostiene: sí se anuncia
+    s = [["2026-10-25", 200000], ["2026-11-05", 200000], ["2026-11-19", 170000]]
+    assert bd.real_change(s)
+    # suba genuina
+    assert bd.real_change([["2026-11-01", 100000], ["2026-11-10", 112000]])
+    # en annotate_changes el pico no deja «chg»
+    g = {"id": "x", "offers": [{"k": "a", "store": "t", "price_cash": 188810, "stock": True}]}
+    hist = {"a": [["2026-10-20", 188000], ["2026-11-20", 345620], ["2026-11-21", 188810]]}
+    bd.annotate_changes([g], hist, "2026-11-22")
+    assert not g.get("chg")
+
+
+def test_actualizacion_51_ids_estables():
+    import build_data as bd
+    prev = [{"id": "rtx-viejo", "offers": [{"url": "https://a.com/p/1?utm=x"}, {"url": "https://b.com/p/9"}]},
+            {"id": "se-fue", "offers": [{"url": "https://c.com/p/5"}]},
+            {"id": "solo-uno", "offers": [{"url": "https://d.com/p/7"}]}]
+    groups = [{"id": "rtx-nuevo", "offers": [{"url": "https://a.com/p/1"}, {"url": "https://b.com/p/9/"}]},
+              {"id": "otro", "offers": [{"url": "https://c.com/p/5"}, {"url": "https://e.com/x"}, {"url": "https://f.com/y"}]},
+              {"id": "solo-uno", "offers": [{"url": "https://z.com/q"}]}]
+    alias = bd.stabilize_ids(groups, prev, {"muy-viejo": "rtx-viejo"})
+    assert groups[0]["id"] == "rtx-viejo"          # hereda el id por compartir publicaciones
+    assert groups[1]["id"] == "se-fue"             # el único producto con una publicación de «se-fue»
+    assert groups[2]["id"] == "solo-uno"           # no comparte nada, conserva el suyo (nadie lo reclamó)
+    assert alias.get("muy-viejo") == "rtx-viejo"   # los alias anteriores siguen andando
+    assert len({g["id"] for g in groups}) == 3
+    assert bd.stabilize_ids(groups, None) == {}
+
+
+def test_actualizacion_51_categorias():
+    from scrapers.common import fix_category as f
+    casos = [("Cámara de Seguridad TP-Link Tapo C245D | Doble Lente 2K y Monitoreo Inteligente 360°", "monitores", "otros"),
+             ("CAMARA WEBCAM LOGITECH C922 PRO STREAM HD C/TRIP", "perifericos", "perifericos"),
+             ("Pantalla Inteligente Amazon Echo Show 5 5.5\" (3ra Gen) Alexa Charcoal", "monitores", None),
+             ("PROTECTOR DE PANTALLA DE CRISTAL TEMPLADO TRUST PARA NINTENDO SWITCH GXT1245", "monitores", None),
+             ("OXXEN CL-T3040UM-B CONTADORA Y CLASIFICADORA DE BILLETES", "monitores", None),
+             ("Volante Thermaltake XRW-G1 GT con Pantalla Táctil de 5 Pulgadas", "monitores", "perifericos"),
+             ("PANTALLA INTELAID PROYECTOR 86 PULGADAS COLGANTE IT-SPS86", "monitores", "otros"),
+             ("Water Cooling Tryx Holo 360 Argb White Pantalla Holográfica 3.5 280w", "monitores", "refrigeracion"),
+             ("Fuente Tramontina Rectangular Honda 28Cm", "fuentes", None),
+             ("UPS LYONN CTB-2000-AP LCD Display 2000VA 50Hz 4x Salidas", "fuentes", "otros"),
+             ("ROUTER Mikrotik RB4011iGS+5HACQ2HND S/FT 1733 MB WIFI 4 CON FUENTE INCLUIDA", "fuentes", "redes"),
+             ("Fuente 12V 1A switching netquality Certificada", "fuentes", "accesorios"),
+             ("Lector De Memoria 2 En 1 Noganet", "memorias-ram", "accesorios"),
+             ("Tarjeta Madre Msi B650m Gaming Wifi Lga Am5 2x Ddr5 2x M.2", "memorias-ram", "motherboards"),
+             ("Switch kit Ducky Kailh Midnight Pro", "perifericos", "perifericos"),
+             ("HD 8TB SEAGATE SKYHAWK SATA3 256MB CCTV 7200 RPM", "almacenamiento", "almacenamiento"),
+             ("Fuente Asus Rog Thor 1200W 80 Plus Platinum III Oled White Edition", "fuentes", "fuentes"),
+             ("Monitor Gamer Gigabyte MO34WQC2 34\" Curvo QD-OLED 240Hz", "monitores", "monitores")]
+    for n, c, want in casos:
+        assert f(n, c) == want, (n, f(n, c), want)
+
+
+def test_actualizacion_51_monitores_y_fuentes():
+    import build_data as bd
+    k = lambda n, c="monitores": bd.model_key(n, c)
+    assert k('Monitor Solarmax SX24F2 24" FHD 75Hz 5ms HDMI') == k('Monitor Solarmax 24" Hdmi Vga Fhd Sx24f2') is not None
+    assert k("Monitor Gamer IPS 24.5\" Gigabyte GS25F2 FHD 200Hz") != k("Monitor Gamer IPS 24.5\" Gigabyte GS25F2A FHD 240Hz")
+    assert k("Monitor LG 27GP750-B 240Hz") == k("MONITOR LG 27 ULTRAGEAR 27GP750B FULL HD 240")
+    assert k("Monitor Gigabyte 27\" Gs27fa 180hz 1ms OUTLET") != k("MONITOR 27 GIGABYTE GS27FA GAMING IPS 180HZ")
+    assert k("Combo MiniPC Underwood VOT 5095 + Monitor 19\" Hikvision DS-D5019QE-B") is None
+    f = lambda n: bd.model_key(n, "fuentes")
+    assert f("Fuente 650W Gigabyte 80 Plus Silver GP-P650SS") == f("Fuente GIGABYTE P650SS 650W 80 PLUS Silver") is not None
+    assert f("FUENTE GAMER GIGABYTE P650SS ICE 650W 80 PLUS SILVER") != f("Fuente GIGABYTE P650SS 650W 80 PLUS Silver")   # blanca
+    assert f("Fuente Corsair Rm750x Shift 750w 80 Plus Gold") != f("Fuente Corsair RM750x 750w 80 Plus Gold")
+    assert f("Fuente Corsair RM1000e 1000W Cybenetics Gold") != f("Fuente CORSAIR RM1000e 1000W Cybenetics Platinum")
+    assert bd.model_key("Placa de video RTX 5060", "placas-de-video") is None
+
+
+def test_actualizacion_51_combo_no_se_une_al_procesador():
+    import build_data as bd
+    mk = lambda st, n: {"store": st, "name": n, "url": "https://" + st + "/" + n.replace(" ", "-"), "price_cash": 60000,
+                        "price_list": 60000, "stock": True, "category": "procesadores", "pn": None, "sku": None, "image": None}
+    gs = bd.build([mk("a.com", "Micro AMD Athlon 3000G Vega 3 DualCore AM4 BOX"), mk("b.com", "MICRO AMD ATHLON 3000G VEGA 3 BOX AM4"),
+                   mk("c.com", "Procesador Amd Athlon 3000g Cooler Asus Prime A520m-k 8gb")])
+    combo = [g for g in gs if "A520" in g["name"]]
+    assert combo and all(len(g["offers"]) == 1 for g in combo), [(g["name"], len(g["offers"])) for g in gs]

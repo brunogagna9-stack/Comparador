@@ -52,7 +52,7 @@ header.site .cart,header.site .bell,header.site .hist,header.site .acct,header.s
 header.site .hist[aria-current],header.site .acct[aria-current]{background:var(--soft)}@media (hover:hover) and (pointer:fine){header.site .cart:hover,header.site .bell:hover,header.site .hist:hover,header.site .acct:hover,header.site .thm:hover{background:var(--soft)}}
 header.site .cart .cn{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--acc);color:var(--bg);font-size:12px;font-weight:800;line-height:20px;text-align:center}
 header.site .cart .cn[data-n="0"]{display:none}
-@media(max-width:900px){
+@media(max-width:1180px){
   :root{--hh:0px}
   header.site{position:static}
   header.site .hin{flex-wrap:wrap;height:auto;padding:7px 12px;gap:6px 10px}
@@ -267,3 +267,27 @@ label.tog2 .note{font-size:12.5px}
   .mcol:not(.open)>.mhide{display:none!important}
   .mmore-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin:8px 0 0;border:1px solid var(--line);border-radius:10px;background:none;color:var(--acc,#2563eb);font:inherit;font-weight:600;cursor:pointer}
 }
+
+/* ---- act. 51 · celular como app: barra de navegación abajo, botones de 44 px y nada flotando sobre el contenido ---- */
+#kn-tab{display:none}
+@media(max-width:760px){
+  #kn-tab{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+  #kn-tab a,#kn-tab button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;font:600 11px/1.1 var(--font);color:var(--mut);background:none;border:0;border-radius:0;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #kn-tab [aria-current]{color:var(--acc)}#kn-tab [aria-current] svg{stroke-width:2.4}
+  #kn-tab a:active,#kn-tab button:active{background:var(--soft)}
+  body.has-tab{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+  body.has-tab #ctas-btn,body.has-tab #kn-guia,body.has-tab #totop{display:none!important}
+  body.has-tab #kn-ginv{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+  body.has-tab #kn-gtoast,body.has-tab #cmptoast{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  body.has-tab #ckbar{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+  body:has(.modal.on,#qv-modal.on,#side.show,#ctas-p.open,#hist-dlg) #kn-tab{display:none}
+  footer.site .fbot{padding-bottom:20px}
+  header.site .cart,header.site .bell,header.site .hist,header.site .acct,header.site .thm{width:44px;height:44px}
+  header.site nav a{padding:12px 13px;font-size:13.5px}
+  html{-webkit-tap-highlight-color:transparent}
+  button,a,[role=button],summary{touch-action:manipulation}
+}
+/* act. 51 (jueces): entre 1181 y 1400 px el encabezado no entraba (los íconos de la derecha se salían o se aplastaban) */
+@media(min-width:1181px) and (max-width:1400px){header.site nav a{padding-left:8px;padding-right:8px;font-size:13.5px}header.site .hsearch{min-width:120px}}
+header.site .bell,header.site .thm,header.site .hist,header.site .acct,header.site .cart{flex-shrink:0}
+#kn-off{position:sticky;top:0;z-index:9991;background:#7c2d12;color:#fff;font:600 13px/1.35 var(--font);text-align:center;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
