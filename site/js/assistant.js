@@ -316,7 +316,7 @@
       const fam = h => h && h.name ? h.name.replace(/\s+\d+\s?GB$/i, "") : null, saysGb = /\d+\s?gb\b/.test(norm(raw));
       const hwOf = cat === "placas-de-video" ? n => (saysGb ? C.hwGpuX(n) || C.hwGpu(n) : C.hwGpu(n) || C.hwGpuX(n)) : cat === "procesadores" ? n => C.hwCpu(n) : null;
       const hwq = hwOf ? (hwOf(raw) || (guess && (guess.k === "gpu") === (cat === "placas-de-video") ? guess.h : null)) : null;
-      if (hwq) for (let i = extra.length - 1; i >= 0; i--) if (!/(hz|gb|tb|w)$/.test(extra[i])) extra.splice(i, 1);   // «rx6600» ya lo cubre el modelo
+      if (hwq) for (let i = extra.length - 1; i >= 0; i--) if (!/(hz|tb|w)$/.test(extra[i])) extra.splice(i, 1);   // «rx6600» y «8gb» ya los cubre el modelo («OC 8G» también es 8 GB)
       const nums = hwq ? [] : norm(raw).replace(mm ? mm[0] : "\u0000", " ").split(/[^a-z0-9]+/).filter(t => /^\d{3,5}$/.test(t));
       const ssd = cat === "almacenamiento" && has(q, /\bssd\b|solido|nvme|m\.?2\b/) && !has(q, /extern/);   // «ssd 1tb»: sin discos externos ni rígidos
       const nvme = ssd && has(q, /nvme|m\.?2\b/);   // act. 52: «nvme» excluye los SATA de 2,5"
@@ -330,7 +330,7 @@
       const cpuTok = cat === "procesadores" ? (norm(raw).match(/\b(\d{3,5}(?:x3d|xt|kf|ks|k|f|g|gt|ge|x|t|e|h)?)\b/g) || []).pop() : null;
       const cpuSuf = g => !cpuTok || new RegExp("\\b" + cpuTok + "(?![a-z0-9])").test(norm(g.name).replace(/\b(simil|similar a|equivalente a) \S+/g, ""));
       const modelOk = g => typeOk(g) && cpuSuf(g) && (hwq ? (h => !!h && (h.id === hwq.id || (!saysGb && fam(h) === fam(hwq))))(hwOf(g.name)) : nums.every(t => new RegExp("(^|[^0-9])" + t + "([^0-9]|$)").test(norm(g.name))));
-      const ACC = /grasa|pasta termica|contact frame|soporte|maletin|mochila|funda|protector|\bcable|adaptador|cargador|bolso|base (refrigerante|para)|limpieza|bracket|sticker|repuesto|bateria para|teclado para|pantalla para/;
+      const ACC = /grasa|pasta termica|contact frame|soporte|maletin|mochila|funda|protector|^cable|\bcable (de|para|usb|hdmi|sata|alargue|extensor|adaptador)|adaptador|cargador|bolso|base (refrigerante|para)|limpieza|bracket|sticker|repuesto|bateria para|teclado para|pantalla para/;
       const list = PR.filter(g => g.category === cat && (used || !CT.isUsed(g)) && !ACC.test(norm(g.name)) && (cat !== "notebooks" || (() => { const sp = CT.parse(g.name, "notebooks"); return sp.cpu && sp.ram; })()) && extra.every(t => new RegExp("(^|[^a-z0-9])" + t.replace(/\./g, "\\.") + "(?![a-z0-9])").test(norm(g.name).replace(/(\d) (gb|tb|hz|w)\b/g, "$1$2"))) && modelOk(g))
         .map(g => ({ g, o: cheapOffer(g) })).filter(x => x.o && (!max || CT.price(x.o) <= max))
         .sort((a, b) => CT.price(a.o) - CT.price(b.o)).slice(0, 5);
@@ -464,7 +464,8 @@
         const cat = hg ? "placas-de-video" : hc ? "procesadores" : null; if (!cat) return null;
         const id = (hg || hc).id, f = hg ? x => C.hwGpu(x.name) || C.hwGpuX(x.name) : x => C.hwCpu(x.name);
         const famN = h => h && h.name ? h.name.replace(/\s+\d+\s?GB$/i, "") : null, anyGb = hg && !/\d\s*gb/.test(norm(t));
-        const all = C.inCat(cat).filter(g => { const h = f(g); return h && (h.id === id || (anyGb && famN(h) === famN(hg))); }), px = g => { const o = cheapOffer(g); return o ? CT.price(o) : 9e15; };
+        const tok = hc ? (norm(t).match(/\b(\d{3,5}(?:x3d|xt|kf|ks|k|f|g|gt|ge|x|t|e|h)?)\b/g) || []).pop() : null;   // act. 53: 265K ≠ 265KF
+        const all = C.inCat(cat).filter(g => { const h = f(g); return h && (h.id === id || (anyGb && famN(h) === famN(hg))) && (!tok || new RegExp("\\b" + tok + "(?![a-z0-9])").test(norm(g.name))); }), px = g => { const o = cheapOffer(g); return o ? CT.price(o) : 9e15; };
         const pref = [all.filter(g => okPiece(g) && cheapOffer(g)), all.filter(okPiece), all].find(l => l.length) || [];   // con stock, sin stock, usado
         return pref.sort((x, y) => px(x) - px(y))[0] || null; };
       const k0 = hwGuess(parts[0]), k1 = hwGuess(parts[1]);   // «4060 o 7600»: si uno es seguro placa de video, el otro también
@@ -522,7 +523,7 @@
     // «¿qué fuente necesito para una RTX 5070?»
     function psuForGpu(q, raw) {
       if (!has(q, /\bfuente/) || has(q, /que es|para que sirve/)) return null;
-      const hw = C.hwGpu(raw) || C.hwGpuX(raw); if (!hw || !hw.psu) return null;
+      const gu = hwGuess(raw, "gpu"), hw = gu && gu.k === "gpu" ? gu.h : null; if (!hw || !hw.psu) return null;   // act. 53: «una 5070 ti»
       const list = C.inCat("fuentes").filter(okPiece).map(g => ({ g, o: C.bestOffer(g), sp: CT.parse(g.name, "fuentes") }))
         .filter(x => x.o && x.sp.w && x.sp.w >= hw.psu && x.sp.w <= hw.psu + 300 && /80 ?\+|80 ?plus/i.test(x.g.name)).sort((a, b) => CT.price(a.o) - CT.price(b.o)).slice(0, 4);
       return reply([P(`${hw.vendor === "NVIDIA" ? "NVIDIA" : hw.vendor} recomienda una fuente de al menos ${hw.psu} W para la ${hw.name} (consumo de la placa: ${hw.tgp} W). Si el procesador es de alto consumo, sumá margen.`),

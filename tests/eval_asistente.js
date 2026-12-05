@@ -19,7 +19,7 @@ const ARS = CT.ARS;
 const txt = r => r ? r.blocks.map(b => b.text || (b.items || []).join("\n")).join("\n") : "";
 
 /* ---------- verdad independiente (sin usar las funciones del asistente) ---------- */
-const USED = /outlet|usad[oa]|reacondicionad|open ?box|refurb|simil/;
+const USED = /outlet|usad[oa]|reacondicionad|open ?box|refurb/;
 const NOTPIECE = /grasa|pasta termica|soporte|bracket|cable|adaptador|\bkit\b|combo|\bpc\b|notebook|\+ ?(mother|placa|ram|memoria|\d+ ?gb|ssd|monitor|gabinete|fuente)/;
 const price = o => o.price_cash || o.price_list || null;
 const best = g => g.offers.filter(o => o.stock !== false && price(o) && !o.anom && !C.staleStore(o.store)).sort((a, b) => price(a) - price(b))[0] || null;
@@ -47,7 +47,8 @@ const cpuModels = HW.cpus.map(c => {
   const num = mm[2];
   return { id: c.id, name: c.name, ask: c.name, base: "\\b" + num + "\\b", not: [num + "\\s?(x3d|xt|x|f|k|kf|g|ge|t)\\b"].filter(v => !/(x3d|xt|x|f|k|kf|g|ge|t)$/.test(num)), s: c.s, socket: c.socket, tdp: c.tdp };
 }).filter(Boolean);
-const cheapestOf = (cat, m) => PR.filter(g => g.category === cat && !USED.test(norm(g.name)) && !NOTPIECE.test(norm(g.name)) && nameHas(g.name, m))
+const noSimil = n => n.replace(/\b(simil|similar a|tipo)\s+\S+/gi, " ");   // «B580 SIMIL 4060» es una B580
+const cheapestOf = (cat, m) => PR.filter(g => g.category === cat && !USED.test(norm(g.name)) && !NOTPIECE.test(norm(g.name)) && nameHas(noSimil(g.name), m))
   .map(g => ({ g, o: best(g) })).filter(x => x.o).sort((a, b) => price(a.o) - price(b.o))[0] || null;
 
 /* ---------- banco de preguntas ---------- */
