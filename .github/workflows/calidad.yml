@@ -57,6 +57,12 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: calidad/package-lock.json
+      - name: Precisión del asistente (banco de preguntas contra el catálogo publicado)
+        run: |
+          echo '### Asistente: respuestas verificadas contra los datos' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          EVAL_MIN=95 node tests/eval_asistente.js site/data --fallas | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Instalar herramientas
         working-directory: calidad
         run: |

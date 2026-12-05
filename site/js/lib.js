@@ -55,7 +55,7 @@
   CT.NOT_PC = NOT_PC;
 
   function vramOf(name) {
-    const m = name.match(/(?<![\d.])(\d{1,2})\s?gb/i);
+    const m = name.match(/(?<![\d.])(\d{1,2})\s?gb/i) || name.match(/(?<![\d.])(\d{1,2})g\b(?!\s?(hz|bps))/i);   // act. 53: «OC 8G» = 8 GB
     return m && [2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48].includes(+m[1]) ? +m[1] : null;
   }
   CT.vramOf = vramOf;

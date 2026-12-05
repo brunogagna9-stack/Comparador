@@ -74,8 +74,10 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     assert(r.links[0].href === "encontra.html");
     const C2 = mk(); await C2.ask("quiero una notebook para estudiar", {}); r = await C2.ask("no sé", {}); assert(/opciones|encontré/.test(txt(r)));
   });
-  await t("compatibilidad: guía general sin afirmar modelos concretos", async () => {
-    const r = await A.ask("¿un Ryzen 5 5600 va con una B650?", {}); assert(r.basis === "gen" && /socket/i.test(txt(r)) && /confirmá/.test(txt(r)));
+  await t("compatibilidad: con el socket del fabricante responde sí o no; sin modelo, guía general", async () => {
+    // act. 52: antes daba solo la guía general; ahora usa el socket del fabricante (hardware.json) y el del chipset
+    let r = await A.ask("¿un Ryzen 5 5600 va con una B650?", {}); assert(/^No/.test(txt(r)) && /AM4/.test(txt(r)) && /AM5/.test(txt(r)), txt(r));
+    r = await A.ask("¿es compatible una placa con este gabinete?", {}); assert(r.basis === "gen" && /socket/i.test(txt(r)) && /confirmá/.test(txt(r)), txt(r));
   });
   await t("sin IA configurada: lo dice; con IA simulada: etiqueta la respuesta y envía solo lo mínimo", async () => {
     assert.strictEqual(A.endpoint, null);
