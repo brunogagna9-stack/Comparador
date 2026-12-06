@@ -71,7 +71,7 @@
   }
 
   function ramSpec(n) {
-    const out = { ddr: null, gb: null, mods: null, mhz: null, cl: null, laptop: /sodimm|notebook|laptop/i.test(n) };
+    const out = { ddr: null, gb: null, mods: null, mhz: null, cl: null, laptop: /so-?\s?dimm|notebook|laptop|portatil/i.test(n) };   // act. 54: «so-dimm» también
     const d = n.match(/ddr([2345])/i); if (d) out.ddr = "DDR" + d[1];
     const k = n.match(/(\d+)\s?x\s?(\d+)\s?gb/i);
     if (k) { out.mods = +k[1]; out.gb = +k[1] * +k[2]; }
@@ -346,7 +346,10 @@
     C.findPsu = w => C.cheapest(inCat("fuentes").filter(p => { const s = psuSpec(p.name); return s.w && s.w >= w && s.w <= w + 250 && s.cert && !/combo|gabinete/i.test(p.name); }));
     C.findMobo = c => C.cheapest(inCat("motherboards").filter(p => moboSpec(p.name).socket === c.socket));
     C.findRam = (c, gb) => { const ddr = c.mem === "DDR5" ? /ddr5/i : c.mem === "DDR4" ? /ddr4/i : /ddr[45]/i;
-      return C.cheapest(inCat("memorias-ram").filter(p => { const s = ramSpec(p.name); return ddr.test(p.name) && !s.laptop && s.gb && s.gb >= gb && s.gb <= gb * 2; })); };
+      const all = inCat("memorias-ram").filter(p => { const s = ramSpec(p.name); return ddr.test(p.name) && !s.laptop && s.gb && s.gb >= gb && s.gb <= gb * 2; });
+      // act. 54 (juez 3): el armado dice «en dos módulos (dual channel)»: se eligen kits de 2 módulos; si no hay ninguno, los sueltos
+      const kits = all.filter(p => ramSpec(p.name).mods >= 2);
+      return C.cheapest(kits.length ? kits : all); };
     C.findSsd = gb => C.cheapest(inCat("almacenamiento").filter(p => { const s = storageSpec(p.name);
       return s.kind === "SSD" && !s.external && s.gb && s.gb >= gb && s.gb <= gb * 2.1 && /nvme|m\.2|sata/i.test(p.name); }));
 
@@ -409,10 +412,13 @@
       return "ok";
     };
     C.findMoboFor = c => {
-      const heavy = (c.maxp || 0) > 160, entry = /^(a620|h610|a520|a320|h810)$/;
+      const heavy = (c.maxp || 0) > 160, entry = /^(a620|h610|a520|a320|h810)$/, kOc = c.vendor === "Intel" && /k/i.test(c.id.split("-").pop());
       const all = inCat("motherboards").filter(p => moboSpec(p.name).socket === c.socket);
-      const notEntry = heavy ? all.filter(p => !entry.test((moboSpec(p.name).chipset || "").toLowerCase())) : all;
-      const pool = notEntry.length ? notEntry : all;
+      const upper = all.filter(p => !entry.test((moboSpec(p.name).chipset || "").toLowerCase()));
+      // act. 54 (juez 3): un Intel «K» con una H810/H610 no tiene sentido; y si una B860/B760 cuesta hasta 40 % más que la de
+      // entrada, se prefiere (es la que recomienda el propio texto del armado)
+      const minP = l => Math.min(...C.cheapest(l, 5).map(x => x.p).concat([Infinity]));
+      const pool = (heavy || kOc) && upper.length ? upper : upper.length && minP(upper) <= minP(all) * 1.4 ? upper : all;
       const shop = C.cheapest(pool, 400).map(x => { const ch = moboSpec(x.g.name).chipset, b = CT.biosNeed(c, ch);
         return Object.assign(x, { bios: b, note: b === "bios" ? `⚠ es anterior a ${c.name}: si es de stock viejo puede necesitar actualizar la BIOS (muchas lo hacen sin procesador, con BIOS Flashback / Q-Flash Plus); preguntá a la tienda` : b === "unk" ? "chipset no indicado en el título: confirmá que soporte este procesador" : "" }); });
       const ok = shop.filter(x => x.bios === "ok"), cheapest = shop[0];
