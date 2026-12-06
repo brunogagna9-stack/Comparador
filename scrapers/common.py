@@ -176,10 +176,17 @@ _NON_HW = re.compile(r"\brobot\b|transformers|\bfunda\b|\bcelular\b|\btoner\b|ca
 # Correcciones de categoría que valen para TODAS las tiendas (la categoría de la tienda a veces es demasiado amplia:
 # mini PCs y consolas dentro de "procesadores", accesorios dentro de "placas de video", etc.). Primera regla que coincide.
 _FIX = [
+    # act. 54 (juez 3): lo que empieza por su tipo no lo cambia una palabra suelta del título
+    (re.compile(r"^(?!.*\bimpresora\b).*(?:\bbicicletas?\b|\brodado \d{2}\b.*\bfreno|\bt[oó]ner\b|\bcartucho\b.*\b(brother|hp|epson|canon|samsung|pag|negro|cian|magenta|amarillo)\b|\bwaste toner\b)", re.I), None),
+    (re.compile(r"^(placa de video|video (radeon|geforce|nvidia|amd)|vga|tarjeta de video)\b", re.I), "placas-de-video"),   # «Dual Fan» no la vuelve refrigeración
+    (re.compile(r"^(?=.*\|)(?=.*\b(ryzen|core i[3579]|core ultra)\b)(?=.*\b(rtx|gtx|rx ?\d{4}|radeon)\b)", re.I), "pcs-armadas"),   # «Ryzen 7 9800X3D | B850 | … | RTX 5070 Ti»
+    (re.compile(r"^fuente\b(?!.*\bcargador\b).*\b([3-9]\d{2}|1\d{3}|2000) ?w\b", re.I), "fuentes"),   # «… Cable USA»: es una fuente de PC
+    (re.compile(r"^(cctv|dvr|nvr)\b|^(?!(disco|ssd|cable|hd|hdd)\b).*\bproyector\b", re.I), "otros"),
+    (re.compile(r"^bater[ií]a\b.*\b(p/|para)\b", re.I), "accesorios"),
     (re.compile(r"^(multi)?procesadora\b|\bprocesadora (manual|de alimentos)\b|licuadora|batidora|\bpicadora\b", re.I), None),      # electrodomésticos: fuera
     # actualización 30: notebooks, PC y placas madre publicadas dentro de «procesadores» o «placas de video»
     (re.compile(r"^(?!(funda|mochila|bolso|malet[ií]n|cargador|soporte|base|teclado|mouse|bater[ií]a|pantalla|cable|adaptador|protector|sticker|skin|cover|monitor|auricular)\b)"
-                r"(?:(nb|notebook|laptop)\b|.*\b(vivobook|zenbook|macbook|thinkpad|ideapad|zbook)\b)", re.I), "notebooks"),
+                r"(?:(nb|notebook|laptop)\b|not (hp|ln|ac|as|dl|ms|lenovo|acer|asus|dell)\b|.*\b(vivobook|zenbook|macbook|thinkpad|ideapad|zbook)\b)", re.I), "notebooks"),
     (re.compile(r"^(aio|all in one|workstation)\b|\bthinkcentre\b|^servidor\b|^hpe proliant\b.*\bservidor|\bproliant\b.*\bservidor rack", re.I), "pcs-armadas"),
     (re.compile(r"^(mb|mother(board)?)\b", re.I), "motherboards"),
     (re.compile(r"^consola\b|steam ?deck|legion go\b|rog ally|^(combo )?tablet\b|^celular\b", re.I), "otros"),
