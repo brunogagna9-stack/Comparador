@@ -17,7 +17,8 @@ Reglas:
 - Mantené el tipo de producto que se venía hablando (si hablaban de memorias, sigue siendo memoria).
 - Si el usuario suma o resta plata al presupuesto, hacé la cuenta y escribí el total en números (1.200.000).
 - Si ya dijo para qué es (jugar, estudiar, editar), incluilo.
-- No agregues precios, datos técnicos ni opiniones. No respondas la pregunta.`;
+- Si pide otro modelo, tamaño o capacidad («y de 27?», «y la de 16gb?»), escribí una pregunta de precio de ESE producto, del mismo tipo que se venía hablando («cuánto sale el monitor de 27 pulgadas», «cuánto sale la rtx 5060 ti de 16gb»).
+- Usá solo palabras que estén en la conversación (más palabras comunes como «cuánto», «sale», «precio», «para»). No agregues marcas, modelos, números ni datos técnicos nuevos. No respondas la pregunta.`;
 
 const EJEMPLOS = [
   ["U: cuanto sale el ryzen 5 5600\nA: El Ryzen 5 5600 está desde $150.000 en …\nU: y el 5600x?", "cuánto sale el ryzen 5 5600x"],
@@ -27,6 +28,7 @@ const EJEMPLOS = [
   ["U: discos ssd de 2tb\nA: Encontré estos SSD de 2 TB …\nU: los nvme cuanto salen?", "cuánto salen los ssd nvme de 2tb"],
   ["U: cuanto sale la rtx 4070\nA: La RTX 4070 está desde …\nU: y la super?", "cuánto sale la rtx 4070 super"],
   ["U: memorias ddr4 de 8gb\nA: Lo más barato en memorias DDR4 de 8 GB …\nU: y de 3600mhz?", "precio de memorias ddr4 de 8gb de 3600mhz"],
+  ["U: notebook con ryzen 5\nA: Encontré 20 productos que coinciden\nU: y con ryzen 7?", "cuánto sale una notebook con ryzen 7"],
   ["U: hola", "hola"],
 ];
 
@@ -44,12 +46,60 @@ export function newModelNumber(s, convText) {
   return (s.toLowerCase().replace(/\d{1,3}(\.\d{3})+/g, " ").match(/\d+/g) || []).some(n => n.length >= 3 && n.length <= 4 && !seen.has(n));
 }
 
+/* Lo más importante: la reescritura solo puede usar palabras que ya estaban en la conversación, más palabras de enlace.
+   Así la IA no puede agregar un modelo («Ryzen 9», «i9»), una marca, una categoría («memoria» cuando se hablaba de una
+   placa de video) ni un número. Si lo intenta, se descarta y el sitio usa el mensaje original. (Evaluación a ciegas, etapa 11.) */
+const nrm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(\d)\s+(gb|tb|hz|mhz|w)\b/g, "$1$2");
+const toks = t => nrm(t).replace(/\d{1,3}(\.\d{3})+/g, " ").match(/[a-z0-9]+/g) || [];
+const ENLACE = new Set(("que cual cuales cuanto cuanta cuantos cuantas sale salen cuesta cuestan vale valen precio precios de del la el los las lo un una unos unas " +
+  "en con para por y o a al es son entre mejor conviene convienen mas menos barato barata baratos baratas caro cara recomendame recomendar recomendas " +
+  "presupuesto total todo junto juntos tiene tienen hay stock me mi se le su sus tipo necesito sirve va van compatible compatibles usa usar comprar compro " +
+  "quiero busco cuanto donde esta estan tienda tiendas cuotas cuota interes sin pesos incluyendo incluye y version modelo rinde mas rapido rapida potente " +
+  "pc equipo computadora armar arma armame jugar juego juegos gaming estudiar editar programar trabajar uso diferencia alcanza sirven necesita ese esa eso " +
+  "rendimiento comparacion comparar compara frente pulgadas hz opciones otra otro otras otros mismo misma tambien version versiones capacidad").split(" "));
+const GRUPOS = [   // [palabras de la categoría, palabras de la charla que la habilitan]
+  [["placa", "placas", "video", "gpu", "grafica", "graficas", "geforce", "radeon", "nvidia", "rtx", "gtx", "rx", "arc"], /\b(rtx|gtx|rx|arc|placas?|video|gpu|graficas?|geforce|radeon|nvidia)\b/],
+  [["procesador", "procesadores", "micro", "cpu", "ryzen", "intel", "amd", "core"], /\b(ryzen|intel|amd|core|i[3579]|r[3579]|procesador\w*|micro|cpu)\b/],
+  [["memoria", "memorias", "ram", "ddr", "ddr4", "ddr5"], /\b(memorias?|ram|ddr[45]?)\b/],
+  [["mother", "motherboard", "motherboards", "madre", "mothers"], /\b(mothers?|motherboards?|madre)\b/],
+  [["fuente", "fuentes", "poder", "alimentacion"], /\b(fuentes?|poder|alimentacion)\b/],
+  [["ssd", "disco", "discos", "nvme", "sata", "m2", "almacenamiento", "hdd"], /\b(ssd|discos?|nvme|sata|m2|almacenamiento|hdd)\b/],
+  [["monitor", "monitores", "pantalla"], /\b(monitor\w*|pantalla)\b/],
+  [["notebook", "notebooks", "laptop", "portatil"], /\b(notebooks?|laptop|portatil)\b/],
+];
+/* montos («900.000»): tienen que estar en la charla o salir de sumar/restar dos montos de la charla */
+export function montos(t) {
+  const out = [], s = nrm(t).replace(/\$/g, " ");
+  for (const m of s.matchAll(/(\d+(?:[.,]\d+)*)\s*(millones|millon|palos?|lucas|mil|k)?(\s+y\s+medio)?/g)) {
+    let n = m[1], u = m[2];
+    let v = /^\d{1,3}(\.\d{3})+$/.test(n) ? +n.replace(/\./g, "") : +n.replace(",", ".");
+    if (!isFinite(v)) continue;
+    const mul = /millon|palo/.test(u || "") ? 1e6 : /lucas|mil|k/.test(u || "") ? 1e3 : 1;
+    v = v * mul + (m[3] ? mul / 2 : 0);
+    if (v >= 1000) out.push(Math.round(v));
+  }
+  return out;
+}
+export function inventa(s, convText) {
+  const conv = new Set(toks(convText)), cn = nrm(convText);
+  for (const t of toks(s)) {
+    if (conv.has(t) || ENLACE.has(t)) continue;
+    const u = t.match(/^(\d+)(gb|tb|hz|mhz|w)$/); if (u && conv.has(u[1])) continue;   // «y de 32?» → «32gb»
+    const g = GRUPOS.find(([w]) => w.includes(t));
+    if (g && g[1].test(cn)) continue;
+    return t;   // palabra o número que no estaba en la charla
+  }
+  const A = montos(convText), ok = v => A.includes(v) || A.some(a => A.some(b => a + b === v || a - b === v));
+  const bad = montos(s).find(v => !ok(v));
+  return bad ? String(bad) : null;
+}
+
 export function clean(out, q, convText = q) {
   let s = String(out || "").split("\n").map(x => x.trim()).find(Boolean) || "";
   s = s.replace(/^(U:|pregunta( reescrita)?:|reescrita:)\s*/i, "").replace(/^["«“']+|["»”']+$/g, "").trim();
   if (!s || s.length > 300 || /^(lo siento|no puedo|como (asistente|ia))/i.test(s)) return null;
   if (/\$\s?\d/.test(s) && !/\$\s?\d/.test(q)) return null;   // la IA no debe meter precios propios
-  if (newModelNumber(s, convText)) return null;
+  if (newModelNumber(s, convText) || inventa(s, convText)) return null;
   return s;
 }
 

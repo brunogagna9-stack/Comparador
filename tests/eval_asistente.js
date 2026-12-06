@@ -131,7 +131,7 @@ const hasPrice = (cat, id, mk) => r => { const p = cheapTxt(cat, (mk || G)(id));
  ["el ryzen 7 9800x3d mas barato", hasPrice("procesadores", "r7-9800x3d", Cc)],
  ["ryzen 5 7600 mas barato", hasPrice("procesadores", "r5-7600", Cc)],
  ["i5 14400f mas barato", hasPrice("procesadores", "i5-14400f", Cc)],
- ["4060 o 7600, cual me conviene", has(/rtx 4060[\s\S]*rx 7600[\s\S]*(rinde mas|rinden practicamente lo mismo)/, "esperaba RTX 4060 y RX 7600 con su rendimiento")],
+ ["4060 o 7600, cual me conviene", has(/rtx 4060[\s\S]*rx 7600[\s\S]*(rinde mas|rinde [0-9]+ % mas|rinden practicamente lo mismo)/, "esperaba RTX 4060 y RX 7600 con su rendimiento")],
  ["que conviene mas, rtx 5060 o rx 9060 xt 8gb?", has(/rinde mas|rinden practicamente lo mismo/, "esperaba quién rinde más")],
  ["ryzen 5 7600 vs i5 14400f", has(/rinde mas|rinden practicamente lo mismo/, "esperaba quién rinde más")],
  ["me sirve una fuente de 550w para una rtx 4060?", has(/\b(300|550|650) ?w\b/, "esperaba la fuente recomendada")],

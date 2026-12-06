@@ -177,7 +177,7 @@ _NON_HW = re.compile(r"\brobot\b|transformers|\bfunda\b|\bcelular\b|\btoner\b|ca
 # mini PCs y consolas dentro de "procesadores", accesorios dentro de "placas de video", etc.). Primera regla que coincide.
 _FIX = [
     # act. 54 (juez 3): lo que empieza por su tipo no lo cambia una palabra suelta del título
-    (re.compile(r"^(?!.*\bimpresora\b).*(?:\bbicicletas?\b|\brodado \d{2}\b.*\bfreno|\bt[oó]ner\b|\bcartucho\b.*\b(brother|hp|epson|canon|samsung|pag|negro|cian|magenta|amarillo)\b|\bwaste toner\b)", re.I), None),
+    (re.compile(r"^(?!.*\bimpresora\b).*(?:\bbicicletas?\b|\brodado \d{2}\b.*\bfreno|\bt[oó]ner\b|\bcartucho\b.*\b(brother|hp|epson|canon|samsung|pag|negro|cian|magenta|amarillo)\b|\bwaste toner\b|\blexmark\b|\(vencid[oa]\))", re.I), None),
     (re.compile(r"^(placa de video|video (radeon|geforce|nvidia|amd)|vga|tarjeta de video)\b", re.I), "placas-de-video"),   # «Dual Fan» no la vuelve refrigeración
     (re.compile(r"^(?=.*\|)(?=.*\b(ryzen|core i[3579]|core ultra)\b)(?=.*\b(rtx|gtx|rx ?\d{4}|radeon)\b)", re.I), "pcs-armadas"),   # «Ryzen 7 9800X3D | B850 | … | RTX 5070 Ti»
     (re.compile(r"^fuente\b(?!.*\bcargador\b).*\b([3-9]\d{2}|1\d{3}|2000) ?w\b", re.I), "fuentes"),   # «… Cable USA»: es una fuente de PC

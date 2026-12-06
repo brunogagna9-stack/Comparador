@@ -18,7 +18,15 @@ await t("si la IA mete un precio propio o algo raro, se usa la pregunta original
   assert.strictEqual(clean("Lo siento, no puedo ayudar", "x"), null);
   assert.strictEqual(clean("", "x"), null);
   assert.strictEqual(clean("«cuánto sale la rx 7600»\nexplicación extra", "y la rx 7600?"), "cuánto sale la rx 7600");
-  assert.strictEqual(clean("pc gamer con $1.200.000", "tengo $1.200.000"), "pc gamer con $1.200.000");
+  assert.strictEqual(clean("pc para jugar con $1.200.000", "tengo $1.200.000 para jugar"), "pc para jugar con $1.200.000");
+  // solo puede usar palabras de la charla (más palabras de enlace): sin modelos, marcas, categorías ni montos nuevos
+  const H5060 = "cuanto sale la rtx 5060 Lo más barato en placas de video GeForce RTX 5060 y la de 16gb?";
+  assert.strictEqual(clean("cuánto sale la memoria de 16gb", "y la de 16gb?", H5060), null);
+  assert.strictEqual(clean("cuánto sale la rtx 5060 de 16gb", "y la de 16gb?", H5060), "cuánto sale la rtx 5060 de 16gb");
+  assert.strictEqual(clean("con un ryzen 9 9600x", "y con un 9600x?", "ryzen 5 7600 precio y con un 9600x?"), null);
+  assert.strictEqual(clean("pc para jugar con presupuesto de 1.200.000", "cuanto sale todo junto?", "pc con 800 lucas para jugar y si le sumo 100 lucas? cuanto sale todo junto?"), null);
+  assert.strictEqual(clean("pc para jugar con presupuesto de 900.000", "y si le sumo 100 lucas?", "pc con 800 lucas para jugar y si le sumo 100 lucas?"), "pc para jugar con presupuesto de 900.000");
+  assert.strictEqual(clean("precio de memorias ddr5 de 32gb", "y de 32?", "memorias ddr5 de 16gb y de 32?"), "precio de memorias ddr5 de 32gb");
   // un número de modelo que no estaba en la conversación es un invento: se descarta
   assert.strictEqual(clean("cuánto sale la rx 7800 xt", "y la xt?", "cuanto sale la rx 7600 y la xt?"), null);
   assert.strictEqual(clean("cuánto sale la rx 7600 xt", "y la xt?", "cuanto sale la rx 7600 y la xt?"), "cuánto sale la rx 7600 xt");

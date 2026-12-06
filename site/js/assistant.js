@@ -233,19 +233,31 @@
 
     // etapa 11: todas las fichas del catálogo de un modelo de placa de video o procesador nombrado («rx 7600 xt», «7800x3d»)
     function exactModel(q) {
+      if (has(norm(q), /notebook|laptop|portatil|\bpc\b|combo|kit|computadora|equipo/)) return null;   // «notebook con rtx 4060» no es la placa suelta
       const hg = hwGuess(q); if (!hg || !hg.h) return null;
-      const hwN = g => hg.k === "gpu" ? C.hwGpu(g.name) || C.hwGpuX(g.name) : C.hwCpu(g.name), base = h => h.name.replace(/ \d+GB$/, "");
+      const cut = n => n.replace(/\b(rinde|supera|similar|simil|equivalente|igual a|tipo|vs\.?|mejor que|como (un|el))\b.*$/i, "");   // «Core i3 14100 RINDE +Q I5 12400»
+      const hwN = g => hg.k === "gpu" ? C.hwGpu(cut(g.name)) || C.hwGpuX(cut(g.name)) : C.hwCpu(cut(g.name)), base = h => h.name.replace(/ \d+GB$/, "");
       const gb = /\d ?gb/.test(norm(q)), same = g => { const h = hwN(g); return !!h && (h.id === hg.h.id || (!gb && base(h) === base(hg.h))); };
       const cat = hg.k === "gpu" ? "placas-de-video" : "procesadores";
       return { hg, hwN, same, cat, label: gb ? hg.h.name : base(hg.h), gs: PR.filter(g => g.category === cat && same(g)) };
     }
+    const CATW = [["notebooks", /notebooks?|laptops?|portatil/], ["placas-de-video", /placas? de video|gpu|graficas?/], ["procesadores", /procesador\w*|micros?\b|cpu/], ["memorias-ram", /memorias?|\bram\b/], ["motherboards", /mothers?|motherboards?|placas? madre/], ["fuentes", /fuentes?/], ["almacenamiento", /\bssd\b|discos?/], ["monitores", /monitor\w*/], ["gabinetes", /gabinetes?/]];
     const stockRank = o => o.stock === true ? 0 : o.stock === false ? 2 : 1;
     const stockTxt = o => o.stock === true ? "con stock" : o.stock === false ? "sin stock" : "stock sin confirmar";
 
     // etapa 11 (revisión): «rtx 5070 precio en compragamer», «compragamer tiene la rx 7600 en stock?»
     function productAtStore(q, store) {
       const qq = q.replace(STORE_ALIASES[store], " ").replace(/\b(en|de|la tienda)\s*$/, "").replace(/\s+/g, " ").trim();
-      const em = exactModel(qq), gs = em ? em.gs : A.findProducts(qq, 8);
+      const em = exactModel(qq);
+      // «que tiene mexx de placas de video»: una categoría entera en esa tienda
+      const cw = !em && !/\d/.test(qq) ? CATW.find(([, re]) => re.test(qq)) : null;
+      if (cw) {
+        const rows = PR.filter(g => g.category === cw[0] && !CT.isUsed(g)).flatMap(g => g.offers.filter(o => o.store === store && CT.price(o) && !o.anom && o.stock !== false).map(o => ({ g, o }))).sort((a, b) => CT.price(a.o) - CT.price(b.o));
+        if (!rows.length) return reply([P(`No encontré ${CT.catName(cw[0]).toLowerCase()} con stock en ${store}.`)], { basis: "cat" });
+        return reply([P(`${store} tiene ${rows.length} ofertas de ${CT.catName(cw[0]).toLowerCase()} (sin contar las que figuran sin stock). Las más baratas:`), UL(rows.slice(0, 6).map(r => `${r.g.name} — ${CT.ARS(CT.price(r.o))} (${stockTxt(r.o)})`)), P(A.freshness().text + " " + stale())],
+          { basis: "cat", links: [{ label: "Ver " + CT.catName(cw[0]), href: "productos.html?cat=" + cw[0] }] });
+      }
+      const gs = em ? em.gs : A.findProducts(qq, 8);
       if (!gs.length) return null;
       const what = em ? em.label : gs.length === 1 ? gs[0].name : "eso";
       const rows = gs.filter(g => !CT.isUsed(g)).flatMap(g => g.offers.filter(o => o.store === store && CT.price(o) && !o.anom).map(o => ({ g, o })))
@@ -262,7 +274,23 @@
     }
 
     function aboutPrice(q, ctx) {
-      let gs = A.findProducts(q, 8);
+      let gs = A.findProducts(q, 30);   // etapa 11 (revisión): con 8 fichas a veces quedaba afuera la oferta más barata
+      { const cw = CATW.find(([, re]) => re.test(norm(q))); if (cw) { const f = gs.filter(g => g.category === cw[0]); if (f.length) gs = f; } }   // «notebook con rtx 4060»: solo notebooks
+      // etapa 11 (revisión): «ram ddr4 16gb 3200»: se buscan TODAS las fichas de esa categoría con esos atributos, no solo las 30 más parecidas
+      if (gs.length && !exactModel(q)) {
+        const cnt = {}; gs.forEach(g => { cnt[g.category] = (cnt[g.category] || 0) + 1; });
+        const cat = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], nn = t => norm(t).replace(/(\d) (gb|tb|hz|mhz|w)\b/g, "$1$2");
+        const at = (nn(q).match(/\b(\d+(gb|tb|mhz|hz|w)|ddr[45]|nvme|sata|\d{4})\b/g) || []);
+        const inch = cat === "monitores" ? (nn(q).match(/\b(1[5-9]|2\d|3\d|4\d)\s?(pulgadas|pulg|"|''|″)/) || nn(q).match(/\bmonitor(?:es)?\s+(?:de\s+)?(1[5-9]|2\d|3\d|4\d)\b/) || [])[1] : null;
+        if (inch) at.push("@" + inch);
+        if (at.length && cnt[cat] >= gs.length / 2) {   // «@27» = pulgadas
+          const kind = has(q, /\bssd\b/) ? /ssd|solido|nvme|m\.?2\b/ : has(q, /externo/) ? /extern/ : null;
+          const all = PR.filter(g => g.category === cat && (!kind || kind.test(nn(g.name))) && (!has(q, /\bssd\b/) || !/extern|rigido/.test(nn(g.name)))
+            && at.every(t => t[0] === "@" ? new RegExp("(^|[^0-9.])" + t.slice(1) + "(\\s?(\"|''|″|”|pulgadas|pulg|p\\b|f\\d)|(?![0-9.]))").test(nn(g.name)) : new RegExp((/^\d/.test(t) ? "(^|[^0-9])" : "(^|[^a-z0-9])") + t + (/^\d{4}$/.test(t) ? "(mhz)?" : "") + "(?![a-z0-9])").test(nn(g.name))));   // «RTX4060» pegado también cuenta
+          if (all.length) gs = all.slice(0, 400);
+        }
+      }
+      if (!has(q, /notebook|laptop|sodimm|portatil/)) { const d = gs.filter(g => !(g.category === "memorias-ram" && /so-?\s?dimm|notebook|laptop|portatil/.test(norm(g.name)))); if (d.length) gs = d; }
       if (!gs.length && has(q, /\b(este|esta|ese|esa|estos|estas|seleccionad\w*|elegid\w*|vemos|veo)\b/)) gs = A.ctxGroups(ctx);
       if (!gs.length) return null;
       // etapa 11: si nombra un modelo concreto (RX 7600 XT), no se mezclan otros modelos parecidos (RX 7600)
@@ -522,9 +550,12 @@
         const k = [0, 1, 2].filter(i => ga.p[i] && gb.p[i]);
         if (!k.length) return null;
         const d = i => ga.p[i] / gb.p[i] - 1, top = d(k[0]) >= 0 ? ga : gb, low = top === ga ? gb : ga;
-        const pct = k.map(i => `${Math.round(Math.abs(d(i)) * 100)} % en ${R[i]}`);
-        out.push(Math.abs(d(k[0])) < 0.03 ? `Rendimiento: la ${ga.name} y la ${gb.name} rinden prácticamente lo mismo (diferencia menor al 3 %).`
-          : `Rendimiento: la ${top.name} rinde más que la ${low.name}: ${pct.join(", ")} (promedio de FPS en juegos, según la tabla de rendimiento de Tom's Hardware).`);
+        // etapa 11 (revisión): cada resolución con su ganador; antes el % de 4K se atribuía al ganador de 1080p aunque ganara la otra
+        const win = i => d(i) >= 0 ? ga : gb, same = k.every(i => Math.abs(d(i)) < 0.03 || win(i) === top);
+        const pct = k.map(i => Math.abs(d(i)) < 0.03 ? `parejas en ${R[i]}` : same ? `${Math.round(Math.abs(d(i)) * 100)} % en ${R[i]}` : `la ${win(i).name} rinde ${Math.round(Math.abs(d(i)) * 100)} % más en ${R[i]}`);
+        out.push(k.every(i => Math.abs(d(i)) < 0.03) ? `Rendimiento: la ${ga.name} y la ${gb.name} rinden prácticamente lo mismo (diferencia menor al 3 %).`
+          : same ? `Rendimiento: la ${top.name} rinde más que la ${low.name}: ${pct.join(", ")} (promedio de FPS en juegos, según la tabla de rendimiento de Tom's Hardware).`
+          : `Rendimiento: depende de la resolución: ${pct.join("; ")} (promedio de FPS en juegos, según la tabla de rendimiento de Tom's Hardware).`);
         out.push(`Memoria de video: ${ga.name.replace(/ \d+GB$/, "")} ${ga.vram} GB · ${gb.name.replace(/ \d+GB$/, "")} ${gb.vram} GB. Consumo: ${ga.tgp} W y ${gb.tgp} W (fuente recomendada: ${ga.psu} W y ${gb.psu} W).`);
         return out;
       }
@@ -1016,7 +1047,7 @@
       if (has(q, /mas potente|mas poderos[ao]|la mejor placa|tope de gama|mas rapida que (tienen|hay)/) && has(q, /placa|video|gpu/)) { const sg = strongestGpu(); if (sg) return sg; }
       if (has(q, /etiqueta|verificado|estimado|pendiente de verif|sin datos|que significa (el|la) (cartel|marca)/)) return aboutTags();
       if (stores.length === 1 && (has(q, /precio|cuanto|sale|cuesta|vale|stock|tiene|tienen|hay|esta|venden|a cuanto/) || hwGuess(q.replace(STORE_ALIASES[stores[0]], " "))) && !has(q, /confiable|reputacion|opinion|envio|garantia|segur|estafa|direccion|telefono|contacto/)) { const ps = productAtStore(q, stores[0]); if (ps) return ps; }
-      if (!stores.length && has(q, /(que|cual|en que) tienda|donde (esta|sale|lo|la|compro|consigo|conviene)/) && has(q, /barat|precio|conviene|sale|comprar?|consigo|esta/) && (exactModel(q) || hwGuess(q))) { const pr = aboutPrice(q.replace(/(en )?(que|cual) tienda( esta| sale| la venden| conviene)?|donde (esta|sale|compro|consigo|conviene)( comprar)?/g, " precio "), ctx); if (pr) return pr; }
+      if (!stores.length && has(q, /(que|cual|en que|la) tienda|donde (esta|sale|lo|la|compro|consigo|conviene)/) && has(q, /barat|precio|conviene|sale|comprar?|consigo|esta/) && (exactModel(q) || hwGuess(q))) { const pr = aboutPrice(q.replace(/(cual es )?(en )?(que|cual|la) tienda( mas barata| esta| sale| la venden| conviene)?( para comprar)?|donde (esta|sale|compro|consigo|conviene)( comprar)?/g, " precio "), ctx); if (pr) return pr; }
       if (stores.length || has(q, /(que )?tiendas|donde (compro|conviene)|confiable|reputacion|opiniones de la tienda|(que|cual|en que) tienda|tienda (conviene|me conviene|es mejor|recomend)/)) {
         if (stores.length || has(q, /tiendas?|confiable|reputacion/)) return aboutStores(q, stores);
       }
@@ -1085,7 +1116,9 @@
       const prev = (history || []).slice(); if (prev.length && prev[prev.length - 1].r === "user" && prev[prev.length - 1].c === String(question).slice(0, 300)) prev.pop();
       let q = question, via = null;
       const social = /^(hola|buenas|buen dia|buenas (tardes|noches)|hey|chau|adios|nos vemos|(muchas )?gracias|grax|genial|joya|perfecto|barbaro|de diez|excelente|ok|dale|listo|buenisimo)\b/.test(fixText(question)) && fixText(question).split(" ").length <= 6;
-      if (!social && prev.some(h => h.r === "user")) { const iq = await A.interpret(question, prev); if (iq) { q = iq; via = iq; } }   // en una conversación, la IA aclara a qué se refiere
+      const fx = fixText(question), selfOk = fx.split(" ").length >= 5 && !REF.test(fx) && !/^(y|e|pero|entonces|che|o sea|osea|bueno y)\b/.test(fx) && !/\b(las dos|los dos|ambas|ambos|todo junto|eso|esos|esas)\b/.test(fx)
+        && (!!hwGuess(question) || /\b(placas? de video|procesador|micro|mother|motherboard|memoria|ram|ddr[45]|fuente|ssd|disco|nvme|monitor|notebook|gabinete|cooler)\b/.test(fx));
+      if (!social && !selfOk && prev.some(h => h.r === "user")) { const iq = await A.interpret(question, prev); if (iq) { q = iq; via = iq; } }   // en una conversación, la IA aclara a qué se refiere
       if (!A.HIST && opts.loadHistory && /bajo (de )?precio|subio|historial|evolucion|minimo historico|conviene (comprar|esperar)|esperar (a|que)|va a bajar|precio (anterior|historico)/.test(norm(q))) {
         try { A.HIST = await opts.loadHistory(); } catch { A.HIST = null; }
       }
