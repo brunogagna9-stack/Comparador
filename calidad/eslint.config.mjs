@@ -8,6 +8,6 @@ const bugs = { "no-dupe-keys": "error", "no-dupe-args": "error", "no-dupe-else-i
   "no-loss-of-precision": "error", "no-invalid-regexp": "error", "no-redeclare": "error" };
 export default [
   { files: ["**/*.js"], languageOptions: { ecmaVersion: 2023, sourceType: "script", globals: { ...globals.browser } }, rules: bugs },
-  { files: ["**/hero3d.js", "**/vendor/addons/**", "**/assistant-proxy.js"], languageOptions: { sourceType: "module" } },
+  { files: ["**/hero3d.js", "**/vendor/addons/**", "**/worker/*.js"], languageOptions: { sourceType: "module" } },
   { ignores: ["**/vendor/*.js"] },
 ];

@@ -44,7 +44,7 @@ Todo es gratis. Necesitás una cuenta de GitHub (gratis). Eso no lo puedo crear 
 - Si el título de la tienda y su ficha se contradicen (ej. Ryzen 7535HS vs 7335HS) el dato baja a "Pendiente de verificar".
 - `site/data/stores.json`: información verificada de cada tienda y reputación (puntaje, cantidad, fuente, enlace, fecha). Se edita a mano; no promediar plataformas ni inventar datos.
 - Tiendas nuevas: **GoldenTech** (API pública de WooCommerce) y **Armytech** (listados paginados; su robots.txt prohíbe filtros y orden, no se usan). Su stock: GoldenTech lo informa; Armytech no (queda "sin confirmar").
-- Asistente (`site/js/assistant.js`, botón flotante en todas las secciones): motor local con reglas y datos del catálogo, sin IA generativa y sin enviar datos. IA opcional: ver `worker/assistant-proxy.js` (la clave va como secreto del Worker, nunca en el sitio) y poner su URL en `site/data/config.json` → `assistant.endpoint`. Por defecto está desactivada.
+- Asistente (`site/js/assistant.js`, botón flotante en todas las secciones): motor de reglas con los datos del catálogo. Desde la etapa 11, en kyranohard.com.ar puede sumar un **intérprete con IA** (`worker/asistente-ia.js`, Cloudflare Workers AI, cupo gratuito): solo reescribe los mensajes de una conversación («¿y la Ti?») para que las reglas los entiendan; los precios y datos siguen saliendo del catálogo. Se despliega con `.github/workflows/worker.yml` (secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`). Si no está desplegado o se agota el cupo, el asistente funciona igual que antes, solo con reglas.
 - Pruebas: `python tests/run_tests.py` (incluye JavaScript, asistente y proxy; requiere Node).
 
 ## Actualización 5 (diseño y mejoras)

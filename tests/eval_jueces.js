@@ -98,6 +98,19 @@ const PC = [
   C("cual es el mejor celular samsung", /solo hardware de pc/, null, "fuera de alcance"),
   C("la gtx 1650 super de 8gb cuanto sale", /solo con 4 gb/, null, "corrige la premisa")];
 const CONV = [["cuanto sale el ryzen 5 7600", /7600/], ["y que mother le pongo barata", /am5/], ["esa placa acepta ddr4?", /^no\b[\s\S]*ddr5/], ["volvamos: que ram me recomendas para ese micro", /ddr5/], ["gracias, otra cosa: la rtx 5060 tiene 8 o 16 gb?", /\b8 gb/]];
+// etapa 11: fallas de la revisión antes/después (sueltas; sin IA)
+const R11 = [
+  C("rtx 5070 precio en compragamer", /compragamer[\s\S]*5070[\s\S]*\$/, /reputacion/, "precio de ese modelo en esa tienda, no la ficha de la tienda"),
+  C("compragamer tiene la rx 7600 en stock?", /^(si|compragamer)[\s\S]*7600[\s\S]*\$/, /reputacion/, "stock del producto en la tienda"),
+  C("ancho de bus de la rtx 4060", /128 bits/, null, "dato de hardware.json"),
+  C("la rx 7600 es mejor que la rtx 4080 no?", /^no\b[\s\S]*4080 rinde mas/, null, "desmiente la premisa"),
+  C("diferencia entre rtx 5060 y rtx 4060", /rinde mas/, /productos que coinciden/, "comparación, no lista"),
+  C("cuanto sale la rx 7600 xt", /7600 ?xt/, /rx 7600 8gb/, "no mezcla la RX 7600 sin XT"),
+  C("que fuente me conviene", /depende[\s\S]*placa de video/, /\$/, "guía, no la fuente más barata"),
+  C("cuanto salen memorias ddr5 32gb", /32 ?gb[\s\S]*ddr5[\s\S]*\$|ddr5[\s\S]*32 ?gb[\s\S]*\$/, /^ddr4 y ddr5/, "«salen» es una pregunta de precio"),
+  C("en que tienda esta mas barata la rtx 5060 ti", /5060 ti[\s\S]*\$/, /hoy comparamos/, "precios, no la lista de tiendas"),
+];
+const CONV3 = [["precio del ryzen 5 7600", /\$/], ["que mother le va al ryzen 5 7600", /am5[\s\S]*\$/], ["y que ram le pongo al ryzen 5 7600", /ddr5[\s\S]*\$/], ["cuanto me sale todo junto", /sumando[\s\S]*procesadores[\s\S]*placas madre[\s\S]*memorias/]];
 const CONV2 = [["hola, quiero armar una pc para jugar warzone", /presupuesto/], ["tengo 1.5 palos", /1\.500\.000/], ["y si le pongo una rx 9060 xt en vez de lo que me dijiste?", /9060 xt[\s\S]*procesador/], ["cuanto sale esa placa?", /9060 xt[\s\S]*\$/], ["y que fuente le pongo", /\d{3} ?w/], ["che, y compragamer es confiable?", /compragamer[\s\S]*reputacion|opiniones/], ["volviendo a la pc, que procesador va?", /procesador/]];
 
 (async () => {
@@ -112,6 +125,8 @@ const CONV2 = [["hola, quiero armar una pc para jugar warzone", /presupuesto/], 
   for (const c of J1) await run(mk(), c, "juez 1 (sueltas)");
   const conv = mk(); for (const c of J1) await run(conv, c, "juez 1 (conversación)");
   for (const c of PC) await run(mk(), c, "prueba ciega 1");
+  for (const c of R11) await run(mk(), c, "etapa 11 (revisión)");
+  { const A3 = mk(); for (const [q, re] of CONV3) await run(A3, C(q, re, null, "total de lo visto"), "etapa 11 (total)"); }
   for (const cv of [CONV, CONV2]) { const A2 = mk(); for (const [q, re] of cv) await run(A2, C(q, re, null, "seguimiento con contexto"), "prueba ciega 1 (conversaciones)"); }
   Object.entries(grp).forEach(([k, [o, m]]) => console.log(`${k.padEnd(24)} ${o}/${m}  ${Math.round(o / m * 100)} %`));
   console.log(`${"TOTAL".padEnd(24)} ${ok}/${n}  ${(ok / n * 100).toFixed(1)} %`);
