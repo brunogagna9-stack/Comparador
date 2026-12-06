@@ -75,6 +75,31 @@ const J1 = [
   C("cuánto sale una notebook para la facu?", /notebook|presupuesto|\$/, NODATA, "notebook para estudiar"),
   C("en qué tienda conviene comprar?", /tienda|reputacion/, /historial/, "tiendas, no historial")];
 
+// prueba a ciegas 1 (evaluador independiente, ronda 54): las que fallaban
+const PC = [
+  C("cuanto sale la rtx 5060 ti?", /5060 ti[\s\S]*\$/, /5060 ti 16 ?gb[^\n]*—[^\n]*\n(?![\s\S]*8 ?gb)/, "lista de RTX 5060 Ti con la más barata (8 GB) primero"),
+  C("cuanto esta una b550m", /b550m[\s\S]*\(con stock\)/, /^[^\n]*\n[^\n]*sin stock/, "B550M, primero con stock"),
+  C("ryzen 5 5600 cuanto", /ryzen 5 5600\b(?![gtx])[\s\S]*\$/, /5600g|5600t\b|5600xt/, "Ryzen 5 5600 sin confundir con G/T/XT"),
+  C("fuente corsair rm850e", /rm850e[\s\S]*\$/, null, "precios de la RM850e ordenados"),
+  C("gabinete mas barato con vidrio", /^lo mas barato en gabinetes[\s\S]*(vidrio|templado|tg|glass)/, /ventilador|\bfan\b/, "gabinete con vidrio"),
+  C("rtx 5060 o rx 9060 xt?", /rinde|rendimiento/, null, "compara"),
+  C("el ryzen 7 5700x3d va con ddr5?", /^no\b[\s\S]*ddr4/, null, "No: AM4, DDR4"),
+  C("puedo usar mi cooler de am4 en am5?", /anclajes|en general si/, /\$\d/, "explica la compatibilidad de coolers"),
+  C("q fuente le pongo a una 5060 y un r5 7600", /550 ?w/, null, "550 W"),
+  C("cuanta vram tiene la rtx 5060 ti", /8 gb[\s\S]*16 gb|16 gb[\s\S]*8 gb/, /\$\d/, "8 o 16 GB según versión"),
+  C("la rx 9070 xt tiene gddr7?", /^no\b[\s\S]*gddr6/, null, "No: GDDR6"),
+  C("cuanta cache tiene el 7800x3d", /96 mb/, null, "96 MB"),
+  C("un 5600g alcanza para jugar fortnite sin placa?", /livianos|integrad/, /placa am4/, "sí para juegos livianos"),
+  C("cuantas tiendas comparan?", /comparamos \d+ tiendas/, null, "cuenta las tiendas con datos"),
+  C("por que no aparece venex", /no aparece|ocult|no responde/, null, "explica por qué no aparece"),
+  C("q es xmp", /perfil/, /\$\d/, "glosario XMP"),
+  C("que significa que una placa sea itx", /tamano/, null, "glosario ITX"),
+  C("intel core i9 15900k", /no es un modelo que exista/, null, "modelo inexistente"),
+  C("cual es el mejor celular samsung", /solo hardware de pc/, null, "fuera de alcance"),
+  C("la gtx 1650 super de 8gb cuanto sale", /solo con 4 gb/, null, "corrige la premisa")];
+const CONV = [["cuanto sale el ryzen 5 7600", /7600/], ["y que mother le pongo barata", /am5/], ["esa placa acepta ddr4?", /^no\b[\s\S]*ddr5/], ["volvamos: que ram me recomendas para ese micro", /ddr5/], ["gracias, otra cosa: la rtx 5060 tiene 8 o 16 gb?", /\b8 gb/]];
+const CONV2 = [["hola, quiero armar una pc para jugar warzone", /presupuesto/], ["tengo 1.5 palos", /1\.500\.000/], ["y si le pongo una rx 9060 xt en vez de lo que me dijiste?", /9060 xt[\s\S]*procesador/], ["cuanto sale esa placa?", /9060 xt[\s\S]*\$/], ["y que fuente le pongo", /\d{3} ?w/], ["che, y compragamer es confiable?", /compragamer[\s\S]*reputacion|opiniones/], ["volviendo a la pc, que procesador va?", /procesador/]];
+
 (async () => {
   let ok = 0, n = 0; const fails = [], grp = {};
   const run = async (A, c, tag) => {
@@ -86,6 +111,8 @@ const J1 = [
   for (const c of J3) await run(mk(), c, "juez 3 (sueltas)");
   for (const c of J1) await run(mk(), c, "juez 1 (sueltas)");
   const conv = mk(); for (const c of J1) await run(conv, c, "juez 1 (conversación)");
+  for (const c of PC) await run(mk(), c, "prueba ciega 1");
+  for (const cv of [CONV, CONV2]) { const A2 = mk(); for (const [q, re] of cv) await run(A2, C(q, re, null, "seguimiento con contexto"), "prueba ciega 1 (conversaciones)"); }
   Object.entries(grp).forEach(([k, [o, m]]) => console.log(`${k.padEnd(24)} ${o}/${m}  ${Math.round(o / m * 100)} %`));
   console.log(`${"TOTAL".padEnd(24)} ${ok}/${n}  ${(ok / n * 100).toFixed(1)} %`);
   if (SHOW) fails.forEach(([g, q, w, t]) => console.log(`\n✖ [${g}] ${q}\n   esperaba: ${w}\n   dijo: ${t}`));
