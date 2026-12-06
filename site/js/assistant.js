@@ -561,7 +561,7 @@
         const R = ["1080p", "1440p", "4K"], out = [];
         const k = [0, 1, 2].filter(i => ga.p[i] && gb.p[i]);
         if (!k.length) return null;
-        const d = i => ga.p[i] / gb.p[i] - 1, top = d(k[0]) >= 0 ? ga : gb, low = top === ga ? gb : ga;
+        const d = i => ga.p[i] >= gb.p[i] ? ga.p[i] / gb.p[i] - 1 : -(gb.p[i] / ga.p[i] - 1), top = d(k[0]) >= 0 ? ga : gb, low = top === ga ? gb : ga;
         // etapa 11 (revisión): cada resolución con su ganador; antes el % de 4K se atribuía al ganador de 1080p aunque ganara la otra
         const win = i => d(i) >= 0 ? ga : gb, same = k.every(i => Math.abs(d(i)) < 0.03 || win(i) === top);
         const pct = k.map(i => Math.abs(d(i)) < 0.03 ? `parejas en ${R[i]}` : same ? `${Math.round(Math.abs(d(i)) * 100)} % en ${R[i]}` : `la ${win(i).name} rinde ${Math.round(Math.abs(d(i)) * 100)} % más en ${R[i]}`);
