@@ -27,6 +27,8 @@ await t("si la IA mete un precio propio o algo raro, se usa la pregunta original
   assert.strictEqual(clean("pc para jugar con presupuesto de 1.200.000", "cuanto sale todo junto?", "pc con 800 lucas para jugar y si le sumo 100 lucas? cuanto sale todo junto?"), null);
   assert.strictEqual(clean("pc para jugar con presupuesto de 900.000", "y si le sumo 100 lucas?", "pc con 800 lucas para jugar y si le sumo 100 lucas?"), "pc para jugar con presupuesto de 900.000");
   assert.strictEqual(clean("precio de memorias ddr5 de 32gb", "y de 32?", "memorias ddr5 de 16gb y de 32?"), "precio de memorias ddr5 de 32gb");
+  assert.strictEqual(clean("cuánto sale la ti", "y la ti?", "precio rtx 5070 y la ti?"), null);
+  assert.strictEqual(clean("cuánto sale un mouse inalambrico en gaming city", "y auriculares?", "mouse inalambrico y en gaming city? y auriculares?"), null);
   // un número de modelo que no estaba en la conversación es un invento: se descarta
   assert.strictEqual(clean("cuánto sale la rx 7800 xt", "y la xt?", "cuanto sale la rx 7600 y la xt?"), null);
   assert.strictEqual(clean("cuánto sale la rx 7600 xt", "y la xt?", "cuanto sale la rx 7600 y la xt?"), "cuánto sale la rx 7600 xt");

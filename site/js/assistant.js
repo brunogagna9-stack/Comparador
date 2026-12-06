@@ -257,6 +257,15 @@
         return reply([P(`${store} tiene ${rows.length} ofertas de ${CT.catName(cw[0]).toLowerCase()} (sin contar las que figuran sin stock). Las más baratas:`), UL(rows.slice(0, 6).map(r => `${r.g.name} — ${CT.ARS(CT.price(r.o))} (${stockTxt(r.o)})`)), P(A.freshness().text + " " + stale())],
           { basis: "cat", links: [{ label: "Ver " + CT.catName(cw[0]), href: "productos.html?cat=" + cw[0] }] });
       }
+      // etapa 11 (ronda 2): «mouse inalámbrico en Gaming City»: se buscan en TODO lo que publica esa tienda las palabras pedidas
+      if (!em) {
+        const ws = norm(qq).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !/^(precio|precios|cuanto|cuanta|sale|salen|cuesta|cuestan|vale|valen|barat\w*|mas|menos|mejor|tiene|tienen|hay|stock|que|esta|estan|venden|para|con|sin|los|las|del|una|uno|unos|unas|algo|algun\w*|tienda)$/.test(w));
+        if (ws.length) {
+          const stem = w => w.length > 5 ? w.slice(0, w.length - 2) : w;
+          const rows = PR.filter(g => !CT.isUsed(g) && ws.every(w => norm(g.name).includes(stem(w)))).flatMap(g => g.offers.filter(o => o.store === store && CT.price(o) && !o.anom && o.stock !== false).map(o => ({ g, o }))).sort((a, b) => CT.price(a.o) - CT.price(b.o));
+          if (rows.length) return reply([P(`En ${store} encontré ${rows.length} oferta${rows.length > 1 ? "s" : ""} de «${ws.join(" ")}» (sin contar las que figuran sin stock). Las más baratas:`), UL(rows.slice(0, 6).map(r => `${r.g.name} — ${CT.ARS(CT.price(r.o))} (${stockTxt(r.o)})`)), P(A.freshness().text + " " + stale())], { basis: "cat", links: rows[0].o.url ? [{ label: "Ver en " + store, href: rows[0].o.url }] : [] });
+        }
+      }
       const gs = em ? em.gs : A.findProducts(qq, 8);
       if (!gs.length) return null;
       const what = em ? em.label : gs.length === 1 ? gs[0].name : "eso";
@@ -266,7 +275,7 @@
       const line = r => `${r.g.name} — ${CT.ARS(CT.price(r.o))} en ${r.o.store} (${stockTxt(r.o)})`;
       const blocks = rows.length
         ? [P(rows.some(r => r.o.stock === true) ? `Sí, ${store} tiene ${what} con stock:` : rows.every(r => r.o.stock === false) ? `${store} publica ${what}, pero figura sin stock:` : `${store} publica ${what} (sin confirmar el stock):`), UL(rows.slice(0, 5).map(line))]
-        : [P(`No encontré ${what} en ${store}.`)];
+        : [P(`No encontré ${what === "eso" ? "ese producto" : what} entre lo que publica ${store} en nuestros datos.`)];
       const cheaper = rows.length ? elsewhere.filter(r => CT.price(r.o) < CT.price(rows[0].o)) : elsewhere;
       if (cheaper.length) blocks.push(P(rows.length ? "Más barato en otra tienda:" : "Sí lo encontré en:"), UL(cheaper.slice(0, 2).map(line)));
       blocks.push(P(A.freshness().text + " " + stale()));
@@ -283,9 +292,12 @@
         const at = (nn(q).match(/\b(\d+(gb|tb|mhz|hz|w)|ddr[45]|nvme|sata|\d{4})\b/g) || []);
         const inch = cat === "monitores" ? (nn(q).match(/\b(1[5-9]|2\d|3\d|4\d)\s?(pulgadas|pulg|"|''|″)/) || nn(q).match(/\bmonitor(?:es)?\s+(?:de\s+)?(1[5-9]|2\d|3\d|4\d)\b/) || [])[1] : null;
         if (inch) at.push("@" + inch);
-        if (at.length && cnt[cat] >= gs.length / 2) {   // «@27» = pulgadas
+        // etapa 11 (ronda 2): también la marca, el modelo y los atributos con palabras («kingston nv3», «80 plus gold», «wifi»)
+        const GEN = /^(precio|precios|cuanto|cuanta|sale|salen|cuesta|cuestan|vale|valen|barat\w*|mas|menos|mejor|busco|quiero|necesito|hay|tienen?|stock|nuevo|nueva|algun\w*|un|una|unos|unas|el|la|los|las|de|del|para|con|sin|en|y|o|a|que|q|me|mi|placas?|video|memorias?|ram|discos?|solidos?|ssd|fuentes?|monitor\w*|mothers?|motherboards?|procesador\w*|micros?|notebooks?|gabinetes?|pulgadas|pulg|plus)$/;
+        const words = nn(q).split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !GEN.test(w) && !at.includes(w) && !/^\d+(gb|tb|mhz|hz|w)?$/.test(w));
+        if ((at.length || words.length) && cnt[cat] >= gs.length / 2) {   // «@27» = pulgadas
           const kind = has(q, /\bssd\b/) ? /ssd|solido|nvme|m\.?2\b/ : has(q, /externo/) ? /extern/ : null;
-          const all = PR.filter(g => g.category === cat && (!kind || kind.test(nn(g.name))) && (!has(q, /\bssd\b/) || !/extern|rigido/.test(nn(g.name)))
+          const all = PR.filter(g => g.category === cat && (!kind || kind.test(nn(g.name))) && words.every(w => new RegExp("(^|[^a-z0-9])" + w + (/^[abhxz]\d{3}$/.test(w) ? "(m|e|i)?" : "") + "(?![a-z0-9])").test(nn(g.name))) && (!has(q, /\bssd\b/) || !/extern|rigido/.test(nn(g.name)))
             && at.every(t => t[0] === "@" ? new RegExp("(^|[^0-9.])" + t.slice(1) + "(\\s?(\"|''|″|”|pulgadas|pulg|p\\b|f\\d)|(?![0-9.]))").test(nn(g.name)) : new RegExp((/^\d/.test(t) ? "(^|[^0-9])" : "(^|[^a-z0-9])") + t + (/^\d{4}$/.test(t) ? "(mhz)?" : "") + "(?![a-z0-9])").test(nn(g.name))));   // «RTX4060» pegado también cuenta
           if (all.length) gs = all.slice(0, 400);
         }
@@ -846,6 +858,11 @@
     }
 
     // act. 54 (prueba a ciegas): «¿qué mother le pongo al Ryzen 5 7600?», «¿qué RAM para ese micro?»
+    // el procesador del que se habla, al precio más barato con stock (para sumar el total aunque no se haya pedido su precio)
+    function cpuPick(cpu) {
+      const r = C.inCat("procesadores").filter(g => !CT.isUsed(g) && (C.hwCpu(g.name) || {}).id === cpu.id).map(g => ({ g, o: cheapOffer(g) })).filter(x => x.o).sort((a, b) => CT.price(a.o) - CT.price(b.o))[0];
+      return r ? { cat: "procesadores", g: r.g, p: CT.price(r.o), store: r.o.store, soft: true } : null;
+    }
     function forCpu(q, raw) {
       const cpu = C.hwCpu(raw) || ((hwGuess(raw, "cpu") || {}).k === "cpu" ? hwGuess(raw, "cpu").h : null);
       if (!cpu) return null;
@@ -858,12 +875,12 @@
       if (has(q, /\bmother|placa madre|motherboard|\bplaca\b(?! de video)/) && !has(q, /sin placa/) && has(q, /que|cual|le pongo|recomend|barat|para/) && !has(q, /compatib|va con|va en|anda|entra|sirve/) && !CHIPSET.some(([re]) => re.test(q))) {
         const list = C.findMoboFor(cpu); A.state.lastKind = "mobo";
         return reply([P(`Para el ${cpu.name} necesitás una placa ${cpu.socket} (${cpu.mem}). Las más convenientes con stock:`), list.length ? UL(L(list, 3)) : P("No encontré placas de ese socket con stock."),
-          P((list[0] && list[0].note ? list[0].note + ". " : "") + stale())], { basis: "cat", pick: list[0] && { cat: "motherboards", g: list[0].g, p: list[0].p, store: list[0].o.store }, links: list.length ? [prodLink(list[0].g), { label: "Ver placas madre", href: "productos.html?cat=motherboards" }] : [] });
+          P((list[0] && list[0].note ? list[0].note + ". " : "") + stale())], { basis: "cat", pick: [list[0] && { cat: "motherboards", g: list[0].g, p: list[0].p, store: list[0].o.store }, cpuPick(cpu)], links: list.length ? [prodLink(list[0].g), { label: "Ver placas madre", href: "productos.html?cat=motherboards" }] : [] });
       }
       if (has(q, /\bram\b|memoria/) && has(q, /que|cual|recomend|le pongo|para|barat/)) {
         const gb = has(q, /\b16 ?gb\b/) ? 16 : has(q, /\b64 ?gb\b/) ? 64 : has(q, /\b8 ?gb\b/) ? 8 : 32, list = C.findRam(cpu, gb);
         return reply([P(`El ${cpu.name} usa ${cpu.mem}. Para jugar y uso general conviene ${gb} GB en dos módulos. Las más baratas con stock:`), list.length ? UL(L(list, 3)) : P("No encontré memorias así con stock."), P(stale())],
-          { basis: "cat", pick: list[0] && { cat: "memorias-ram", g: list[0].g, p: list[0].p, store: list[0].o.store }, links: list.length ? [prodLink(list[0].g)] : [] });
+          { basis: "cat", pick: [list[0] && { cat: "memorias-ram", g: list[0].g, p: list[0].p, store: list[0].o.store }, cpuPick(cpu)], links: list.length ? [prodLink(list[0].g)] : [] });
       }
       if (has(q, /\bddr ?[45]\b/) && has(q, /va con|usa|acepta|soporta|sirve|compatible|anda|lleva|\bcon\b/)) {
         const d = q.match(/\bddr ?([45])\b/)[1], ok = (cpu.mem || "").includes("DDR" + d);
@@ -985,6 +1002,7 @@
       const L = A.state.last || {};
       if (!L.cpu && !L.gpu) return q;
       if (hwGuess(q) || !REF.test(q)) return q;
+      { const m = q.match(/^y (?:la |el )?(ti|super|xtx|xt|gre)\b/); if (m && L.gpu) return "precio " + norm(L.gpu.name).replace(/ \d+ ?gb$/, "").replace(/ (ti|super|xtx|xt|gre)$/, "") + " " + m[1]; }   // «y la ti?»
       const wantsCpu = /\b(micro|procesador|cpu|mother|placa madre|motherboard|ram|memoria|ddr|socket|cooler|disipador|chipset)\b/.test(q) || (/\bplaca\b(?! de video)/.test(q) && L.kind === "mobo");
       const wantsGpu = /\b(placa de video|grafica|gpu|vram|fuente|placa)\b/.test(q);
       const h = wantsCpu && L.cpu ? L.cpu : wantsGpu && L.gpu ? L.gpu : L.kind === "cpu" || L.kind === "mobo" ? L.cpu || L.gpu : L.gpu || L.cpu;
@@ -1003,7 +1021,7 @@
       const qc = withContext(fixText(question0));
       const r = localCore(qc, ctx);
       remember(qc);
-      if (r && r.pick && r.pick.g) { A.state.picks = Object.assign({}, A.state.picks, { [r.pick.cat]: r.pick }); }   // etapa 11: para «¿cuánto sale todo junto?»
+      if (r && r.pick) [].concat(r.pick).filter(x => x && x.g).forEach(x => { if (!(A.state.picks || {})[x.cat] || x.cat !== "procesadores" || !x.soft) A.state.picks = Object.assign({}, A.state.picks, { [x.cat]: x }); });   // etapa 11: para «¿cuánto sale todo junto?»
       return r;
     };
     const localCore = (question0, ctx) => {
@@ -1020,8 +1038,8 @@
         return reply([P("¡De nada! Cuando quieras seguimos: preguntame por un producto, una comparación o un armado.")], { basis: "gen", follow: A.suggestions(ctx) });
       }
       if (has(q, UPG)) { A.state.rec = null; return upgradeHint(question); }
-      if (ctx.section !== "armado" && has(q, /\bfuentes?\b/) && has(q, /\b(que|cual|conviene|necesito|recomend\w*|pongo|elijo|compro|uso|va)\b/) && !has(q, /que es|para que sirve|fuente de alimentacion es/) && !(has(q, /\d{3,4} ?(w|watts?)\b/) && has(q, /alcanza|sirve|basta|suficiente|aguanta|banca|anda|funciona/))) {
-        const ps = psuForGpu(q, question) || (hwGuess(q) ? null : psuGeneric(q)); if (ps) return ps;
+      if (ctx.section !== "armado" && has(q, /\bfuentes?\b/) && has(q, /\b(que|cual|conviene|necesito|recomend\w*|pongo|elijo|compro|uso|va|cuanto|precio|sale)\b/) && !has(q, /que es|para que sirve|fuente de alimentacion es|\d{3,4} ?w\b.*(precio|cuanto|sale)|(corsair|evga|seasonic|thermaltake|cooler master|gigabyte|msi|asus|xpg|be quiet) \w*\d/) && !(has(q, /\d{3,4} ?(w|watts?)\b/) && has(q, /alcanza|sirve|basta|suficiente|aguanta|banca|anda|funciona/))) {
+        const ps = psuForGpu(q, question) || ((hwGuess(q) || {}).k === "gpu" ? null : psuGeneric(q)); if (ps) return ps;
       }
       // act. 54 (jueces): el recomendador solo sigue si la respuesta le aporta algo (uso, presupuesto, tipo…) y no es otra pregunta
       const isQuestion = has(q, /^(cuant|que |cual|como |donde|cuando|por que|es |son |tiene|trae|sirve|alcanza|conviene|me conviene|hay |puedo|necesito saber)/) || twoModels(q);
@@ -1046,7 +1064,7 @@
       { const ra = ramAdvice(q); if (ra) return ra; }
       if (has(q, /mas potente|mas poderos[ao]|la mejor placa|tope de gama|mas rapida que (tienen|hay)/) && has(q, /placa|video|gpu/)) { const sg = strongestGpu(); if (sg) return sg; }
       if (has(q, /etiqueta|verificado|estimado|pendiente de verif|sin datos|que significa (el|la) (cartel|marca)/)) return aboutTags();
-      if (stores.length === 1 && (has(q, /precio|cuanto|sale|cuesta|vale|stock|tiene|tienen|hay|esta|venden|a cuanto/) || hwGuess(q.replace(STORE_ALIASES[stores[0]], " "))) && !has(q, /confiable|reputacion|opinion|envio|garantia|segur|estafa|direccion|telefono|contacto/)) { const ps = productAtStore(q, stores[0]); if (ps) return ps; }
+      if (stores.length === 1 && (has(q, /precio|cuanto|sale|cuesta|vale|stock|tiene|tienen|hay|esta|venden|a cuanto/) || hwGuess(q.replace(STORE_ALIASES[stores[0]], " ")) || q.replace(STORE_ALIASES[stores[0]], " ").replace(/\b(y|en|de|del|la|el|los|las|que|tal|es|son|me|un|una|tienda|che)\b/g, " ").trim().length >= 4) && !has(q, /confiable|reputacion|opinion|opinan|que onda|como es|recomendable|anda bien|serio|envio|garantia|segur|estafa|direccion|telefono|contacto|donde queda|horario/)) { const ps = productAtStore(q, stores[0]); if (ps) return ps; }
       if (!stores.length && has(q, /(que|cual|en que|la) tienda|donde (esta|sale|lo|la|compro|consigo|conviene)/) && has(q, /barat|precio|conviene|sale|comprar?|consigo|esta/) && (exactModel(q) || hwGuess(q))) { const pr = aboutPrice(q.replace(/(cual es )?(en )?(que|cual|la) tienda( mas barata| esta| sale| la venden| conviene)?( para comprar)?|donde (esta|sale|compro|consigo|conviene)( comprar)?/g, " precio "), ctx); if (pr) return pr; }
       if (stores.length || has(q, /(que )?tiendas|donde (compro|conviene)|confiable|reputacion|opiniones de la tienda|(que|cual|en que) tienda|tienda (conviene|me conviene|es mejor|recomend)/)) {
         if (stores.length || has(q, /tiendas?|confiable|reputacion/)) return aboutStores(q, stores);
@@ -1115,7 +1133,8 @@
       // el widget agrega la pregunta actual al historial antes de llamar: se la saca para mandar solo lo anterior
       const prev = (history || []).slice(); if (prev.length && prev[prev.length - 1].r === "user" && prev[prev.length - 1].c === String(question).slice(0, 300)) prev.pop();
       let q = question, via = null;
-      const social = /^(hola|buenas|buen dia|buenas (tardes|noches)|hey|chau|adios|nos vemos|(muchas )?gracias|grax|genial|joya|perfecto|barbaro|de diez|excelente|ok|dale|listo|buenisimo)\b/.test(fixText(question)) && fixText(question).split(" ").length <= 6;
+      const keep = /todo junto|en total|\btotal\b|sumame|sumado/.test(fixText(question));   // el total lo resuelven las reglas con lo visto en la charla
+      const social = keep || /^(hola|buenas|buen dia|buenas (tardes|noches)|hey|chau|adios|nos vemos|(muchas )?gracias|grax|genial|joya|perfecto|barbaro|de diez|excelente|ok|dale|listo|buenisimo)\b/.test(fixText(question)) && fixText(question).split(" ").length <= 6;
       const fx = fixText(question), selfOk = fx.split(" ").length >= 5 && !REF.test(fx) && !/^(y|e|pero|entonces|che|o sea|osea|bueno y)\b/.test(fx) && !/\b(las dos|los dos|ambas|ambos|todo junto|eso|esos|esas)\b/.test(fx)
         && (!!hwGuess(question) || /\b(placas? de video|procesador|micro|mother|motherboard|memoria|ram|ddr[45]|fuente|ssd|disco|nvme|monitor|notebook|gabinete|cooler)\b/.test(fx));
       if (!social && !selfOk && prev.some(h => h.r === "user")) { const iq = await A.interpret(question, prev); if (iq) { q = iq; via = iq; } }   // en una conversación, la IA aclara a qué se refiere

@@ -100,6 +100,9 @@ export function clean(out, q, convText = q) {
   if (!s || s.length > 300 || /^(lo siento|no puedo|como (asistente|ia))/i.test(s)) return null;
   if (/\$\s?\d/.test(s) && !/\$\s?\d/.test(q)) return null;   // la IA no debe meter precios propios
   if (newModelNumber(s, convText) || inventa(s, convText)) return null;
+  { const sw = new Set(toks(s)), REFW = /^(esa|ese|eso|esas|esos|esta|este|estas|estos|cual|cuales|dos|ambas|ambos|otra|otro|tambien|che|bueno|dale|onda|entonces|pero|tengo|tenes|puedo|podria|sumo|sumar|sumarle|agrego|agregar|estiro|estirar|pongo|poner|gastar|hasta|lucas|palo|palos|millon|millones|mangos|pesos|vez|lugar|volviendo|retomando|seria|sería|sale|salen)$/;   // las palabras nuevas del usuario no se pueden perder («y auriculares?»)
+    if (toks(q).some(t => t.length >= 4 && !ENLACE.has(t) && !REFW.test(t) && !sw.has(t) && !(/^\d+$/.test(t) && [...sw].some(x => x.startsWith(t))))) return null; }
+  if (/\b(ti|super|xtx|xt|gre|x3d)\b/i.test(q) && !/\d{3,4}/.test(s) && /\d{3,4}/.test(convText.replace(q, ""))) return null;   // «y la ti?» → «cuánto sale la ti»: perdió el modelo
   return s;
 }
 
