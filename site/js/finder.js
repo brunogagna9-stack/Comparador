@@ -282,7 +282,7 @@
       (a.usos || []).forEach(u => {
         const ok = (!n.gaming || !["gaming_casual", "gaming_comp", "gaming_pesado", "video", "render3d", "streaming"].includes(u) || (fps && fps >= 45)) && (ram == null || ram >= (["video", "render3d", "programacion", "multitarea", "diseno"].includes(u) ? 16 : 8));
         const unk = c.kind === "notebook" && ["gaming_casual", "gaming_comp", "gaming_pesado", "video", "render3d"].includes(u);
-        (unk ? limits : ok ? does : limits).push(unk ? `Para ${USO_TXT[u]} no podemos asegurar el resultado: faltan benchmarks de esta placa de notebook.` : ok ? `Puede ${USO_TXT[u]} (estimado según sus especificaciones).` : `Para ${USO_TXT[u]} queda justo con estas especificaciones.`);
+        (unk ? limits : ok ? does : limits).push(unk ? `Para ${USO_TXT[u]} no podemos asegurar el resultado: faltan benchmarks de esta placa de notebook.` : ok ? `Sirve para ${USO_TXT[u]} (estimado según sus especificaciones).` : `Para ${USO_TXT[u]} queda justo con estas especificaciones.`);
       });
       if ((a.usos || []).includes("video") || (a.usos || []).includes("render3d")) limits.push("No tenemos benchmarks de render/edición: la potencia del procesador para esos programas no está medida en nuestras fuentes.");
       if (a.usos && a.usos.includes("gaming_comp") && !c.cpuKnown && c.kind === "pc") limits.push("Para muchos FPS importa el procesador y el monitor de alta frecuencia (Hz).");

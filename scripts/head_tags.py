@@ -14,7 +14,7 @@ START, END = "<!-- head:kyranohard -->", "<!-- /head:kyranohard -->"
 DESC = {
     "productos.html": "Buscá y filtrá hardware de tiendas argentinas: precios contado y en cuotas, stock y bajas de precio de cada producto, en un solo lugar.",
     "producto.html": "Precios, stock y cuotas de un producto en todas las tiendas argentinas que lo venden, con historial de precios y datos técnicos verificados.",
-    "armado.html": "Armado de PC recomendado por presupuesto o juegos, con piezas compatibles y precios reales de tiendas argentinas.",
+    "armado.html": "Armado de PC a partir de la placa de video o el procesador que elijas, con piezas compatibles y precios reales de tiendas argentinas.",
     "actualizar.html": "Contanos qué PC tenés y te decimos qué conviene actualizar primero, con piezas compatibles y precios reales de tiendas argentinas.",
     "encontra.html": "Respondé unas preguntas simples y te mostramos la notebook, PC o monitor que te conviene, con precios reales de tiendas argentinas.",
     "comparar.html": "Compará procesadores, placas de video, memorias y más, lado a lado: especificaciones de fábrica, ventajas de cada uno y precios.",

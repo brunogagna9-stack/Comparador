@@ -353,7 +353,7 @@
       if (cat === "placas-de-video" && items.length >= 2) {
         const t = r("tgp"), p = r("psu");
         if (t && t.numeric && p && p.numeric) { const hi = t.cells[0].v >= t.cells[1].v ? 0 : 1, lo = 1 - hi;
-          if (t.cells[hi].v - t.cells[lo].v >= 30) out.push(`La que más consume (${nm(hi)}) usa ${t.cells[hi].v - t.cells[lo].v} W más y el fabricante pide una fuente de ${p.cells[hi].v} W (la otra, ${p.cells[lo].v} W): puede obligarte a cambiar la fuente.`); }
+          if (t.cells[hi].v - t.cells[lo].v >= 30) out.push(`La que más consume (${nm(hi)}) usa ${t.cells[hi].v - t.cells[lo].v} W más y ${p.cells[hi].v > p.cells[lo].v ? `el fabricante pide una fuente de ${p.cells[hi].v} W (la otra, ${p.cells[lo].v} W): puede obligarte a cambiar la fuente.` : `aun así el fabricante pide la misma fuente para las dos (${p.cells[hi].v} W).`}`); }
         const v = r("vram"); if (v && v.numeric) { const lo = v.cells.findIndex(c => c.v === Math.min(...v.cells.map(x => x.v)));
           if (v.cells[lo].v <= 8) out.push(`${nm(lo)} tiene ${v.cells[lo].v} GB de VRAM: alcanza en 1080p, pero algunos juegos nuevos a 1440p/4K con texturas altas la superan.`); }
         const fp = r("fps"); if (fp && fp.cells.some(c => typeof c.v === "number")) out.push("Los FPS son un promedio de 11 juegos con un procesador de gama alta: en tu juego favorito la diferencia puede ser mayor o menor, y con DLSS/FSR cambia.");
