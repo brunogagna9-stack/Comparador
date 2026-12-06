@@ -288,7 +288,10 @@ function sorter(){
   const spread=g=>{if(g.dif)return 0;const p=g.offers.map(price);return Math.max(...p)-Math.min(...p)};
   const pct=g=>chgOk(g)?g.chg.pct:0;
   const W={"placas-de-video":40,procesadores:40,motherboards:30,"memorias-ram":30,almacenamiento:25,monitores:25,notebooks:25,fuentes:20,"pcs-armadas":20,gabinetes:15,refrigeracion:15,mouses:12,teclados:12,auriculares:12,perifericos:10,redes:8};
-  const rel=g=>(W[g.category]||0)+Math.min(g.offers.length,4)*25+(g.offers.some(o=>o.stock===true)?20:0)+(g.image?10:0)+(chgOk(g)&&g.chg.pct<0?8:0)+(g.offers.some(o=>o.anom)?-30:0);
+  const qn=(S.q||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),wantsPc=/\b(pc|computadora|armad|notebook|laptop|combo)\b/.test(qn);
+  const qCat=/\b(rtx|gtx|rx|radeon|geforce|placa de video|arc)\b|\b(rtx|gtx|rx)\d/.test(qn)?"placas-de-video":/\b(ryzen|core|i[3579]|athlon|procesador|micro)\b/.test(qn)?"procesadores":/\b(monitor)\b/.test(qn)?"monitores":/\b(mother|placa madre|b[4-8]\d0m?|x[5-8]\d0|z[6-8]\d0)\b/.test(qn)?"motherboards":null;
+  const qBoost=g=>!qCat||wantsPc?0:g.category===qCat?120:/pcs-armadas|notebooks/.test(g.category)?-60:0;
+  const rel=g=>qBoost(g)+(W[g.category]||0)+Math.min(g.offers.length,4)*25+(g.offers.some(o=>o.stock===true)?20:0)+(g.image?10:0)+(chgOk(g)&&g.chg.pct<0?8:0)+(g.offers.some(o=>o.anom)?-30:0);
   // act. 54 (juez 1): al ordenar, lo que no tiene ninguna oferta con stock va al final (antes el primero «más barato» estaba sin stock)
   const out=g=>visible(g).every(o=>o.stock===false)?1:0, base={rel:(a,b)=>rel(b)-rel(a)||best(a)-best(b),price:(a,b)=>best(a)-best(b),priceDesc:(a,b)=>best(b)-best(a),down:(a,b)=>pct(a)-pct(b),up:(a,b)=>pct(b)-pct(a),
     stores:(a,b)=>b.offers.length-a.offers.length||best(a)-best(b),spread:(a,b)=>spread(b)-spread(a)}[S.sort];
@@ -410,6 +413,7 @@ function syncUrl(){   // la página, la búsqueda y la categoría quedan en la d
   try{const u=new URLSearchParams();if(S.q)u.set("q",S.q);if(S.cat)u.set("cat",S.cat);if(S.tab!=="todos")u.set("tab",S.tab);if(S.page>1)u.set("p",S.page);
     if(S.cat)Object.entries(S.fx).forEach(([k,set])=>{if(set.size)u.set("f_"+k,[...set].join("~"))});
     if(S.pmin!=null)u.set("pmin",S.pmin);if(S.pmax!=null)u.set("pmax",S.pmax);if(S.stock)u.set("stock","1");   // act. 50
+    if(S.sort!=="rel"&&!(S.tab==="bajaron"&&S.sort==="down")&&!(S.tab==="subieron"&&S.sort==="up"))u.set("orden",S.sort);   // act. 54: el orden elegido sobrevive al «atrás»
     history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:""))}catch{}
 }
 function goPage(n){S.page=n;render();const t=$(".ptitle");if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(document.querySelector("header.site")?document.querySelector("header.site").offsetHeight:0)-10,behavior:"auto"})}
@@ -592,6 +596,7 @@ function setupData(){
    {const n=k=>{const v=parseInt(u.get(k),10);return v>0?v:null};S.pmin=n("pmin");S.pmax=n("pmax");if(S.pmin!=null)$("#pmin").value=S.pmin;if(S.pmax!=null)$("#pmax").value=S.pmax;
     if(u.get("stock")==="1"){S.stock=true;const i=$("#stock");if(i)i.checked=true}}
    if(["bajaron","subieron","seguidos"].includes(u.get("tab"))){S.tab=u.get("tab");if(S.tab==="bajaron")S.sort="down";if(S.tab==="subieron")S.sort="up"}
+   if(["rel","price","priceDesc","down","up","stores","spread"].includes(u.get("orden")))S.sort=u.get("orden");
    const p=parseInt(u.get("p"),10);if(p>0)S.page=p;
    bind();BOUND=true;alertBox();render();
    if(u.get("lista"))openList();else if(u.get("compartida"))openList(u.get("compartida").split(",").map(x=>x.trim()).filter(Boolean).slice(0,40));else if(u.get("avisos")&&!$("#abtn").hidden)openAlerts();}

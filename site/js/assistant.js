@@ -711,7 +711,7 @@
       const stores = Object.keys(STORE_ALIASES).filter(k => STORE_ALIASES[k].test(q));
       // act. 54: cortesía («gracias capo»): no es una pregunta nueva ni una respuesta al recomendador
       if (has(q, /^(muchas )?(gracias|grax|genial|buenisimo|joya|perfecto|barbaro|de diez|excelente|dale gracias|ok gracias|listo gracias)\b/) && q.split(" ").length <= 5) {
-        return reply([P("¡De nada! Cuando quieras seguimos: preguntame por un producto, una comparación o un armado.")], { basis: "none", follow: A.suggestions(ctx) });
+        return reply([P("¡De nada! Cuando quieras seguimos: preguntame por un producto, una comparación o un armado.")], { basis: "gen", follow: A.suggestions(ctx) });
       }
       if (has(q, UPG)) { A.state.rec = null; return upgradeHint(question); }
       // act. 54 (jueces): el recomendador solo sigue si la respuesta le aporta algo (uso, presupuesto, tipo…) y no es otra pregunta
