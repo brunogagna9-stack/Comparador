@@ -164,7 +164,7 @@ function partsH(parts){return parts.map(pt=>{const [b,...rest]=pt.shop||[];
   return `<div class="rrow"><span class="pt">${ICONS.thumb(b?b.g:{category:SLOTCAT[pt.slot]||"otros"},44)}<span>${esc(pt.label)}: ${b?row(b):'<span class="ux">sin precio en el comparador</span>'}</span></span><span style="white-space:nowrap"><b>${b?ARS(b.p):"—"}</b>${b?QV.btns(b.g.id):""}</span></div>${rest.length?`<details style="margin:-2px 0 4px 8px"><summary>${rest.length} alternativa${rest.length>1?"s":""}</summary>${BT.cmpH(pt)}${rest.map(r=>`<div class="rrow"><span class="pt">${ICONS.thumb(r.g,36)}<span>${row(r)}</span></span><span style="white-space:nowrap"><b>${ARS(r.p)}</b>${QV.btns(r.g.id)}</span></div>`).join("")}</details>`:""}`}).join("")}
 /* cuánto más cuesta y cuánto más rinde frente a la opción económica de la misma sección */
 function vsH(p,eco,n){
-  if(!eco||p===eco)return p.k==="eco"?`<div class="vs"><b>Punto de partida</b> para comparar las otras dos columnas.</div>`:"";
+  if(!eco||p===eco)return p.k==="eco"?`<div class="vs"><b>Punto de partida</b> para comparar con las otras opciones.</div>`:"";
   const a=eco.c,b=p.c,dp=b.total-a.total,pp=Math.round(dp/a.total*100);
   let h=`<div class="vs"><b>Frente a la económica:</b> ${dp>=0?"+":"−"}${ARS(Math.abs(dp))} (${dp>=0?"+":""}${pp} %)`;
   if(a.fps&&b.fps){const gf=Math.round((b.fps/a.fps-1)*100);

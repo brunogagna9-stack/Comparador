@@ -25,7 +25,9 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     const sin = txt(await A.ask("precio RTX 5090 ASTRAL", {})); assert(/sin stock/.test(sin), "no inventa disponibilidad: " + sin);
   });
   await t("producto inexistente: no inventa y dice qué sí puede hacer", async () => {
-    const r = await A.ask("cuánto sale la RTX 9999 Quantum", {}); assert(/No tengo ese dato/.test(txt(r))); assert.strictEqual(r.basis, "none");
+    // act. 54: un modelo de placa que no existe se avisa como tal (antes: «No tengo ese dato»)
+    const r = await A.ask("cuánto sale la RTX 9999 Quantum", {}); assert(/no es un modelo que exista/.test(txt(r)) && !/\$\d/.test(txt(r)), txt(r));
+    const r2 = await A.ask("cuánto sale el teletransportador cuántico", {}); assert(/No tengo ese dato/.test(txt(r2)) && r2.basis === "none", txt(r2));
   });
   await t("tiendas: reputación con fuente, fecha y sin promediar; sin datos si no hay", async () => {
     const g = txt(await A.ask("¿Es confiable GoldenTech?", {})); const R = n => STORES.stores[n].reputation[0], sc = n => R(n).score.toLocaleString("es-AR", { minimumFractionDigits: 1 }) + " sobre 5",
@@ -68,7 +70,8 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     const B = mk(); const urls = new Set(PR.flatMap(g => g.offers.map(o => o.url)));
     let r = await B.ask("quiero jugar", { section: "encontra" }); assert(/qué juegos/.test(txt(r)) && r.follow.length);
     r = await B.ask("Valorant y Fortnite", {}); assert(/presupuesto/.test(txt(r)));
-    r = await B.ask("tengo 1.800.000 pesos", {}); const low = txt(r); assert(/no encontré un equipo/.test(low) && /\$2\.030\.000/.test(low), "presupuesto insuficiente: lo dice y da el mínimo real: " + low);   // armado RTX 5060 Ti + Ryzen 5 9600X + disipador + gabinete (act. 24: procesador que cumpla el puntaje; act. 26: se suman disipador y gabinete)
+    // act. 54: el mínimo sube de $2.030.000 a $2.070.000 porque el armado prefiere una placa B (no la de entrada) si cuesta hasta 40 % más
+    r = await B.ask("tengo 1.800.000 pesos", {}); const low = txt(r); assert(/no encontré un equipo/.test(low) && /\$2\.070\.000/.test(low), "presupuesto insuficiente: lo dice y da el mínimo real: " + low);   // armado RTX 5060 Ti + Ryzen 5 9600X + disipador + gabinete (act. 24: procesador que cumpla el puntaje; act. 26: se suman disipador y gabinete)
     const B2 = mk(); await B2.ask("quiero jugar", {}); await B2.ask("Valorant y Fortnite", {}); r = await B2.ask("presupuesto 3 millones", {}); const s = txt(r); assert(/opciones/.test(s) && /\$/.test(s), s);
     const prices = [...s.matchAll(/\$([\d.]+)/g)].map(m => +m[1].replace(/\./g, "")); assert(prices.length && prices.every(p => p <= 3000000), "respeta el presupuesto: " + prices);
     assert(r.links[0].href === "encontra.html");

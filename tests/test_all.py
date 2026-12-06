@@ -2174,3 +2174,34 @@ def test_actualizacion_51_combo_no_se_une_al_procesador():
                    mk("c.com", "Procesador Amd Athlon 3000g Cooler Asus Prime A520m-k 8gb")])
     combo = [g for g in gs if "A520" in g["name"]]
     assert combo and all(len(g["offers"]) == 1 for g in combo), [(g["name"], len(g["offers"])) for g in gs]
+
+
+def test_actualizacion_54_backup_transferencia():
+    from scrapers import woo
+    it = [{"type": "simple", "name": "Mouse Genius DX-110 USB Black", "permalink": "https://backupcomputacion.com.ar/p",
+           "prices": {"currency_code": "ARS", "price": "2300000", "regular_price": "2300000", "currency_minor_unit": 2},
+           "is_in_stock": True, "categories": [{"name": "Mouses"}]}]
+    p = woo.parse(it, "Backup Computación")[0]
+    assert (p["price_cash"], p["price_list"]) == (20700.0, 23000.0)   # «$ 20.700 pagando por transferencia (10% de ahorro)»
+    q = woo.parse(it, "BitHard")[0]
+    assert q["price_cash"] == 23000.0 and not q.get("price_list")
+
+
+def test_actualizacion_54_categorias():
+    from scrapers.common import fix_category as f
+    casos = [("Placa de Video PNY GeForce RTX 5060 8GB GDDR7 Dual Fan OC", "refrigeracion", "placas-de-video"),
+             ("Video Radeon Sapphire Pulse Dual Fan RX 6600 8GB Lite", "refrigeracion", "placas-de-video"),
+             ("Ryzen 7 9800X3D | B850 | DDR5 32GB (2x16) | RTX 5070 Ti 16GB | M.2 1TB | 1000W | Water Cooler 3", "refrigeracion", "pcs-armadas"),
+             ("Fuente MSI MAG A650GN II 650W 80 Plus Gold ATX Cable USA", "accesorios", "fuentes"),
+             ("FUENTE PERFORMANCE CARGADOR 42V 1.7A", "accesorios", "accesorios"),
+             ("BICICLETA KANY ROD 29 - BK-AL2902 RED - TALLE M 17 21 SPEED ALUM FRENOS DISCO 29 210", "almacenamiento", None),
+             ("HP TONER C3104A ROJO LASERJET COLOR", "almacenamiento", None),
+             ("Impresora Laser Multifuncion Brother DCP-L2540DW Mono Wifi +Toner", "otros", "otros"),
+             ("Cctv Dvr Movil 4 Canales Hikvision", "monitores", "otros"),
+             ("Epson Proyector Lifestudio Flex Full Hd, Ef-71 Blanco", "monitores", "otros"),
+             ("Disco SSD 2TB Hiksemi V300X para nvr-dvr", "almacenamiento", "almacenamiento"),
+             ("BATERIA EM903N P/ECS (USAR 50197)", "notebooks", "accesorios"),
+             ("Not Hp 240 I7 16G 512 14\" Dos", "otros", "notebooks"),
+             ("Cooler Master Hyper 212 Black Edition Fan 120mm", "refrigeracion", "refrigeracion")]
+    for n, c, want in casos:
+        assert f(n, c) == want, (n, f(n, c), want)

@@ -119,7 +119,7 @@
     <!-- actualización 41: accesos directos en lugar del buscador y los números (el buscador queda arriba, en el encabezado) -->
     <nav class="hacts" aria-label="¿Qué querés hacer?">
       <a class="ha" href="productos.html"><span class="ic" data-ico="_productos"></span><span><b>Productos</b><small>Precios, stock y cuotas de todas las tiendas</small></span></a>
-      <a class="ha" href="armado.html"><span class="ic" data-ico="_armado"></span><span><b>Armá tu PC</b><small>Piezas compatibles según tu presupuesto</small></span></a>
+      <a class="ha" href="armado.html"><span class="ic" data-ico="_armado"></span><span><b>Armá tu PC</b><small>Elegí la placa de video o el procesador y te armamos el resto</small></span></a>
       <a class="ha" href="actualizar.html"><span class="ic" data-ico="_actualizar"></span><span><b>¿Qué actualizar?</b><small>La mejora que más rinde en tu PC</small></span></a>
       <a class="ha" href="encontra.html"><span class="ic" data-ico="_encontra"></span><span><b>Encontrá tu equipo</b><small>Unas preguntas y te sugerimos qué comprar</small></span></a>
       <a class="ha" href="comparar.html"><span class="ic" data-ico="_comparar"></span><span><b>Comparar hardware</b><small>Hasta 4 piezas lado a lado</small></span></a>
@@ -156,15 +156,26 @@
         <label><input type="radio" name="res" value="1440"> 1440p (2K)</label>
         <label><input type="radio" name="res" value="4k"> 4K</label>
       </div></fieldset>
-      <div class="qbud"><label for="qpc-b">Presupuesto máximo (pesos)</label><input id="qpc-b" name="b" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 1.500.000">
-        <input type="hidden" name="ver" value="1"><button class="btn pri" type="submit">Ver mi PC →</button></div>
+      <div class="qbud"><label for="qpc-b">Presupuesto máximo (pesos)</label><input id="qpc-b" name="b" type="text" inputmode="text" autocomplete="off" placeholder="Ej: 1.500.000 o 1,5 millones">
+        <input type="hidden" name="ver" value="1"><button class="btn pri" type="submit">Ver mi PC →</button><small id="qpc-hint" class="sub" aria-live="polite" style="flex-basis:100%"></small></div>
     </form>
     <script>
     (function(){var f=document.getElementById("qpcf");if(!f)return;var rs=document.getElementById("qpc-res"),b=document.getElementById("qpc-b");
       var upd=function(){var u=(f.querySelector("input[name=uso]:checked")||{}).value||"";rs.disabled=!/gaming|video/.test(u);rs.hidden=rs.disabled};
       f.addEventListener("change",upd);upd();
-      b.addEventListener("input",function(){var n=b.value.replace(/\D/g,"");b.value=n?(+n).toLocaleString("es-AR"):""});
-      f.addEventListener("submit",function(){b.value=b.value.replace(/\D/g,"");if(!b.value)b.disabled=true});})();
+      /* act. 54 (juez 1): «1,5 millones», «1 palo y medio», «800 mil» o «800 lucas» se entienden (antes «1,5 millones» quedaba $15) */
+      var h=document.getElementById("qpc-hint");
+      var parse=function(t){t=(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+        var m=t.match(/(\d+(?:[.,]\d+)*)\s*(millones|millon|palos?|mil|lucas?|k|m)?\b/),n;if(!m)return /\b(un|1) (palo|millon)\b/.test(t)?(/y medio/.test(t)?1500000:1000000):0;
+        var u=m[2]||"",x=m[1];
+        if(/^(millones|millon|palos?|m)$/.test(u)){n=parseFloat(x.replace(/\./g,"").replace(",","."));if(/y medio/.test(t))n+=.5;n*=1e6}
+        else if(/^(mil|lucas?|k)$/.test(u)){n=parseFloat(x.replace(/\./g,"").replace(",","."))*1e3}
+        else n=+x.replace(/[.,]/g,"");
+        return Math.round(n)||0};
+      b.addEventListener("input",function(){var v=b.value;if(/^[\d.\s]*$/.test(v)){var n=v.replace(/\D/g,"");b.value=n?(+n).toLocaleString("es-AR"):""}
+        var p=parse(b.value);h.textContent=p?(p<100000?"Ese monto parece muy bajo: escribilo completo, por ejemplo 1.500.000.":"Presupuesto: $"+p.toLocaleString("es-AR")):""});
+      f.addEventListener("submit",function(e){var p=parse(b.value);if(p&&p<100000){e.preventDefault();h.textContent="Ese monto parece muy bajo: escribilo completo, por ejemplo 1.500.000.";b.focus();return}
+        b.value=p?String(p):"";if(!b.value)b.disabled=true});})();
     </script>
   </section>
 

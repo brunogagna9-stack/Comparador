@@ -298,7 +298,11 @@
     C.compare = (items, opts = {}) => {
       const res = opts.res ?? 1, cats = [...new Set(items.map(i => i.cat))], mixed = cats.length > 1, cat = cats[0];
       const defs = mixed ? [...BASIC, ...tail] : [...BASIC, ...(ROWS[cat] ? ROWS[cat](res) : []), ...tail];
-      const rows = defs.map(d => {
+      // act. 54 (juez 3): los núcleos CUDA de NVIDIA y los stream processors de AMD/Intel no se comparan entre sí:
+      // con marcas distintas la fila se muestra pero no marca «ventaja»
+      const vendors = new Set(items.map(it => it.hwg && it.hwg.vendor).filter(Boolean));
+      const rows = defs.map(d0 => {
+        const d = d0.id === "sp" && vendors.size > 1 ? Object.assign({}, d0, { dir: null, help: d0.help + " Estas placas son de marcas distintas: el número no se compara." }) : d0;
         const cells = items.map(it => d.get(it));
         const nums = cells.map(c => c.v).filter(v => typeof v === "number");
         const best = d.dir && nums.length >= 2 ? (d.dir === "max" ? Math.max(...nums) : Math.min(...nums)) : null;
@@ -353,7 +357,7 @@
       if (cat === "placas-de-video" && items.length >= 2) {
         const t = r("tgp"), p = r("psu");
         if (t && t.numeric && p && p.numeric) { const hi = t.cells[0].v >= t.cells[1].v ? 0 : 1, lo = 1 - hi;
-          if (t.cells[hi].v - t.cells[lo].v >= 30) out.push(`La que más consume (${nm(hi)}) usa ${t.cells[hi].v - t.cells[lo].v} W más y el fabricante pide una fuente de ${p.cells[hi].v} W (la otra, ${p.cells[lo].v} W): puede obligarte a cambiar la fuente.`); }
+          if (t.cells[hi].v - t.cells[lo].v >= 30) out.push(`La que más consume (${nm(hi)}) usa ${t.cells[hi].v - t.cells[lo].v} W más y ${p.cells[hi].v > p.cells[lo].v ? `el fabricante pide una fuente de ${p.cells[hi].v} W (la otra, ${p.cells[lo].v} W): puede obligarte a cambiar la fuente.` : `aun así el fabricante pide la misma fuente para las dos (${p.cells[hi].v} W).`}`); }
         const v = r("vram"); if (v && v.numeric) { const lo = v.cells.findIndex(c => c.v === Math.min(...v.cells.map(x => x.v)));
           if (v.cells[lo].v <= 8) out.push(`${nm(lo)} tiene ${v.cells[lo].v} GB de VRAM: alcanza en 1080p, pero algunos juegos nuevos a 1440p/4K con texturas altas la superan.`); }
         const fp = r("fps"); if (fp && fp.cells.some(c => typeof c.v === "number")) out.push("Los FPS son un promedio de 11 juegos con un procesador de gama alta: en tu juego favorito la diferencia puede ser mayor o menor, y con DLSS/FSR cambia.");

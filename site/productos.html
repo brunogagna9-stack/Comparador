@@ -62,7 +62,7 @@ a.sec,a.pri{display:inline-flex;align-items:center;gap:4px}.stretch{position:abs
 .star{position:absolute;right:6px;top:6px;background:rgba(255,255,255,.9);border:0;border-radius:50%;width:28px;height:28px;font-size:15px;line-height:28px;color:#555}.star.on{color:#e0a100}
 .st{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
 .nm{font-weight:600;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
-.pr{font-size:18px;font-weight:700;margin-top:auto}.old{font-size:12px;color:var(--mut);text-decoration:line-through;margin-left:6px;font-weight:400}
+.pr{font-size:18px;font-weight:700;margin-top:auto}.stk{font-size:12px;font-weight:600;margin-top:1px}.stk.y{color:var(--ok)}.stk.n{color:var(--bad)}.stk.q{color:var(--mut);font-weight:500}.old{font-size:12px;color:var(--mut);text-decoration:line-through;margin-left:6px;font-weight:400}
 .sub{font-size:12px;color:var(--mut)}.low{color:var(--down);font-weight:600}
 .empty{padding:40px;text-align:center;color:var(--mut)}
 .pager{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:22px 0 4px}.pager button{min-width:40px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--tx);font-weight:600}@media (hover:hover) and (pointer:fine){.pager button:hover:not(:disabled){background:var(--soft);border-color:var(--acc)}}.pager button.on{background:var(--grad);color:#fff;border-color:transparent;cursor:default}.pager button:disabled{opacity:.55;cursor:not-allowed}.pager .gap{padding:0 4px;color:var(--mut)}
@@ -187,7 +187,7 @@ aside details>*:not(summary){margin-top:6px}
     <details open id="brandbox" hidden><summary>Marca</summary><input id="bq" aria-label="Buscar marca" placeholder="Buscar marca…" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);margin-bottom:4px"><div class="fl" id="brands"></div><button class="more" id="bmore"></button></details>
     <details open><summary>Tienda</summary><label class="zl" for="zone">Con local en</label><select id="zone" class="zs" title="Muestra solo tiendas con un local verificado en esa zona. Consultá con la tienda si se puede retirar ahí."><option value="">Todo el país</option></select><div class="fl" id="stores"></div></details>
     <details open><summary>Opciones</summary><div class="fl">
-      <label><input type="checkbox" id="stock"> Solo con stock</label>
+      <label title="Oculta los productos que la tienda informa sin stock; los de stock a confirmar se siguen mostrando"><input type="checkbox" id="stock"> Ocultar sin stock</label>
       <label><input type="checkbox" id="multi"> En 2 o más tiendas</label>
       <label><input type="checkbox" id="lowonly"> En mínimo histórico</label>
       <label title="Alguna tienda publica cuotas sin interés para ese producto. Pueden depender del banco o de la tarjeta: confirmalo en la tienda."><input type="checkbox" id="csi"> Con cuotas sin interés</label></div></details>
@@ -288,9 +288,14 @@ function sorter(){
   const spread=g=>{if(g.dif)return 0;const p=g.offers.map(price);return Math.max(...p)-Math.min(...p)};
   const pct=g=>chgOk(g)?g.chg.pct:0;
   const W={"placas-de-video":40,procesadores:40,motherboards:30,"memorias-ram":30,almacenamiento:25,monitores:25,notebooks:25,fuentes:20,"pcs-armadas":20,gabinetes:15,refrigeracion:15,mouses:12,teclados:12,auriculares:12,perifericos:10,redes:8};
-  const rel=g=>(W[g.category]||0)+Math.min(g.offers.length,4)*25+(g.offers.some(o=>o.stock===true)?20:0)+(g.image?10:0)+(chgOk(g)&&g.chg.pct<0?8:0)+(g.offers.some(o=>o.anom)?-30:0);
-  return {rel:(a,b)=>rel(b)-rel(a)||best(a)-best(b),price:(a,b)=>best(a)-best(b),priceDesc:(a,b)=>best(b)-best(a),down:(a,b)=>pct(a)-pct(b),up:(a,b)=>pct(b)-pct(a),
+  const qn=(S.q||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),wantsPc=/\b(pc|computadora|armad|notebook|laptop|combo)\b/.test(qn);
+  const qCat=/\b(rtx|gtx|rx|radeon|geforce|placa de video|arc)\b|\b(rtx|gtx|rx)\d/.test(qn)?"placas-de-video":/\b(ryzen|core|i[3579]|athlon|procesador|micro)\b/.test(qn)?"procesadores":/\b(monitor)\b/.test(qn)?"monitores":/\b(mother|placa madre|b[4-8]\d0m?|x[5-8]\d0|z[6-8]\d0)\b/.test(qn)?"motherboards":null;
+  const qBoost=g=>!qCat||wantsPc?0:g.category===qCat?120:/pcs-armadas|notebooks/.test(g.category)?-60:0;
+  const rel=g=>qBoost(g)+(W[g.category]||0)+Math.min(g.offers.length,4)*25+(g.offers.some(o=>o.stock===true)?20:0)+(g.image?10:0)+(chgOk(g)&&g.chg.pct<0?8:0)+(g.offers.some(o=>o.anom)?-30:0);
+  // act. 54 (juez 1): al ordenar, lo que no tiene ninguna oferta con stock va al final (antes el primero «más barato» estaba sin stock)
+  const out=g=>visible(g).every(o=>o.stock===false)?1:0, base={rel:(a,b)=>rel(b)-rel(a)||best(a)-best(b),price:(a,b)=>best(a)-best(b),priceDesc:(a,b)=>best(b)-best(a),down:(a,b)=>pct(a)-pct(b),up:(a,b)=>pct(b)-pct(a),
     stores:(a,b)=>b.offers.length-a.offers.length||best(a)-best(b),spread:(a,b)=>spread(b)-spread(a)}[S.sort];
+  return (a,b)=>out(a)-out(b)||base(a,b);
 }
 function card(g){
   const o=visible(g)[0]||g.offers[0],c=chgOk(g)?g.chg:null;
@@ -299,6 +304,7 @@ function card(g){
   return `<div class="card" data-id="${esc(g.id)}"><a class="stretch" href="${DET.url(g.id)}" data-open="${esc(g.id)}" aria-label="${esc("Ver "+g.name)}"></a><div class="im">${imgTag(g,true)}${badge}<button class="star${f}" data-f="${esc(g.id)}" title="Seguir este producto" aria-label="Seguir precio">${f?"★":"☆"}</button><button class="cmpb${CT.cmp.has(g.id,g.category)?" on":""}" data-cmp="${esc(g.id)}" title="${CT.cmp.has(g.id,g.category)?"Quitar de la comparación":"Agregar a la comparación"}" aria-label="${CT.cmp.has(g.id,g.category)?"Quitar de la comparación":"Agregar a la comparación"}">${CT.cmp.has(g.id,g.category)?'✓<span class="tx"> Comparar</span>':'⚖<span class="tx"> Comparar</span>'}</button><button class="addl${LIST.includes(g.id)?" on":""}" data-l="${esc(g.id)}" aria-label="${LIST.includes(g.id)?"Quitar de mi lista":"Agregar a mi lista"}">${LIST.includes(g.id)?'✓<span class="tx"> En lista</span>':'+<span class="tx"> Lista</span>'}</button></div>
   <div class="st">${esc(o.store)}${REP.badge(o.store)}${stale(o.store)?'<span class="warnpill" title="La tienda no respondió en la última lectura: este precio puede estar desactualizado">'+esc(stale(o.store))+'</span>':""}${o.anom?'<span class="warnpill" title="El precio cambió de forma muy brusca: confirmalo en la tienda">precio inusual</span>':""}${g.dif?'<span class="warnpill" title="Los precios de las tiendas difieren 3 veces o más: confirmá que sea exactamente el mismo modelo">precios muy distintos</span>':""}</div><div class="nm">${esc(g.name)}</div>
   <div class="pr">${ARS(price(o))}${c&&c.pct<0?`<span class="old">${ARS(c.prev)}</span>`:""}</div>
+  <div class="stk ${o.stock===true?"y":o.stock===false?"n":"q"}">${o.stock===true?"Con stock":o.stock===false?"Sin stock":"Stock a confirmar"}</div>
   <div class="sub">${g.offers.length>1?`Comparado en ${g.offers.length} tiendas`:"1 tienda"}${g.low?' · <span class="low">mínimo histórico</span>':""}${tgHit(g)?' · <span class="low">🎯 en tu precio objetivo</span>':""}</div></div>`;
 }
 /* vista Lista: una fila por producto (foto chica, nombre, tienda más barata, precio y botones) */
@@ -356,7 +362,7 @@ function activeFilters(){
   if(S.pmax!=null)a.push({k:"pmax",l:"Hasta "+ARS(S.pmax)});
   S.brands.forEach(b=>a.push({k:"brand",v:b,l:"Marca: "+b}));
   S.stores.forEach(b=>a.push({k:"store",v:b,l:"Tienda: "+b}));
-  if(S.stock)a.push({k:"stock",l:"Solo con stock"});
+  if(S.stock)a.push({k:"stock",l:"Sin los que no tienen stock"});
   if(S.multi)a.push({k:"multi",l:"En varias tiendas"});
   if(S.lowonly)a.push({k:"lowonly",l:"Mínimo histórico"});
   if(S.csi)a.push({k:"csi",l:"Cuotas sin interés"});
@@ -407,6 +413,7 @@ function syncUrl(){   // la página, la búsqueda y la categoría quedan en la d
   try{const u=new URLSearchParams();if(S.q)u.set("q",S.q);if(S.cat)u.set("cat",S.cat);if(S.tab!=="todos")u.set("tab",S.tab);if(S.page>1)u.set("p",S.page);
     if(S.cat)Object.entries(S.fx).forEach(([k,set])=>{if(set.size)u.set("f_"+k,[...set].join("~"))});
     if(S.pmin!=null)u.set("pmin",S.pmin);if(S.pmax!=null)u.set("pmax",S.pmax);if(S.stock)u.set("stock","1");   // act. 50
+    if(S.sort!=="rel"&&!(S.tab==="bajaron"&&S.sort==="down")&&!(S.tab==="subieron"&&S.sort==="up"))u.set("orden",S.sort);   // act. 54: el orden elegido sobrevive al «atrás»
     history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:""))}catch{}
 }
 function goPage(n){S.page=n;render();const t=$(".ptitle");if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(document.querySelector("header.site")?document.querySelector("header.site").offsetHeight:0)-10,behavior:"auto"})}
@@ -589,6 +596,7 @@ function setupData(){
    {const n=k=>{const v=parseInt(u.get(k),10);return v>0?v:null};S.pmin=n("pmin");S.pmax=n("pmax");if(S.pmin!=null)$("#pmin").value=S.pmin;if(S.pmax!=null)$("#pmax").value=S.pmax;
     if(u.get("stock")==="1"){S.stock=true;const i=$("#stock");if(i)i.checked=true}}
    if(["bajaron","subieron","seguidos"].includes(u.get("tab"))){S.tab=u.get("tab");if(S.tab==="bajaron")S.sort="down";if(S.tab==="subieron")S.sort="up"}
+   if(["rel","price","priceDesc","down","up","stores","spread"].includes(u.get("orden")))S.sort=u.get("orden");
    const p=parseInt(u.get("p"),10);if(p>0)S.page=p;
    bind();BOUND=true;alertBox();render();
    if(u.get("lista"))openList();else if(u.get("compartida"))openList(u.get("compartida").split(",").map(x=>x.trim()).filter(Boolean).slice(0,40));else if(u.get("avisos")&&!$("#abtn").hidden)openAlerts();}
