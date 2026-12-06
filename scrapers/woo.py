@@ -22,8 +22,21 @@ WOO_STORES = {
 }
 
 
+# Actualización 54 (juez 3): tiendas cuyo precio de la API es el de lista y que publican en cada ficha un descuento fijo
+# por transferencia. Backup Computación muestra «$ X pagando por transferencia (10% de ahorro)» (verificado en
+# 2026-12-06 en dos fichas: mouse Genius DX-110 y Ryzen 5 8500G); antes su «contado» quedaba 11 % más caro.
+TRANSFER_DISCOUNT = {"Backup Computación": 0.10}
+
+
 def parse(items, store):
-    return _parse(items, store)
+    out = _parse(items, store)
+    d = TRANSFER_DISCOUNT.get(store)
+    if d:
+        for p in out:
+            if p.get("price_cash"):
+                p["price_list"] = p["price_cash"]   # lo que se paga con tarjeta (o el precio rebajado, si lo hay)
+                p["price_cash"] = round(p["price_cash"] * (1 - d), 2)
+    return out
 
 
 def scrape_store(store, base, max_pages=150):   # Max Tecno ~6.000 (60 páginas de 100); The Gamer Shop entrega de a 20 (~137)
