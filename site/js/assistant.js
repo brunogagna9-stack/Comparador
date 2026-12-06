@@ -293,7 +293,11 @@
         const min = R.insufficient && R.insufficient.minTotal, why = R.insufficient && R.insufficient.reason || "";
         const head = min && a.budget ? `Con ${CT.ARS(a.budget)} no encontré un equipo con stock que cumpla lo que necesitás. La opción más económica que lo cumple cuesta unos ${CT.ARS(min)}.`
           : R.insufficient ? `No encontré opciones que cumplan lo que necesitás${/presupuesto/.test(why) ? " con ese presupuesto" : ": " + why}.` + (min ? ` La más económica que cumple cuesta unos ${CT.ARS(min)}.` : "") : "No encontré opciones con stock que cumplan eso en el catálogo.";
-        return reply([P(head), P("Podés subir el presupuesto, bajar la exigencia (por ejemplo jugar en 1080p) o ver todas las opciones en el cuestionario.")], { basis: "cat", links: [{ label: "Encontrá tu equipo", href: "encontra.html" }],
+        // act. 54 (prueba a ciegas): Valorant o Fortnite andan con gráficos integrados: se ofrece esa salida si entra en el presupuesto
+        const light = (a.usos || []).some(u => /gaming_(comp|casual)/.test(u)) && a.budget ? C.inCat("pcs-armadas").filter(g => !CT.isUsed(g) && /\b(pc|armada|computadora)\b/.test(norm(g.name)) && !/combo|\bkit\b|actualizaci/.test(norm(g.name)) && /\b(3400g|4600g|5600g|5700g|8500g|8600g|8700g|5600gt|8300g)\b/.test(norm(g.name)) && !/\b(rtx|gtx|rx ?\d{3,4})\b/.test(norm(g.name)))
+          .map(g => ({ g, o: cheapOffer(g) })).filter(x => x.o && CT.price(x.o) <= a.budget).sort((x, y) => CT.price(x.o) - CT.price(y.o))[0] : null;
+        const lightP = light ? [P(`Si es para Valorant, CS2, LoL o Fortnite en calidad baja (suele superar los 60 FPS, aunque no los 144 de un monitor gamer), alcanza con un equipo con gráficos integrados Ryzen «G»: por ejemplo ${light.g.name} — ${offTxt(light.o)}.`)] : [];
+        return reply([P(head)].concat(lightP).concat([P("Podés subir el presupuesto, bajar la exigencia (por ejemplo jugar en 1080p) o ver todas las opciones en el cuestionario.")]), { basis: "cat", links: [{ label: "Encontrá tu equipo", href: "encontra.html" }],
           follow: min ? [`Mi presupuesto es ${CT.ARS(Math.ceil(min / 50000) * 50000)}`, "Quiero una notebook para estudiar"] : undefined });
       }
       A.state.lastRec = { ids: [].concat(...R.sections.map(s => (s.picks || []).slice(0, 2).map(pk => pk.c.g && pk.c.g.id))).filter(Boolean).slice(0, 4), budget: a.budget || null, tipo: a.tipo || null, usos: a.usos };   // act. 54: «y en cuotas?», «de esas dos…»
