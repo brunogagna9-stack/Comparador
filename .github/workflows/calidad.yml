@@ -62,6 +62,8 @@ jobs:
           echo '### Asistente: respuestas verificadas contra los datos' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           EVAL_MIN=95 node tests/eval_asistente.js site/data --fallas | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '--- preguntas de los jueces (ronda 54) ---' >> "$GITHUB_STEP_SUMMARY"
+          EVAL_MIN=90 node tests/eval_jueces.js site/data --fallas | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Instalar herramientas
         working-directory: calidad

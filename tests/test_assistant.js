@@ -25,7 +25,9 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     const sin = txt(await A.ask("precio RTX 5090 ASTRAL", {})); assert(/sin stock/.test(sin), "no inventa disponibilidad: " + sin);
   });
   await t("producto inexistente: no inventa y dice qué sí puede hacer", async () => {
-    const r = await A.ask("cuánto sale la RTX 9999 Quantum", {}); assert(/No tengo ese dato/.test(txt(r))); assert.strictEqual(r.basis, "none");
+    // act. 54: un modelo de placa que no existe se avisa como tal (antes: «No tengo ese dato»)
+    const r = await A.ask("cuánto sale la RTX 9999 Quantum", {}); assert(/no es un modelo que exista/.test(txt(r)) && !/\$\d/.test(txt(r)), txt(r));
+    const r2 = await A.ask("cuánto sale el teletransportador cuántico", {}); assert(/No tengo ese dato/.test(txt(r2)) && r2.basis === "none", txt(r2));
   });
   await t("tiendas: reputación con fuente, fecha y sin promediar; sin datos si no hay", async () => {
     const g = txt(await A.ask("¿Es confiable GoldenTech?", {})); const R = n => STORES.stores[n].reputation[0], sc = n => R(n).score.toLocaleString("es-AR", { minimumFractionDigits: 1 }) + " sobre 5",
