@@ -26,6 +26,10 @@ TN_STORES = {
         "/componentes-de-pc/", "/almacenamiento/discos-ssd-11sx5/", "/almacenamiento/discos-rigidos-n5ijp/",
         "/pc-y-notebooks/", "/audio-y-video/monitores-28l43/", "/perifericos-y-gaming/",
         "/redes-y-seguridad/routers-y-wi-fi-1mrp9/")),
+    # actualización 47 (robots.txt revisado el 2026-11-23 desde GitHub con el agente ComparadorARBot: permite estos
+    # listados). Se leen solo sus categorías de computación; las unidades «OUTLET» quedan separadas como usadas.
+    "Quantum Hardstore": ("https://quantumhardstore.com", (
+        "/componentes/", "/perifericos/", "/monitor/", "/notebook/", "/pcs-gamers2/")),
 }
 
 _LD = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
@@ -36,11 +40,41 @@ _CUO = re.compile(r"js-max-installments product-installments([^\"']*)[\"'][^>]*>
                   r".{0,300}?js-installment-price[^>]*>\s*([^<]+?)\s*</span>(.{0,120})", re.S)
 
 
+# act. 47: temas que no dibujan las cuotas en la tarjeta (Quantum) pero las traen en los datos de la variante:
+# installments_data = {"<medio>": {"<n>": {"installment_value": ..., "without_interests": true, ...}}}
+_INST = re.compile(r'installments_data(?:&quot;|")\s*:\s*(?:&quot;|")(\{.*?\}\}\})')
+
+
+def _cuotas_datos(chunk):
+    m = _INST.search(chunk)
+    if not m:
+        return None
+    raw = _html.unescape(m.group(1)).replace('\\"', '"').replace("\\/", "/")
+    try:
+        d = json.loads(raw)
+    except ValueError:
+        return None
+    best = None                                  # (sin interés, n, valor): gana sin interés y después más cuotas
+    for plan in (d.values() if isinstance(d, dict) else []):
+        for k, v in (plan.items() if isinstance(plan, dict) else []):
+            try:
+                n, val = int(k), float(v.get("installment_value"))
+            except (TypeError, ValueError, AttributeError):
+                continue
+            sin = bool(v.get("without_interests")) or v.get("interest") in (0, 0.0)
+            if n >= 2 and val > 0 and (best is None or (sin, n) > best[:2]):
+                best = (sin, n, val)
+    if not best:
+        return None
+    sin, n, val = best
+    return f"{n} cuotas{' sin interés' if sin else ''} de $ {round(val):,}".replace(",", ".")
+
+
 def cuotas_of(chunk):
     """«18 cuotas sin interés de $ 19.556» (mismo formato que las otras tiendas) o None."""
     m = _CUO.search(chunk)
     if not m:
-        return None
+        return _cuotas_datos(chunk)
     n, val = int(m.group(2)), parse_ars(_html.unescape(m.group(3)))
     if n < 2 or not val:
         return None
@@ -88,7 +122,7 @@ def parse(html, store):
                     category=canon_category(name))
         p["store_sku"] = ld.get("sku") or None
         p["cuotas"] = cuotas_of(chunk)
-        if p["category"] in ("perifericos", "mouses", "teclados", "auriculares") and ld.get("description"):
+        if p["category"] in ("perifericos", "mouses", "teclados", "auriculares", "notebooks") and ld.get("description"):
             p["desc"] = _plain(str(ld["description"]))        # texto de la propia tienda (ver descspecs.py)
         out.append(p)
     return out

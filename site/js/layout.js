@@ -19,13 +19,38 @@
 
 const USER_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
 const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>';
+  // act. 46 · celular: botones «Ver más» (.mmore-btn) que muestran el contenido plegado de su tarjeta (.mcol)
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-mmore]"); if (!b) return;
+    const box = b.closest(".mcol"); if (!box) return;
+    const open = box.classList.toggle("open");
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    b.textContent = open ? "Ver menos" : b.dataset.mmore;
+  });
+  // act. 45: botón de modo claro / oscuro (la elección queda en este navegador; sin elegir, sigue al teléfono o la PC)
+  const THEME_ICO = '<svg class="moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); };
+  // en pantallas muy angostas el botón del encabezado no entra: el mismo cambio está en el pie de página (#thbtn2)
+  function themeBtn() {
+    const bs = ["thbtn", "thbtn2"].map(id => document.getElementById(id)).filter(Boolean); if (!bs.length) return;
+    const paint = () => { const d = isDark(), l = d ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+      bs.forEach(b => { if (b.id === "thbtn") { b.setAttribute("aria-label", l); b.title = l; b.dataset.dark = d ? "1" : "0"; } else b.textContent = l; }); };
+    const flip = () => { const t = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("tema", t); } catch (e) { }
+      document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = t === "dark" ? "#0a0f1e" : "#ffffff"; });
+      paint(); document.dispatchEvent(new CustomEvent("kn-tema", { detail: t })); };
+    bs.forEach(b => { b.onclick = flip; });
+    if (window.matchMedia) { const mq = matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", paint); }
+    paint();
+  }
   function listCount() { try { const l = JSON.parse(localStorage.getItem("lista") || "[]"); return Array.isArray(l) ? l.length : 0; } catch { return 0; } }
 
   const header = `<header class="site"><div class="hin">
-    <a class="logo" href="index.html" aria-label="KyraNoHard, ir al inicio"><img src="img/logo.svg" width="30" height="30" alt=""><b>Kyra<i>No</i><span>Hard</span></b></a>
+    <a class="logo" href="index.html" style="min-height:44px" aria-label="KyraNoHard, ir al inicio"><img src="img/logo.svg" width="30" height="30" alt=""><b>Kyra<i>No</i><span>Hard</span></b></a>
     <nav aria-label="Secciones">${NAV.map(([h, t, id]) => `<a href="${h}"${id === page ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
     <div class="hsearch">${LENS}<input id="qh" type="search" placeholder="Buscar productos: ryzen 5 5500, rtx 4060…" aria-label="Buscar productos" autocomplete="off"></div>
     <button class="bell" id="abtn" hidden aria-haspopup="dialog" aria-label="Avisos de bajas de precio" title="Avisos de bajas de precio">🔔</button>
+    <button class="thm" id="thbtn" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">${THEME_ICO}</button>
     <a class="hist" href="historial.html" aria-label="Mi historial de armados y comparaciones" title="Mi historial de armados y comparaciones"${page === "historial" ? ' aria-current="page"' : ""}>${HIST_ICO}</a>
     <a class="acct" id="accbtn" href="cuenta.html" hidden aria-label="Ingresar o crear cuenta" title="Ingresar o crear cuenta"${page === "cuenta" ? ' aria-current="page"' : ""}>${USER_ICO}</a>
     <button class="cart" id="lbtn" aria-haspopup="dialog" aria-label="Mi lista de compra" title="Mi lista de compra">${CART}<span class="cn" id="lcount" data-n="0">0</span></button>
@@ -37,10 +62,12 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       <p><b>No vendemos productos.</b> Cada botón «Ir a la tienda» te lleva al sitio del vendedor, donde se hace la compra.</p></div>
     <div><h4>Secciones</h4><ul>${[["index.html", "Inicio"]].concat(NAV.map(n => [n[0], n[1]])).map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join("")}</ul></div>
     <div><h4>Información</h4><ul>
+      <li><button type="button" class="thm2" id="thbtn2">Cambiar a modo oscuro</button></li>
       <li><a href="index.html#como">Cómo funciona</a></li>
       <li><a href="tiendas.html">Tiendas</a></li>
       <li><a href="contacto.html#tiendas">Sumá tu tienda</a></li>
       <li><a href="#guia" data-guia="inicio">Guía rápida</a></li>
+      <li><a href="preguntas.html#instalar" id="kn-inst">Instalar la app</a></li>
       <li><a href="preguntas.html">Preguntas frecuentes</a></li>
       <li><a href="index.html#confianza">Datos y confiabilidad</a></li>
       <li><a href="historial.html">Mi historial</a></li>
@@ -62,6 +89,7 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     if (document.querySelector("header.site")) return;
     const old = document.querySelector("body > header"); if (old) old.remove();
     document.body.insertAdjacentHTML("afterbegin", header);
+    themeBtn();
     CTL.count(listCount());
     // Fuera de «Productos», el buscador y el carrito llevan a Productos.
     if (!isProducts) {
@@ -75,9 +103,68 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       document.head.appendChild(sc);
     }
   }
+  /* act. 51 (jueces, versión app): en el celular, barra de navegación fija abajo (como una app) en lugar de los botones
+     flotantes que tapaban el contenido (asistente, guía y «volver arriba»). */
+  const TABS = [["index.html", "Inicio", "index", '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>'],
+    ["productos.html", "Productos", "productos", '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
+    ["armado.html", "Armar PC", "armado", '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'],
+    ["encontra.html", "Encontrá", "encontra", '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>']];
+  function mountTabs() {
+    if (document.getElementById("kn-tab")) return;
+    const ico = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const cur = page === "armar" ? "armado" : page;
+    document.body.insertAdjacentHTML("beforeend", `<nav id="kn-tab" aria-label="Navegación principal">${TABS.map(([h, t, id, d]) => `<a href="${h}"${id === cur ? ' aria-current="page"' : ""}>${ico(d)}<span>${t}</span></a>`).join("")}<button type="button" id="kn-tab-ai" aria-label="Abrir el asistente">${ico('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}<span>Asistente</span></button></nav>`);
+    document.body.classList.add("has-tab");
+    const ai = document.getElementById("kn-tab-ai");
+    addEventListener("load", () => { if (location.hash === "#asistente" && window.CT && CT.CTAssistant && CT.CTAssistant.open) CT.CTAssistant.open(); });
+    ai.onclick = () => { const A = window.CT && CT.CTAssistant; if (A && A.open && document.getElementById("ctas-btn")) A.open(); else location.href = (document.querySelector("base") ? "/" : "") + "index.html#asistente"; };
+  }
+
+  /* act. 51: el botón «atrás» del teléfono cierra la ventana abierta (asistente, ficha rápida, filtros, lista) en lugar de
+     irse de la página, como en una app. Cada ventana que se abre suma un paso al historial; si se cierra con la ✕, se
+     quita ese paso. La dirección que la página haya actualizado mientras tanto (filtros) se conserva. */
+  function backCloses() {
+    const P = [["ctas", () => document.querySelector("#ctas-p.open"), () => { const x = document.getElementById("ctas-x"); if (x) x.click(); }],
+      ["qv", () => document.querySelector("#qv-modal.on"), () => { if (window.QV && QV.close) QV.close(); else { const m = document.getElementById("qv-modal"); if (m) m.classList.remove("on"); } }],
+      ["modal", () => document.querySelector(".modal.on:not(#qv-modal)"), () => document.querySelectorAll(".modal.on:not(#qv-modal)").forEach(m => m.classList.remove("on"))],
+      ["side", () => matchMedia("(max-width:800px)").matches && document.querySelector("#side.show"), () => { const x = document.getElementById("fclose"); if (x) x.click(); }]];
+    const stack = [], popped = new Set(), open = new Set();
+    let href = location.href;
+    const rs = history.replaceState.bind(history), ps = history.pushState.bind(history);
+    history.replaceState = (st, t, u) => { rs(st == null ? history.state : st, t, u); href = location.href; };
+    history.pushState = (st, t, u) => { ps(st, t, u); href = location.href; };
+    const check = () => P.forEach(([id, is]) => {
+      const on = !!is();
+      if (on && !open.has(id)) { open.add(id); stack.push(id); ps({ kn: id }, "", href); }
+      else if (!on && open.has(id)) { open.delete(id); const i = stack.lastIndexOf(id);
+        if (i >= 0) { stack.splice(i, 1); if (popped.has(id)) popped.delete(id); else if (history.state && history.state.kn === id) { popped.add("_ui"); history.back(); } } }
+    });
+    new MutationObserver(check).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+    addEventListener("popstate", () => {
+      const keep = href;
+      if (popped.has("_ui")) { popped.delete("_ui"); rs(history.state, "", keep); return; }   // vuelta por cerrar con la ✕
+      const id = stack[stack.length - 1];
+      if (!id) return;
+      popped.add(id); const p = P.find(x => x[0] === id); if (p) p[2]();
+      rs(history.state, "", keep);
+    });
+  }
+
+  /* act. 51: aviso de «sin conexión» (la app instalada sigue mostrando lo último que guardó) y botón de instalar en Android */
+  function netAndInstall() {
+    const bar = () => { let b = document.getElementById("kn-off");
+      if (navigator.onLine) { if (b) b.remove(); return; }
+      if (!b) document.body.insertAdjacentHTML("afterbegin", '<div id="kn-off" role="status">Sin conexión: estás viendo los últimos precios guardados. Pueden haber cambiado.</div>'); };
+    addEventListener("online", bar); addEventListener("offline", bar); bar();
+    let ev = null;
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; const a = document.getElementById("kn-inst"); if (a) a.textContent = "Instalar la app ⤓"; });
+    document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("#kn-inst"); if (a && ev) { e.preventDefault(); ev.prompt(); ev = null; } });
+  }
+
   function mountFooter() {
     if (document.querySelector("footer.site")) return;
     document.body.insertAdjacentHTML("beforeend", footer);
+    themeBtn();
     const top = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
     document.getElementById("fup").onclick = top; document.getElementById("totop").onclick = top;
     // actualización 41: guía rápida (botón ❓ abajo a la izquierda; Driver.js se baja recién al abrirla)
@@ -118,6 +205,14 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     if (!code || navigator.webdriver || document.querySelector("script[data-goatcounter]")) return;
     const sc = document.createElement("script"); sc.async = true; sc.src = "https://gc.zgo.at/count.js";
     sc.dataset.goatcounter = "https://" + code + ".goatcounter.com/count"; document.head.appendChild(sc);
+    /* act. 45 (idea de SuperBarato): cuántas veces se toca un enlace hacia cada tienda («salida-<sitio>»). Sirve para
+       mostrarle a una tienda cuánta gente le mandamos. No guarda quién fue ni qué más hizo. */
+    document.addEventListener("click", e => {
+      const a = e.target.closest && e.target.closest("a[href^='http']"); if (!a) return;
+      let h; try { h = new URL(a.href).hostname.replace(/^www\./, ""); } catch (x) { return; }
+      if (!h || h === location.hostname || /goatcounter|github\.(io|com)|wa\.me|whatsapp/.test(h)) return;
+      try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "salida-" + h, title: "Ir a " + h, event: true }); } catch (x) { }
+    }, true);
   }
 
   /* Publicidad y medición: APAGADAS mientras data/config.json no tenga los identificadores (ads.client / ads.analytics_id).
@@ -192,5 +287,6 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
   } catch (e) { /* sin precarga */ }
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => null); });
   if (document.body) mountHeader(); else document.addEventListener("DOMContentLoaded", mountHeader);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { mountFooter(); setupReveal(); }); else { mountFooter(); setupReveal(); }
+const after = () => { mountFooter(); mountTabs(); setupReveal(); try { backCloses(); } catch (e) { } try { netAndInstall(); } catch (e) { } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", after); else after();
 })();

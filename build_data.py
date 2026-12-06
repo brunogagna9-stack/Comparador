@@ -188,6 +188,11 @@ def price_of(o):
     return o.get("price_cash") or o.get("price_list")
 
 
+def offer_rank(o):
+    """Orden de las ofertas de un producto: stock confirmado, después sin salto sospechoso, después precio."""
+    return (0 if o.get("stock") is True else 1 if o.get("stock") is None else 2, 1 if o.get("anom") else 0, price_of(o) or float("inf"))
+
+
 def gid(offers):
     pns = sorted(set().union(*[pn_tokens(o) for o in offers])) if offers else []
     base = pns[0] if pns else re.sub(r"[^a-z0-9]+", "-", offers[0]["name"].lower())[:60]
@@ -201,8 +206,15 @@ PLACEHOLDER_RE = re.compile(r"es-default-|no[-_]?image|sin[-_]?imagen|placeholde
 IMG_RANK = ["Compragamer", "Logg", "MEXX", "Venex", "Gaming City", "NET Gaming", "Katech", "Hardloots", "Click Gaming", "SCP Hardstore", "The Gamer Shop", "Try", "BitHard", "GoldenTech", "Maximus", "Armytech"]   # de más a menos nítidas
 
 
+# actualización 45: Venex publica algunas fotos con la dirección rota (sin el punto de la extensión:
+# «…_ddr5_1png»); el servidor responde con error y el navegador la bloquea. Esas se descartan y se usa la foto de otra
+# tienda que venda el mismo producto, o el ícono de la categoría.
+BROKEN_IMG_RE = re.compile(r"^https?://(www\.)?venex\.com\.ar/(?!.*\.(jpe?g|png|webp|gif|avif)(\?|$))", re.I)
+
+
 def good_image(url):
-    return url if url and isinstance(url, str) and url.startswith("http") and not PLACEHOLDER_RE.search(url) else None
+    return (url if url and isinstance(url, str) and url.startswith("http") and not PLACEHOLDER_RE.search(url)
+            and not BROKEN_IMG_RE.search(url) else None)
 
 
 def hq_image(url):
@@ -249,7 +261,320 @@ def clean_name(name):
     return " ".join(out)
 
 
-def build(all_items, extra_images=None):
+# ---- actualización 50 (juez de datos): grupos que mezclaban productos incompatibles ----
+# El cruce une por número de parte, título o modelo, y una oferta sin un dato (p. ej. «Mother Gigabyte B760M D3HP», sin
+# DDR) podía hacer de puente entre la versión DDR4 y la DDR5. Después de agrupar se revisa cada grupo: si sus ofertas
+# dicen cosas DISTINTAS sobre un dato que cambia el producto (tipo de memoria, capacidad de la memoria, variante de la
+# placa madre), el grupo se separa por ese dato; las ofertas que no lo dicen quedan aparte (mejor no comparar que
+# comparar mal).
+_DDR = re.compile(r"\bddr ?([345])\b|\b(?:ddr)?d([45])\b(?!\d)", re.I)
+
+
+def ddr_of(name):
+    m = _DDR.search(name or "")
+    return ("ddr" + (m.group(1) or m.group(2))) if m else None
+
+
+def ram_total_gb(name):
+    n = (name or "").lower()
+    kit = re.search(r"(\d)\s?x\s?(\d{1,3})\s?gb", n)
+    if kit:
+        return int(kit.group(1)) * int(kit.group(2))
+    m = re.search(r"\b(\d{1,3})\s?gb\b", n)
+    return int(m.group(1)) if m else None
+
+
+_MOBO_SUFFIX = {"a", "k", "g", "e", "p", "s", "f", "d2h", "d3h", "d3hp", "ds3h", "s2h", "hd3", "hd3p", "dh", "s3h", "ud", "uda", "ax", "v2", "v3", "ii"}
+_MOBO_NOISE = re.compile(r"\(.*?\)|\bddr ?[345]\b|\bd[45]\b|\blga ?\d{4}\b|\b(1700|1851|1200)\b|\bam[45]\b|micro ?atx|\bm?atx\b|\bgen ?\d\b|\d{1,2}(va|°)", re.I)
+
+
+def mobo_variant(name):
+    """«b760m|d3hp», «b760m|a», «h610m|k|v2»… o None si el título no trae chipset."""
+    s = _MOBO_NOISE.sub(" ", (name or "").lower())
+    m = re.search(r"\b([abhxzq]\d{3}[a-z]?m?)(?:[- ]?([a-z0-9]{1,4}))?(?:[- ]([a-z0-9]{1,4}))?(?:[- ]([a-z0-9]{1,4}))?", s)
+    if not m:
+        return None
+    suf = sorted(t for t in m.groups()[1:] if t and t in _MOBO_SUFFIX)
+    return "|".join([m.group(1)] + suf)
+
+
+CPU_COMBO = re.compile(r"\b(mother(board)?|placa madre|\b[abhxz]\d{3}m?(-[a-z]+)?\b(?=.*\b(prime|tuf|asus|msi|gigabyte|asrock|biostar|pro|plus|ds3h|k|e)\b)|"
+                       r"\d{1,3} ?gb\b(?! ?(l[23]|cach[eé]))|\bddr[45]\b.*\b\d+ ?gb|\+ ?(mother|placa|memoria|ram))", re.I)
+
+
+def split_conflicts(groups_items):
+    """Separa los grupos (listas de ofertas) cuyas ofertas se contradicen. Devuelve la lista nueva y cuántos separó."""
+    out, n = [], 0
+    for offers in groups_items:
+        cat = offers[0].get("category") if offers else None
+        keyf = None
+        if cat == "memorias-ram":
+            keyf = lambda o: (ddr_of(o["name"]), ram_total_gb(o["name"]))
+        elif cat == "motherboards":
+            keyf = lambda o: (ddr_of(o["name"]), mobo_variant(o["name"]))
+        elif cat == "placas-de-video":
+            keyf = lambda o: (gpu_chip(o["name"]), (lambda m: int(m.group(1)) if m else None)(re.search(r"\b(\d{1,2})\s?gb?\b", o["name"].lower())))
+        if cat == "procesadores" and len(offers) > 1:
+            # act. 51 (jueces): «Procesador Athlon 3000G Cooler Asus Prime A520M-K 8GB» (un combo con placa y memoria) estaba
+            # en la misma ficha que el procesador suelto. Las ofertas que además traen placa o memoria van aparte.
+            combo = [o for o in offers if CPU_COMBO.search(o["name"])]
+            if combo and len(combo) < len(offers):
+                n += 1
+                out.append([o for o in offers if o not in combo])
+                out.append(combo)
+                continue
+        if not keyf or len(offers) < 2:
+            out.append(offers)
+            continue
+        keys = [keyf(o) for o in offers]
+        # cada componente se compara solo entre las ofertas que lo informan
+        conflict = any(len({k[i] for k in keys if k[i] is not None}) > 1 for i in range(len(keys[0])))
+        if not conflict:
+            out.append(offers)
+            continue
+        n += 1
+        buckets = {}
+        for o, k in zip(offers, keys):
+            buckets.setdefault(k if all(x is not None for x in k) else ("?",) + tuple(x for x in k), []).append(o)
+        out.extend(buckets.values())
+    return out, n
+
+
+# ---- actualización 50 (juez de datos): la misma placa de video repartida en varias fichas ----
+# «MSI RTX 5070 Ti Shadow 3X OC 16GB» aparecía en 10 fichas porque cada tienda escribe el título distinto y sin número
+# de parte. Se unen las fichas de placas de video que coinciden EXACTAMENTE en: marca, chip (patrones de
+# hardware.json), memoria, palabras de línea del modelo (Shadow, Ventus, Windforce, Prime, Dual, TUF…), cantidad de
+# ventiladores, «OC» y color. Si a una le falta una palabra (p. ej. «OC»), no se une: mejor no comparar que comparar mal.
+GPU_LINE = {"shadow", "ventus", "gaming", "trio", "windforce", "eagle", "aero", "aorus", "elite", "master", "xtreme", "prime",
+            "dual", "tuf", "rog", "strix", "astral", "challenger", "legend", "steel", "phantom", "taichi", "pulse", "nitro",
+            "hellhound", "devil", "reaper", "twin", "amp", "solid", "inspire", "sakura", "ice", "expert", "suprim", "vanguard",
+            "mech", "fighter", "ichill", "frostbite", "gamerock", "jetstream", "infinity", "sff", "lp", "pro", "plus", "x2", "x3",
+            "2x", "3x", "ultra", "edge", "core", "speedster", "swift", "merc", "qick", "low", "profile", "itx", "mini", "max", "evo"}
+GPU_COLOR = {"white", "blanco", "blanca", "black", "negro", "negra", "pink", "rosa", "silver"}
+_GPU_CHIPS = None
+MERGED_FROM = {}   # id(lista de ofertas) → ids que tenían las fichas que se le unieron
+ALIASES = {}       # id viejo → id nuevo (se publica en data/alias.json: enlaces y avisos viejos siguen andando)
+
+
+def gpu_chip(name):
+    global _GPU_CHIPS
+    if _GPU_CHIPS is None:
+        try:
+            hw = json.loads((ROOT / "site" / "data" / "hardware.json").read_text(encoding="utf-8"))
+            _GPU_CHIPS = [(g["id"], re.compile(g["m"], re.I), re.compile(g["x"], re.I) if g.get("x") else None)
+                          for g in (hw.get("gpus") or []) + (hw.get("gpux") or []) if g.get("m")]
+        except Exception:
+            _GPU_CHIPS = []
+    n = (name or "").lower()
+    for gid_, m, x in _GPU_CHIPS:
+        if m.search(n) and not (x and x.search(n)):
+            return gid_
+    return None
+
+
+def gpu_key(name):
+    n = (name or "").lower()
+    chip, brand = gpu_chip(n), brand_of(name)
+    vram = re.search(r"\b(\d{1,2})\s?gb?\b", n)
+    if not chip or not brand or not vram:
+        return None
+    toks = set(re.split(r"[^a-z0-9]+", n.replace("x 2", "x2").replace("x 3", "x3")))
+    line = frozenset(toks & GPU_LINE)
+    if not line:
+        return None
+    return (brand, chip, int(vram.group(1)), line, "oc" in toks, frozenset(toks & GPU_COLOR), is_used(name))
+
+
+_CPU_CHIPS = None
+
+
+def cpu_key(name):
+    """(chip, modelo exacto con sufijo, caja/tray) de un procesador, o None si falta algo. «14100» y «14100F» no se unen."""
+    global _CPU_CHIPS
+    if _CPU_CHIPS is None:
+        try:
+            hw = json.loads((ROOT / "site" / "data" / "hardware.json").read_text(encoding="utf-8"))
+            _CPU_CHIPS = [(c["id"], re.compile(c["m"], re.I)) for c in hw.get("cpus") or [] if c.get("m")]
+        except Exception:
+            _CPU_CHIPS = []
+    n = (name or "").lower()
+    chip = next((cid for cid, m in _CPU_CHIPS if m.search(n)), None)
+    tok = re.search(r"\b(?:i[3579][ -]?)?(\d{4,5})([a-z]{0,2}\d?[a-z]?)\b", n)
+    if re.search(r"\btray\b|\boem\b|\bbulk\b|sin cooler|s/ ?cooler|\bmpk\b", n):
+        pack = "tray"
+    elif re.search(r"\bbox\b|wraith|con cooler|c/ ?cooler|\bcooler\b", n):
+        pack = "box"
+    else:
+        pack = None
+    if not chip or not tok or not pack or is_used(name):
+        return None
+    return (chip, tok.group(1) + tok.group(2), pack)
+
+
+def merge_cpu_dupes(groups_items):
+    """Como merge_gpu_dupes, para procesadores (mismo chip, mismo sufijo y misma presentación caja/tray)."""
+    out, by_key, n = [], {}, 0
+    for offers in groups_items:
+        if not offers or offers[0].get("category") != "procesadores":
+            out.append(offers)
+            continue
+        keys = {None if CPU_COMBO.search(o["name"]) else cpu_key(o["name"]) for o in offers}   # act. 51: combos aparte
+        if len(keys) != 1 or None in keys:
+            out.append(offers)
+            continue
+        k = keys.pop()
+        if k in by_key:
+            MERGED_FROM.setdefault(id(by_key[k]), []).append(gid(offers))
+            by_key[k].extend(offers)
+            n += 1
+        else:
+            by_key[k] = list(offers)
+            out.append(by_key[k])
+    return out, n
+
+
+def merge_gpu_dupes(groups_items):
+    """Une fichas de placas de video del mismo modelo exacto. Devuelve la lista nueva y cuántas fichas se unieron."""
+    out, by_key, n = [], {}, 0
+    for offers in groups_items:
+        if not offers or offers[0].get("category") != "placas-de-video":
+            out.append(offers)
+            continue
+        keys = {gpu_key(o["name"]) for o in offers}
+        if len(keys) != 1 or None in keys:
+            out.append(offers)
+            continue
+        k = keys.pop()
+        if k in by_key:
+            MERGED_FROM.setdefault(id(by_key[k]), []).append(gid(offers))   # su id viejo pasa a ser un alias
+            by_key[k].extend(offers)
+            n += 1
+        else:
+            by_key[k] = list(offers)
+            out.append(by_key[k])
+    return out, n
+
+
+# act. 51 (jueces): el mismo monitor o la misma fuente quedaba en varias fichas (Solarmax SX24F2 en 13, Corsair RM750e en
+# 12) porque cada tienda escribe el título distinto y casi ninguna publica el código de fabricante aparte. Se unen por el
+# código de modelo del título, respetando color, revisión (V2, 2025, Shift, X24) y outlet.
+_SPEC_TOK = re.compile(r"\d+(hz|w|ms|mm|cm|gb|tb|va|v|a|p|k|in|nits|cd|bits?)|\d+w\w*|fhd\w*|uhd\w*|qhd\w*|wqhd\w*|ddr\d|"
+                       r"\d+x\d+|80plus\w*|usb\w*|hdmi\w*|\d*xhdmi|ips\d*|\d{3,4}p|g-?sync\w*|pcie\w*|atx\w*|\d+-?pin\w*|"
+                       r"\d{4}r|hdr\d+|12v\w*|dp\d\w*|displayport\w*|cat\d\w*|rgb\w*|argb\w*|20\d\d|x\d{2}|v\d|"
+                       r"\d+(\.\d+)?(pulgadas|ghz|mhz)|freesync\w*|vesa\w*|tuv\w*|ac\d+\w*|pg5w?|1ms\w*|\d+-\d+")
+_MODEL_CATS = ("monitores", "fuentes")
+
+
+def model_key(name, cat):
+    if cat not in _MODEL_CATS:
+        return None
+    low = name.lower().replace("″", '"')
+    if re.search(r"^(combo|kit|pack)\b|\s\+\s|\bmini ?pc\b|\bnotebook\b|\bpc (gamer|armada)\b|\bgabinete\b", low):
+        return None   # combos: nunca se unen con el producto suelto
+    toks = {t.replace("-", "") for t in re.findall(r"(?<![\w.-])(?=[a-z0-9-]*\d)(?=[a-z0-9-]*[a-z])[a-z0-9][a-z0-9-]{3,}[a-z0-9](?![\w-])", low)
+            if not _SPEC_TOK.fullmatch(t)}
+    toks = {re.sub(r"^gp(?=[a-z]\w*\d)", "", t) if t.startswith("gp") and len(t) > 6 else t for t in toks}   # GP-P650SS = P650SS
+    if len(toks) != 1:
+        return None
+    color = "w" if re.search(r"\b(white|blanc[oa]|ice|pg5w|snow)\b", low) else "p" if re.search(r"\b(pink|rosa)\b", low) else ""
+    rev = ",".join(sorted(set(re.findall(r"\b(v[2-9]|20[12]\d|shift|x2[4-9]|x3\d|ii|iii)\b", low))))
+    used = "u" if re.search(r"\b(outlet|usad[oa]|reacondicionad[oa]|open ?box|refurb\w*)\b", low) else ""
+    eff = (re.search(r"\b(bronze|bronce|silver|plata|gold|oro|platinum|titanium)\b", low) or [None])[0] if cat == "fuentes" else ""
+    eff = {"bronce": "bronze", "plata": "silver", "oro": "gold"}.get(eff, eff) or ""
+    return (cat, toks.pop(), color, rev, used, eff)
+
+
+def merge_model_dupes(groups_items):
+    out, by_key, n = [], {}, 0
+    for offers in groups_items:
+        cat = offers[0].get("category") if offers else None
+        if cat not in _MODEL_CATS:
+            out.append(offers)
+            continue
+        keys = {model_key(o["name"], cat) for o in offers} - {None}
+        codes = {k[1] for k in keys}
+        if len(keys) != 1:
+            out.append(offers)
+            continue
+        k = keys.pop()
+        if k in by_key:
+            MERGED_FROM.setdefault(id(by_key[k]), []).append(gid(offers))
+            by_key[k].extend(offers)
+            n += 1
+        else:
+            by_key[k] = list(offers)
+            out.append(by_key[k])
+    return out, n
+
+
+def _url_key(u):
+    return (u or "").split("#")[0].split("?")[0].rstrip("/").lower()
+
+
+def stabilize_ids(groups, prev, prev_alias=None):
+    """act. 51 (jueces): ~50 fichas por corrida cambiaban de dirección (el id sale del código de producto o del nombre, y
+    cambia cuando una tienda suma o saca un código). Si un producto nuevo comparte publicaciones (misma URL de tienda) con
+    uno de la corrida anterior, conserva aquel id. Los ids que igual desaparecen y cuyas publicaciones pasaron a otro
+    producto quedan como alias. Devuelve {id viejo: id nuevo}."""
+    if not prev:
+        return {}
+    owner = {}
+    for pg in prev:
+        for o in pg.get("offers") or []:
+            if o.get("url"):
+                owner[_url_key(o["url"])] = pg["id"]
+    claims = []
+    for i, g in enumerate(groups):
+        cnt = {}
+        for o in g["offers"]:
+            pid = owner.get(_url_key(o.get("url")))
+            if pid:
+                cnt[pid] = cnt.get(pid, 0) + 1
+        for pid, c in cnt.items():
+            claims.append((-c, -len(g["offers"]), i, pid))
+    claims.sort()
+    taken, got = set(), {}
+    for _, _, i, pid in claims:   # cada id viejo, al producto que más publicaciones le heredó (uno por producto)
+        if i in got or pid in taken:
+            continue
+        got[i] = pid
+        taken.add(pid)
+    renamed = {}
+    for i, g in enumerate(groups):
+        if i in got and got[i] != g["id"]:
+            renamed[g["id"]] = got[i]
+            g["id"] = got[i]
+    used = {}
+    for i, g in enumerate(groups):   # los que no heredaron no pueden quedar con un id que ahora es de otro
+        if i not in got and g["id"] in taken:
+            base, n = g["id"], 1
+            while f"{base}-{n}" in taken or f"{base}-{n}" in used:
+                n += 1
+            g["id"] = f"{base}-{n}"
+        used[g["id"]] = i
+    ids = set(used)
+    alias = {}
+    now_of = {_url_key(o.get("url")): g["id"] for g in groups for o in g["offers"] if o.get("url")}
+    for pg in prev:   # id viejo que ya no existe: a dónde fue la mayoría de sus publicaciones
+        if pg["id"] in ids:
+            continue
+        cnt = {}
+        for o in pg.get("offers") or []:
+            nid = now_of.get(_url_key(o.get("url")))
+            if nid:
+                cnt[nid] = cnt.get(nid, 0) + 1
+        if cnt:
+            alias[pg["id"]] = max(cnt, key=cnt.get)
+    for old, new in (prev_alias or {}).items():   # los alias anteriores se conservan (siguiendo la cadena)
+        seen = 0
+        while new not in ids and new in alias and seen < 5:
+            new, seen = alias[new], seen + 1
+        if new in ids and old not in ids:
+            alias.setdefault(old, new)
+    return alias
+
+
+def build(all_items, extra_images=None, prev=None, prev_alias=None):
     from scrapers.common import is_service, is_non_hardware, fix_category
     fixed = []
     for i in all_items:
@@ -259,9 +584,16 @@ def build(all_items, extra_images=None):
         fixed.append(dict(i, category=cat) if cat != i["category"] else i)
     all_items = fixed
     groups = []
-    for offers in group([i for i in all_items if price_of(i) and not is_service(i["name"])
-                         and not is_non_hardware(i["name"], i["category"])]):
+    grouped, _ = split_conflicts(group([i for i in all_items if price_of(i) and not is_service(i["name"])
+                                         and not is_non_hardware(i["name"], i["category"])]))
+    grouped, _ = merge_gpu_dupes(grouped)
+    grouped, _ = merge_cpu_dupes(grouped)
+    grouped, _ = merge_model_dupes(grouped)
+    ALIASES.clear()
+    src_of = {}
+    for offers in grouped:
         offers_all = offers
+        src_of[len(groups)] = MERGED_FROM.pop(id(offers), [])
         best = {}  # una oferta por tienda: la más barata
         for o in offers:
             cur = best.get(o["store"])
@@ -284,6 +616,18 @@ def build(all_items, extra_images=None):
         used[g["id"]] = n + 1
         if n:
             g["id"] += f"-{n}"
+    stable = stabilize_ids(groups, prev, prev_alias)
+    ids = {g["id"] for g in groups}
+    for i, olds in src_of.items():
+        for o in olds:
+            if o and o != groups[i]["id"] and o not in ids:
+                ALIASES[o] = groups[i]["id"]
+    MERGED_FROM.clear()
+    for old, new in stable.items():
+        if old not in ids:
+            ALIASES.setdefault(old, new)
+    for old in [k for k, v in ALIASES.items() if v not in ids]:
+        ALIASES.pop(old)
     for g in groups:   # red de seguridad: si los precios difieren 3 veces o más, la web avisa que se verifique
         ps = [price_of(o) for o in g["offers"]]
         if len(ps) > 1 and max(ps) / min(ps) >= 3:
@@ -358,19 +702,58 @@ def days_ago(date_str, today):
     return (dt.date.fromisoformat(today) - dt.date.fromisoformat(date_str)).days
 
 
+# act. 50 (juez 1): el 26/11 casi 10.000 productos «bajaron» 0,3 % (ajuste chico de muchas tiendas a la vez) y el filtro
+# «Bajaron de precio» quedó lleno de ruido. Un cambio de menos de 1 % no se anuncia como baja ni como suba (sigue en el historial).
+MIN_CHG_PCT = 1.0
+
+
+def _d(x):
+    try:
+        return dt.date.fromisoformat(str(x)[:10])
+    except Exception:
+        return None
+
+
+def real_change(s):
+    """act. 51 (jueces): ¿el último cambio de la serie es un cambio de precio de verdad?
+    No lo es si (a) el precio anterior duró menos de 2 días y el nuevo vuelve al de antes (un pico o una lectura que
+    alternó entre lista y contado), o (b) el precio «nuevo» es en realidad la vuelta al precio habitual de los 30 días previos, después de
+    un salto (p. ej. 188.000 durante semanas → 345.620 un día → 188.810: eso no es «bajó 45 %»)."""
+    (d0, prev), (d1, now) = s[-2][:2], s[-1][:2]
+    a, b = _d(d0), _d(d1)
+    if a and b and (b - a).days < 2 and len(s) >= 3 and s[-3][1] and abs(now - s[-3][1]) / s[-3][1] <= 0.08:
+        return False   # A → B → A en menos de 2 días: fue un pico (una suba o baja real al día siguiente sí cuenta)
+    if b:   # serie que salta de un lado a otro (la tienda alterna precios): ningún cambio es confiable
+        rec = [x[1] for x in s if _d(x[0]) and 0 <= (b - _d(x[0])).days <= 14 and x[1]]
+        if sum(1 for u, v in zip(rec, rec[1:]) if abs(v - u) / u >= 0.15) >= 3:
+            return False
+    if a:
+        base = [v for d, v in ((x[0], x[1]) for x in s[:-2]) if _d(d) and 0 <= (a - _d(d)).days <= 30 and v]
+        if base:
+            med = sorted(base)[len(base) // 2]
+            if abs(now - med) / med <= 0.08 and abs(prev - med) / med >= 0.25:
+                return False
+    return True
+
+
 def annotate_changes(groups, hist, today):
     """Agrega a cada oferta y producto el último cambio de precio (bajó/subió) y si está en mínimo histórico."""
     for g in groups:
         for o in g["offers"]:
             s = hist.get(o["k"], [])
             o.pop("prev_cash", None)
-            if len(s) >= 2 and days_ago(s[-1][0], today) <= RECENT_DAYS:
+            if len(s) >= 2 and days_ago(s[-1][0], today) <= RECENT_DAYS and \
+                    abs(s[-1][1] - s[-2][1]) / s[-2][1] * 100 >= MIN_CHG_PCT and real_change(s):
                 prev, now = s[-2][1], s[-1][1]
                 o["chg"] = {"prev": prev, "pct": round((now - prev) / prev * 100, 1), "date": s[-1][0]}
                 if o["chg"]["pct"] <= ANOM_DOWN or o["chg"]["pct"] >= ANOM_UP:
                     o["anom"] = True   # salto sospechoso (posible error de la tienda): la web avisa que se confirme
             vals = [x[1] for x in s]
             o["low"] = len(vals) >= 3 and vals[-1] <= min(vals)
+        # act. 50 (jueces): la primera oferta (el «mejor precio» de la ficha, del listado y de las guías) es la más barata
+        # CON STOCK CONFIRMADO y sin salto sospechoso; las de stock sin confirmar o sospechosas van después aunque sean más
+        # baratas (antes ganaba un monitor a $196.550 de una tienda que en su página decía «sin stock»).
+        g["offers"].sort(key=offer_rank)
         top = g["offers"][0]
         g["chg"] = top.get("chg")
         g["low"] = top.get("low", False)
@@ -416,7 +799,8 @@ def home_summary(groups, recent_days=14):
         if c not in best or score > best[c][0]:
             best[c] = (score, {"id": g["id"], "name": g["name"], "image": g["image"], "image_fb": g.get("image_fb")})
     # en la portada solo bajas de hardware (no cables, accesorios ni «otros») y sin saltos raros de precio
-    ok = lambda g: (g.get("chg") and g["offers"] and not g["offers"][0].get("anom") and g["chg"]["pct"] < 0 and not g.get("dif")
+    ok = lambda g: (g.get("chg") and g["offers"] and not g["offers"][0].get("anom") and g["offers"][0].get("stock") is not False
+                    and g["chg"]["pct"] < 0 and not g.get("dif")
                     and g.get("category") not in ("otros", "accesorios", "redes"))
     drops = sorted((g for g in groups if ok(g)), key=lambda g: g["chg"]["pct"])
     slim = lambda g: {"id": g["id"], "name": g["name"], "category": g.get("category"), "image": g.get("image"), "chg": g["chg"],
@@ -436,7 +820,7 @@ def search_index(groups):
         offs = [o for o in g.get("offers") or [] if price(o) and not o.get("anom")]
         if not offs:
             continue
-        live = [o for o in offs if o.get("stock") is not False] or offs
+        live = [o for o in offs if o.get("stock") is True] or [o for o in offs if o.get("stock") is not False] or offs   # act. 50
         img = g.get("image") or ""
         if not img.startswith("https://"):
             img = g.get("image_fb") or ""
@@ -561,7 +945,7 @@ def write_categories(groups, hist, data_dir=None):
         (d / "_inicio.json").write_text(json.dumps(inicio_file(groups, hist, tot), ensure_ascii=False, separators=(",", ":")))
 
 
-SITE_URL = os.environ.get("SITE_URL", "https://brunogagna9-stack.github.io/Comparador/")
+SITE_URL = os.environ.get("SITE_URL", "https://kyranohard.com.ar/")
 
 
 def write_sitemap(groups, updated=None, site_dir=None):
@@ -578,11 +962,13 @@ def write_sitemap(groups, updated=None, site_dir=None):
     return len(rows)
 
 
-ARMAR_PER_CATS = ("mouses", "teclados", "auriculares")   # actualización 35: se descargan aparte, solo al elegir un periférico
+ARMAR_PER_CATS = ("mouses", "teclados", "auriculares")
+ENCONTRA_CATS = ("procesadores", "refrigeracion", "motherboards", "memorias-ram", "almacenamiento", "placas-de-video", "gabinetes",
+                 "fuentes", "notebooks", "pcs-armadas")   # act. 50: Encontrá ya no baja el catálogo entero (3,3 MB comprimido)   # actualización 35: se descargan aparte, solo al elegir un periférico
 ARMAR_OFFER = ("store", "url", "price_cash", "price_list", "stock", "cuotas", "anom")
 
 
-def armar_catalog(groups, cats=ARMAR_CATS):
+def armar_catalog(groups, cats=ARMAR_CATS, only_stock=False):
     """Catálogo reducido para «Armalo vos» (armar.json): solo las 9 categorías de piezas y los datos de oferta que usa la página.
     Así no descarga ni lee el catálogo entero (17 MB), que traba la página en equipos modestos.
     Con cats=ARMAR_PER_CATS arma armar_per.json (mouse, teclado y auriculares), que la página pide solo si hace falta."""
@@ -591,9 +977,15 @@ def armar_catalog(groups, cats=ARMAR_CATS):
         if g.get("category") not in cats:
             continue
         offs = [{k: o[k] for k in ARMAR_OFFER if o.get(k) is not None} for o in g.get("offers") or []]
+        # act. 51 (jueces: Encontrá 46/100 en celular): las ofertas sin stock no se usan para recomendar (recOffer/bestOffer
+        # las descartan), así que no se descargan si hay otra; en encontra.json tampoco los productos sin ninguna con stock.
+        con = [o for o in offs if o.get("stock") is not False]
+        if only_stock and not con:
+            continue
+        offs = con or offs
         if not offs:
             continue
-        e = {k: g[k] for k in ("id", "name", "category", "brand", "image", "image_fb", "chg", "low", "dif") if g.get(k) is not None}
+        e = {k: g[k] for k in ("id", "name", "category", "brand", "image", "image_fb", "chg", "low", "dif", "spec") if g.get(k) is not None}
         e["offers"] = offs
         out.append(e)
     return out
@@ -682,6 +1074,77 @@ def read_one(store, fn, t0):
     return items, st
 
 
+# actualización 45: precios de tiendas que no responden. Pasados STALE_DEMOTE_DAYS sin una lectura buena, ese precio
+# deja de contar como «mejor precio» (va a «old_offers», se ve en la ficha con su antigüedad) cuando el producto tiene
+# otra tienda al día; pasados STALE_HIDE_DAYS, la tienda no se publica (sus datos siguen en raw/ y vuelven solos).
+STALE_DEMOTE_DAYS = 3
+STALE_HIDE_DAYS = 7
+
+
+def load_last_ok(meta_path=None, seed_path=None):
+    """Última lectura buena de cada tienda: la guardada en meta.json o, si todavía no está, la de data_src/ultima_lectura.json
+    (fechas tomadas del último cambio de raw/<tienda>.json en el repositorio)."""
+    out = {}
+    for path, key in ((seed_path or Path(__file__).parent / "data_src" / "ultima_lectura.json", None), (meta_path or DATA / "meta.json", "stores")):
+        try:
+            d = json.loads(Path(path).read_text(encoding="utf-8"))
+            d = d.get(key, {}) if key else d
+            for s, v in d.items():
+                if s.startswith("_"):
+                    continue
+                v = v.get("last_ok") if isinstance(v, dict) else v
+                if isinstance(v, str) and v:
+                    out[s] = v
+        except Exception:
+            pass
+    return out
+
+
+def stale_days(last_ok, now):
+    try:
+        t = dt.datetime.fromisoformat(last_ok.replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=dt.timezone.utc)
+        return max(0.0, (now - t).total_seconds() / 86400)
+    except Exception:
+        return None
+
+
+def staleness(st, last, now):
+    """Anota en el estado de la tienda su última lectura buena y devuelve None (al día), "vieja" (más de
+    STALE_DEMOTE_DAYS sin responder) u "ocultar" (más de STALE_HIDE_DAYS)."""
+    if st.get("ok"):
+        st["last_ok"] = now.isoformat(timespec="minutes")
+        return None
+    if not last:
+        # act. 50: falla y nunca registramos una lectura buena (Fullh4rd): no se puede afirmar que el precio esté al día,
+        # así que deja de contar como mejor precio (no se oculta: sin fecha no se sabe cuánto tiempo pasó)
+        st["sin_fecha"] = True
+        return "vieja"
+    st["last_ok"] = last
+    age = stale_days(last, now)
+    if age is None:
+        return None
+    st["dias"] = round(age, 1)
+    if age > STALE_HIDE_DAYS:
+        if st.get("count"):
+            st["oculta_por_antiguedad"] = True
+        return "ocultar"
+    return "vieja" if age > STALE_DEMOTE_DAYS else None
+
+
+def demote_stale(groups, old_stores):
+    """Saca de «offers» los precios de tiendas sin responder hace días cuando el producto tiene otra tienda al día."""
+    n = 0
+    for g in groups:
+        old = [o for o in g["offers"] if o["store"] in old_stores]
+        if old and len(old) < len(g["offers"]):
+            g["offers"] = [o for o in g["offers"] if o["store"] not in old_stores]
+            g["old_offers"] = old
+            n += len(old)
+    return n
+
+
 def read_stores(stores, scrapers, t0, workers=None):
     """Lee las tiendas en paralelo (de a STORE_WORKERS carriles a la vez) y devuelve {tienda: (productos, estado)}."""
     from concurrent.futures import ThreadPoolExecutor
@@ -717,6 +1180,9 @@ def main(only):
     order = store_order(SCRAPERS, DATA / "meta.json")
     todo = [s for s in order if not only or s in only]
     res = read_stores(todo, SCRAPERS, t0)   # actualización 42: varias tiendas a la vez (ver read_stores)
+    now = dt.datetime.now(dt.timezone.utc)
+    last_ok = load_last_ok()
+    old_stores = set()
     # se arma todo en el mismo orden de siempre, así el resultado es idéntico al de leer de a una
     for store in order:
         raw = RAW / f"{store}.json"
@@ -725,12 +1191,29 @@ def main(only):
                 all_items += read_raw(raw)
             continue
         items, status[store] = res[store]
-        if store in hidden:
-            status[store]["hidden"] = True
+        st = status[store]
+        verdict = staleness(st, last_ok.get(store), now)
+        if store in hidden:                 # oculta a mano (config.json): manda sobre la antigüedad
+            st["hidden"] = True
+            st.pop("oculta_por_antiguedad", None)
             continue
+        if verdict == "ocultar" and items:
+            continue
+        if verdict == "vieja":
+            old_stores.add(store)
         all_items += items
     today = dt.date.today().isoformat()
-    groups = build(all_items, load_extra_images())
+    def _prev(name, d):
+        try:
+            return json.loads((DATA / name).read_text())
+        except Exception:
+            return d
+    prev = _prev("products.json", [])
+    groups = build(all_items, load_extra_images(), prev=prev if isinstance(prev, list) and len(prev) > 1000 else None,
+                   prev_alias=_prev("alias.json", {}))
+    if old_stores:
+        print(f"[aviso] precios de {', '.join(sorted(old_stores))} sin actualizar hace más de {STALE_DEMOTE_DAYS} días: "
+              f"{demote_stale(groups, old_stores)} dejan de contar como mejor precio", flush=True)
     from scrapers import specs
     try:
         spec_items, spec_status = specs.refresh(all_items, RAW, only or None)
@@ -756,9 +1239,9 @@ def main(only):
         spec_status["icecat"] = ic_status
     except Exception as e:
         spec_status["icecat"] = {"ok": False, "error": str(e)[:300]}
-    try:   # mouses/teclados/auriculares sin ficha de Compragamer: datos de la descripción de la propia tienda (marcados «según la tienda»)
+    try:   # mouses/teclados/auriculares/notebooks: datos de la descripción de la propia tienda (marcados «según la tienda»); en notebooks con ficha solo completa peso y batería que falten
         from scrapers import descspecs
-        ds_items, ds_status = descspecs.refresh(groups, all_items)
+        ds_items, ds_status = descspecs.refresh(groups, all_items, specs_by_key=spec_items)
         spec_items.update(ds_items)
         spec_status["descripciones_tienda"] = ds_status
     except Exception as e:
@@ -775,14 +1258,23 @@ def main(only):
     update_history(groups, hist, today)
     annotate_changes(groups, hist, today)
     (DATA / "products.json").write_text(json.dumps(groups, ensure_ascii=False, separators=(",", ":")))
+    (DATA / "alias.json").write_text(json.dumps(ALIASES, separators=(",", ":")))   # act. 50
     (DATA / "history.json").write_text(json.dumps(hist, separators=(",", ":")))
     (DATA / "armar.json").write_text(json.dumps(armar_catalog(groups), ensure_ascii=False, separators=(",", ":")))
     (DATA / "armar_per.json").write_text(json.dumps(armar_catalog(groups, ARMAR_PER_CATS), ensure_ascii=False, separators=(",", ":")))
+    (DATA / "encontra.json").write_text(json.dumps(armar_catalog(groups, ENCONTRA_CATS, only_stock=True), ensure_ascii=False, separators=(",", ":")))
     (DATA / "home.json").write_text(json.dumps(home_summary(groups), ensure_ascii=False, separators=(",", ":")))
     (DATA / "buscar.json").write_text(json.dumps(search_index(groups), ensure_ascii=False, separators=(",", ":")))
     write_shards(groups, hist)
     write_categories(groups, hist)
     write_sitemap(groups, dt.datetime.now(dt.timezone.utc).isoformat())
+    pub = {}   # act. 50: ofertas publicadas por tienda (Tiendas ya no baja el catálogo entero, 3,3 MB, para contarlas)
+    for g in groups:
+        for o in g["offers"] + g.get("old_offers", []):
+            pub[o["store"]] = pub.get(o["store"], 0) + 1
+    for name, st in status.items():
+        if isinstance(st, dict):
+            st["en_catalogo"] = pub.get(name, 0)
     (DATA / "meta.json").write_text(json.dumps({
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "stores": status, "specs": spec_status, "groups": len(groups), "demo": False}, ensure_ascii=False))

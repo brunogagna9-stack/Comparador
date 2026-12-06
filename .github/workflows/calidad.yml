@@ -44,19 +44,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Ruff (errores en Python)
         run: |
           pip install ruff==0.16.9
           ruff check --select E9,F63,F7,F82 .
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: calidad/package-lock.json
+      - name: Precisión del asistente (banco de preguntas contra el catálogo publicado)
+        run: |
+          echo '### Asistente: respuestas verificadas contra los datos' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          EVAL_MIN=95 node tests/eval_asistente.js site/data --fallas | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '--- preguntas de los jueces (ronda 54) ---' >> "$GITHUB_STEP_SUMMARY"
+          EVAL_MIN=90 node tests/eval_jueces.js site/data --fallas | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Instalar herramientas
         working-directory: calidad
         run: |
@@ -65,3 +73,6 @@ jobs:
       - name: Revisar el sitio
         working-directory: calidad
         run: node revisar.js
+      - name: Paridad celular / computadora (mismas acciones en 7 tamaños de pantalla)
+        working-directory: calidad
+        run: node paridad.js >> "$GITHUB_STEP_SUMMARY"

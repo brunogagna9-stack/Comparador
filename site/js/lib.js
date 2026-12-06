@@ -26,7 +26,9 @@
       l.push(id); this.set(cat, l); return { on: true, n: l.length, full: false }; },
     count() { return Object.values(this.all()).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0); },
   };
-  CT.ARS = n => "$" + Math.round(n).toLocaleString("es-AR");
+  // act. 45: un solo formateador (toLocaleString arma uno nuevo en cada llamada: ~37 veces más lento en el celular)
+  const NF = typeof Intl !== "undefined" ? new Intl.NumberFormat("es-AR") : null;
+  CT.ARS = n => "$" + (NF ? NF.format(Math.round(n)) : Math.round(n).toLocaleString("es-AR"));
   CT.price = o => o.price_cash ?? o.price_list;
   /* Números de página para el paginador: siempre la primera y la última, la actual con sus vecinas, y "…" en los saltos. */
   CT.pageList = (cur, total) => {
@@ -53,7 +55,7 @@
   CT.NOT_PC = NOT_PC;
 
   function vramOf(name) {
-    const m = name.match(/(?<![\d.])(\d{1,2})\s?gb/i);
+    const m = name.match(/(?<![\d.])(\d{1,2})\s?gb/i) || name.match(/(?<![\d.])(\d{1,2})g\b(?!\s?(hz|bps))/i);   // act. 53: «OC 8G» = 8 GB
     return m && [2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48].includes(+m[1]) ? +m[1] : null;
   }
   CT.vramOf = vramOf;
@@ -69,7 +71,7 @@
   }
 
   function ramSpec(n) {
-    const out = { ddr: null, gb: null, mods: null, mhz: null, cl: null, laptop: /sodimm|notebook|laptop/i.test(n) };
+    const out = { ddr: null, gb: null, mods: null, mhz: null, cl: null, laptop: /so-?\s?dimm|notebook|laptop|portatil/i.test(n) };   // act. 54: «so-dimm» también
     const d = n.match(/ddr([2345])/i); if (d) out.ddr = "DDR" + d[1];
     const k = n.match(/(\d+)\s?x\s?(\d+)\s?gb/i);
     if (k) { out.mods = +k[1]; out.gb = +k[1] * +k[2]; }
@@ -170,6 +172,9 @@
     const vr = nums.find(x => !x.used && x.gpu); if (vr) { o.vram = vr.val; vr.used = true; }
     const rm = nums.find(x => !x.used && x.val <= 128); if (rm) { o.ram = rm.val; rm.used = true; }
     if (o.ssd == null) { const bare = nums.find(x => !x.used && x.val >= 120); if (bare) o.ssd = bare.val; }
+    // act. 50: títulos abreviados («+SSD256G», «I3-1025G1/8G/256 Ssd»)
+    if (o.ssd == null) { const s2 = n.match(/(?:ssd|nvme|m\.2)\s*(\d{3,4})\s*(?:g|gb)?\b/i) || n.match(/\/\s*(\d{3,4})\s*(?:g|gb)?\s*ssd\b/i); if (s2 && +s2[1] >= 120 && +s2[1] <= 4096) o.ssd = +s2[1]; }
+    if (o.ram == null) { const r2 = n.match(/(?:[\/+]\s*|\s)(4|8|12|16|24|32|64)\s?g(?:b)?\b(?!\s*(?:ssd|hdd|emmc|nvme))/i); if (r2) o.ram = +r2[1]; }
     return o;
   }
   /* ---- periféricos: lo que dice el TÍTULO (la ficha de la tienda, si existe, tiene prioridad) ---- */
@@ -230,6 +235,25 @@
     return null;
   };
 
+  /* act. 46: controles para RECOMENDAR piezas (armados y «Encontrá tu equipo»).
+     - WRONG_TYPE: productos que una tienda publicó en una categoría pero son otra cosa (una placa madre cargada como
+       memoria RAM, un combo de procesador + placa, una carcasa externa de disco). Nunca se recomiendan en ese lugar.
+     - USED_RE: outlet, usado, reacondicionado u «open box». No se recomiendan salvo que la persona lo pida
+       (casilla «Incluir outlet y reacondicionados», guardada en este navegador). Siguen visibles en el catálogo. */
+  CT.WRONG_TYPE = {
+    "memorias-ram": /\b(mother|motherboard|board|placa madre|mainboard)\b/i,
+    "motherboards": /\bcombo\b|\bkit\b.*\b(procesador|micro|ryzen|core i\d)\b/i,
+    "procesadores": /\b(mother|motherboard|placa madre)\b|\bcombo\b/i,
+    "almacenamiento": /\b(carry|cofre|enclosure|caddy|docking)\b/i,
+    "placas-de-video": /\b(soporte|riser|bracket|backplate)\b/i,
+    "fuentes": /\b(extensor|adaptador)\b/i,
+  };
+  CT.USED_RE = /\b(outlet|usad[oa]s?|reacondicionad[oa]s?|refurb(ished)?|open ?box|segunda mano|semi ?nuev[oa]s?)\b/i;
+  CT.allowUsed = () => { try { return localStorage.getItem("incluirOutlet") === "1"; } catch (e) { return false; } };
+  CT.setAllowUsed = v => { try { v ? localStorage.setItem("incluirOutlet", "1") : localStorage.removeItem("incluirOutlet"); } catch (e) { } };
+  CT.isUsed = g => CT.USED_RE.test((g && g.name) || "");
+  CT.okToRecommend = g => !!g && !(CT.WRONG_TYPE[g.category] && CT.WRONG_TYPE[g.category].test(g.name)) && (CT.allowUsed() || !CT.isUsed(g));
+
   /* ---------- contexto con el catálogo y la base de hardware ---------- */
   CT.create = function (HW, PR, meta, SPECS, VER) {
     const C = { HW, PR, meta: meta || {}, SPECS: SPECS && SPECS.items ? SPECS : null, VER: VER || null };
@@ -237,7 +261,7 @@
     C.spec = g => (g && g.spec && C.SPECS && C.SPECS.items[g.spec]) || null;
     C.sf = (g, field) => {
       const it = C.spec(g), r = it && it.f[field]; if (!r) return null;
-      return { v: r.v, u: r.u || "", tag: r.l || "ver", note: r.n || "", src: it.s, url: it.url, date: it.d, sku: it.sku };
+      return { v: r.v, u: r.u || "", tag: r.l || "ver", note: r.n || "", src: r.s || it.s, url: r.url || it.url, date: it.d, sku: it.sku };   // act. 47: un dato puede venir de otra tienda
     };
     C.specMissing = (g, field) => { const it = C.spec(g); return !it ? "sin ficha" : (it.miss || []).includes(field) ? "no publicado" : null; };
     /* actualización 40: el catálogo no cambia mientras la página está abierta, así que se agrupa UNA vez por categoría y
@@ -250,10 +274,14 @@
     C.updated = (meta && meta.updated) || null;
 
     /* ofertas: la más barata con stock (o stock sin confirmar); nunca sin stock confirmado */
+    /* act. 50 (jueces): primero las de stock CONFIRMADO, de una tienda al día y sin salto sospechoso; solo si no hay
+       ninguna así se cae a «stock sin confirmar», tienda que no responde o precio sospechoso (y se marca en la ficha).
+       Antes ganaba la más barata aunque la tienda no confirmara stock (296 productos) o no respondiera hace días. */
+    C.offerRank = o => (o.stock === true ? 0 : 2) + (C.staleStore(o.store) ? 4 : 0) + (o.anom ? 1 : 0);
     C.bestOffer = g => {
       const l = g.offers.filter(o => o.stock !== false && CT.price(o));
       if (!l.length) return null;
-      return l.sort((a, b) => CT.price(a) - CT.price(b))[0];
+      return l.sort((a, b) => C.offerRank(a) - C.offerRank(b) || CT.price(a) - CT.price(b))[0];
     };
     /* Para RECOMENDAR (armado, encontrá tu equipo) no se usa un precio que difiere 3 veces o más del resto de las tiendas
        (casi siempre es un error de publicación o un producto mal cruzado): con 3 o más tiendas se descarta el que se aleja
@@ -265,10 +293,19 @@
       const ok = l.filter(o => CT.price(o) >= med * 0.45 && CT.price(o) <= med * 2.2);
       return ok.length ? ok.sort((a, b) => CT.price(a) - CT.price(b))[0] : null;
     };
+    /* act. 46: una tienda «vieja» es la que no responde a las lecturas hace más de un día: su precio puede haber cambiado */
+    C.staleStore = s => { const m = ((C.meta && C.meta.stores) || {})[s]; if (!m || m.ok) return false;
+      const d = m.last_ok ? (Date.now() - Date.parse(m.last_ok)) / 864e5 : NaN; return !(d < 1); };
+    /* para recomendar: la oferta de una tienda al día si el producto la tiene; si no, la de la tienda vieja (marcada) */
+    const recFresh = g => { const o = C.recOffer(g); if (!o || !C.staleStore(o.store)) return o;
+      const f = g.offers.filter(x => x.stock !== false && CT.price(x) && !C.staleStore(x.store)).sort((a, b) => CT.price(a) - CT.price(b))[0];
+      return f && (!g.dif || CT.price(f) <= CT.price(o) * 2.2) ? f : o; };
     C.cheapest = (list, n = 3) => {
       const seen = new Set(), out = [];
-      list.map(g => { const o = C.recOffer(g); return o ? { g, o, p: CT.price(o) } : null; }).filter(Boolean)
-        .sort((a, b) => a.p - b.p).forEach(x => { const k = x.g.id + "|" + x.o.url; if (!seen.has(k) && seen.size < n) { seen.add(k); out.push(x); } });
+      // act. 46: nunca una pieza de otro tipo, ni outlet / usada (salvo que se pida); las de tiendas que no responden van
+      // después de las que están al día (su precio puede no ser el real)
+      list.filter(CT.okToRecommend).map(g => { const o = recFresh(g); return o ? { g, o, p: CT.price(o), st: C.staleStore(o.store) ? 1 : 0 } : null; }).filter(Boolean)
+        .sort((a, b) => a.st - b.st || a.p - b.p).forEach(x => { const k = x.g.id + "|" + x.o.url; if (!seen.has(k) && seen.size < n) { seen.add(k); delete x.st; out.push(x); } });
       return out;
     };
 
@@ -309,7 +346,10 @@
     C.findPsu = w => C.cheapest(inCat("fuentes").filter(p => { const s = psuSpec(p.name); return s.w && s.w >= w && s.w <= w + 250 && s.cert && !/combo|gabinete/i.test(p.name); }));
     C.findMobo = c => C.cheapest(inCat("motherboards").filter(p => moboSpec(p.name).socket === c.socket));
     C.findRam = (c, gb) => { const ddr = c.mem === "DDR5" ? /ddr5/i : c.mem === "DDR4" ? /ddr4/i : /ddr[45]/i;
-      return C.cheapest(inCat("memorias-ram").filter(p => { const s = ramSpec(p.name); return ddr.test(p.name) && !s.laptop && s.gb && s.gb >= gb && s.gb <= gb * 2; })); };
+      const all = inCat("memorias-ram").filter(p => { const s = ramSpec(p.name); return ddr.test(p.name) && !s.laptop && s.gb && s.gb >= gb && s.gb <= gb * 2; });
+      // act. 54 (juez 3): el armado dice «en dos módulos (dual channel)»: se eligen kits de 2 módulos; si no hay ninguno, los sueltos
+      const kits = all.filter(p => ramSpec(p.name).mods >= 2);
+      return C.cheapest(kits.length ? kits : all); };
     C.findSsd = gb => C.cheapest(inCat("almacenamiento").filter(p => { const s = storageSpec(p.name);
       return s.kind === "SSD" && !s.external && s.gb && s.gb >= gb && s.gb <= gb * 2.1 && /nvme|m\.2|sata/i.test(p.name); }));
 
@@ -372,10 +412,13 @@
       return "ok";
     };
     C.findMoboFor = c => {
-      const heavy = (c.maxp || 0) > 160, entry = /^(a620|h610|a520|a320|h810)$/;
+      const heavy = (c.maxp || 0) > 160, entry = /^(a620|h610|a520|a320|h810)$/, kOc = c.vendor === "Intel" && /k/i.test(c.id.split("-").pop());
       const all = inCat("motherboards").filter(p => moboSpec(p.name).socket === c.socket);
-      const notEntry = heavy ? all.filter(p => !entry.test((moboSpec(p.name).chipset || "").toLowerCase())) : all;
-      const pool = notEntry.length ? notEntry : all;
+      const upper = all.filter(p => !entry.test((moboSpec(p.name).chipset || "").toLowerCase()));
+      // act. 54 (juez 3): un Intel «K» con una H810/H610 no tiene sentido; y si una B860/B760 cuesta hasta 40 % más que la de
+      // entrada, se prefiere (es la que recomienda el propio texto del armado)
+      const minP = l => Math.min(...C.cheapest(l, 5).map(x => x.p).concat([Infinity]));
+      const pool = (heavy || kOc) && upper.length ? upper : upper.length && minP(upper) <= minP(all) * 1.4 ? upper : all;
       const shop = C.cheapest(pool, 400).map(x => { const ch = moboSpec(x.g.name).chipset, b = CT.biosNeed(c, ch);
         return Object.assign(x, { bios: b, note: b === "bios" ? `⚠ es anterior a ${c.name}: si es de stock viejo puede necesitar actualizar la BIOS (muchas lo hacen sin procesador, con BIOS Flashback / Q-Flash Plus); preguntá a la tienda` : b === "unk" ? "chipset no indicado en el título: confirmá que soporte este procesador" : "" }); });
       const ok = shop.filter(x => x.bios === "ok"), cheapest = shop[0];
@@ -384,9 +427,11 @@
       return first ? [first, ...shop.filter(x => x !== first && (x.bios !== "bios" || first.bios === "bios"))].slice(0, 3) : [];
     };
     // Gabinete según el tamaño de la placa madre elegida
+    // act. 45: la lista de gabinetes ordenada por precio solo depende del tamaño de placa (ATX o no): se arma una vez
+    const caseBase = memo(atx => C.cheapest(inCat("gabinetes").filter(p => /^(gabinete|gab)\b/i.test(p.name) && !/kit|combo|fuente|\b\d{3,4}\s?w\b|teclado|mouse|tec\+|slim|\bitx\b|sin vidrio/i.test(p.name)
+        && (!atx || !/m-?atx|micro|mini[- ]?tower|matx/i.test(p.name))), 100000));
     C.findCase = (moboName, gpuName, gpuChip) => { const f = moboName ? moboSpec(moboName).form : null, atx = f !== "Micro-ATX" && f !== "Mini-ITX";   // tamaño desconocido: se asume ATX
-      const list = C.cheapest(inCat("gabinetes").filter(p => /^(gabinete|gab)\b/i.test(p.name) && !/kit|combo|fuente|\b\d{3,4}\s?w\b|teclado|mouse|tec\+|slim|\bitx\b|sin vidrio/i.test(p.name)
-        && (!atx || !/m-?atx|micro|mini[- ]?tower|matx/i.test(p.name))), 100000);   // todo el catálogo: los verificados no siempre están entre los más baratos
+      const list = caseBase(atx).map(x => Object.assign({}, x));   // todo el catálogo: los verificados no siempre están entre los más baratos
       if (!VCA.length) return list.slice(0, 3);
       const need = f || "ATX", gv = gpuName ? C.verGpu(gpuName, gpuChip) : null, any = VER && VER.rules && VER.rules.gpu_any ? VER.rules.gpu_any.len : 381;
       const rows = list.map(x => { const v = C.verCase(x.g.name); if (!v) return Object.assign(x, { ver: null, note: "Sin ficha verificada: confirmá en la tienda que acepte placas " + need + " y medí el largo de la placa de video." });
@@ -403,6 +448,21 @@
       const a3 = inCat("fuentes").filter(p => { const s = psuSpec(p.name); return s.w && s.w >= w && s.w <= w + 250 && s.cert && /atx\s?3|12vhpwr|12v-?2x6|pcie\s?5/i.test(p.name) && !/combo|gabinete/i.test(p.name); });
       const best3 = C.cheapest(a3, 3);
       return best3.length && best3[0].p <= base[0].p * 1.2 ? best3.map(x => Object.assign(x, { note: "ATX 3.x: trae el conector de 16 pines" })) : base.map(x => Object.assign(x, { note: "usá el adaptador de 16 pines que viene con la placa de video" })); };
+
+    /* act. 45: el catálogo no cambia mientras la página está abierta, así que cada búsqueda de pieza se calcula una sola vez
+       por combinación de datos (antes Armado repetía las mismas búsquedas entre miles de productos decenas de veces).
+       Se devuelve una copia de cada resultado porque quien la usa le agrega notas. */
+    const memoK = (f, key) => { const m = new Map(); return (...a) => { const k = key(...a); let v = m.get(k);
+      if (v === undefined) { v = f(...a); m.set(k, v); } return Array.isArray(v) ? v.map(x => Object.assign({}, x)) : v; }; };
+    const cpuKey = c => [c.id, c.name, c.socket, c.maxp, c.tdp, c.mem].join("|");
+    C.findPsu = memoK(C.findPsu, w => w);
+    C.findMobo = memoK(C.findMobo, c => c.socket);
+    C.findRam = memoK(C.findRam, (c, gb) => c.mem + "|" + gb);
+    C.findSsd = memoK(C.findSsd, gb => gb);
+    C.findCooler = memoK(C.findCooler, cpuKey);
+    C.findMoboFor = memoK(C.findMoboFor, cpuKey);
+    C.findCase = memoK(C.findCase, (m, gn, gc) => [m, gn, gc].join("|"));
+    C.findPsuFor = memoK(C.findPsuFor, (w, g) => [w, g && g.vendor, g && g.name, g && g.tgp].join("|"));
 
     /* ---------- lógica de armado (la misma que usaba armado.html) ---------- */
     C.cpuFps = c => c.s ? HW.ref.gpu_fps_ref * c.s / HW.ref.cpu_score_ref : null;

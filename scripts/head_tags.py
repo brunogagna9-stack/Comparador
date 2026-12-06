@@ -6,7 +6,7 @@ import html
 import re
 from pathlib import Path
 
-SITE = "https://brunogagna9-stack.github.io/Comparador/"
+SITE = "https://kyranohard.com.ar/"
 SITE_DIR = Path(__file__).resolve().parent.parent / "site"
 START, END = "<!-- head:kyranohard -->", "<!-- /head:kyranohard -->"
 
@@ -14,7 +14,7 @@ START, END = "<!-- head:kyranohard -->", "<!-- /head:kyranohard -->"
 DESC = {
     "productos.html": "Buscá y filtrá hardware de tiendas argentinas: precios contado y en cuotas, stock y bajas de precio de cada producto, en un solo lugar.",
     "producto.html": "Precios, stock y cuotas de un producto en todas las tiendas argentinas que lo venden, con historial de precios y datos técnicos verificados.",
-    "armado.html": "Armado de PC recomendado por presupuesto o juegos, con piezas compatibles y precios reales de tiendas argentinas.",
+    "armado.html": "Armado de PC a partir de la placa de video o el procesador que elijas, con piezas compatibles y precios reales de tiendas argentinas.",
     "actualizar.html": "Contanos qué PC tenés y te decimos qué conviene actualizar primero, con piezas compatibles y precios reales de tiendas argentinas.",
     "encontra.html": "Respondé unas preguntas simples y te mostramos la notebook, PC o monitor que te conviene, con precios reales de tiendas argentinas.",
     "comparar.html": "Compará procesadores, placas de video, memorias y más, lado a lado: especificaciones de fábrica, ventajas de cada uno y precios.",
@@ -32,9 +32,15 @@ def block(name, title, desc):
         '<link rel="icon" href="img/logo.svg" type="image/svg+xml">',
         '<link rel="apple-touch-icon" href="img/apple-touch-icon.png">',
         '<link rel="manifest" href="manifest.webmanifest">',
+        # act. 51: en iPhone, «Agregar a inicio» la abre a pantalla completa, con nombre corto y sin la barra de Safari
+        '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">',
+        '<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">',
         # act. 44: la barra de estado del celular toma el color del encabezado (blanco / azul noche), no el de la marca
         '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">',
         '<meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">',
+        # act. 45: el tema elegido con el botón (claro / oscuro) se aplica antes de dibujar la página, sin parpadeo
+        '<script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;'
+        'document.querySelectorAll(\'meta[name="theme-color"]\').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>',
         '<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>',
         '<meta property="og:site_name" content="KyraNoHard">',
         '<meta property="og:locale" content="es_AR">',
@@ -71,6 +77,6 @@ def apply(path):
 
 
 if __name__ == "__main__":
-    for p in sorted(SITE_DIR.glob("*.html")):
+    for p in sorted(x for x in SITE_DIR.glob("*.html") if x.name != "404.html" and not x.name.startswith("precios-")):
         apply(p)
         print("ok", p.name)

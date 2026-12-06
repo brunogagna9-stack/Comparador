@@ -270,7 +270,8 @@ def test_stores_json_reputacion_verificable():
             assert any("ficha" in n.lower() or "reputación" in n.lower() for n in s.get("notes", [])), name + ": explicar por qué no hay puntaje"
     con = {n for n, s in d.items() if s["reputation"]}
     # actualización 42: se completaron 16 tiendas más (ficha de Google Maps con el mismo sitio web que la tienda)
-    sin = {"Gaming City", "Hardloots", "ShopGamer", "WIZ TECH", "XT-PC", "IgnaTech", "Portal Tech & Gaming", "Vertex Retail"}
+    sin = {"Gaming City", "Hardloots", "ShopGamer", "WIZ TECH", "XT-PC", "IgnaTech", "Portal Tech & Gaming", "Vertex Retail",
+           "Quantum Hardstore", "MyM Computación"}   # act. 47/49: alta nueva, ficha de reputación todavía sin verificar
     assert len(con) == 33 and sin == set(d) - con, "solo estas tiendas quedan sin puntaje verificado"
     assert "average" not in json.dumps(d).lower()
 
@@ -479,11 +480,11 @@ def test_tiendas_nuevas_actualizacion_15():
     assert wz[1]["stock"] is None and wz[1]["category"] == "placas-de-video" and wz[1]["url"].startswith("https://wiztech.com.ar/catalogo/")
     # XT-PC: precio especial (débito/transferencia/efectivo) = contado; sin stock en el listado
     xt = xtpc.parse(open("tests/fixtures/xtpc.html").read(), "placas-de-video")
-    assert xt[0]["price_cash"] == 93477.6 and xt[0]["price_list"] == 102825.31 and xt[0]["stock"] is None
+    assert xt[0]["price_cash"] == 93477.6 and xt[0]["price_list"] is None and xt[0]["stock"] is None   # act. 50: el 2.º precio del listado no es el de lista
     assert xt[0]["url"] == "https://www.xt-pc.com.ar/prod/31476/placa-de-video-radeon-r5-230-2gb-ddr3-low-profile-akr230d3s2gl1"
-    # Compufan: precio sin medio de pago aclarado -> lista; imagen por https
+    # Compufan: act. 50: la ficha aclara que es el precio para efectivo y transferencia -> contado; imagen por https
     cf = compufan.parse(open("tests/fixtures/compufan.html").read(), "Con placa de video")
-    assert cf[0]["price_list"] == 888599 and cf[0]["price_cash"] is None and cf[0]["category"] == "pcs-armadas" and cf[0]["image"].startswith("https://")
+    assert cf[0]["price_cash"] == 888599 and cf[0]["price_list"] is None and cf[0]["category"] == "pcs-armadas" and cf[0]["image"].startswith("https://")
     assert compufan.page_url("https://www.compufanstore.com.ar/ARTICULOS/X/CAT_ID=63/SCAT_ID=3948/m=0/BUS=/compufanstore.aspx", 2) == \
         "https://www.compufanstore.com.ar/ARTICULOS/X;CAT_ID=63;SCAT_ID=3948;m=0;BUS=;A_PAGENUMBER=2;/compufanstore.aspx"
     # registro: cada tienda nueva tiene lector y ficha en stores.json. La entrada en config.json es opcional
@@ -1366,6 +1367,9 @@ def test_actualizacion_39_kyranohard():
     # 3) etiquetas del <head> en las 15 páginas (y el programa no duplica al volver a correrlo)
     for p in site.glob("*.html"):
         t = p.read_text(encoding="utf-8")
+        if p.name == "404.html":   # act. 50: página de error: sin canónica, noindex y rutas absolutas (sirve en cualquier carpeta)
+            assert '<meta name="robots" content="noindex">' in t and 'href="/css/layout.css"' in t and "canonical" not in t
+            continue
         assert t.count("<!-- head:kyranohard -->") == 1, p
         assert '<link rel="manifest" href="manifest.webmanifest">' in t and 'og:image" content="https://' in t and '<meta name="description"' in t, p
         assert ('<link rel="canonical"' in t) == (p.name != "producto.html"), p
@@ -1616,7 +1620,7 @@ def test_actualizacion_43_guias_de_precios():
         assert ">Producto &lt;1&gt; &amp; co</a>" in h and "<1></a>" not in h and "</script><" not in h.split("ld+json")[1].split("</head>")[0][:-10].replace("</script>\n", ""), "nombres escapados"
         assert "arrancan en <b>$900</b>" in h and "▼ 10,5%" in h and 'href="producto.html?id=p52"' in h
         assert ">$1<" not in h and ">$2<" not in h, "sin stock o precio inusual no se muestran como mejor precio"
-        assert 'rel="canonical" href="https://brunogagna9-stack.github.io/Comparador/precios-fuentes.html"' in h and "application/ld+json" in h
+        assert 'rel="canonical" href="https://kyranohard.com.ar/precios-fuentes.html"' in h and "application/ld+json" in h
         sm = (site / "sitemap-guias.xml").read_text()
         assert sm.count("<url>") == 1 and "precios-fuentes.html" in sm and "<lastmod>2026-11-15</lastmod>" in sm
     assert "sitemap-guias.xml" in open("site/sitemap.xml").read() and "site/precios-*.html" in open(".gitignore").read()
@@ -1694,3 +1698,510 @@ def test_actualizacion_44_celular():
     cm = open("site/comparar.html", encoding="utf-8").read()
     assert "data/cat/${encodeURIComponent(cat)}.json" in cm and "loadFull()" in cm
     print("celular: OK")
+
+
+def test_actualizacion_45_auditoria():
+    """Act. 45: fotos rotas de Venex, precios de tiendas que no responden, categorías, tema claro/oscuro, lista
+    compartida, vigilancia diaria y escáner de seguridad."""
+    import datetime as dt, re, pathlib
+    from scrapers.common import fix_category, is_service
+    # fotos: las de Venex sin extensión (rotas en la tienda) se descartan; las demás siguen
+    assert bd.good_image("https://www.venex.com.ar/products_images/thumb/1787685744_motherboard_asus_prime_b840m-r_am5_ddr5_1png") is None
+    assert bd.good_image("https://www.venex.com.ar/products_images/thumb/1646325485_asas.jpg")
+    assert bd.good_image("https://s3-sa-east-1.amazonaws.com/saasargentina/uKWkiykuobcr4dpGDfh9/miniatura"), "otras tiendas sin extensión sí andan"
+    offs = [{"store": "Venex", "image": "https://www.venex.com.ar/x/abcpng"}, {"store": "Maximus", "image": "https://www.maximus.com.ar/a.jpg"}]
+    assert bd.pick_image(offs)[0] == "https://www.maximus.com.ar/a.jpg"
+    # categorías
+    assert fix_category("Cámara Web Logitech C920s Pro Full HD", "otros") == "perifericos"
+    assert fix_category("Video Pny Quadro RTX A1000 8GB", "otros") == "placas-de-video"
+    assert fix_category("VGA PNY QUADRO RTX PRO 4000 Blackwell 24Gb GDDR7", "otros") == "placas-de-video"
+    assert fix_category("Usb 128g Ki Dt Exodia 3.0 Red", "otros") == "almacenamiento"
+    assert fix_category("Usb Hub 4 puertos", "otros") != "almacenamiento"
+    assert is_service("ASESORAMIENTO TECNICO") and not is_service("Asus Prime B840M")
+    # antigüedad de las tiendas que no responden
+    now = dt.datetime(2026, 11, 22, 12, tzinfo=dt.timezone.utc)
+    st = {"ok": True}; assert bd.staleness(st, None, now) is None and st["last_ok"].startswith("2026-11-22T12:00")
+    st = {"ok": False, "count": 5}; assert bd.staleness(st, "2026-11-21T12:00+00:00", now) is None and st["dias"] == 1.0
+    st = {"ok": False, "count": 5}; assert bd.staleness(st, "2026-11-18T19:36+00:00", now) == "vieja" and st["last_ok"] == "2026-11-18T19:36+00:00"
+    st = {"ok": False, "count": 5}; assert bd.staleness(st, "2026-11-10T00:00+00:00", now) == "ocultar" and st["oculta_por_antiguedad"]
+    # act. 50: sin ninguna lectura buena registrada, el precio no cuenta como mejor precio (no se oculta: no hay fecha)
+    st = {"ok": False, "count": 0}; assert bd.staleness(st, None, now) == "vieja" and "last_ok" not in st and st["sin_fecha"]
+    G = [{"offers": [{"store": "A", "price_cash": 50}, {"store": "B", "price_cash": 60}]},
+         {"offers": [{"store": "A", "price_cash": 70}]}]
+    assert bd.demote_stale(G, {"A"}) == 1
+    assert [o["store"] for o in G[0]["offers"]] == ["B"] and G[0]["old_offers"][0]["store"] == "A"
+    assert G[1]["offers"][0]["store"] == "A" and "old_offers" not in G[1], "si es la única tienda, se mantiene (con su antigüedad)"
+    seed = json.loads(open("data_src/ultima_lectura.json", encoding="utf-8").read())
+    assert all(re.match(r"\d{4}-\d\d-\d\dT", v) for k, v in seed.items() if not k.startswith("_"))
+    lo = bd.load_last_ok(meta_path="/no/existe", seed_path="data_src/ultima_lectura.json")
+    assert "_nota" not in lo and "Venex" in lo
+    # tema claro / oscuro: cada bloque oscuro vale también con el botón
+    for f in ["site/css/layout.css", "site/css/shared.css", "site/tiendas.html", "site/armar.html"]:
+        s = open(f, encoding="utf-8").read()
+        for m in re.finditer(r"@media\s*\(prefers-color-scheme:\s*dark\)\s*\{", s):
+            assert s[m.end():m.end() + 8] == "/*tema*/", f
+        assert ":root[data-theme=dark]" in s, f
+    pages = [p for p in pathlib.Path("site").glob("*.html")]
+    for p in pages:
+        assert 'localStorage.getItem("tema")' in p.read_text(encoding="utf-8"), p.name
+    lay = open("site/js/layout.js", encoding="utf-8").read()
+    assert 'id="thbtn"' in lay and 'localStorage.setItem("tema"' in lay and '"salida-" + h' in lay
+    pr = open("site/productos.html", encoding="utf-8").read()
+    assert "function bestPair(" in pr and 'u.get("compartida")' in pr and "https://wa.me/?text=" in pr
+    # procesos de GitHub
+    vg = open(".github/workflows/vigilancia.yml", encoding="utf-8").read()
+    assert "node vigilar.js" in vg and "issues: write" in vg and pathlib.Path("calidad/vigilar.js").exists()
+    sg = open(".github/workflows/seguridad.yml", encoding="utf-8").read()
+    assert "google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1" in sg and "security-events: write" in sg
+    print("auditoría 45: OK")
+
+
+def test_actualizacion_46_confiabilidad():
+    """Act. 46, etapa 0: placa madre publicada como RAM, despertador de la actualización."""
+    from scrapers.common import fix_category
+    assert fix_category("Board Asus Prime A520m-k / Am4 / DDR4 64 GB 90mb0tvq-mcaayo Negro", "memorias-ram") == "motherboards"
+    assert fix_category("Memoria Kingston Fury 16GB DDR4", "memorias-ram") == "memorias-ram"
+    d = open(".github/workflows/despertador.yml", encoding="utf-8").read()
+    # act. 47: la lógica pasó a scripts/despertador.sh (umbral configurable, 6 h por defecto, y modo simulación)
+    sh = open("scripts/despertador.sh", encoding="utf-8").read()
+    assert "actions: write" in d and "scripts/despertador.sh" in d
+    assert "gh workflow run actualizar.yml" in sh and "UMBRAL_HORAS:-6" in sh and "SIMULAR" in sh
+    a = open(".github/workflows/actualizar.yml", encoding="utf-8").read()
+    assert "workflow_dispatch" in a, "el despertador necesita poder arrancar la actualización"
+    for f in ["site/encontra.html", "site/armado.html"]:
+        assert 'id="usedc"' in open(f, encoding="utf-8").read(), f
+    print("confiabilidad 46: OK")
+
+
+def test_actualizacion_46_conectadas():
+    """Act. 46, etapa 1: pregunta rápida del inicio, recomendaciones por enlace, armados conectados."""
+    idx = open("site/index.html", encoding="utf-8").read()
+    assert 'action="encontra.html"' in idx and 'name="uso"' in idx and 'name="res"' in idx and 'name="b"' in idx and 'name="ver" value="1"' in idx
+    en = open("site/encontra.html", encoding="utf-8").read()
+    assert 'q.get("uso")' in en and "function shareUrl()" in en and "BT.actionsH(c.parts" in en and "BT.cmpH(pt)" in en and "js/buildtools.js" in en
+    ar = open("site/armado.html", encoding="utf-8").read()
+    assert "BT.actionsH([...A.shared,...own]" in ar and "BT.cmpH(p)" in ar and "js/buildtools.js" in ar
+    am = open("site/armar.html", encoding="utf-8").read()
+    assert 'localStorage.setItem("armar_anterior"' in am and "Volver a mi armado anterior" in am
+    print("herramientas conectadas 46: OK")
+
+
+def test_actualizacion_46_celular():
+    """Act. 46, etapa 2: celular a la par (tarjetas en Comparar y en precios, «Ver más»), paridad, reintento de publicación."""
+    cm = open("site/comparar.html", encoding="utf-8").read()
+    assert "function cards(cmp,rows)" in cm and "${cards(cmp,rows)}" in cm and ".tw{display:none}.ctm{display:block}" in cm
+    det = open("site/js/detail.js", encoding="utf-8").read()
+    assert 'class="tw2 offt"' in det and 'data-l="Efectivo / transf."' in det and 'class="go"' in det
+    css = open("site/css/layout.css", encoding="utf-8").read()
+    assert ".offt tr{display:grid" in css and ".mcol:not(.open)>.mhide{display:none!important}" in css and ".mmore-btn{display:none}" in css
+    assert 'class="qtw offt"' in open("site/productos.html", encoding="utf-8").read()
+    ar = open("site/armado.html", encoding="utf-8").read()
+    assert 'class="shop shopi mcol"' in ar and ".shopi>div:not(.mhide),.shopi>.mhide>div{" in ar
+    assert 'class="st mcol"' in open("site/tiendas.html", encoding="utf-8").read()
+    assert "[data-mmore]" in open("site/js/layout.js", encoding="utf-8").read()
+    par = open("calidad/paridad.js", encoding="utf-8").read()
+    for s in ["[360, 800", "[390, 844", "[430, 932", "[768, 1024", "[1366, 768", "[1920, 1080", "[2560, 1440"]:
+        assert s in par, s
+    assert "node paridad.js" in open(".github/workflows/calidad.yml", encoding="utf-8").read()
+    act = open(".github/workflows/actualizar.yml", encoding="utf-8").read()
+    assert "id: deploy2" in act and "steps.deploy.outcome == 'failure'" in act
+    print("celular 46: OK")
+
+
+def test_actualizacion_47_quantum():
+    """Quantum Hardstore (Tiendanube): solo listados que su robots.txt permite, ficha cargada y OUTLET separado."""
+    import build_data
+    from scrapers import tiendanube as tn
+    base, paths = tn.TN_STORES["Quantum Hardstore"]
+    assert base == "https://quantumhardstore.com" and isinstance(paths, tuple) and "/componentes/" in paths
+    prohibidos = ("/admin/", "/account/", "/checkout/", "/comprar/", "/search/", "/envio/")
+    assert not any(p.startswith(x) for p in paths for x in prohibidos)
+    st = json.load(open("site/data/stores.json"))["stores"]["Quantum Hardstore"]
+    assert st["site"] == base and st["integration"] == "completa" and st["reputation"] == []
+    chunk = ('<div><span data-priceraw-without-shipping="7500000"></span><script type="application/ld+json">' +
+             json.dumps({"@type": "Product", "name": "MSI | RTX 3070 VENTUS 3X 8GB (OUTLET)", "sku": "Q1",
+                         "offers": {"price": "100000", "priceCurrency": "ARS", "availability": "https://schema.org/InStock",
+                                    "url": base + "/productos/msi-rtx-3070/"}}) + "</script></div>")
+    p = tn.parse(chunk, "Quantum Hardstore")[0]
+    assert p["price_cash"] == 75000 and p["price_list"] == 100000 and p["stock"] is True
+    assert build_data._USED.search(p["name"])
+    from scrapers.common import canon_category as cc
+    assert cc("Gigabyte | P650B 650W 80 Plus Bronze (OUTLET)") == cc("EVGA | 1000W GQ 80+ GOLD") == "fuentes"
+    assert cc("Kingston 4GB 2666Mhz KVR 4 (OUTLET)") == "memorias-ram"
+    assert cc("Gabinete Kolink con fuente 600W 80 Plus") in ("fuentes", "gabinetes")      # sin cambios: reglas previas
+    assert cc("Monitor 27 165Hz") == "monitores" and cc("Soporte GPU estándar (72mm-120mm)") == "otros"
+
+
+def test_actualizacion_47_mercadolibre_sin_secretos():
+    """Mercado Libre (etapa 4): sin secretos no hace ningún pedido; con secretos usa la API oficial y no lo publica aún."""
+    from scrapers import mercadolibre as ml, SCRAPERS
+    assert "Mercado Libre" not in SCRAPERS, "no se conecta al comparador hasta que el dueño lo autorice"
+    class NoRed:
+        def __getattr__(self, k):
+            raise AssertionError("sin secretos no debe haber red")
+    r = ml.leer(["Ryzen 5 7600"], env={}, http=NoRed())
+    assert r["productos"] == [] and "ML_CLIENT_ID" in r["motivo"] and "ML_REFRESH_TOKEN" in r["motivo"]
+    class Resp:
+        def __init__(self, code, d): self.status_code, self._d = code, d
+        def json(self): return self._d
+    pedidos = []
+    class Falso:
+        def post(self, url, data, timeout):
+            pedidos.append(url); assert data["grant_type"] == "refresh_token"
+            return Resp(200, {"access_token": "A", "refresh_token": "R2"})
+        def get(self, url, params=None, headers=None, timeout=None):
+            pedidos.append(url); assert headers == {"Authorization": "Bearer A"}
+            if url.endswith("/products/search"):
+                return Resp(200, {"results": [{"id": "MLA123", "name": "Procesador AMD Ryzen 5 7600"}]})
+            return Resp(200, {"results": [{"item_id": "MLA9", "price": 300000, "currency_id": "ARS", "condition": "new"},
+                                          {"item_id": "MLA8", "price": 250000, "currency_id": "ARS", "condition": "used"},
+                                          {"item_id": "MLA7", "price": 280000, "currency_id": "ARS", "condition": "new"}]})
+    env = {"ML_CLIENT_ID": "1", "ML_CLIENT_SECRET": "s", "ML_REFRESH_TOKEN": "R1"}
+    r = ml.leer(["Ryzen 5 7600"], env=env, http=Falso(), dormir=lambda s: None)
+    p = r["productos"][0]
+    assert p["item_id"] == "MLA7" and p["price_list"] == 280000 and r["nuevo_refresh"] == "R2" and r["motivo"] is None
+    assert p["url"] == "https://www.mercadolibre.com.ar/p/MLA123" and len(pedidos) == 3
+    # ninguna clave en archivos del repositorio ni de la web
+    import pathlib, re
+    for f in list(pathlib.Path("site").rglob("*.js")) + list(pathlib.Path("site").rglob("*.html")) + [pathlib.Path("scrapers/mercadolibre.py")]:
+        assert not re.search(r"APP_USR-\d|TG-[0-9a-f]{20}", f.read_text(encoding="utf-8", errors="ignore")), f
+
+
+def test_actualizacion_47_notebooks_peso_y_bateria():
+    """Etapa 5: peso y batería de notebooks desde la descripción de la tienda, marcados como dato de la tienda."""
+    from scrapers import descspecs as ds
+    t = "Procesador Ryzen 7\nPeso: 1,65 kg\nPeso del cargador: 0,4 kg\nBatería: 3 celdas, 54 Wh\nAutonomía: hasta 10 horas"
+    f = ds.parse_desc(t, "notebooks")
+    assert f["peso"] == {"v": 1.65, "u": "kg"} and f["bateria_wh"] == {"v": 54, "u": "Wh"} and f["bateria_celdas"] == {"v": 3}
+    assert "autonomia_h" not in f                                         # la autonomía de marketing no se toma
+    assert ds.parse_desc("Peso aproximado 1800 g\nBateria 4 cell 70Whr", "notebooks")["peso"]["v"] == 1.8
+    assert ds.parse_desc("Peso con embalaje: 3 kg", "notebooks") == {}    # peso de la caja, no de la notebook
+    assert ds.parse_desc("Batería 5000 mAh", "notebooks") == {}           # mAh no es comparable: no se convierte
+    assert ds.parse_desc("Peso: 25 kg", "notebooks") == {}                # fuera de rango
+    # 1) notebook SIN ficha: se arma una con lo que dice la tienda (aunque sea un solo dato)
+    g1 = {"id": "nb1", "name": "Notebook X", "category": "notebooks", "offers": [{"store": "Dinobyte", "url": "u1"}]}
+    # 2) notebook CON ficha de Compragamer: solo se completa lo que falta, sin pisar el peso de la ficha
+    g2 = {"id": "nb2", "name": "Notebook Y", "category": "notebooks", "spec": "PN2",
+          "offers": [{"store": "Compragamer", "url": "c2"}, {"store": "Max Tecno", "url": "u2"}]}
+    base = {"PN2": {"n": "Notebook Y", "s": "Compragamer", "f": {"peso": {"v": 1.7, "u": "kg"}}, "miss": ["bateria_wh", "autonomia_h"]}}
+    items = [{"url": "u1", "desc": "Peso: 2,1 kg"}, {"url": "u2", "desc": "Peso: 1,9 kg\nBatería 60 Wh"}]
+    out, st = ds.refresh([g1, g2], items, today="2026-11-23", specs_by_key=base)
+    assert g1["spec"] == "ds:nb1" and out["ds:nb1"]["f"]["peso"]["v"] == 2.1 and out["ds:nb1"]["f"]["peso"]["l"] == "pend"
+    assert out["ds:nb1"]["miss"] == ["bateria_wh"]
+    f2 = base["PN2"]["f"]
+    assert f2["peso"] == {"v": 1.7, "u": "kg"}, "nunca se pisa la ficha de Compragamer"
+    assert f2["bateria_wh"]["v"] == 60 and f2["bateria_wh"]["s"] == "Max Tecno" and "no es del fabricante" in f2["bateria_wh"]["n"]
+    assert base["PN2"]["miss"] == ["autonomia_h"] and st["notebooks_completadas"] == 1 and st["vinculadas"] == 1
+    # las tiendas guardan la descripción de notebooks (antes solo de periféricos)
+    from scrapers import goldentech
+    it = {"type": "simple", "name": "Notebook Lenovo IdeaPad 15", "permalink": "https://x/nb", "is_in_stock": True,
+          "prices": {"price": "100000000", "regular_price": "100000000", "currency_minor_unit": 2},
+          "categories": [{"name": "Notebooks"}], "description": "<ul><li>Peso: 1,6 kg</li></ul>"}
+    p = goldentech.parse([it], "Max Tecno")[0]
+    assert p["category"] == "notebooks" and "Peso: 1,6 kg" in p["desc"]
+    js = open("site/js/compare.js", encoding="utf-8").read()
+    assert 'C.sf(it.g, "bateria_wh")' in js and "get: () => ND }," not in js.split('id: "bat"')[1][:400]
+
+
+def test_actualizacion_47_cuotas_tiendanube_datos():
+    """Tiendanube sin cuotas dibujadas en la tarjeta (Quantum): se leen de installments_data; gana sin interés."""
+    from scrapers import tiendanube as tn
+    inst = {"Pagos Personalizados": {"1": {"installment_value": 1000, "interest": 0, "without_interests": True}},
+            "Mercado Pago": {"3": {"installment_value": 333.33, "interest": 0, "without_interests": True},
+                             "12": {"installment_value": 83.33, "interest": 0, "without_interests": True},
+                             "18": {"installment_value": 100.5, "interest": 0.8, "without_interests": False}}}
+    esc = json.dumps(inst).replace('"', '\\"')                       # así viene: JSON dentro de un texto JSON
+    chunk = '<div data-variants="[{&quot;installments_data&quot;:&quot;' + esc.replace('"', "&quot;") + '&quot;}]">'
+    assert tn.cuotas_of(chunk) == "12 cuotas sin interés de $ 83"
+    solo_con_interes = {"MP": {"6": {"installment_value": 200, "interest": 0.3, "without_interests": False}}}
+    esc = json.dumps(solo_con_interes).replace('"', '\\"').replace('"', "&quot;")
+    assert tn.cuotas_of('installments_data&quot;:&quot;' + esc + '&quot;') == "6 cuotas de $ 200"
+    assert tn.cuotas_of("<div>sin datos</div>") is None
+
+
+def test_actualizacion_47_armytech_raiz():
+    """Armytech: se lee la categoría raíz (todo el catálogo); si da poco, se vuelve a los listados por categoría."""
+    from scrapers import armytech as at
+    pedidos = []
+    def falso(n_raiz):
+        def get(url):
+            pedidos.append(url)
+            return url
+        def parse(url):
+            if "/2-productos" in url:
+                pg = int(url.split("page=")[1]) if "page=" in url else 1
+                return [{"store_id": f"r{pg}-{i}"} for i in range(n_raiz)] if pg <= 2 else []
+            return [{"store_id": url}] if "page=" not in url else []
+        return get, parse
+    g0, p0 = at.get, at.parse
+    try:
+        at.get, at.parse = falso(60)
+        out = at.scrape()
+        assert len(out) == 120 and all("/2-productos" in u for u in pedidos), "con la raíz alcanza"
+        pedidos.clear(); at.get, at.parse = falso(5)
+        out = at.scrape()
+        assert len(out) == 10 + len(at.LISTINGS) and any("/405-hardware" in u for u in pedidos), "respaldo por categoría"
+    finally:
+        at.get, at.parse = g0, p0
+
+
+def test_actualizacion_47_icecat_notebooks():
+    """Icecat también para notebooks: peso (kg) y batería (Wh) del fabricante; categoría de Icecat obligatoria."""
+    from scrapers import icecat as ic
+    def resp(cat, peso, peso_u, wh):
+        return {"data": {"GeneralInfo": {"Category": {"Name": {"Value": cat}}, "Title": "Lenovo ThinkPad E14 Gen 7",
+                                         "IcecatId": 1, "BrandPartCode": "21SY002UAC", "Brand": "Lenovo"},
+                         "FeaturesGroups": [{"Features": [
+                             {"Feature": {"ID": "94", "Measure": {"Signs": {"_": peso_u}}}, "Value": peso},
+                             {"Feature": {"ID": "8519", "Measure": {"Signs": {"_": "Wh"}}}, "Value": wh}]}]}}
+    f, info = ic.parse(resp("Ordenadores portátiles", "1.34", "kg", "48"), "notebooks")
+    assert f == {"peso": {"v": 1.34, "u": "kg"}, "bateria_wh": {"v": 48, "u": "Wh"}} and info["pn"] == "21SY002UAC"
+    f, _ = ic.parse(resp("Ordenadores portátiles", "1630", "g", "48"), "notebooks")
+    assert f["peso"] == {"v": 1.63, "u": "kg"}
+    f, _ = ic.parse(resp("Ordenadores portátiles", "40", "kg", "999"), "notebooks")
+    assert f == {}                                                    # fuera de rango: no se usa
+    assert ic.parse(resp("Monitores", "1.3", "kg", "48"), "notebooks")[0] is None   # otra categoría en Icecat
+    assert "21SY002UAC" in ic.codes("Notebook Lenovo Thinkpad E14 Gen 7 21SY002UAC 16 GB")
+    assert ic.WANTED["notebooks"] == ("peso", "bateria_wh")
+
+
+def test_actualizacion_47_icecat_corte_de_red():
+    """Un corte de red en Icecat termina la corrida de Icecat sin perder lo ya vinculado (antes rompía toda la etapa)."""
+    import tempfile
+    from scrapers import icecat as ic, common
+    class S:
+        def get(self, url, timeout):
+            raise TimeoutError("read timed out")
+    s0 = common._session
+    try:
+        common._session = S()
+        f = ic._http_fetch("u")
+        ic.DELAY, d0 = 0, ic.DELAY
+        try:
+            f("Lenovo", "21SY002UAC")
+            assert False, "debía cortar"
+        except ic._Stop as e:
+            assert "no respondió" in str(e)
+        finally:
+            ic.DELAY = d0
+    finally:
+        common._session = s0
+    calls = []
+    def fetch(brand, code):
+        calls.append(code)
+        if len(calls) == 1:
+            return "ok", {"data": {"GeneralInfo": {"Category": {"Name": {"Value": "Ordenadores portátiles"}}, "IcecatId": 7},
+                                   "FeaturesGroups": [{"Features": [{"Feature": {"ID": "94", "Measure": {"Signs": {"_": "kg"}}}, "Value": "1.5"}]}]}}
+        raise ic._Stop("Icecat no respondió: ReadTimeout")
+    gs = [{"name": "Notebook Lenovo 21SY002UAC", "category": "notebooks", "offers": [1, 2]},
+          {"name": "Notebook HP 9X8Y7Z6A", "category": "notebooks", "offers": [1]}]
+    with tempfile.TemporaryDirectory() as d:
+        items, st = ic.refresh(gs, d, fetch=fetch, today="2026-11-24")
+    assert gs[0]["spec"] == "ic:7" and items["ic:7"]["f"]["peso"]["v"] == 1.5 and st["ok"] is False
+
+
+def test_actualizacion_49_mym():
+    """MyM Computación: ItemList JSON-LD del listado (precio contado, stock, código de barras) y categoría de la tienda."""
+    from scrapers import mym, SCRAPERS
+    h = open("tests/fixtures/mym.html", encoding="utf-8").read()
+    it = mym.parse(h, "almacenamiento")
+    assert len(it) == 2 and mym.total_of(h) == 12
+    a, b = it
+    assert a["store"] == "MyM Computación" and a["price_cash"] == 54650 and a["price_list"] is None and a["stock"] is True
+    assert a["store_sku"] == "6974202725693" and a["category"] == "almacenamiento" and a["url"].startswith("https://mymcomputacion.com/")
+    assert b["stock"] is False
+    assert mym.parse(h.replace("54650.00", "x"), "almacenamiento")[0]["name"] != a["name"], "sin precio válido no entra"
+    cpu = h.replace("Almacenamiento Disco Solido SSD NVMe Hiksemi 128GB", "Procesador Amd Ryzen 5 3500X Sin Video - Sin Cooler")
+    assert mym.parse(cpu, "procesador")[0]["category"] == "procesadores", "«Sin Cooler» no lo manda a refrigeración"
+    assert "MyM Computación" in SCRAPERS
+    st = json.load(open("site/data/stores.json"))["stores"]["MyM Computación"]
+    assert st["site"] == "https://mymcomputacion.com" and st["integration"] == "completa"
+    prohib = ("?filter=", "?search=", "?orden=")
+    assert not any(x in c for c in mym.CATS for x in prohib)
+
+
+def test_actualizacion_50_agrupacion():
+    """Jueces: DDR4 y DDR5 / 8 y 16 GB / variantes de mother no se mezclan; la misma placa de video no se reparte en fichas."""
+    import build_data as bd
+    def it(store, name, price, cat, pn=None):
+        return {"store": store, "name": name, "url": f"https://{store.lower().replace(' ', '')}.ar/{abs(hash(name)) % 10**8}",
+                "price_cash": price, "price_list": None, "stock": True, "sku": None, "pn": pn, "image": None, "category": cat,
+                "cuotas": None, "rating": None, "prev_cash": None}
+    items = [
+        it("A", "Motherboard Gigabyte B760M D3HP DDR4 LGA1700", 160000, "motherboards", "B760MD3HPDDR4X"),
+        it("B", "Mother Gigabyte B760M D3HP", 200000, "motherboards", "B760MD3HPDDR4X"),           # puente sin DDR
+        it("C", "Motherboard Gigabyte B760M D3HP DDR5 LGA1700", 230000, "motherboards", "B760MD3HPDDR4X"),
+        it("D", "MOTHER GIGABYTE (LGA1700) B760M D2H DDR4", 170000, "motherboards", "B760MD3HPDDR4X"),
+        it("A", "Memoria RAM Hiksemi Sword RGB 8GB DDR4 3200MHz", 30000, "memorias-ram", "HSCSWORD8"),
+        it("B", "Memoria RAM Hiksemi Sword RGB 16GB DDR4 3200MHz", 55000, "memorias-ram", "HSCSWORD8"),
+        it("A", "Placa de Video MSI GeForce RTX 5070 Ti 16G SHADOW 3X OC GDDR7", 2400000, "placas-de-video"),
+        it("B", "Placa de Video MSI RTX 5070 Ti Shadow 3X OC 16GB", 2350000, "placas-de-video"),
+        it("C", "MSI Shadow 3X OC GeForce RTX 5070 Ti 16 GB GDDR7 Placa de video", 2390000, "placas-de-video"),
+        it("D", "Placa de Video MSI RTX 5070 Ti Ventus 3X OC 16GB", 2300000, "placas-de-video"),      # otra línea: aparte
+        it("E", "Placa de Video MSI RTX 5070 Ti Shadow 3X 16GB", 2310000, "placas-de-video"),         # sin «OC»: aparte
+    ]
+    gs = bd.build(items)
+    def group_of(store, frag):
+        return next(g for g in gs if any(o["store"] == store and frag in o["url"] or False for o in g["offers"]) or
+                    any(o["store"] == store for o in g["offers"]) and frag.lower() in g["name"].lower())
+    mobos = [g for g in gs if g["category"] == "motherboards"]
+    for g in mobos:
+        stores = {o["store"] for o in g["offers"]}
+        assert not ({"A", "C"} <= stores), "DDR4 y DDR5 nunca en la misma ficha"
+        assert not ({"A", "D"} <= stores), "D3HP y D2H nunca en la misma ficha"
+    rams = [g for g in gs if g["category"] == "memorias-ram"]
+    assert len(rams) == 2 and all(len(g["offers"]) == 1 for g in rams), "8 GB y 16 GB separadas"
+    gpus = sorted((g for g in gs if g["category"] == "placas-de-video"), key=lambda g: -len(g["offers"]))
+    assert len(gpus[0]["offers"]) == 3 and {o["store"] for o in gpus[0]["offers"]} == {"A", "B", "C"}, [g["name"] for g in gpus]
+    assert len(gpus) == 3
+    assert bd.ddr_of("Motherboard LGA1700 Msi Pro H610M-G D5") == "ddr5" and bd.ram_total_gb("Kit 2x16GB DDR5") == 32
+    assert bd.mobo_variant("MOTHER ASUS (LGA1700) PRIME B760M-A D4") == bd.mobo_variant("Mother ASUS PRIME B760M-A DDR5") == "b760m|a"
+    # los ids viejos de las fichas unidas quedan como alias del nuevo
+    assert set(bd.ALIASES.values()) <= {g["id"] for g in gs} and not (set(bd.ALIASES) & {g["id"] for g in gs})
+    out, n = bd.merge_gpu_dupes([[items[6]], [items[7]], [items[9]]])
+    assert n == 1 and len(out) == 2 and len(out[0]) == 2, "dos fichas del mismo modelo exacto se unen; la Ventus no"
+
+
+def test_actualizacion_50_datos():
+    """Jueces: batería genérica 99,9 Wh, accesorios fuera de notebooks/monitores/procesadores, Logg al peso,
+    cambios < 1 % no se anuncian, tienda sin fecha de lectura deja de ser mejor precio, orden por stock confirmado."""
+    import build_data as bd
+    from scrapers import descspecs as ds, logg
+    from scrapers.common import fix_category as fc
+    assert "bateria_wh" not in ds.parse_desc("Batería: 4 celdas 99,9 Wh", "notebooks")
+    assert ds.parse_desc("Batería: 4 celdas 90 Wh", "notebooks")["bateria_wh"]["v"] == 90
+    assert fc("BASE COOLER TRUST CYCLONE STAND NOTEBOOK", "notebooks") == "accesorios"
+    assert fc("Grasa Siliconada Pastermax Para CPU", "procesadores") == "accesorios"
+    assert fc("Soporte Monitor Brazo Gas 17-32", "monitores") == "accesorios"
+    assert fc("Notebook Lenovo IdeaPad Slim 3 Ryzen 5 7520U 8GB 512GB", "notebooks") == "notebooks"
+    assert fc("Funda para Macbook Air 13", "perifericos") == "perifericos"
+    assert logg._peso(109999.01045) == 109999.0
+    g = {"offers": [{"k": "a", "store": "A", "price_cash": 1000, "stock": True}, {"k": "b", "store": "B", "price_cash": 900, "stock": None}]}
+    hist = {"a": [["2026-11-20", 1003], ["2026-11-26", 1000]], "b": [["2026-11-20", 1000], ["2026-11-26", 900]]}
+    bd.annotate_changes([g], hist, "2026-11-27")
+    assert g["offers"][0]["store"] == "A", "primero la de stock confirmado aunque sea más cara"
+    assert "chg" not in g["offers"][0] and g["offers"][1]["chg"]["pct"] == -10.0, "0,3 % no se anuncia; 10 % sí"
+
+
+def test_actualizacion_51_cambios_reales():
+    import build_data as bd
+    # pico de un día: 188.000 durante semanas, 345.620 un día, vuelve a 188.810 → no es «bajó 45 %»
+    s = [["2026-10-20", 188000], ["2026-11-10", 188000], ["2026-11-20", 345620], ["2026-11-21", 188810]]
+    assert not bd.real_change(s)
+    # vaivén: 131.000 semanas, 234.747 unos días, 138.493 → vuelta al precio habitual
+    s = [["2026-11-01", 131000], ["2026-11-08", 131500], ["2026-11-15", 234747], ["2026-11-19", 138493]]
+    assert not bd.real_change(s)
+    # serie que alterna (Nickhard): 154.704 / 182.000 / 118.300 / 119.600 / 102.443 / 184.000 / 102.128 → no se anuncia
+    s = [["2026-11-24", 154704], ["2026-11-24", 182000], ["2026-11-24", 118300], ["2026-11-25", 119600],
+         ["2026-11-26", 102443], ["2026-11-26", 119600], ["2026-11-27", 184000], ["2026-11-28", 102128]]
+    assert not bd.real_change(s)
+    # una suba al día siguiente de otro cambio sí cuenta
+    assert bd.real_change([["2026-10-22", 120000], ["2026-10-22", 100000], ["2026-10-23", 110000]])
+    # baja genuina que se sostiene: sí se anuncia
+    s = [["2026-10-25", 200000], ["2026-11-05", 200000], ["2026-11-19", 170000]]
+    assert bd.real_change(s)
+    # suba genuina
+    assert bd.real_change([["2026-11-01", 100000], ["2026-11-10", 112000]])
+    # en annotate_changes el pico no deja «chg»
+    g = {"id": "x", "offers": [{"k": "a", "store": "t", "price_cash": 188810, "stock": True}]}
+    hist = {"a": [["2026-10-20", 188000], ["2026-11-20", 345620], ["2026-11-21", 188810]]}
+    bd.annotate_changes([g], hist, "2026-11-22")
+    assert not g.get("chg")
+
+
+def test_actualizacion_51_ids_estables():
+    import build_data as bd
+    prev = [{"id": "rtx-viejo", "offers": [{"url": "https://a.com/p/1?utm=x"}, {"url": "https://b.com/p/9"}]},
+            {"id": "se-fue", "offers": [{"url": "https://c.com/p/5"}]},
+            {"id": "solo-uno", "offers": [{"url": "https://d.com/p/7"}]}]
+    groups = [{"id": "rtx-nuevo", "offers": [{"url": "https://a.com/p/1"}, {"url": "https://b.com/p/9/"}]},
+              {"id": "otro", "offers": [{"url": "https://c.com/p/5"}, {"url": "https://e.com/x"}, {"url": "https://f.com/y"}]},
+              {"id": "solo-uno", "offers": [{"url": "https://z.com/q"}]}]
+    alias = bd.stabilize_ids(groups, prev, {"muy-viejo": "rtx-viejo"})
+    assert groups[0]["id"] == "rtx-viejo"          # hereda el id por compartir publicaciones
+    assert groups[1]["id"] == "se-fue"             # el único producto con una publicación de «se-fue»
+    assert groups[2]["id"] == "solo-uno"           # no comparte nada, conserva el suyo (nadie lo reclamó)
+    assert alias.get("muy-viejo") == "rtx-viejo"   # los alias anteriores siguen andando
+    assert len({g["id"] for g in groups}) == 3
+    assert bd.stabilize_ids(groups, None) == {}
+
+
+def test_actualizacion_51_categorias():
+    from scrapers.common import fix_category as f
+    casos = [("Cámara de Seguridad TP-Link Tapo C245D | Doble Lente 2K y Monitoreo Inteligente 360°", "monitores", "otros"),
+             ("CAMARA WEBCAM LOGITECH C922 PRO STREAM HD C/TRIP", "perifericos", "perifericos"),
+             ("Pantalla Inteligente Amazon Echo Show 5 5.5\" (3ra Gen) Alexa Charcoal", "monitores", None),
+             ("PROTECTOR DE PANTALLA DE CRISTAL TEMPLADO TRUST PARA NINTENDO SWITCH GXT1245", "monitores", None),
+             ("OXXEN CL-T3040UM-B CONTADORA Y CLASIFICADORA DE BILLETES", "monitores", None),
+             ("Volante Thermaltake XRW-G1 GT con Pantalla Táctil de 5 Pulgadas", "monitores", "perifericos"),
+             ("PANTALLA INTELAID PROYECTOR 86 PULGADAS COLGANTE IT-SPS86", "monitores", "otros"),
+             ("Water Cooling Tryx Holo 360 Argb White Pantalla Holográfica 3.5 280w", "monitores", "refrigeracion"),
+             ("Fuente Tramontina Rectangular Honda 28Cm", "fuentes", None),
+             ("UPS LYONN CTB-2000-AP LCD Display 2000VA 50Hz 4x Salidas", "fuentes", "otros"),
+             ("ROUTER Mikrotik RB4011iGS+5HACQ2HND S/FT 1733 MB WIFI 4 CON FUENTE INCLUIDA", "fuentes", "redes"),
+             ("Fuente 12V 1A switching netquality Certificada", "fuentes", "accesorios"),
+             ("Lector De Memoria 2 En 1 Noganet", "memorias-ram", "accesorios"),
+             ("Tarjeta Madre Msi B650m Gaming Wifi Lga Am5 2x Ddr5 2x M.2", "memorias-ram", "motherboards"),
+             ("Switch kit Ducky Kailh Midnight Pro", "perifericos", "perifericos"),
+             ("HD 8TB SEAGATE SKYHAWK SATA3 256MB CCTV 7200 RPM", "almacenamiento", "almacenamiento"),
+             ("Fuente Asus Rog Thor 1200W 80 Plus Platinum III Oled White Edition", "fuentes", "fuentes"),
+             ("Monitor Gamer Gigabyte MO34WQC2 34\" Curvo QD-OLED 240Hz", "monitores", "monitores")]
+    for n, c, want in casos:
+        assert f(n, c) == want, (n, f(n, c), want)
+
+
+def test_actualizacion_51_monitores_y_fuentes():
+    import build_data as bd
+    k = lambda n, c="monitores": bd.model_key(n, c)
+    assert k('Monitor Solarmax SX24F2 24" FHD 75Hz 5ms HDMI') == k('Monitor Solarmax 24" Hdmi Vga Fhd Sx24f2') is not None
+    assert k("Monitor Gamer IPS 24.5\" Gigabyte GS25F2 FHD 200Hz") != k("Monitor Gamer IPS 24.5\" Gigabyte GS25F2A FHD 240Hz")
+    assert k("Monitor LG 27GP750-B 240Hz") == k("MONITOR LG 27 ULTRAGEAR 27GP750B FULL HD 240")
+    assert k("Monitor Gigabyte 27\" Gs27fa 180hz 1ms OUTLET") != k("MONITOR 27 GIGABYTE GS27FA GAMING IPS 180HZ")
+    assert k("Combo MiniPC Underwood VOT 5095 + Monitor 19\" Hikvision DS-D5019QE-B") is None
+    f = lambda n: bd.model_key(n, "fuentes")
+    assert f("Fuente 650W Gigabyte 80 Plus Silver GP-P650SS") == f("Fuente GIGABYTE P650SS 650W 80 PLUS Silver") is not None
+    assert f("FUENTE GAMER GIGABYTE P650SS ICE 650W 80 PLUS SILVER") != f("Fuente GIGABYTE P650SS 650W 80 PLUS Silver")   # blanca
+    assert f("Fuente Corsair Rm750x Shift 750w 80 Plus Gold") != f("Fuente Corsair RM750x 750w 80 Plus Gold")
+    assert f("Fuente Corsair RM1000e 1000W Cybenetics Gold") != f("Fuente CORSAIR RM1000e 1000W Cybenetics Platinum")
+    assert bd.model_key("Placa de video RTX 5060", "placas-de-video") is None
+
+
+def test_actualizacion_51_combo_no_se_une_al_procesador():
+    import build_data as bd
+    mk = lambda st, n: {"store": st, "name": n, "url": "https://" + st + "/" + n.replace(" ", "-"), "price_cash": 60000,
+                        "price_list": 60000, "stock": True, "category": "procesadores", "pn": None, "sku": None, "image": None}
+    gs = bd.build([mk("a.com", "Micro AMD Athlon 3000G Vega 3 DualCore AM4 BOX"), mk("b.com", "MICRO AMD ATHLON 3000G VEGA 3 BOX AM4"),
+                   mk("c.com", "Procesador Amd Athlon 3000g Cooler Asus Prime A520m-k 8gb")])
+    combo = [g for g in gs if "A520" in g["name"]]
+    assert combo and all(len(g["offers"]) == 1 for g in combo), [(g["name"], len(g["offers"])) for g in gs]
+
+
+def test_actualizacion_54_backup_transferencia():
+    from scrapers import woo
+    it = [{"type": "simple", "name": "Mouse Genius DX-110 USB Black", "permalink": "https://backupcomputacion.com.ar/p",
+           "prices": {"currency_code": "ARS", "price": "2300000", "regular_price": "2300000", "currency_minor_unit": 2},
+           "is_in_stock": True, "categories": [{"name": "Mouses"}]}]
+    p = woo.parse(it, "Backup Computación")[0]
+    assert (p["price_cash"], p["price_list"]) == (20700.0, 23000.0)   # «$ 20.700 pagando por transferencia (10% de ahorro)»
+    q = woo.parse(it, "BitHard")[0]
+    assert q["price_cash"] == 23000.0 and not q.get("price_list")
+
+
+def test_actualizacion_54_categorias():
+    from scrapers.common import fix_category as f
+    casos = [("Placa de Video PNY GeForce RTX 5060 8GB GDDR7 Dual Fan OC", "refrigeracion", "placas-de-video"),
+             ("Video Radeon Sapphire Pulse Dual Fan RX 6600 8GB Lite", "refrigeracion", "placas-de-video"),
+             ("Ryzen 7 9800X3D | B850 | DDR5 32GB (2x16) | RTX 5070 Ti 16GB | M.2 1TB | 1000W | Water Cooler 3", "refrigeracion", "pcs-armadas"),
+             ("Fuente MSI MAG A650GN II 650W 80 Plus Gold ATX Cable USA", "accesorios", "fuentes"),
+             ("FUENTE PERFORMANCE CARGADOR 42V 1.7A", "accesorios", "accesorios"),
+             ("BICICLETA KANY ROD 29 - BK-AL2902 RED - TALLE M 17 21 SPEED ALUM FRENOS DISCO 29 210", "almacenamiento", None),
+             ("HP TONER C3104A ROJO LASERJET COLOR", "almacenamiento", None),
+             ("Impresora Laser Multifuncion Brother DCP-L2540DW Mono Wifi +Toner", "otros", "otros"),
+             ("Cctv Dvr Movil 4 Canales Hikvision", "monitores", "otros"),
+             ("Epson Proyector Lifestudio Flex Full Hd, Ef-71 Blanco", "monitores", "otros"),
+             ("Disco SSD 2TB Hiksemi V300X para nvr-dvr", "almacenamiento", "almacenamiento"),
+             ("BATERIA EM903N P/ECS (USAR 50197)", "notebooks", "accesorios"),
+             ("Not Hp 240 I7 16G 512 14\" Dos", "otros", "notebooks"),
+             ("Cooler Master Hyper 212 Black Edition Fan 120mm", "refrigeracion", "refrigeracion")]
+    for n, c, want in casos:
+        assert f(n, c) == want, (n, f(n, c), want)

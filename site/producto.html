@@ -10,15 +10,18 @@
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:site_name" content="KyraNoHard">
 <meta property="og:locale" content="es_AR">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Producto · KyraNoHard">
 <meta property="og:description" content="Precios, stock y cuotas de un producto en todas las tiendas argentinas que lo venden, con historial de precios y datos técnicos verificados.">
-<meta property="og:image" content="https://brunogagna9-stack.github.io/Comparador/img/og.jpg">
+<meta property="og:image" content="https://kyranohard.com.ar/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo de KyraNoHard: comparador de precios de hardware en Argentina">
 <meta name="twitter:card" content="summary_large_image">
@@ -122,13 +125,16 @@ function specs(g,HW,PR,META,SP){
   // existe (sitio sin regenerar) o no lo tiene, se usa el catálogo completo como antes.
   const [SH,META,CFG,STORES,HW,SP,DOL]=await Promise.all([id?j(`data/p/${String(shardOf(id)).padStart(2,"0")}.json`,null):null,j("data/meta.json",{}),j("data/config.json",{stores:{}}),j("data/stores.json",{stores:{}}),j("data/hardware.json",null),j("data/specs.json",null),j("data/dolar.json",null)]);
   let g=SH&&SH.g&&SH.g[id],HIST=(SH&&SH.h)||{};
-  if(!g){const [PR,H]=await Promise.all([j("data/products.json",[]),j("data/history.json",{})]);g=(Array.isArray(PR)?PR:[]).find(x=>x.id===id);HIST=H}
+  if(!g&&id){const AL=await j("data/alias.json",{});if(AL&&typeof AL[id]==="string"&&AL[id]!==id){location.replace("producto.html?id="+encodeURIComponent(AL[id])+location.hash);return}}   // act. 50: ficha unida a otra
+  // act. 50: si la parte del catálogo existe y el producto no está, NO se baja el catálogo entero (6 MB) para confirmarlo
+  if(!g&&!(SH&&SH.g)){const [PR,H]=await Promise.all([j("data/products.json",[]),j("data/history.json",{})]);g=(Array.isArray(PR)?PR:[]).find(x=>x.id===id);HIST=H}
   const PR=g?[g]:[];
   REP.set(STORES);
-  if(!g||!g.offers||!g.offers.length){$("#pd").innerHTML=`<div class="empty"><h2>No encontramos este producto</h2><p>Puede que la tienda ya no lo publique o que el enlace esté incompleto.</p><p><a class="btn pri" href="productos.html" style="display:inline-block">Ver todos los productos</a></p></div>`;document.title="Producto no encontrado · KyraNoHard";return}
+  if(!g||!g.offers||!g.offers.length){try{const m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}catch{}   // act. 50: no es una página para buscadores
+    $("#pd").innerHTML=`<div class="empty"><h2>No encontramos este producto</h2><p>Puede que la tienda ya no lo publique o que el enlace esté incompleto.</p><p><a class="btn pri" href="productos.html" style="display:inline-block">Ver todos los productos</a></p></div>`;document.title="Producto no encontrado · KyraNoHard";return}
   window.CURID=g.id;document.title=g.name+" · KyraNoHard";seo(g);
   $("#bc").innerHTML=` · <a href="productos.html?cat=${encodeURIComponent(g.category)}">${esc(CATS[g.category]||g.category)}</a>`;
-  const stale=s=>{const m=(META.stores||{})[s];return !!(m&&!m.ok)},ctx={HIST,META,CFG,REP,stale};
+  const stale=s=>DET.staleTxt(META,s),ctx={HIST,META,CFG,REP,stale};
   const best=price(g.offers[0]),c=(g.chg&&!(g.offers[0]&&g.offers[0].anom))?g.chg:null;
   const img=g.image?`<img data-cat="${esc(g.category)}" data-fb="${esc(g.image_fb||"")}" src="${esc(g.image)}" alt="${esc(g.name)}" onerror="imgFail(this)">`:`<span class="ph">${ICONS.svg(g.category||"otros",44)}Sin foto</span>`;
   const inList=()=>LIST.includes(g.id),fol=()=>!!FOLLOW[g.id];

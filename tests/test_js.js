@@ -617,3 +617,78 @@ console.log(n + " pruebas de JavaScript OK");
   for (const [n, s] of Object.entries(STO.stores)) if (s.zone) assert(s.contact && s.contact.address, n + ": zona sin dirección");
   console.log("act. 43 (baja real y ubicación): OK");
 }
+
+/* ---------- actualización 45 ---------- */
+{
+  const DET45 = require("../site/js/detail.js");
+  const now = Date.parse("2026-11-22T12:00:00Z");
+  const META = { stores: { A: { ok: true }, B: { ok: false, last_ok: "2026-11-18T19:36+00:00" }, C: { ok: false }, D: { ok: false, last_ok: "2026-11-22T06:00+00:00" } } };
+  assert.strictEqual(DET45.staleTxt(META, "A", now), "");
+  assert.strictEqual(DET45.staleTxt(META, "B", now), "precio de hace 3 días");
+  assert.strictEqual(DET45.staleTxt(META, "C", now), "dato viejo", "sin fecha: el aviso de siempre");
+  assert.strictEqual(DET45.staleTxt(META, "D", now), "dato viejo", "menos de un día");
+  assert.strictEqual(DET45.staleTxt(META, "Z", now), "");
+  // los precios viejos se muestran al final de la ficha y no como el mejor precio
+  const g = { offers: [{ store: "A", price_cash: 100, url: "u" }], old_offers: [{ store: "B", price_cash: 50, url: "v" }] };
+  const html = DET45.offerRows(g, { CFG: { stores: {} }, REP: { badge: () => "" }, stale: s => DET45.staleTxt(META, s, now) });
+  assert(/class="best"/.test(html.split("</tr>")[0]) && /\bold\b/.test(html.split("</tr>")[1]) && /No cuenta como mejor precio/.test(html) && /precio de hace 3 días/.test(html));
+  // formato de precios: igual que antes, más rápido
+  for (const v of [0, 999, 1000, 1234567.6, -2500]) assert.strictEqual(CT.ARS(v), "$" + Math.round(v).toLocaleString("es-AR"));
+  // las búsquedas de piezas se recuerdan, pero cada llamada recibe su copia (las notas de una no pasan a otra)
+  const a = C.findPsu(650), b = C.findPsu(650);
+  assert.deepStrictEqual(a, b); if (a[0]) { a[0].note = "x"; assert.notStrictEqual(C.findPsu(650)[0].note, "x"); }
+  const g16 = HW.gpus.find(x => CT.uses16pin(x));
+  if (g16) { const p1 = C.findPsuFor(650, g16), p2 = C.findPsu(650); if (p1[0] && p2[0] && p1[0].note && /adaptador/.test(p1[0].note)) assert.strictEqual(p2[0].note, undefined); }
+  console.log("act. 45 (precios viejos, formato y piezas recordadas): OK");
+}
+
+/* ---------- actualización 46: confiabilidad de las recomendaciones ---------- */
+{
+  const mk = (id, category, name, offers) => ({ id, category, name, offers });
+  const ram = [mk("b", "memorias-ram", "Board Asus Prime A520m-k / Am4 / DDR4 64 GB", [{ store: "X", price_cash: 10, url: "1" }]),
+    mk("r", "memorias-ram", "Memoria Kingston Fury 16GB DDR4 3200", [{ store: "Y", price_cash: 50, url: "2" }]),
+    mk("o", "memorias-ram", "Memoria Kingston Fury 32GB DDR4 3200 - OUTLET", [{ store: "Y", price_cash: 20, url: "3" }]),
+    mk("v", "memorias-ram", "Memoria Patriot 16GB DDR4 3200", [{ store: "Vieja", price_cash: 30, url: "4" }])];
+  const meta = { stores: { X: { ok: true }, Y: { ok: true }, Vieja: { ok: false, last_ok: new Date(Date.now() - 4 * 864e5).toISOString() } } };
+  const C46 = CT.create(HW, ram, meta);
+  const ids = C46.cheapest(C46.inCat("memorias-ram"), 5).map(x => x.g.id);
+  assert.deepStrictEqual(ids, ["r", "v"], "nunca la placa madre ni el outlet; la tienda vieja va después aunque sea más barata: " + ids);
+  assert(CT.okToRecommend(ram[1]) && !CT.okToRecommend(ram[0]) && !CT.okToRecommend(ram[2]));
+  assert(!CT.okToRecommend(mk("c", "almacenamiento", "CARRY DISK P/ SSD M.2 HIKSEMI", [])) && CT.okToRecommend(mk("d", "almacenamiento", "SSD Kingston NV3 1TB", [])));
+  assert(CT.okToRecommend(mk("m", "motherboards", "Gigabyte B650i Ax Motherboard - Soporta Cpu Amd Am5, 5+2+1", [])), "no confundir con un combo");
+  assert(C46.staleStore("Vieja") && !C46.staleStore("X") && !C46.staleStore("Z"));
+  // con «Incluir outlet» tildado, el outlet entra
+  global.localStorage = { _s: { incluirOutlet: "1" }, getItem(k) { return this._s[k] ?? null; }, setItem(k, v) { this._s[k] = String(v); }, removeItem(k) { delete this._s[k]; } };
+  assert.deepStrictEqual(CT.create(HW, ram, meta).cheapest(ram, 5).map(x => x.g.id), ["o", "r", "v"]);
+  CT.setAllowUsed(false); assert(!CT.allowUsed());
+  delete global.localStorage;
+  // la oferta de una tienda al día gana dentro del mismo producto
+  const two = [mk("t", "memorias-ram", "Memoria Patriot 16GB DDR4", [{ store: "Vieja", price_cash: 30, url: "a" }, { store: "Y", price_cash: 35, url: "b" }])];
+  assert.strictEqual(CT.create(HW, two, meta).cheapest(two, 1)[0].o.store, "Y");
+  console.log("act. 46 (tipo de pieza, outlet y tiendas viejas): OK");
+}
+
+/* ---------- actualización 46 · etapa 1: herramientas conectadas ---------- */
+{
+  const BT = require("../site/js/buildtools.js");
+  const off = (store, p, stock) => ({ store, price_cash: p, url: store + p, stock });
+  const g = (id, category, offers) => ({ id, category, name: id, offers });
+  const cpu = g("cpu1", "procesadores", [off("A", 100), off("B", 120), off("C", 90)]);
+  const gpu = g("gpu1", "placas-de-video", [off("B", 500), off("A", 520)]);
+  const ram = g("ram1", "memorias-ram", [off("C", 50), off("A", 70), off("B", 40, false)]);
+  const alt = g("gpu2", "placas-de-video", [off("A", 600)]);
+  const parts = [{ slot: "cpu", shop: [{ g: cpu, o: cpu.offers[2], p: 90 }] }, { slot: "gpu", shop: [{ g: gpu, o: gpu.offers[0], p: 500 }, { g: alt, o: alt.offers[0], p: 600 }] },
+    { slot: "ram", shop: [{ g: ram, o: ram.offers[0], p: 50 }] }, { slot: "case", shop: [] }];
+  assert.strictEqual(BT.param(parts), "cpu=cpu1;gpu=gpu1;ram=ram1", "mismo formato que «Armalo vos»; sin piezas vacías");
+  assert.strictEqual(BT.armarUrl(parts), "armar.html?b=" + encodeURIComponent("cpu=cpu1;gpu=gpu1;ram=ram1"));
+  const p = BT.plan(parts);
+  assert.strictEqual(p.sum, 640); assert.strictEqual(p.stores, 2, "C y B");
+  assert.deepStrictEqual(p.one, { s: "A", t: 690 }, "solo A tiene las tres con stock (B no tiene RAM con stock)");
+  assert.deepStrictEqual(p.pair, { a: "B", b: "C", t: 640 }, "B + C: placa en B, procesador y RAM en C");
+  assert(/Todo en una sola tienda: <b>\$690<\/b> en A/.test(BT.planH(parts)) && !/Repartido/.test(BT.planH(parts)), "pieza por pieza ya usa solo 2 tiendas");
+  assert.strictEqual(BT.cmpHref(parts[1]), "comparar.html#cat=placas-de-video&ids=gpu1,gpu2");
+  assert.strictEqual(BT.cmpHref(parts[0]), "", "sin alternativas no hay nada que comparar");
+  assert(/Cambiar piezas en «Armalo vos»/.test(BT.actionsH(parts)) && /data-bshare="armar\.html\?b=/.test(BT.actionsH(parts)));
+  assert.strictEqual(BT.actionsH([{ slot: "cpu", shop: [] }]), "");
+  console.log("act. 46 (armados conectados con Armalo vos, Comparar y dónde comprar): OK");
+}

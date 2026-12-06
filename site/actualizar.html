@@ -6,21 +6,24 @@
 <title>¿Qué actualizar? · KyraNoHard</title>
 <meta name="description" content="Contanos qué PC tenés y te decimos qué conviene actualizar primero, con piezas compatibles y precios reales de tiendas argentinas.">
 <!-- head:kyranohard -->
-<link rel="canonical" href="https://brunogagna9-stack.github.io/Comparador/actualizar.html">
+<link rel="canonical" href="https://kyranohard.com.ar/actualizar.html">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:site_name" content="KyraNoHard">
 <meta property="og:locale" content="es_AR">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://brunogagna9-stack.github.io/Comparador/actualizar.html">
+<meta property="og:url" content="https://kyranohard.com.ar/actualizar.html">
 <meta property="og:title" content="¿Qué actualizar? · KyraNoHard">
 <meta property="og:description" content="Contanos qué PC tenés y te decimos qué conviene actualizar primero, con piezas compatibles y precios reales de tiendas argentinas.">
-<meta property="og:image" content="https://brunogagna9-stack.github.io/Comparador/img/og.jpg">
+<meta property="og:image" content="https://kyranohard.com.ar/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo de KyraNoHard: comparador de precios de hardware en Argentina">
 <meta name="twitter:card" content="summary_large_image">
@@ -205,7 +208,7 @@ function render(){
 }
 (async()=>{
   const j=async(u,d)=>{try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}};
-  let m;[HW,PR,m]=await Promise.all([j("data/hardware.json",null),j("data/products.json",[]),j("data/meta.json",{}),REP.load()]);META=m;
+  let m;[HW,PR,m]=await Promise.all([j("data/hardware.json",null),(async()=>{const r=await j("data/armar.json",null);return Array.isArray(r)&&r.length?r:j("data/products.json",[])})(),j("data/meta.json",{}),REP.load()]);META=m;
   if(!HW){$("#out").textContent="No se pudieron cargar los datos de hardware.";return}
   C=CT.makeFinder(CT.create(HW,PR,META));CT.makeUpgrade(C);
   $("#fps").innerHTML=CT.UPG_FPS.map(([v,l],i)=>`<button data-v="${v}" class="${i===0?"on":""}">${esc(l)}</button>`).join("");
@@ -217,6 +220,7 @@ function render(){
   buildSlots();
   document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const v=b.dataset.ex.split("|");SLOTS.forEach((sl,i)=>{$("#u-"+sl.k).value=v[i]||""});SLOTS.forEach(sl=>status(sl));render()});
   $("#usetxt").onclick=()=>{fromText($("#txt").value);render()};
+  {const m=location.hash.match(/^#t=(.+)/);if(m){let t="";try{t=decodeURIComponent(m[1]).slice(0,300)}catch{}if(t){$("#txt").value=t;fromText(t);render()}}}   // act. 51: viene del asistente con el equipo escrito
   $("#go").onclick=render;
 })();
 </script>

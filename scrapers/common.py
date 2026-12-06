@@ -141,6 +141,10 @@ CATEGORIES = [  # el orden importa: la primera regla que coincide gana
     ("almacenamiento", r"\bssd\b|nvme|m\.2|\bhdd\b|disco"),
     ("perifericos", r"teclado|mouse|auricular|headset|joystick|gamepad|webcam|parlante|micr[oó]fono|\bpad\b|silla|volante"),
     ("redes", r"router|placa de red|wifi|wi-fi|access point|\bswitch\b|repetidor"),
+    # act. 47: títulos sin la palabra «fuente» ni «memoria» (Quantum: «Gigabyte | P650B 650W 80 Plus Bronze»,
+    # «Kingston 4GB 2666Mhz KVR»). Van al final: solo si ninguna regla anterior coincidió.
+    ("fuentes", r"\b\d{3,4} ?w\b.{0,40}\b80 ?(\+|plus)|\b80 ?(\+|plus).{0,40}\b\d{3,4} ?w\b"),
+    ("memorias-ram", r"\b\d{1,3} ?gb\b.{0,12}\b\d{4} ?mhz\b"),
 ]
 
 # Subcategorías de Compragamer -> categoría propia (ver scrapers/compragamer.py)
@@ -161,7 +165,8 @@ def is_service(name):
     n = (name or "").lower().strip()
     return bool(re.match(r"^(armado|servic(io|e)|instalaci[oó]n|mano de obra)\b", n)
                 or re.search(r"armado (de|express|item|ítem)|armado item|\bitem \d{3,4}\b.*armado", n)
-                or re.search(r"actualizaci[oó]n de bios|extensi[oó]n de garant[ií]a|^garant[ií]a\b", n))
+                or re.search(r"actualizaci[oó]n de bios|extensi[oó]n de garant[ií]a|^garant[ií]a\b", n)
+                or re.match(r"^asesoramiento\b", n))
 
 
 _NON_HW = re.compile(r"\brobot\b|transformers|\bfunda\b|\bcelular\b|\btoner\b|cartucho|\btinta\b|\bjuguete|"
@@ -171,10 +176,17 @@ _NON_HW = re.compile(r"\brobot\b|transformers|\bfunda\b|\bcelular\b|\btoner\b|ca
 # Correcciones de categoría que valen para TODAS las tiendas (la categoría de la tienda a veces es demasiado amplia:
 # mini PCs y consolas dentro de "procesadores", accesorios dentro de "placas de video", etc.). Primera regla que coincide.
 _FIX = [
+    # act. 54 (juez 3): lo que empieza por su tipo no lo cambia una palabra suelta del título
+    (re.compile(r"^(?!.*\bimpresora\b).*(?:\bbicicletas?\b|\brodado \d{2}\b.*\bfreno|\bt[oó]ner\b|\bcartucho\b.*\b(brother|hp|epson|canon|samsung|pag|negro|cian|magenta|amarillo)\b|\bwaste toner\b)", re.I), None),
+    (re.compile(r"^(placa de video|video (radeon|geforce|nvidia|amd)|vga|tarjeta de video)\b", re.I), "placas-de-video"),   # «Dual Fan» no la vuelve refrigeración
+    (re.compile(r"^(?=.*\|)(?=.*\b(ryzen|core i[3579]|core ultra)\b)(?=.*\b(rtx|gtx|rx ?\d{4}|radeon)\b)", re.I), "pcs-armadas"),   # «Ryzen 7 9800X3D | B850 | … | RTX 5070 Ti»
+    (re.compile(r"^fuente\b(?!.*\bcargador\b).*\b([3-9]\d{2}|1\d{3}|2000) ?w\b", re.I), "fuentes"),   # «… Cable USA»: es una fuente de PC
+    (re.compile(r"^(cctv|dvr|nvr)\b|^(?!(disco|ssd|cable|hd|hdd)\b).*\bproyector\b", re.I), "otros"),
+    (re.compile(r"^bater[ií]a\b.*\b(p/|para)\b", re.I), "accesorios"),
     (re.compile(r"^(multi)?procesadora\b|\bprocesadora (manual|de alimentos)\b|licuadora|batidora|\bpicadora\b", re.I), None),      # electrodomésticos: fuera
     # actualización 30: notebooks, PC y placas madre publicadas dentro de «procesadores» o «placas de video»
     (re.compile(r"^(?!(funda|mochila|bolso|malet[ií]n|cargador|soporte|base|teclado|mouse|bater[ií]a|pantalla|cable|adaptador|protector|sticker|skin|cover|monitor|auricular)\b)"
-                r"(?:(nb|notebook|laptop)\b|.*\b(vivobook|zenbook|macbook|thinkpad|ideapad|zbook)\b)", re.I), "notebooks"),
+                r"(?:(nb|notebook|laptop)\b|not (hp|ln|ac|as|dl|ms|lenovo|acer|asus|dell)\b|.*\b(vivobook|zenbook|macbook|thinkpad|ideapad|zbook)\b)", re.I), "notebooks"),
     (re.compile(r"^(aio|all in one|workstation)\b|\bthinkcentre\b|^servidor\b|^hpe proliant\b.*\bservidor|\bproliant\b.*\bservidor rack", re.I), "pcs-armadas"),
     (re.compile(r"^(mb|mother(board)?)\b", re.I), "motherboards"),
     (re.compile(r"^consola\b|steam ?deck|legion go\b|rog ally|^(combo )?tablet\b|^celular\b", re.I), "otros"),
@@ -183,6 +195,26 @@ _FIX = [
     (re.compile(r"^(combo|kit)\b.*\b(gabinete|placa de video|rtx|radeon|rx ?\d{4}|5060|teclado|mouse)\b.*\bfuente\b|"
                 r"^(combo|kit)\b.*\bfuente\b.*\b(gabinete|placa de video|teclado|mouse)\b|^kit (gabinete|asus)\b|^combo (gabinete|placa)\b", re.I), "otros"),
     (re.compile(r"^(gabinete|gab)\b", re.I), "gabinetes"),
+    # actualización 46: «Board Asus Prime A520M-K…» es una placa madre (una tienda la publicó como memoria RAM)
+    (re.compile(r"^(board|mainboard)\b", re.I), "motherboards"),
+    # actualización 45: casos claros que quedaban en «otros»
+    (re.compile(r"^(c[aá]mara web|web ?cam)\b", re.I), "perifericos"),
+    (re.compile(r"^(vga|video|placa de video)\b.*\b(quadro|rtx a\d{3,4}|rtx pro \d{4})\b", re.I), "placas-de-video"),
+    # act. 51 (jueces): lo que no es de PC y caía en «monitores», «fuentes» o «memorias» por una palabra del título
+    (re.compile(r"^(c[aá]mara|camara)\b.*\b(web ?cam|videoconferencia|streaming|stream)\b|^c[aá]mara\b.*\b(logitech|razer|elgato)\b", re.I), "perifericos"),
+    (re.compile(r"^(c[aá]mara|camara)\b|\bpara alarma\b|^(detector|sensor|contacto magn\w*)\b.*\balarma\b", re.I), "otros"),   # seguridad: no son monitores
+    (re.compile(r"contadora (y clasificadora )?de billetes|\btramontina\b|^pantalla inteligente\b|\becho show\b|"
+                r"^(televisor|smart ?tv)\b|^protector de pantalla\b.*\b(nintendo|switch|celular|iphone|samsung galaxy)\b|"
+                r"\bprotector de pantalla\b.*\bpara nintendo\b", re.I), None),
+    (re.compile(r"^(video ?proyector|proyector)\b|^pantalla\b.*\bproyector\b", re.I), "otros"),
+    (re.compile(r"^(simulador|volante)\b|^accesorio simulador\b", re.I), "perifericos"),
+    (re.compile(r"^(ups|estabilizador)\b|\bups\b.*\b\d{3,4} ?va\b", re.I), "otros"),
+    (re.compile(r"^(router|unifi|grandstream|access point)\b|^switch\b(?!.*\b(kit|kailh|gateron|cherry|outemu|ducky|teclado|mec[aá]nic\w*|joy-?con|nintendo)\b)|\bmikrotik\b.*\b(router|switch|ccr|crs|rb\d)", re.I), "redes"),
+    (re.compile(r"^fuente\b.*\b(cargador|\d{1,2}(\.\d)? ?v \d+(\.\d+)? ?a)\b|^fuente \d{1,2}v\b", re.I), "accesorios"),
+    (re.compile(r"^lector de (memoria|tarjetas?)\b", re.I), "accesorios"),
+    (re.compile(r"^tarjeta madre\b", re.I), "motherboards"),
+    (re.compile(r"^water ?cool\w*\b", re.I), "refrigeracion"),
+    (re.compile(r"^usb \d{1,4} ?gb?\b", re.I), "almacenamiento"),
     (re.compile(r"^(conectores|kit herramientas|vertical graphics|hub\b|trafo\b|cargador\b|spliter|splitter|google chromecast|kit hpe)|"
                 r"para olt\b|\bsin fuente\b", re.I), "accesorios"),
     # Producto que EMPIEZA con su tipo: manda sobre la categoría de la tienda y sobre palabras sueltas del título
@@ -216,9 +248,18 @@ _NOT_SINGLE = re.compile(r"\bcombo\b|\bkit\b|\bpack\b|\+|\by\s+(mouse|teclado|au
                          r"pad\b|mouse ?pad|alfombrilla|keycaps?|switch(es)? para|bungee|limpiador|teclado num[eé]rico", re.I)
 
 
+# act. 50 (jueces): accesorios publicados como notebook, monitor o procesador (bases cooler, soportes, maletines, brazos
+# para monitor, pasta térmica, contact frame). Solo se corrigen dentro de esas categorías.
+_ACC_IN = re.compile(r"^(base|stand|soporte|porta|bolso|malet[ií]n|mochila|funda|sleeve|brazo|protector de tensi[oó]n)\b"
+                     r"(?!.*\b(ryzen|core ?i[3579]|intel ?i[3579]|celeron)\b)|^(grasa|pasta)( t[eé]rmica| siliconada)?\b|"
+                     r"^contact ?frame\b|^(thermal|termal) (paste|grizzly)", re.I)
+
+
 def fix_category(name, category):
     """Devuelve la categoría corregida, o None si el producto no es hardware de PC (se descarta)."""
     n = (name or "").strip()
+    if category in ("notebooks", "monitores", "procesadores") and _ACC_IN.search(n):
+        return "accesorios"
     lead = re.match(r"^(mouse|teclado|auricular(es)?|headset)\b", n, re.I)
     for rx, cat in _FIX:
         if rx.search(n):

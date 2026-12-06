@@ -7,21 +7,24 @@
 <title>KyraNoHard · Precios y datos de hardware en Argentina</title>
 <meta name="description" content="Compará precios, stock y cuotas de hardware en tiendas argentinas, armá tu PC y fijate qué conviene actualizar, con datos técnicos verificados.">
 <!-- head:kyranohard -->
-<link rel="canonical" href="https://brunogagna9-stack.github.io/Comparador/">
+<link rel="canonical" href="https://kyranohard.com.ar/">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:site_name" content="KyraNoHard">
 <meta property="og:locale" content="es_AR">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://brunogagna9-stack.github.io/Comparador/">
+<meta property="og:url" content="https://kyranohard.com.ar/">
 <meta property="og:title" content="KyraNoHard · Precios y datos de hardware en Argentina">
 <meta property="og:description" content="Compará precios, stock y cuotas de hardware en tiendas argentinas, armá tu PC y fijate qué conviene actualizar, con datos técnicos verificados.">
-<meta property="og:image" content="https://brunogagna9-stack.github.io/Comparador/img/og.jpg">
+<meta property="og:image" content="https://kyranohard.com.ar/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo de KyraNoHard: comparador de precios de hardware en Argentina">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,6 +32,13 @@
 <link rel="stylesheet" href="css/layout.css">
 <style>
 .hm{max-width:1280px;margin:auto;padding:0 16px}
+.qpc{margin:22px 0 0;border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card)}
+.qpc h2{margin:0 0 4px;font-size:22px}.qpc fieldset{border:0;margin:12px 0 0;padding:0}.qpc legend{font-weight:700;margin-bottom:6px;padding:0}
+.qopts{display:flex;flex-wrap:wrap;gap:8px}.qopts label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;color:var(--tx);text-transform:none;letter-spacing:0;font-weight:500}
+.qopts label:has(input:checked){border-color:var(--pri,#2563eb);box-shadow:0 0 0 1px var(--pri,#2563eb) inset;font-weight:700}
+.qopts input{accent-color:var(--pri,#2563eb);width:18px;height:18px;margin:0}
+.qbud{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}.qbud label{flex-basis:100%}.qbud input{flex:1 1 200px;max-width:280px;min-height:44px;border:1px solid var(--line2,var(--line));border-radius:12px;background:var(--card);color:var(--tx);padding:10px 14px;font:16px var(--font)}.qbud input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.qbud .btn{min-height:44px}
 .hero{margin:18px auto 0;border-radius:22px;background:var(--grad);color:#fff;padding:44px 34px 34px;box-shadow:var(--sh);position:relative;overflow:hidden}
 .hero:before{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.10)}
 .hero:after{content:"";position:absolute;right:120px;bottom:-130px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07)}
@@ -109,7 +119,7 @@
     <!-- actualización 41: accesos directos en lugar del buscador y los números (el buscador queda arriba, en el encabezado) -->
     <nav class="hacts" aria-label="¿Qué querés hacer?">
       <a class="ha" href="productos.html"><span class="ic" data-ico="_productos"></span><span><b>Productos</b><small>Precios, stock y cuotas de todas las tiendas</small></span></a>
-      <a class="ha" href="armado.html"><span class="ic" data-ico="_armado"></span><span><b>Armá tu PC</b><small>Piezas compatibles según tu presupuesto</small></span></a>
+      <a class="ha" href="armado.html"><span class="ic" data-ico="_armado"></span><span><b>Armá tu PC</b><small>Elegí la placa de video o el procesador y te armamos el resto</small></span></a>
       <a class="ha" href="actualizar.html"><span class="ic" data-ico="_actualizar"></span><span><b>¿Qué actualizar?</b><small>La mejora que más rinde en tu PC</small></span></a>
       <a class="ha" href="encontra.html"><span class="ic" data-ico="_encontra"></span><span><b>Encontrá tu equipo</b><small>Unas preguntas y te sugerimos qué comprar</small></span></a>
       <a class="ha" href="comparar.html"><span class="ic" data-ico="_comparar"></span><span><b>Comparar hardware</b><small>Hasta 4 piezas lado a lado</small></span></a>
@@ -127,6 +137,45 @@
       if(gl){var x=gl.getExtension("WEBGL_debug_renderer_info"),r=String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
         ok=!/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r);var lose=gl.getExtension("WEBGL_lose_context");if(lose)lose.loseContext();}}}catch(e){ok=false}
       window.__pc3dOk=ok;if(ok)document.querySelector(".hero").classList.add("has3d");else{var h=document.getElementById("pc3d");if(h)h.remove();}})();
+    </script>
+  </section>
+
+  <!-- actualización 46: «¿No sabés qué comprar?» — tres respuestas y vas directo a una PC completa con precios reales -->
+  <section class="qpc" aria-labelledby="qpc-t">
+    <h2 id="qpc-t">¿No sabés qué comprar? Te armamos la PC</h2>
+    <p class="note">Tres respuestas y te mostramos equipos completos y compatibles, con precios de hoy en las tiendas.</p>
+    <form action="encontra.html" method="get" id="qpcf">
+      <fieldset><legend>¿Para qué la querés?</legend><div class="qopts">
+        <label><input type="radio" name="uso" value="gaming_pesado" checked> Jugar (juegos exigentes)</label>
+        <label><input type="radio" name="uso" value="gaming_comp"> Jugar competitivo (muchos FPS)</label>
+        <label><input type="radio" name="uso" value="oficina,estudio"> Oficina y estudio</label>
+        <label><input type="radio" name="uso" value="diseno,video"> Diseño y edición de video</label>
+      </div></fieldset>
+      <fieldset id="qpc-res"><legend>¿Qué monitor tenés o vas a comprar?</legend><div class="qopts">
+        <label><input type="radio" name="res" value="1080" checked> 1080p (Full HD)</label>
+        <label><input type="radio" name="res" value="1440"> 1440p (2K)</label>
+        <label><input type="radio" name="res" value="4k"> 4K</label>
+      </div></fieldset>
+      <div class="qbud"><label for="qpc-b">Presupuesto máximo (pesos)</label><input id="qpc-b" name="b" type="text" inputmode="text" autocomplete="off" placeholder="Ej: 1.500.000 o 1,5 millones">
+        <input type="hidden" name="ver" value="1"><button class="btn pri" type="submit">Ver mi PC →</button><small id="qpc-hint" class="sub" aria-live="polite" style="flex-basis:100%"></small></div>
+    </form>
+    <script>
+    (function(){var f=document.getElementById("qpcf");if(!f)return;var rs=document.getElementById("qpc-res"),b=document.getElementById("qpc-b");
+      var upd=function(){var u=(f.querySelector("input[name=uso]:checked")||{}).value||"";rs.disabled=!/gaming|video/.test(u);rs.hidden=rs.disabled};
+      f.addEventListener("change",upd);upd();
+      /* act. 54 (juez 1): «1,5 millones», «1 palo y medio», «800 mil» o «800 lucas» se entienden (antes «1,5 millones» quedaba $15) */
+      var h=document.getElementById("qpc-hint");
+      var parse=function(t){t=(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+        var m=t.match(/(\d+(?:[.,]\d+)*)\s*(millones|millon|palos?|mil|lucas?|k|m)?\b/),n;if(!m)return /\b(un|1) (palo|millon)\b/.test(t)?(/y medio/.test(t)?1500000:1000000):0;
+        var u=m[2]||"",x=m[1];
+        if(/^(millones|millon|palos?|m)$/.test(u)){n=parseFloat(x.replace(/\./g,"").replace(",","."));if(/y medio/.test(t))n+=.5;n*=1e6}
+        else if(/^(mil|lucas?|k)$/.test(u)){n=parseFloat(x.replace(/\./g,"").replace(",","."))*1e3}
+        else n=+x.replace(/[.,]/g,"");
+        return Math.round(n)||0};
+      b.addEventListener("input",function(){var v=b.value;if(/^[\d.\s]*$/.test(v)){var n=v.replace(/\D/g,"");b.value=n?(+n).toLocaleString("es-AR"):""}
+        var p=parse(b.value);h.textContent=p?(p<100000?"Ese monto parece muy bajo: escribilo completo, por ejemplo 1.500.000.":"Presupuesto: $"+p.toLocaleString("es-AR")):""});
+      f.addEventListener("submit",function(e){var p=parse(b.value);if(p&&p<100000){e.preventDefault();h.textContent="Ese monto parece muy bajo: escribilo completo, por ejemplo 1.500.000.";b.focus();return}
+        b.value=p?String(p):"";if(!b.value)b.disabled=true});})();
     </script>
   </section>
 

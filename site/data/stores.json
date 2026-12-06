@@ -101,7 +101,7 @@
   "Armytech": {
    "site": "https://www.armytech.com.ar",
    "integration": "parcial",
-   "how": "Listados de categoría paginados (?page=N). Su robots.txt prohíbe los filtros (?q=), el orden y ?n=: no se usan. El listado no informa stock: queda como «stock sin confirmar».",
+   "how": "Listado de la categoría raíz «Productos» paginado (?page=N), que incluye todo el catálogo: al 24/11/2026, 527 productos (antes se leían 264 por categorías sueltas). Su robots.txt prohíbe los filtros (?q=), el orden y ?n=: no se usan. El listado no informa stock: queda como «stock sin confirmar».",
    "contact": {
     "address": "Av. de los Constituyentes 2985, CABA",
     "phone": "(011) 6040-2020",
@@ -112,7 +112,7 @@
    "about": "Según la propia tienda («Quiénes somos»), Army Technologies SA fue creada en marzo de 2006. Es un dato declarado por la tienda, no verificado por KyraNoHard.",
    "shipping": "La tienda informa «Envíos a todo el país». El costo se calcula en su carrito: no está incluido en el precio que mostramos.",
    "payments": "Muestra cuotas sin interés en muchos productos (cantidad y valor de cuota según el listado).",
-   "checked": "2026-10-23",
+   "checked": "2026-11-24",
    "reputation": [
     {
      "source": "Google Maps",
@@ -125,7 +125,7 @@
    ],
    "notes": [
     "Trustpilot: no se pudo consultar.",
-    "Sin notebooks publicadas en el catálogo al momento de la verificación (la categoría figura vacía)."
+    "Las notebooks no aparecen en su categoría propia (figura vacía), pero sí en el listado general: ahora se leen."
    ],
    "zone": "CABA"
   },
@@ -814,10 +814,10 @@
    "integration": "parcial",
    "how": "Listados de categoría (/cat/supra/…/N). Su robots.txt permite /cat/. El listado no informa stock: queda como «stock sin confirmar».",
    "contact": {},
-   "checked": "2026-10-26",
+   "checked": "2026-11-27",
    "reputation": [],
    "notes": [
-    "La tienda indica que su «Precio especial» es con débito, transferencia o efectivo: lo mostramos como contado; el otro es el de lista.",
+    "La tienda indica que su «Precio especial» es con débito, transferencia o efectivo: lo mostramos como contado. El precio de lista no se publica: el del listado (contado + 10 %) no coincide con el de la ficha (contado + 5 %).",
     "Su código de producto es interno: los productos se cruzan con otras tiendas por nombre y modelo.",
     "Hay una ficha «XT-PC» en Google Maps (Galería Jardín) pero no tiene sitio web cargado: no se pudo confirmar que sea la misma tienda, así que no mostramos puntaje."
    ]
@@ -829,7 +829,7 @@
    "contact": {
     "address": "Antonio Malaver 3283, Florida Oeste, Buenos Aires"
    },
-   "checked": "2026-10-26",
+   "checked": "2026-11-27",
    "reputation": [
     {
      "source": "Google Maps",
@@ -841,7 +841,7 @@
     }
    ],
    "notes": [
-    "El listado muestra un precio sin aclarar el medio de pago: lo mostramos como precio de lista, no como contado.",
+    "Su ficha aclara que el precio publicado es el especial para efectivo y transferencia: lo mostramos como contado. El de lista (con tarjeta, ~10 % más) está solo en la ficha y no se lee.",
     "Su código de producto es interno: los productos se cruzan con otras tiendas por nombre y modelo."
    ],
    "zone": "Gran Buenos Aires"
@@ -895,6 +895,36 @@
     "La ficha de Google Maps «NickHard» tiene el mismo sitio web y teléfono que la tienda (revisada el 6/11/2026)."
    ],
    "zone": "Gran Buenos Aires"
+  },
+  "Quantum Hardstore": {
+   "site": "https://quantumhardstore.com",
+   "integration": "completa",
+   "how": "Listado público de productos de Tiendanube (?page=N), como lo ve un visitante, solo en sus categorías de computación (componentes, periféricos, monitores, notebooks y PC armadas): nombre, precio, stock e imagen salen de los datos estructurados de cada producto. Su robots.txt permite el listado.",
+   "checked": "2026-11-23",
+   "notes": [
+    "El precio contado es el que la tienda publica con descuento por transferencia (al 23/11/2026, 25% menos que el de lista); el de lista es el precio general del producto.",
+    "Vende unidades «OUTLET» (usadas o de exhibición): el comparador las muestra aparte y nunca las mezcla con el producto nuevo.",
+    "Su código de producto es interno: los productos se cruzan con otras tiendas por nombre y modelo.",
+    "Todavía no se cargaron dirección, teléfono ni reputación verificados de la tienda."
+   ],
+   "reputation": []
+  },
+  "MyM Computación": {
+   "site": "https://mymcomputacion.com",
+   "integration": "completa",
+   "how": "Listados públicos de sus categorías de computación (?page=N), como los ve un visitante: nombre, precio, stock, foto y código de barras salen de la lista estructurada (JSON-LD) de cada página. Su robots.txt permite las categorías y la paginación; no se usan filtros, búsqueda ni orden.",
+   "checked": "2026-11-25",
+   "reputation": [],
+   "contact": {
+    "address": "Av. Rivadavia 5320, Local 20, Caballito, CABA",
+    "phone": "+54 9 11 2659-0526",
+    "email": "ventas@mymcomputacion.com"
+   },
+   "notes": [
+    "El precio publicado es el «precio especial» pagando en efectivo o transferencia; la tienda informa hasta 18 cuotas fijas, pero el precio en cuotas está en cada ficha y no se lee.",
+    "Sus listados muestran solo productos con stock (al 25/11/2026: 969 en las categorías de computación).",
+    "Todavía no se cargó una reputación verificada de la tienda."
+   ]
   }
  },
  "_ayuda_zone": "zone: provincia o zona del local que figura en contact.address (para el filtro «Zona de la tienda»). Solo se carga si hay una dirección verificada; sin dirección, la tienda no entra en ninguna zona. Tener local no garantiza retiro en el local: se aclara en la web."

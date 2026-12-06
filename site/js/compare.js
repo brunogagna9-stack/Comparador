@@ -44,7 +44,7 @@
 
     const perPrice = (v, p, k) => v != null && p ? v / p * k : null;
     const priceRow = {
-      id: "price", label: "Precio (efectivo/transferencia)", help: "Precio más bajo con stock entre las tiendas del comparador, en pesos argentinos. Se actualiza cada ~6 horas.", dir: "min", chart: "$",
+      id: "price", label: "Precio (efectivo/transferencia)", help: "Precio más bajo con stock entre las tiendas del comparador, en pesos argentinos. Se actualiza varias veces por día.", dir: "min", chart: "$",
       get: it => it.p ? mk(it.p, ARS(it.p), "ver") : ND
     };
     const storeRow = {
@@ -158,7 +158,8 @@
           get: it => { const r = C.sf(it.g, "ram_ampliable"); return r ? { v: null, text: r.v ? "Sí (" + r.note + ")" : "No (" + r.note + ")", disp: r.v ? "Sí (" + r.note + ")" : "No (" + r.note + ")", tag: r.tag, note: spNote(r) } : ND; } },
         { id: "panel", label: "Panel de pantalla", help: "IPS: buenos colores y ángulos. TN/VA: más básicos. OLED: máximo contraste.", get: it => { const r = C.sf(it.g, "panel"); return r ? Object.assign(txt(r.v, r.tag), { note: spNote(r) }) : ND; } },
         { id: "gar", label: "Garantía de la tienda", help: "Meses informados por la tienda. Confirmá si es garantía oficial del fabricante.", dir: "max", chart: " meses", get: it => { const r = C.sf(it.g, "garantia"); return r ? Object.assign(mk(r.v, r.v + " meses", r.tag), { note: spNote(r) }) : ND; } },
-        { id: "bat", label: "Batería y autonomía", help: "Ni Compragamer ni las otras tiendas conectadas publican la capacidad (Wh) en su ficha. No usamos la autonomía de marketing como si fuera real: confirmala en la hoja técnica del fabricante.", get: () => ND },
+        { id: "bat", label: "Batería", help: "Capacidad en Wh cuando la descripción de alguna tienda la indica (dato de la tienda, no del fabricante: confirmalo en la hoja técnica). No usamos la autonomía de marketing como si fuera real.", dir: "max", chart: " Wh",
+          get: it => { const r = C.sf(it.g, "bateria_wh"), c = C.sf(it.g, "bateria_celdas"); return r ? Object.assign(mk(r.v, fmt(r.v, 1) + " Wh" + (c ? " · " + c.v + " celdas" : ""), r.tag), { note: spNote(r) }) : ND; } },
       ],
       mouses: () => [
         P("dpi", "Sensibilidad máxima (DPI)", "Puntos por pulgada. Más DPI no es mejor por sí solo: la mayoría juega entre 400 y 3200. Sirve en monitores grandes o 4K.", "dpi_max", it => it.sp.dpi, v => fmt(v) + " DPI", "max"),
@@ -297,7 +298,11 @@
     C.compare = (items, opts = {}) => {
       const res = opts.res ?? 1, cats = [...new Set(items.map(i => i.cat))], mixed = cats.length > 1, cat = cats[0];
       const defs = mixed ? [...BASIC, ...tail] : [...BASIC, ...(ROWS[cat] ? ROWS[cat](res) : []), ...tail];
-      const rows = defs.map(d => {
+      // act. 54 (juez 3): los núcleos CUDA de NVIDIA y los stream processors de AMD/Intel no se comparan entre sí:
+      // con marcas distintas la fila se muestra pero no marca «ventaja»
+      const vendors = new Set(items.map(it => it.hwg && it.hwg.vendor).filter(Boolean));
+      const rows = defs.map(d0 => {
+        const d = d0.id === "sp" && vendors.size > 1 ? Object.assign({}, d0, { dir: null, help: d0.help + " Estas placas son de marcas distintas: el número no se compara." }) : d0;
         const cells = items.map(it => d.get(it));
         const nums = cells.map(c => c.v).filter(v => typeof v === "number");
         const best = d.dir && nums.length >= 2 ? (d.dir === "max" ? Math.max(...nums) : Math.min(...nums)) : null;
@@ -352,13 +357,13 @@
       if (cat === "placas-de-video" && items.length >= 2) {
         const t = r("tgp"), p = r("psu");
         if (t && t.numeric && p && p.numeric) { const hi = t.cells[0].v >= t.cells[1].v ? 0 : 1, lo = 1 - hi;
-          if (t.cells[hi].v - t.cells[lo].v >= 30) out.push(`La que más consume (${nm(hi)}) usa ${t.cells[hi].v - t.cells[lo].v} W más y el fabricante pide una fuente de ${p.cells[hi].v} W (la otra, ${p.cells[lo].v} W): puede obligarte a cambiar la fuente.`); }
+          if (t.cells[hi].v - t.cells[lo].v >= 30) out.push(`La que más consume (${nm(hi)}) usa ${t.cells[hi].v - t.cells[lo].v} W más y ${p.cells[hi].v > p.cells[lo].v ? `el fabricante pide una fuente de ${p.cells[hi].v} W (la otra, ${p.cells[lo].v} W): puede obligarte a cambiar la fuente.` : `aun así el fabricante pide la misma fuente para las dos (${p.cells[hi].v} W).`}`); }
         const v = r("vram"); if (v && v.numeric) { const lo = v.cells.findIndex(c => c.v === Math.min(...v.cells.map(x => x.v)));
           if (v.cells[lo].v <= 8) out.push(`${nm(lo)} tiene ${v.cells[lo].v} GB de VRAM: alcanza en 1080p, pero algunos juegos nuevos a 1440p/4K con texturas altas la superan.`); }
         const fp = r("fps"); if (fp && fp.cells.some(c => typeof c.v === "number")) out.push("Los FPS son un promedio de 11 juegos con un procesador de gama alta: en tu juego favorito la diferencia puede ser mayor o menor, y con DLSS/FSR cambia.");
       }
       if (cat === "procesadores") out.push("El puntaje de juegos se midió con una RTX 5090 a 1080p para destacar al procesador; con una placa de video más modesta, la diferencia entre procesadores se achica o desaparece.");
-      if (cat === "notebooks") out.push("Procesador, memoria y almacenamiento se leen del título de la tienda; peso, medidas, panel y garantía, de la ficha técnica de la tienda para ese SKU cuando existe. La capacidad de batería no la publica ninguna tienda conectada. El rendimiento real depende de la refrigeración y de los vatios que el fabricante le dé a cada chip.");
+      if (cat === "notebooks") out.push("Procesador, memoria y almacenamiento se leen del título de la tienda; peso, medidas, panel y garantía, de la ficha técnica de la tienda para ese SKU cuando existe. La capacidad de batería (Wh) se muestra solo cuando la descripción de una tienda la indica, marcada como dato de la tienda. El rendimiento real depende de la refrigeración y de los vatios que el fabricante le dé a cada chip.");
       if (cat === "pcs-armadas") out.push("El rendimiento es una estimación a partir de la placa y el procesador del título; confirmá con la tienda la versión exacta y la fuente incluida.");
       if (cat === "almacenamiento" || cat === "memorias-ram") out.push("Las velocidades son las anunciadas por la tienda o el fabricante (picos teóricos); en el uso diario una diferencia grande de cifras suele sentirse poco.");
       if (cat === "mouses") out.push("Más DPI no significa mejor puntería: lo que más se nota en juegos es el sensor, el peso y la forma que le quede cómoda a tu mano.");

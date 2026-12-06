@@ -25,7 +25,9 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     const sin = txt(await A.ask("precio RTX 5090 ASTRAL", {})); assert(/sin stock/.test(sin), "no inventa disponibilidad: " + sin);
   });
   await t("producto inexistente: no inventa y dice qué sí puede hacer", async () => {
-    const r = await A.ask("cuánto sale la RTX 9999 Quantum", {}); assert(/No tengo ese dato/.test(txt(r))); assert.strictEqual(r.basis, "none");
+    // act. 54: un modelo de placa que no existe se avisa como tal (antes: «No tengo ese dato»)
+    const r = await A.ask("cuánto sale la RTX 9999 Quantum", {}); assert(/no es un modelo que exista/.test(txt(r)) && !/\$\d/.test(txt(r)), txt(r));
+    const r2 = await A.ask("cuánto sale el teletransportador cuántico", {}); assert(/No tengo ese dato/.test(txt(r2)) && r2.basis === "none", txt(r2));
   });
   await t("tiendas: reputación con fuente, fecha y sin promediar; sin datos si no hay", async () => {
     const g = txt(await A.ask("¿Es confiable GoldenTech?", {})); const R = n => STORES.stores[n].reputation[0], sc = n => R(n).score.toLocaleString("es-AR", { minimumFractionDigits: 1 }) + " sobre 5",
@@ -40,7 +42,7 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
   });
   await t("notebook con ficha: peso con fuente y SKU; batería declarada como no publicada", async () => {
     const s = txt(await A.ask("¿cuánto pesa y qué batería tiene la notebook Lenovo Yoga 7?", {}));
-    assert(/1,61 kg/.test(s) && /Compragamer, SKU 83DK006HAR/.test(s) && /ninguna de las tiendas conectadas publica la capacidad/.test(s) && /317 × 222 × 17 mm/.test(s));
+    assert(/1,61 kg/.test(s) && /Compragamer, SKU 83DK006HAR/.test(s) && /ninguna tienda conectada la informa/.test(s) && /317 × 222 × 17 mm/.test(s));
     assert(!/\bWh\b.*\d+ ?Wh/.test(s), "no inventa una capacidad");
   });
   await t("notebook con contradicción de CPU: lo avisa; sin ficha: explica por qué falta", async () => {
@@ -68,14 +70,17 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     const B = mk(); const urls = new Set(PR.flatMap(g => g.offers.map(o => o.url)));
     let r = await B.ask("quiero jugar", { section: "encontra" }); assert(/qué juegos/.test(txt(r)) && r.follow.length);
     r = await B.ask("Valorant y Fortnite", {}); assert(/presupuesto/.test(txt(r)));
-    r = await B.ask("tengo 1.800.000 pesos", {}); const low = txt(r); assert(/No encontré opciones/.test(low) && /\$2\.030\.000/.test(low), "presupuesto insuficiente: lo dice y da el mínimo real: " + low);   // armado RTX 5060 Ti + Ryzen 5 9600X + disipador + gabinete (act. 24: procesador que cumpla el puntaje; act. 26: se suman disipador y gabinete)
+    // act. 54: el mínimo sube de $2.030.000 a $2.070.000 porque el armado prefiere una placa B (no la de entrada) si cuesta hasta 40 % más
+    r = await B.ask("tengo 1.800.000 pesos", {}); const low = txt(r); assert(/no encontré un equipo/.test(low) && /\$2\.070\.000/.test(low), "presupuesto insuficiente: lo dice y da el mínimo real: " + low);   // armado RTX 5060 Ti + Ryzen 5 9600X + disipador + gabinete (act. 24: procesador que cumpla el puntaje; act. 26: se suman disipador y gabinete)
     const B2 = mk(); await B2.ask("quiero jugar", {}); await B2.ask("Valorant y Fortnite", {}); r = await B2.ask("presupuesto 3 millones", {}); const s = txt(r); assert(/opciones/.test(s) && /\$/.test(s), s);
     const prices = [...s.matchAll(/\$([\d.]+)/g)].map(m => +m[1].replace(/\./g, "")); assert(prices.length && prices.every(p => p <= 3000000), "respeta el presupuesto: " + prices);
     assert(r.links[0].href === "encontra.html");
     const C2 = mk(); await C2.ask("quiero una notebook para estudiar", {}); r = await C2.ask("no sé", {}); assert(/opciones|encontré/.test(txt(r)));
   });
-  await t("compatibilidad: guía general sin afirmar modelos concretos", async () => {
-    const r = await A.ask("¿un Ryzen 5 5600 va con una B650?", {}); assert(r.basis === "gen" && /socket/i.test(txt(r)) && /confirmá/.test(txt(r)));
+  await t("compatibilidad: con el socket del fabricante responde sí o no; sin modelo, guía general", async () => {
+    // act. 52: antes daba solo la guía general; ahora usa el socket del fabricante (hardware.json) y el del chipset
+    let r = await A.ask("¿un Ryzen 5 5600 va con una B650?", {}); assert(/^No/.test(txt(r)) && /AM4/.test(txt(r)) && /AM5/.test(txt(r)), txt(r));
+    r = await A.ask("¿es compatible una placa con este gabinete?", {}); assert(r.basis === "gen" && /socket/i.test(txt(r)) && /confirmá/.test(txt(r)), txt(r));
   });
   await t("sin IA configurada: lo dice; con IA simulada: etiqueta la respuesta y envía solo lo mínimo", async () => {
     assert.strictEqual(A.endpoint, null);
@@ -100,6 +105,93 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     const old = CT.makeAssistant({ HW, PR, META: { updated: new Date(Date.now() - 80 * 36e5).toISOString() }, SPECS, STORES, CFG: {} }, {});
     assert(/más de un día/.test(txt(await old.ask("¿están actualizados los precios?", {}))));
     assert(/hace 3 h/.test(txt(await A.ask("¿cuándo se actualizaron los precios?", {}))));
+  });
+  /* ---- actualización 49: más preguntas con datos reales ---- */
+  await t("act. 49: lo más barato por categoría, con tope, sin usados ni accesorios", async () => {
+    const P2 = JSON.parse(JSON.stringify(PR));
+    const cpu = P2.find(g => g.category === "procesadores");
+    P2.push({ id: "acc1", name: "Grasa Siliconada Pastermax Para CPU", category: "procesadores", offers: [{ store: "Nickhard", price_cash: 1000, stock: true, url: "u", k: "acc1" }] });
+    P2.push({ id: "out1", name: "Procesador AMD Ryzen 5 5500 AM4 (OUTLET)", category: "procesadores", offers: [{ store: "Quantum Hardstore", price_cash: 2000, stock: true, url: "u", k: "out1" }] });
+    const X = CT.makeAssistant({ HW, PR: P2, META, SPECS, STORES, CFG: {} }, {});
+    const r = await X.ask("procesador más barato", {}), s = txt(r);
+    assert(/Lo más barato en procesadores/.test(s) && !/Grasa/.test(s) && !/OUTLET/.test(s) && r.basis === "cat", s);
+    const precios = P2.filter(g => g.category === "procesadores" && !/grasa|outlet/i.test(g.name)).map(g => X.C.bestOffer(g)).filter(o => o && CT.price(o) && o.stock !== false).map(CT.price).sort((a, b) => a - b);
+    assert(s.includes(CT.ARS(precios[0])), "el primero es el más barato real");
+    const tope = txt(await X.ask("procesador más barato hasta 50 mil", {}));
+    assert(/hasta \$50\.000/.test(tope), "«50 mil» son 50.000, no 50 millones: " + tope);
+    assert(/OUTLET/.test(txt(await X.ask("procesador outlet más barato", {}))), "si pide usados, se incluyen");
+    assert(/No encontré/.test(txt(await X.ask("monitor más barato hasta 1000 pesos", {}))));
+  });
+  await t("act. 49: «A vs B» busca los dos, da la diferencia y enlaza al comparador", async () => {
+    const r = await A.ask("Ryzen 5 7600 vs Core i5 14400F", {}), s = txt(r);
+    assert(/Ryzen 5 7600/.test(s) && /14400F/.test(s) && /comparar\.html#cat=procesadores&ids=/.test(r.links[0].href), s);
+    assert(!(await A.ask("Ryzen 5 7600 vs RTX 9999 Quantum", {})).links.some(l => /comparar/.test(l.href || "")), "si no encuentra uno, no inventa la comparación");
+  });
+  await t("act. 49: cuotas por producto, primero las sin interés", async () => {
+    const P2 = JSON.parse(JSON.stringify(PR)), g = P2.find(x => /RTX 5060 Ti 16GB/i.test(x.name));
+    g.offers[0].cuotas = "6 cuotas de $ 200.000"; if (g.offers[1]) g.offers[1].cuotas = "12 cuotas sin interés de $ 90.000"; else g.offers.push(Object.assign({}, g.offers[0], { store: "Otra", cuotas: "12 cuotas sin interés de $ 90.000" }));
+    const X = CT.makeAssistant({ HW, PR: P2, META, SPECS, STORES, CFG: {} }, {});
+    const s = txt(await X.ask("¿tiene cuotas sin interés la RTX 5060 Ti 16GB?", {}));
+    assert(s.indexOf("12 cuotas sin interés") >= 0 && s.indexOf("12 cuotas sin interés") < s.indexOf("6 cuotas"), s);
+    assert(/no informa cuotas|Ninguna tienda/.test(txt(await A.ask("cuotas del Ryzen 5 7600", {}))));
+  });
+  await t("act. 49: historial de precio (mejor precio por día), sin predicciones; se carga solo si se pregunta", async () => {
+    const g = PR.find(x => /Ryzen 5 7600/.test(x.name)), k = g.offers[0].k, k2 = (g.offers[1] || {}).k;
+    const H = { [k]: [["2026-11-01", 300000], ["2026-11-10", 280000], ["2026-11-20", 290000]] };
+    if (k2) H[k2] = [["2026-11-10", 999999]];
+    let cargado = 0;
+    const X = CT.makeAssistant({ HW, PR, META, SPECS, STORES, CFG: {} }, { loadHistory: async () => { cargado++; return H; } });
+    await X.ask("placa de video más barata", {}); assert.strictEqual(cargado, 0, "no baja el historial si no hace falta");
+    const s = txt(await X.ask("¿bajó de precio?", { section: "precios", ids: [g.id] }));
+    assert.strictEqual(cargado, 1);
+    // act. 50: el precio de hoy es el de la ficha (mejor oferta actual), no el último cambio registrado
+    assert(/01\/11\/2026/.test(s) && /hasta hoy/.test(s) && /Mínimo registrado/.test(s) && /No predecimos/.test(s), s);
+    assert(/no tengo suficientes registros/.test(txt(await X.ask("historial de precio del Ryzen 5 5500", {}))));
+  });
+  await t("act. 49: sugerencias según la página", async () => {
+    const g = PR.find(x => x.category === "procesadores");
+    assert(A.suggestions({ section: "precios", ids: [g.id] }).includes("¿Bajó de precio?"));
+    assert(A.suggestions({ section: "inicio" }).some(x => /más barata/.test(x)));
+  });
+  /* ---- actualización 50: correcciones de los jueces ---- */
+  await t("act. 50: historial con el último precio conocido de cada tienda (antes daba «subió» cuando había bajado)", async () => {
+    const P2 = JSON.parse(JSON.stringify(PR)), g = P2.find(x => /Ryzen 5 7600/.test(x.name));
+    g.offers = [{ store: "Compragamer", price_cash: 310000, stock: true, url: "u1", k: "k1" }, { store: "Gezatek", price_cash: 280000, stock: true, url: "u2", k: "k2" }];
+    const H = { k1: [["2026-11-01", 300000], ["2026-11-20", 310000]], k2: [["2026-11-05", 280000]] };
+    const X = CT.makeAssistant({ HW, PR: P2, META: { updated: "2026-11-27T19:00+00:00" }, SPECS, STORES, CFG: {} }, { loadHistory: async () => H });
+    const s = txt(await X.ask("¿bajó de precio?", { section: "precios", ids: [g.id] }));
+    assert(/hasta hoy \(\$280\.000\) bajó un 7%/.test(s) && /Hoy está en el precio más bajo/.test(s) && !/subió/.test(s), s);
+  });
+  await t("act. 50: mejor oferta = stock confirmado antes que «sin confirmar», aunque sea más cara", async () => {
+    const C2 = CT.create(HW, PR, META);
+    const g = { offers: [{ store: "XT-PC", price_cash: 100, stock: null }, { store: "Compragamer", price_cash: 120, stock: true }, { store: "Otra", price_cash: 90, stock: false }] };
+    assert.strictEqual(C2.bestOffer(g).store, "Compragamer");
+    assert.strictEqual(C2.bestOffer({ offers: [{ store: "XT-PC", price_cash: 100, stock: null }] }).store, "XT-PC", "si no hay otra, se usa la sin confirmar");
+    const C3 = CT.create(HW, PR, { stores: { Fullh4rd: { ok: false } } });
+    assert.strictEqual(C3.bestOffer({ offers: [{ store: "Fullh4rd", price_cash: 90, stock: true }, { store: "Gezatek", price_cash: 95, stock: true }] }).store, "Gezatek", "tienda que no responde va después");
+  });
+  await t("act. 50: placa de video según presupuesto responde con placas (no con una PC entera)", async () => {
+    const s = txt(await A.ask("qué placa de video me conviene para jugar en 1080p con 5 millones", {}));
+    assert(/placas de video más rápidas en 1080p que entran en \$5\.000\.000/.test(s) && !/PC armada/i.test(s), s);
+  });
+  await t("act. 50: «¿es compatible con DDR4?» y «¿trae cooler?» sobre el producto abierto", async () => {
+    const g = PR.find(x => /Ryzen 5 7600/.test(x.name) && x.category === "procesadores");
+    const s = txt(await A.ask("¿es compatible con DDR4?", { section: "precios", ids: [g.id] }));
+    assert(/No: según el fabricante/.test(s) && /DDR5/.test(s), s);
+    const c = txt(await A.ask("¿tiene cooler?", { section: "precios", ids: [g.id] }));
+    assert(/título de la tienda/.test(c) && !/Cable/.test(c), c);
+  });
+  await t("act. 51: «más barato» respeta el modelo; «qué mejoro» va a Actualizar; presupuesto sin puntos; salir del bucle", async () => {
+    const C1 = mk();
+    const r = txt(await C1.ask("RTX 5060 Ti más barata", {})); assert(/5060 Ti/i.test(r) && !/GT 210|GT 710|GTX 1650/i.test(r), r);
+    const u = await C1.ask("tengo Ryzen 5 3600 y GTX 1660, ¿qué mejoro?", {}); assert(u.links.some(l => /^actualizar\.html#t=/.test(l.href)) && /Ryzen 5 3600/.test(txt(u)), txt(u));
+    assert(/presupuesto/.test(txt(await C1.ask("quiero una pc para jugar a cyberpunk", {}))));
+    const v = txt(await C1.ask("¿qué es la VRAM?", {})); assert(/VRAM/.test(v) && !/presupuesto aproximado/.test(v), "no insiste con el presupuesto: " + v);
+    const b = txt(await C1.ask("800000", {})); assert(/\$800\.000/.test(b), "toma 800000 como presupuesto: " + b);
+  });
+  await t("act. 50: «A vs B» con chips conocidos compara piezas de la misma categoría", async () => {
+    const r = await A.ask("Ryzen 5 7600 vs Ryzen 7 7800X3D", {});
+    assert(/comparar\.html#cat=procesadores/.test((r.links[0] || {}).href || ""), txt(r));
   });
   console.log(n + " pruebas del asistente OK");
 })();
