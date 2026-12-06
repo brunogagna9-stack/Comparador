@@ -298,7 +298,11 @@
     C.compare = (items, opts = {}) => {
       const res = opts.res ?? 1, cats = [...new Set(items.map(i => i.cat))], mixed = cats.length > 1, cat = cats[0];
       const defs = mixed ? [...BASIC, ...tail] : [...BASIC, ...(ROWS[cat] ? ROWS[cat](res) : []), ...tail];
-      const rows = defs.map(d => {
+      // act. 54 (juez 3): los núcleos CUDA de NVIDIA y los stream processors de AMD/Intel no se comparan entre sí:
+      // con marcas distintas la fila se muestra pero no marca «ventaja»
+      const vendors = new Set(items.map(it => it.hwg && it.hwg.vendor).filter(Boolean));
+      const rows = defs.map(d0 => {
+        const d = d0.id === "sp" && vendors.size > 1 ? Object.assign({}, d0, { dir: null, help: d0.help + " Estas placas son de marcas distintas: el número no se compara." }) : d0;
         const cells = items.map(it => d.get(it));
         const nums = cells.map(c => c.v).filter(v => typeof v === "number");
         const best = d.dir && nums.length >= 2 ? (d.dir === "max" ? Math.max(...nums) : Math.min(...nums)) : null;
