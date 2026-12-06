@@ -129,8 +129,10 @@
       if (!toks.length) return [];
       const strong = toks.filter(t => /\d/.test(t));
       return PR.map(g => {
-        const nm = norm(g.name); const hit = toks.filter(t => nm.includes(t)).length;
-        const sh = strong.filter(t => nm.includes(t)).length;
+        // act. 54 (prueba a ciegas 2): las palabras con números coinciden enteras («m2» no es «mm200», «ps5» no es «ps502w»)
+        const nm = norm(g.name), inN = t => /\d/.test(t) ? new RegExp("(^|[^a-z0-9])" + t.replace(/\./g, "\\.") + "(?![a-z0-9])").test(nm) : nm.includes(t);
+        const hit = toks.filter(inN).length;
+        const sh = strong.filter(inN).length;
         // act. 52: entre «Kraken V4» y «Kraken V4 X», gana el que no agrega palabras que no pediste
         const words = nm.split(/[^a-z0-9.]+/).filter(t => t.length > 1 && !STOP.has(t)), ext = words.filter(w => !toks.some(t => w.includes(t) || t.includes(w))).length;
         const qa = norm(q).split(/[^a-z0-9.]+/), mods = nm.split(/[^a-z0-9.]+/).filter(w => /^(x|s|pro|plus|max|mini|ultra|lite|se|ti|super|xt|xtx|xl|v\d|ii|iii)$/.test(w) && !qa.includes(w)).length;
@@ -636,11 +638,18 @@
           : mem.includes(d) ? `Sí: las placas ${cs} (${chip[1]}) usan DDR${d}.` : `No: las placas ${cs} (${chip[1]}) usan solo DDR${mem[0]}. Una memoria DDR${d} no entra en la ranura.`)], { basis: "gen" });
       }
       const g = gpu, c = cpu, sp = (c && c.spec) || {};
-      const famG = g ? (HW.gpus || []).filter(x => x.name.replace(/\s+\d+\s?GB$/i, "") === g.name.replace(/\s+\d+\s?GB$/i, "")) : [];
+      // act. 54 (prueba a ciegas 2): las variantes también están en gpux (RTX 3050 6 GB, RX 6500 XT 8 GB…); nunca afirmar que no existe una que sí
+      const famName = n => n.replace(/\s*\((\d+ ?GB|GDDR\d|DDR\d)\)$/i, "").replace(/\s+\d+\s?GB$/i, "");
+      const famG = g ? (HW.gpus || []).concat(HW.gpux || []).filter(x => x.vram && famName(x.name) === famName(g.name)) : [];
       if (g && has(q, /gddr\s?\d|tipo de memoria/)) { const mt = g.spec && g.spec.mt, ask = (q.match(/gddr\s?(\d)/) || [])[1];
         if (mt) return reply([P((ask ? (mt.replace(/\s/g, "").toLowerCase() === "gddr" + ask ? "Sí: " : "No: ") : "") + `la ${g.name.replace(/\s+\d+\s?GB$/i, "")} usa memoria ${mt}${g.spec.bus ? " con bus de " + g.spec.bus + " bits" : ""}${src(g)}.`)], { basis: "cat" }); }
       if (g && famG.length > 1 && has(q, /\bvram\b|memoria de video|cuant[oa]s? (gb|memoria)|de cuantos gb|\b\d+ o \d+ ?gb\b|cuanta memoria|gb tiene/) && !/\b(\d+) ?gb\b/.test(raw2))
         return reply([P(`La ${g.name.replace(/\s+\d+\s?GB$/i, "")} viene en ${famG.map(x => x.vram + " GB").join(" y en ")}${g.spec && g.spec.mt ? " " + g.spec.mt : ""}, según la versión: fijate cuál es en el título de la tienda.`)], { basis: "cat" });
+      if (g && famG.length > 1 && (has(q, /igual|diferencia|misma|cambia|rinde (igual|distinto|mas|menos)/) || (raw.match(/\b\d{1,2} ?gb\b/g) || []).length >= 2)) {
+        const line = x => `${x.name}: ${x.vram} GB${x.spec && x.spec.mt ? " " + x.spec.mt : ""}${x.spec && x.spec.bus ? ", bus de " + x.spec.bus + " bits" : ""}${x.spec && x.spec.sp ? ", " + x.spec.sp.toLocaleString("es-AR") + " núcleos" : ""}${x.tgp ? ", " + x.tgp + " W" : ""}${x.p && x.p[0] ? ", " + x.p[0] + " FPS promedio en 1080p (Tom's Hardware)" : ""}`;
+        return reply([P(`No son iguales: la ${famName(g.name)} viene en ${famG.length} versiones y cambian en más que la memoria:`), UL(famG.map(line)),
+          P("Si no hay dato de FPS de alguna versión, es porque no lo publicó la fuente que usamos. Fijate siempre en el título de la tienda cuál es.")], { basis: "cat" });
+      }
       { const said = +((raw.match(/\b(\d{1,2}) ?gb\b/) || [])[1] || 0);   // premisa falsa: «la GTX 1650 Super de 8 GB»
         if (g && said && famG.length && !famG.some(x => x.vram === said) && !has(q, /\b\d+ o \d+ ?gb\b/)) {
           const vs = [...new Set(famG.map(x => x.vram))];
@@ -809,7 +818,8 @@
     function aboutUs(q) {
       if (has(q, /\bdescuento|me (lo )?vend|venden|comprar (aca|en esta pagina)|pagar aca|me lo mandan|hacen envios|tienen local|son una tienda/))
         return reply([P("KyraNoHard no vende ni cobra: es un comparador. Los precios, descuentos, envíos y la garantía los pone cada tienda; desde la ficha vas directo a la tienda para comprar.")], { basis: "app", links: [{ label: "Ver tiendas", href: "tiendas.html" }] });
-      if (has(q, /\b(celular|celulares|smartphone|telefono|iphone|heladera|lavarropas|aire acondicionado|televisor|smart ?tv|bicicleta|auto|moto)\b/) && !has(q, /\bpc\b|notebook|monitor/))
+      if ((has(q, /\b(celular|celulares|smartphone|telefono|iphone|heladera|lavarropas|aire acondicionado|televisor|smart ?tv|bicicleta|auto|moto)\b/) && !has(q, /\bpc\b|notebook|monitor/))
+        || (has(q, /\b(macbook|imac|ipad|ps5|ps4|playstation|xbox|consola|nintendo switch|steam deck)\b/) && !has(q, /auricular|joystick|control|mando|mouse|teclado|cable|para (la |el )?(ps|xbox|switch|consola)|compatible con/)))
         return reply([P("KyraNoHard compara solo hardware de PC (componentes, notebooks, monitores y periféricos) en tiendas argentinas. Para eso no tengo datos.")], { basis: "app" });
       if (has(q, /\biva\b|impuestos?/) && has(q, /incluye|incluido|con|sin|mas/))
         return reply([P("Sí: son los precios finales que publican las tiendas para consumidor final, con IVA incluido (algunas muestran además el precio sin IVA). Lo que no está incluido es el envío.")], { basis: "app" });
