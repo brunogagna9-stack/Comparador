@@ -82,19 +82,31 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     let r = await A.ask("¿un Ryzen 5 5600 va con una B650?", {}); assert(/^No/.test(txt(r)) && /AM4/.test(txt(r)) && /AM5/.test(txt(r)), txt(r));
     r = await A.ask("¿es compatible una placa con este gabinete?", {}); assert(r.basis === "gen" && /socket/i.test(txt(r)) && /confirmá/.test(txt(r)), txt(r));
   });
-  await t("sin IA configurada: lo dice; con IA simulada: etiqueta la respuesta y envía solo lo mínimo", async () => {
+  await t("etapa 11: la IA solo reinterpreta la pregunta; los datos siguen saliendo de las reglas", async () => {
     assert.strictEqual(A.endpoint, null);
-    let sent = null;
-    const B = mk({ assistant: { endpoint: "https://proxy.invalid/ask" } }, { fetch: async (u, o) => { sent = JSON.parse(o.body); return { ok: true, status: 200, json: async () => ({ answer: "Respuesta de prueba.\n\nSegundo párrafo." }) }; } });
-    const r = await B.ask("contame una anécdota sobre la historia de los procesadores", { section: "precios", ids: ["ec0ca5a4de"] });
-    assert.strictEqual(r.src, "ai"); assert.strictEqual(r.basis, "ai"); assert.strictEqual(r.blocks.length, 2);
-    assert(sent && sent.q && Array.isArray(sent.context) && !JSON.stringify(sent).match(/localStorage|cookie|email|@/i), JSON.stringify(sent));
-    assert(sent.context.length <= 12);
-    const C3 = mk({ assistant: { endpoint: "https://proxy.invalid/ask" } }, { fetch: async () => ({ ok: false, status: 429, json: async () => ({}) }) });
-    assert(/límite/.test(txt(await C3.ask("contame algo sin relación con el catálogo", {}))));
-    const D = mk({ assistant: { endpoint: "https://proxy.invalid/ask" } }, { fetch: async () => { throw new Error("red caída"); } });
-    const e = await D.ask("pregunta rara sin relación alguna", {}); assert.strictEqual(e.src, "error"); assert(/No pude conectar/.test(txt(e)));
-    const L = await B.ask("¿cuánto sale la RTX 5060 Ti 16GB?", {}); assert.strictEqual(L.src, "local", "los datos del catálogo no se delegan a la IA");
+    const calls = [];
+    const fake = (out, status = 200) => async (u, o) => { calls.push(JSON.parse(o.body)); if (out instanceof Error) throw out; return { ok: status === 200, status, json: async () => ({ q: out }) }; };
+    const H = [{ r: "user", c: "cuanto sale la rtx 5060" }, { r: "assistant", c: "La RTX 5060 está desde …" }];
+    // seguimiento en una conversación: se pide la interpretación y se responde con el catálogo
+    let B = mk({ assistant: { endpoint: "https://proxy.invalid/ask" } }, { fetch: fake("cuánto sale la rtx 5060 ti") });
+    let r = await B.ask("y la ti?", {}, H.concat({ r: "user", c: "y la ti?" }));
+    assert.strictEqual(calls.length, 1); assert.deepStrictEqual(Object.keys(calls[0]).sort(), ["history", "q"]); assert.strictEqual(calls[0].q, "y la ti?"); assert.strictEqual(calls[0].history.length, 2, "no reenvía la pregunta actual");
+    assert.strictEqual(r.src, "local"); assert.strictEqual(r.understood, "cuánto sale la rtx 5060 ti"); assert(/5060 Ti/i.test(txt(r)) && /\$/.test(txt(r)), txt(r));
+    assert(!JSON.stringify(calls[0]).match(/localStorage|cookie|email|@/i));
+    // primera pregunta que las reglas entienden: no se usa la IA
+    calls.length = 0; B = mk({ assistant: { endpoint: "https://proxy.invalid/ask" } }, { fetch: fake("otra cosa") });
+    r = await B.ask("¿cuánto sale la RTX 5060 Ti 16GB?", {}, [{ r: "user", c: "¿cuánto sale la RTX 5060 Ti 16GB?" }]); assert.strictEqual(calls.length, 0); assert(!r.understood);
+    // pregunta suelta que las reglas no entienden: se reinterpreta una vez
+    calls.length = 0; B = mk({ assistant: { endpoint: "https://proxy.invalid/ask" } }, { fetch: fake("que es la vram") });
+    r = await B.ask("mmm y lo de la memoria de la placa q onda", {}, []); assert(calls.length <= 1); if (calls.length) assert(/VRAM/i.test(txt(r)), txt(r));
+    // no desplegada (404): se deja de intentar; caída de red: sigue igual sin avisos
+    calls.length = 0; B = mk({ assistant: { endpoint: "https://proxy.invalid/ask" } }, { fetch: fake(null, 404) });
+    await B.ask("y la ti?", {}, H); await B.ask("y la super?", {}, H); assert.strictEqual(calls.length, 1); assert.strictEqual(B.aiDown, true);
+    B = mk({ assistant: { endpoint: "https://proxy.invalid/ask" } }, { fetch: fake(new Error("red caída")) });
+    r = await B.ask("¿cuánto sale la RTX 5060 Ti 16GB?", {}, H); assert.strictEqual(r.src, "local"); assert(!/No pude conectar/.test(txt(r)));
+    // si la IA devuelve lo mismo, no se marca como interpretada
+    B = mk({ assistant: { endpoint: "https://proxy.invalid/ask" } }, { fetch: fake("¿cuánto sale la RTX 5060 Ti 16GB?") });
+    r = await B.ask("¿cuánto sale la RTX 5060 Ti 16GB?", {}, H); assert(!r.understood);
   });
   await t("sin specs.json el asistente igual responde", async () => {
     const X = CT.makeAssistant({ HW, PR: PR0, META, SPECS: null, STORES: null, CFG: {} }, {});

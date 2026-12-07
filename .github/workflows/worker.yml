@@ -1,0 +1,57 @@
+name: Desplegar intérprete con IA del asistente
+
+# Etapa 11. Publica worker/asistente-ia.js en Cloudflare (Workers + Workers AI, nivel gratuito).
+# Necesita dos secretos del repositorio (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   token creado en Cloudflare con la plantilla «Edit Cloudflare Workers»
+#   CLOUDFLARE_ACCOUNT_ID  el identificador de la cuenta (aparece en el panel de Cloudflare)
+# Si faltan, el paso se saltea con un aviso y no rompe nada: el sitio sigue respondiendo solo con reglas.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "worker/**"
+      - ".github/workflows/worker.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Pruebas del intérprete
+        run: node tests/test_worker.mjs
+      - name: ¿Están los secretos?
+        id: chk
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$T" ] && [ -n "$A" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else
+            echo "::warning::Faltan CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID: no se despliega el Worker."; echo "ok=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Desplegar
+        if: steps.chk.outputs.ok == '1'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
+      - name: Probar en producción
+        if: steps.chk.outputs.ok == '1'
+        run: |
+          sleep 20
+          curl -sS -X POST https://kyranohard.com.ar/api/asistente -H "Origin: https://kyranohard.com.ar" -H "Content-Type: application/json" \
+            -d '{"q":"y la ti?","history":[{"r":"user","c":"cuanto sale la rtx 5060"},{"r":"assistant","c":"La RTX 5060 está desde $865.000"}]}' | tee /tmp/r.json
+          echo
+          grep -q '"q"' /tmp/r.json

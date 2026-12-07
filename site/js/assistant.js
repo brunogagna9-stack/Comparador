@@ -109,7 +109,7 @@
     const STORES = data.STORES && data.STORES.stores ? Object.assign({}, data.STORES, { stores: Object.fromEntries(Object.entries(data.STORES.stores).filter(([n]) => !hid(n))) }) : data.STORES;
     const C = CT.create(HW, PR, META || {}, SPECS || null);
     if (CT.makeFinder && !C.recommend) CT.makeFinder(C); else if (CT.makeCompare && !C.compare) CT.makeCompare(C);
-    const A = { C, state: opts.state || {}, endpoint: (data.CFG && data.CFG.assistant && data.CFG.assistant.endpoint) || opts.endpoint || null };
+    const A = { C, state: opts.state || {}, endpoint: (data.CFG && data.CFG.assistant && data.CFG.assistant.endpoint) || opts.endpoint || null };   // etapa 11: el widget usa /api/asistente en kyranohard.com.ar si el Worker responde
     const byId = id => PR.find(g => g.id === id);
 
     /* ---- antigüedad de los datos ---- */
@@ -123,7 +123,7 @@
 
     /* ---- búsqueda de productos en el catálogo ---- */
     const STOP = new Set(["el", "la", "los", "las", "de", "del", "un", "una", "que", "es", "cuanto", "sale", "cuesta", "precio", "stock", "tiene", "tienen", "hay", "en", "para", "con", "y", "o", "me", "mi", "quiero", "busco", "donde", "comprar", "mas", "barato", "barata", "mejor", "por", "favor", "peso", "pesa", "bateria", "notebook", "este", "esta", "ese", "esa",
-      "cuotas", "cuota", "sin", "interes", "bajo", "subio", "historial", "conviene", "ahora", "esperar", "vs", "contra", "versus", "se", "lo", "al"]);
+      "cuotas", "cuota", "sin", "interes", "bajo", "subio", "historial", "conviene", "ahora", "esperar", "vs", "contra", "versus", "se", "lo", "al", "salen", "cuestan", "valen", "vale", "cuantos", "cuantas", "cuanta", "precios", "baratos", "baratas", "estan", "a"]);
     A.findProducts = (q, n = 3) => {
       const toks = norm(q).split(/[^a-z0-9.]+/).filter(t => t && !STOP.has(t) && t.length > 1);
       if (!toks.length) return [];
@@ -231,10 +231,88 @@
       return reply(blocks, { basis: "cat", links: [{ label: "Comparar hardware", href: "comparar.html" }] });
     }
 
+    // etapa 11: todas las fichas del catálogo de un modelo de placa de video o procesador nombrado («rx 7600 xt», «7800x3d»)
+    function exactModel(q) {
+      if (has(norm(q), /notebook|laptop|portatil|\bpc\b|combo|kit|computadora|equipo/)) return null;   // «notebook con rtx 4060» no es la placa suelta
+      const hg = hwGuess(q); if (!hg || !hg.h) return null;
+      const cut = n => n.replace(/\b(rinde|supera|similar|simil|equivalente|igual a|tipo|vs\.?|mejor que|como (un|el))\b.*$/i, "");   // «Core i3 14100 RINDE +Q I5 12400»
+      const hwN = g => hg.k === "gpu" ? C.hwGpu(cut(g.name)) || C.hwGpuX(cut(g.name)) : C.hwCpu(cut(g.name)), base = h => h.name.replace(/ \d+GB$/, "");
+      const gb = /\d ?gb/.test(norm(q)), same = g => { const h = hwN(g); return !!h && (h.id === hg.h.id || (!gb && base(h) === base(hg.h))); };
+      const cat = hg.k === "gpu" ? "placas-de-video" : "procesadores";
+      return { hg, hwN, same, cat, label: gb ? hg.h.name : base(hg.h), gs: PR.filter(g => g.category === cat && same(g)) };
+    }
+    const CATW = [["notebooks", /notebooks?|laptops?|portatil/], ["placas-de-video", /placas? de video|gpu|graficas?/], ["procesadores", /procesador\w*|micros?\b|cpu/], ["memorias-ram", /memorias?|\bram\b/], ["motherboards", /mothers?|motherboards?|placas? madre/], ["fuentes", /fuentes?/], ["almacenamiento", /\bssd\b|discos?/], ["monitores", /monitor\w*/], ["gabinetes", /gabinetes?/]];
+    const stockRank = o => o.stock === true ? 0 : o.stock === false ? 2 : 1;
+    const stockTxt = o => o.stock === true ? "con stock" : o.stock === false ? "sin stock" : "stock sin confirmar";
+
+    // etapa 11 (revisión): «rtx 5070 precio en compragamer», «compragamer tiene la rx 7600 en stock?»
+    function productAtStore(q, store) {
+      const qq = q.replace(STORE_ALIASES[store], " ").replace(/\b(en|de|la tienda)\s*$/, "").replace(/\s+/g, " ").trim();
+      const em = exactModel(qq);
+      // «que tiene mexx de placas de video»: una categoría entera en esa tienda
+      const cw = !em && !/\d/.test(qq) ? CATW.find(([, re]) => re.test(qq)) : null;
+      if (cw) {
+        const rows = PR.filter(g => g.category === cw[0] && !CT.isUsed(g)).flatMap(g => g.offers.filter(o => o.store === store && CT.price(o) && !o.anom && o.stock !== false).map(o => ({ g, o }))).sort((a, b) => CT.price(a.o) - CT.price(b.o));
+        if (!rows.length) return reply([P(`No encontré ${CT.catName(cw[0]).toLowerCase()} con stock en ${store}.`)], { basis: "cat" });
+        return reply([P(`${store} tiene ${rows.length} ofertas de ${CT.catName(cw[0]).toLowerCase()} (sin contar las que figuran sin stock). Las más baratas:`), UL(rows.slice(0, 6).map(r => `${r.g.name} — ${CT.ARS(CT.price(r.o))} (${stockTxt(r.o)})`)), P(A.freshness().text + " " + stale())],
+          { basis: "cat", links: [{ label: "Ver " + CT.catName(cw[0]), href: "productos.html?cat=" + cw[0] }] });
+      }
+      // etapa 11 (ronda 2): «mouse inalámbrico en Gaming City»: se buscan en TODO lo que publica esa tienda las palabras pedidas
+      if (!em) {
+        const ws = norm(qq).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !/^(precio|precios|cuanto|cuanta|sale|salen|cuesta|cuestan|vale|valen|barat\w*|mas|menos|mejor|tiene|tienen|hay|stock|que|esta|estan|venden|para|con|sin|los|las|del|una|uno|unos|unas|algo|algun\w*|tienda)$/.test(w));
+        if (ws.length) {
+          const stem = w => w.length > 5 ? w.slice(0, w.length - 2) : w;
+          const rows = PR.filter(g => !CT.isUsed(g) && ws.every(w => norm(g.name).includes(stem(w)))).flatMap(g => g.offers.filter(o => o.store === store && CT.price(o) && !o.anom && o.stock !== false).map(o => ({ g, o }))).sort((a, b) => CT.price(a.o) - CT.price(b.o));
+          if (rows.length) return reply([P(`En ${store} encontré ${rows.length} oferta${rows.length > 1 ? "s" : ""} de «${ws.join(" ")}» (sin contar las que figuran sin stock). Las más baratas:`), UL(rows.slice(0, 6).map(r => `${r.g.name} — ${CT.ARS(CT.price(r.o))} (${stockTxt(r.o)})`)), P(A.freshness().text + " " + stale())], { basis: "cat", links: rows[0].o.url ? [{ label: "Ver en " + store, href: rows[0].o.url }] : [] });
+        }
+      }
+      const gs = em ? em.gs : A.findProducts(qq, 8);
+      if (!gs.length) return null;
+      const what = em ? em.label : gs.length === 1 ? gs[0].name : "eso";
+      const rows = gs.filter(g => !CT.isUsed(g)).flatMap(g => g.offers.filter(o => o.store === store && CT.price(o) && !o.anom).map(o => ({ g, o })))
+        .sort((a, b) => stockRank(a.o) - stockRank(b.o) || CT.price(a.o) - CT.price(b.o));
+      const elsewhere = gs.filter(g => !CT.isUsed(g)).flatMap(g => g.offers.filter(o => o.store !== store && CT.price(o) && !o.anom && o.stock !== false).map(o => ({ g, o }))).sort((a, b) => CT.price(a.o) - CT.price(b.o));
+      const line = r => `${r.g.name} — ${CT.ARS(CT.price(r.o))} en ${r.o.store} (${stockTxt(r.o)})`;
+      const blocks = rows.length
+        ? [P(rows.some(r => r.o.stock === true) ? `Sí, ${store} tiene ${what} con stock:` : rows.every(r => r.o.stock === false) ? `${store} publica ${what}, pero figura sin stock:` : `${store} publica ${what} (sin confirmar el stock):`), UL(rows.slice(0, 5).map(line))]
+        : [P(`No encontré ${what === "eso" ? "ese producto" : what} entre lo que publica ${store} en nuestros datos.`)];
+      const cheaper = rows.length ? elsewhere.filter(r => CT.price(r.o) < CT.price(rows[0].o)) : elsewhere;
+      if (cheaper.length) blocks.push(P(rows.length ? "Más barato en otra tienda:" : "Sí lo encontré en:"), UL(cheaper.slice(0, 2).map(line)));
+      blocks.push(P(A.freshness().text + " " + stale()));
+      return reply(blocks, { basis: "cat", links: rows.length && rows[0].o.url ? [{ label: "Ver en " + store, href: rows[0].o.url }] : [] });
+    }
+
     function aboutPrice(q, ctx) {
-      let gs = A.findProducts(q, 8);
+      let gs = A.findProducts(q, 30);   // etapa 11 (revisión): con 8 fichas a veces quedaba afuera la oferta más barata
+      { const cw = CATW.find(([, re]) => re.test(norm(q))); if (cw) { const f = gs.filter(g => g.category === cw[0]); if (f.length) gs = f; } }   // «notebook con rtx 4060»: solo notebooks
+      // etapa 11 (revisión): «ram ddr4 16gb 3200»: se buscan TODAS las fichas de esa categoría con esos atributos, no solo las 30 más parecidas
+      if (gs.length && !exactModel(q)) {
+        const cnt = {}; gs.forEach(g => { cnt[g.category] = (cnt[g.category] || 0) + 1; });
+        const cat = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], nn = t => norm(t).replace(/(\d) (gb|tb|hz|mhz|w)\b/g, "$1$2");
+        const at = (nn(q).match(/\b(\d+(gb|tb|mhz|hz|w)|ddr[45]|nvme|sata|\d{4})\b/g) || []);
+        const inch = cat === "monitores" ? (nn(q).match(/\b(1[5-9]|2\d|3\d|4\d)\s?(pulgadas|pulg|"|''|″)/) || nn(q).match(/\bmonitor(?:es)?\s+(?:de\s+)?(1[5-9]|2\d|3\d|4\d)\b/) || [])[1] : null;
+        if (inch) at.push("@" + inch);
+        // etapa 11 (ronda 2): también la marca, el modelo y los atributos con palabras («kingston nv3», «80 plus gold», «wifi»)
+        const GEN = /^(precio|precios|cuanto|cuanta|sale|salen|cuesta|cuestan|vale|valen|barat\w*|mas|menos|mejor|busco|quiero|necesito|hay|tienen?|stock|nuevo|nueva|algun\w*|un|una|unos|unas|el|la|los|las|de|del|para|con|sin|en|y|o|a|que|q|me|mi|placas?|video|memorias?|ram|discos?|solidos?|ssd|fuentes?|monitor\w*|mothers?|motherboards?|procesador\w*|micros?|notebooks?|gabinetes?|pulgadas|pulg|plus)$/;
+        const words = nn(q).split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !GEN.test(w) && !at.includes(w) && !/^\d+(gb|tb|mhz|hz|w)?$/.test(w));
+        if ((at.length || words.length) && cnt[cat] >= gs.length / 2) {   // «@27» = pulgadas
+          const kind = has(q, /\bssd\b/) ? /ssd|solido|nvme|m\.?2\b/ : has(q, /externo/) ? /extern/ : null;
+          const all = PR.filter(g => g.category === cat && (!kind || kind.test(nn(g.name))) && words.every(w => new RegExp("(^|[^a-z0-9])" + w + (/^[abhxz]\d{3}$/.test(w) ? "(m|e|i)?" : "") + "(?![a-z0-9])").test(nn(g.name))) && (!has(q, /\bssd\b/) || !/extern|rigido/.test(nn(g.name)))
+            && at.every(t => t[0] === "@" ? new RegExp("(^|[^0-9.])" + t.slice(1) + "(\\s?(\"|''|″|”|pulgadas|pulg|p\\b|f\\d)|(?![0-9.]))").test(nn(g.name)) : new RegExp((/^\d/.test(t) ? "(^|[^0-9])" : "(^|[^a-z0-9])") + t + (/^\d{4}$/.test(t) ? "(mhz)?" : "") + "(?![a-z0-9])").test(nn(g.name))));   // «RTX4060» pegado también cuenta
+          if (all.length) gs = all.slice(0, 400);
+        }
+      }
+      if (!has(q, /notebook|laptop|sodimm|portatil/)) { const d = gs.filter(g => !(g.category === "memorias-ram" && /so-?\s?dimm|notebook|laptop|portatil/.test(norm(g.name)))); if (d.length) gs = d; }
       if (!gs.length && has(q, /\b(este|esta|ese|esa|estos|estas|seleccionad\w*|elegid\w*|vemos|veo)\b/)) gs = A.ctxGroups(ctx);
       if (!gs.length) return null;
+      // etapa 11: si nombra un modelo concreto (RX 7600 XT), no se mezclan otros modelos parecidos (RX 7600)
+      { const em = exactModel(q);
+        if (em) {
+          const other = gs.filter(g => em.hwN(g) && !em.same(g));
+          if (em.gs.length) gs = em.gs;
+          else if (other.length === gs.length) return reply([P(`No encontré la ${em.label} en las tiendas conectadas (ni con stock ni sin stock).`), P("Puede que ninguna tienda la tenga publicada hoy. Probá con un modelo parecido o mirá la categoría completa.")], { basis: "cat", links: [{ label: "Ver " + CT.catName(em.cat), href: "productos.html?cat=" + em.cat }] });
+          else gs = gs.filter(g => !other.includes(g));
+        } }
       // act. 54 (prueba a ciegas): antes mostraba tres fichas sin ordenar, a veces encabezadas por ofertas sin stock.
       // Ahora: todas las ofertas de las fichas que coinciden, de la más barata a la más cara, primero las que no figuran sin stock.
       const wantUsed = has(q, /usad|outlet|reacondicion|open ?box/);
@@ -245,7 +323,8 @@
         UL(top.map(r => (gs.length > 1 ? r.g.name + " — " : "") + `${CT.ARS(CT.price(r.o))} en ${r.o.store} (${r.o.stock === true ? "con stock" : r.o.stock === false ? "sin stock" : "stock sin confirmar"})`))];
       blocks.push(P(A.freshness().text + " " + stale()));
       if (gs.some(g => g.offers.length > 1)) blocks.push(P("El precio no incluye el envío: se calcula en cada tienda."));
-      return reply(blocks, { basis: "cat", links: gs.slice(0, 1).map(g => ({ label: "Ver en la tienda más barata", href: (C.bestOffer(g) || g.offers[0] || {}).url })).filter(l => l.href) });
+      const pk = top.find(r => r.o.stock !== false);
+      return reply(blocks, { basis: "cat", pick: pk && { cat: pk.g.category, g: pk.g, p: CT.price(pk.o), store: pk.o.store }, links: gs.slice(0, 1).map(g => ({ label: "Ver en la tienda más barata", href: (C.bestOffer(g) || g.offers[0] || {}).url })).filter(l => l.href) });
     }
 
     function comparison(ctx) {
@@ -326,6 +405,7 @@
     // act. 52 (evaluación): para «más barato» y «comparar» se usa la oferta MÁS BARATA que no figure sin stock (ni anómala
     // ni de una tienda con datos viejos), aunque el stock no esté confirmado; se avisa cuando no lo está.
     const cheapOffer = g => g.offers.filter(o => CT.price(o) && o.stock !== false && !o.anom && !C.staleStore(o.store)).sort((a, b) => CT.price(a) - CT.price(b))[0] || null;
+    const cheapConfirmed = g => g.offers.filter(o => CT.price(o) && o.stock === true && !o.anom && !C.staleStore(o.store)).sort((a, b) => CT.price(a) - CT.price(b))[0] || null;
     const offTxt = o => `${CT.ARS(CT.price(o))} en ${o.store}${o.stock === true ? "" : " (stock sin confirmar)"}`;
     const cmpLink = gs => gs.length > 1 && gs.every(g => g.category === gs[0].category) ? { label: "Compararlos en detalle", href: "comparar.html#cat=" + encodeURIComponent(gs[0].category) + "&ids=" + gs.map(g => encodeURIComponent(g.id)).join(",") } : null;
     const prodLink = g => ({ label: "Ver " + g.name.slice(0, 32) + (g.name.length > 32 ? "…" : ""), href: "producto.html?id=" + encodeURIComponent(g.id) });
@@ -378,16 +458,19 @@
       const cpuSuf = g => !cpuTok || new RegExp("\\b" + cpuTok + "(?![a-z0-9])").test(norm(g.name).replace(/\b(simil|similar a|equivalente a) \S+/g, ""));
       const modelOk = g => typeOk(g) && cpuSuf(g) && (!brand || brand.test(norm(g.name))) && (hwq && cat !== "notebooks" ? (h => !!h && (h.id === hwq.id || (!saysGb && fam(h) === fam(hwq))))(hwOf(g.name)) : nums.every(t => new RegExp("(^|[^0-9])" + t + "([^0-9]|$)").test(norm(g.name))));
       const ACC = /grasa|pasta termica|contact frame|soporte|maletin|mochila|funda|protector|^cable|\bcable (de|para|usb|hdmi|sata|alargue|extensor|adaptador)|adaptador|cargador|bolso|base (refrigerante|para)|limpieza|bracket|sticker|repuesto|bateria para|teclado para|pantalla para/;
-      const list = PR.filter(g => g.category === cat && (used || !CT.isUsed(g)) && !ACC.test(norm(g.name)) && (cat !== "notebooks" || (() => { const sp = CT.parse(g.name, "notebooks"); return sp.cpu && sp.ram; })()) && extra.every(t => new RegExp("(^|[^a-z0-9])" + (/^ddr4$/.test(t) ? "(ddr4|d4)" : /^ddr5$/.test(t) ? "(ddr5|d5)" : t.replace(/\./g, "\\.")) + (/^[abhxz]\d{3}$/.test(t) ? "(m|e|i)?(?![a-z0-9])" : "(?![a-z0-9])")).test(norm(g.name).replace(/(\d) (gb|tb|hz|w)\b/g, "$1$2"))) && modelOk(g))
-        .map(g => ({ g, o: cheapOffer(g) })).filter(x => x.o && (!max || CT.price(x.o) <= max))
-        .sort((a, b) => CT.price(a.o) - CT.price(b.o)).slice(0, 5);
+      let list = PR.filter(g => g.category === cat && (used || !CT.isUsed(g)) && !ACC.test(norm(g.name)) && (cat !== "notebooks" || (() => { const sp = CT.parse(g.name, "notebooks"); return sp.cpu && sp.ram; })()) && extra.every(t => new RegExp("(^|[^a-z0-9])" + (/^ddr4$/.test(t) ? "(ddr4|d4)" : /^ddr5$/.test(t) ? "(ddr5|d5)" : t.replace(/\./g, "\\.")) + (/^[abhxz]\d{3}$/.test(t) ? "(m|e|i)?(?![a-z0-9])" : "(?![a-z0-9])")).test(norm(g.name).replace(/(\d) (gb|tb|hz|w)\b/g, "$1$2"))) && modelOk(g))
+        // etapa 11 (revisión): por producto, la oferta más barata y también la más barata CON stock confirmado, para no esconderla
+        .flatMap(g => { const a = cheapOffer(g), b = cheapConfirmed(g); return [a, b && b !== a ? b : null].filter(Boolean).map(o => ({ g, o })); })
+        .filter(x => !max || CT.price(x.o) <= max)
+        .sort((a, b) => CT.price(a.o) - CT.price(b.o));
+      { const fc = list.find(x => x.o.stock === true); list.splice(5); if (fc && !list.includes(fc)) list[list.length - 1] = fc; }
       const what = (hwq ? CT.catName(cat).toLowerCase() + " " + (saysGb ? hwq.name : fam(hwq)) : CT.catName(cat).toLowerCase() + (nums.length ? " " + nums.join(" ") : "")) + (inch ? ` de ${inch}"` : "") + (nvme ? " NVMe" : "") + (extra.length ? " con " + extra.join(", ") : "") + (cat === "memorias-ram" && !has(q, /notebook|laptop|sodimm/) ? " (de PC)" : "") + (max ? " hasta " + CT.ARS(max) : "");
       if (!list.length && soft) return null;   // «precio de la RTX 5090 Astral»: si no hay con stock, se muestra la ficha con su estado
       if (!list.length) return reply([P(`No encontré ${what} con stock en el catálogo.`), P(max ? "Probá subir el tope o sacar algún filtro." : "Probá con menos filtros.")], { basis: "cat", links: [{ label: "Ver " + CT.catName(cat), href: "productos.html?cat=" + cat }] });
-      return reply([P(`Lo más barato en ${what}, con stock y nuevo${used ? " o usado (lo pediste)" : ""}:`),
+      return reply([P(`Lo más barato en ${what}${used ? ", nuevo o usado (lo pediste)" : ", nuevo"}, sin contar las ofertas que figuran sin stock:`),
         UL(list.map(x => `${x.g.name} — ${offTxt(x.o)}`))].concat(gameNote(cat, hwq, list, used, max)).concat([
         P("«Más barato» no es lo mismo que «mejor»: si me contás para qué lo querés, te digo cuál conviene. " + A.freshness().text + " " + stale())]),
-        { basis: "cat", links: [prodLink(list[0].g), { label: "Ver todo en " + CT.catName(cat), href: "productos.html?cat=" + cat }] });
+        { basis: "cat", pick: { cat, g: list[0].g, p: CT.price(list[0].o), store: list[0].o.store }, links: [prodLink(list[0].g), { label: "Ver todo en " + CT.catName(cat), href: "productos.html?cat=" + cat }] });
     }
 
     function pickProducts(q, raw, ctx, n) {
@@ -478,10 +561,13 @@
         const R = ["1080p", "1440p", "4K"], out = [];
         const k = [0, 1, 2].filter(i => ga.p[i] && gb.p[i]);
         if (!k.length) return null;
-        const d = i => ga.p[i] / gb.p[i] - 1, top = d(k[0]) >= 0 ? ga : gb, low = top === ga ? gb : ga;
-        const pct = k.map(i => `${Math.round(Math.abs(d(i)) * 100)} % en ${R[i]}`);
-        out.push(Math.abs(d(k[0])) < 0.03 ? `Rendimiento: la ${ga.name} y la ${gb.name} rinden prácticamente lo mismo (diferencia menor al 3 %).`
-          : `Rendimiento: la ${top.name} rinde más que la ${low.name}: ${pct.join(", ")} (promedio de FPS en juegos, según la tabla de rendimiento de Tom's Hardware).`);
+        const d = i => ga.p[i] >= gb.p[i] ? ga.p[i] / gb.p[i] - 1 : -(gb.p[i] / ga.p[i] - 1), top = d(k[0]) >= 0 ? ga : gb, low = top === ga ? gb : ga;
+        // etapa 11 (revisión): cada resolución con su ganador; antes el % de 4K se atribuía al ganador de 1080p aunque ganara la otra
+        const win = i => d(i) >= 0 ? ga : gb, same = k.every(i => Math.abs(d(i)) < 0.03 || win(i) === top);
+        const pct = k.map(i => Math.abs(d(i)) < 0.03 ? `parejas en ${R[i]}` : same ? `${Math.round(Math.abs(d(i)) * 100)} % en ${R[i]}` : `la ${win(i).name} rinde ${Math.round(Math.abs(d(i)) * 100)} % más en ${R[i]}`);
+        out.push(k.every(i => Math.abs(d(i)) < 0.03) ? `Rendimiento: la ${ga.name} y la ${gb.name} rinden prácticamente lo mismo (diferencia menor al 3 %).`
+          : same ? `Rendimiento: la ${top.name} rinde más que la ${low.name}: ${pct.join(", ")} (promedio de FPS en juegos, según la tabla de rendimiento de Tom's Hardware).`
+          : `Rendimiento: depende de la resolución: ${pct.join("; ")} (promedio de FPS en juegos, según la tabla de rendimiento de Tom's Hardware).`);
         out.push(`Memoria de video: ${ga.name.replace(/ \d+GB$/, "")} ${ga.vram} GB · ${gb.name.replace(/ \d+GB$/, "")} ${gb.vram} GB. Consumo: ${ga.tgp} W y ${gb.tgp} W (fuente recomendada: ${ga.psu} W y ${gb.psu} W).`);
         return out;
       }
@@ -496,7 +582,7 @@
     }
 
     function versus(raw) {
-      let parts = norm(raw).replace(/[¿?¡!]/g, " ").replace(/([a-z0-9])\s*,?\s+(cual|que)\s+(es|seria)?\s*(mejor|conviene|me conviene|rinde mas|elijo)\b.*$/, "$1").replace(/^(compar\w*|diferencias? entre|que (me )?conviene( mas)?|cual es mejor|que es mejor)[,:\s]*(el |la |entre )?/, "").trim().split(/\s+(?:vs\.?|versus|contra|o el|o la|o|con el|con la|y el|y la)\s+/);
+      let parts = norm(raw).replace(/[¿?¡!]/g, " ").replace(/([a-z0-9])\s*,?\s+(cual|que)\s+(es|seria)?\s*(mejor|conviene|me conviene|rinde mas|elijo)\b.*$/, "$1").replace(/^(compar\w*|diferencias? entre|que (me )?conviene( mas)?|cual es mejor|que es mejor)[,:\s]*(el |la |entre )?/, "").trim().split(/\s+(?:vs\.?|versus|contra|o el|o la|o|con el|con la|y el|y la|y)\s+/);
       parts = parts.map(t => t.replace(/^[,.;:\s]+|[,.;:\s]+$/g, "").replace(/^(el|la|un|una)\s+/, "").trim()).filter(Boolean);
       if (parts.length !== 2) return null;
       // act. 50: «rtx 4060 vs rx 7600» comparaba una PC armada con una placa. Se prefiere la categoría que nombra el texto
@@ -574,13 +660,33 @@
     }
 
     // «¿qué fuente necesito para una RTX 5070?»
+    // etapa 11 (revisión): «¿cuánto me sale todo junto?» suma lo más barato que se mostró de cada tipo de pieza en la charla
+    function totalCost(q) {
+      if (!has(q, /todo junto|en total|\btotal\b|cuanto (me )?(sale|cuesta|queda|saldria|costaria) (todo|el equipo|la pc|el combo)|sumame|sumado/)) return null;
+      const P0 = A.state.picks || {}, ks = ["procesadores", "motherboards", "memorias-ram", "placas-de-video", "almacenamiento", "fuentes", "gabinetes", "refrigeracion", "monitores"].filter(k => P0[k]);
+      if (!ks.length) return reply([P("Todavía no elegimos piezas en esta charla. Pedime precios de cada una (por ejemplo «precio del Ryzen 5 7600», «qué mother le va») y después te sumo el total."), P("Si querés una PC completa con todo sumado, contame el uso y el presupuesto, o usá «Armado de PC».")], { basis: "app", links: [{ label: "Armado de PC", href: "armado.html" }] });
+      const tot = ks.reduce((a, k) => a + P0[k].p, 0);
+      const miss = ["procesadores", "motherboards", "memorias-ram"].filter(k => !P0[k]).map(k => CT.catName(k).toLowerCase());
+      return reply([P(`Sumando lo más barato que vimos de cada pieza: ${CT.ARS(tot)}.`), UL(ks.map(k => `${CT.catName(k)}: ${P0[k].g.name} — ${CT.ARS(P0[k].p)} en ${P0[k].store}`)),
+        P((miss.length ? `Falta sumar: ${miss.join(", ")}${P0["placas-de-video"] ? "" : ", y placa de video si vas a jugar juegos exigentes"}, además de fuente, gabinete y almacenamiento. ` : "No incluye fuente, gabinete ni almacenamiento si no los vimos. ") + "Son tiendas distintas: el envío se paga en cada una. " + stale())], { basis: "cat", links: [{ label: "Armar la PC completa", href: "armado.html" }] });
+    }
+
+    // etapa 11 (revisión): «¿y la fuente cuál?» sin placa de video definida. Antes listaba la fuente más barata (o una de 1600 W).
+    function psuGeneric(q) {
+      const L = A.state.lastRec, gid = L && L.ids && L.ids.map(id => PR.find(g => g.id === id)).find(g => g && g.category === "placas-de-video");
+      const hw = gid && (C.hwGpu(gid.name) || C.hwGpuX(gid.name));
+      if (hw && hw.psu) return psuForGpu("que fuente para " + norm(hw.name), hw.name);
+      return reply([P("La fuente depende sobre todo de la placa de video. Como guía:"), UL(["Sin placa de video o con una de entrada (RTX 3050, RX 6600, Arc B580): 500–550 W.", "Gama media (RTX 4060/5060, RX 7600, RTX 4070/5070, RX 9070): 600–700 W.", "Gama alta (RTX 4080/5080, RX 9070 XT, RX 7900): 750–850 W. RTX 4090/5090: 1000 W."]),
+        P("Elegí una con certificación 80 Plus (Bronze o mejor) de una marca conocida, y no la más barata de la lista: es la pieza que protege al resto."), P("Decime qué placa de video vas a usar y te muestro las fuentes que le sirven, con precio.")], { basis: "gen", links: [{ label: "Ver fuentes", href: "productos.html?cat=fuentes" }] });
+    }
+
     function psuForGpu(q, raw) {
       if (!has(q, /\bfuente/) || has(q, /que es|para que sirve/)) return null;
       const noCpu = raw.replace(/\b(ryzen|r)\s?[3579]\s?\d{4}\w*|\b(core\s+)?i[3579][\s-]?\d{4,5}\w*|\bcore ultra [579] \d{3}\w*/g, " ");   // act. 54: «una 5060 y un r5 7600»
       const gu = hwGuess(noCpu, "gpu"), hw = gu && gu.k === "gpu" ? gu.h : null; if (!hw || !hw.psu) return null;   // act. 53: «una 5070 ti»
       const list = C.inCat("fuentes").filter(okPiece).map(g => ({ g, o: C.bestOffer(g), sp: CT.parse(g.name, "fuentes") }))
         .filter(x => x.o && x.sp.w && x.sp.w >= hw.psu && x.sp.w <= hw.psu + 300 && /80 ?\+|80 ?plus/i.test(x.g.name)).sort((a, b) => CT.price(a.o) - CT.price(b.o)).slice(0, 4);
-      const have = +((q.match(/\b(\d{3,4}) ?(w|watts?|vatios)\b/) || [])[1] || 0), asks = have && has(q, /alcanza|sirve|basta|suficiente|aguanta|banca|puedo usar|va con|me da/);
+      const have = +((q.match(/\b(\d{3,4}) ?(w|watts?|vatios)\b/) || [])[1] || 0), asks = have && has(q, /alcanza|sirve|basta|suficiente|aguanta|banca|puedo usar|va con|me da|anda|funciona/);
       const verdict = asks ? (have >= hw.psu ? `Sí: una fuente de ${have} W alcanza (la recomendación es ${hw.psu} W), siempre que sea de buena calidad y tenga los conectores que pide la placa. ` : `No: una fuente de ${have} W queda corta. `) : "";
       return reply([P(verdict + `${hw.vendor === "NVIDIA" ? "NVIDIA" : hw.vendor} recomienda una fuente de al menos ${hw.psu} W para la ${hw.name} (consumo de la placa: ${hw.tgp} W). Si el procesador es de alto consumo, sumá margen.`),
         list.length ? UL(list.map(x => `${x.g.name} — ${CT.ARS(CT.price(x.o))} en ${x.o.store}`)) : P("No encontré fuentes certificadas 80 Plus de esa potencia con stock."),
@@ -643,6 +749,14 @@
       const famG = g ? (HW.gpus || []).concat(HW.gpux || []).filter(x => x.vram && famName(x.name) === famName(g.name)) : [];
       if (g && has(q, /gddr\s?\d|tipo de memoria/)) { const mt = g.spec && g.spec.mt, ask = (q.match(/gddr\s?(\d)/) || [])[1];
         if (mt) return reply([P((ask ? (mt.replace(/\s/g, "").toLowerCase() === "gddr" + ask ? "Sí: " : "No: ") : "") + `la ${g.name.replace(/\s+\d+\s?GB$/i, "")} usa memoria ${mt}${g.spec.bus ? " con bus de " + g.spec.bus + " bits" : ""}${src(g)}.`)], { basis: "cat" }); }
+      // etapa 11 (revisión): bus, ancho de banda, núcleos y arquitectura salen de la ficha del fabricante (hardware.json)
+      if (g && g.spec && has(q, /\bbus\b|ancho de banda|bandwidth|\bcuda\b|nucleos|shaders?|stream processors|unidades de computo|arquitectura|generacion/)) {
+        const x = g.spec, nm = g.name.replace(/\s+\d+\s?GB$/i, ""), L = [];
+        if (x.bus && has(q, /\bbus\b|ancho/)) L.push(`Bus de memoria: ${x.bus} bits${x.bw ? ` (ancho de banda de ${x.bw} GB/s` + (x.gbps ? ` con ${x.mt || "memoria"} a ${x.gbps} Gbps)` : ")") : ""}.`);
+        if (x.sp && has(q, /cuda|nucleos|shaders?|stream|unidades/)) L.push(`${g.vendor === "NVIDIA" ? "Núcleos CUDA" : "Procesadores de shaders"}: ${x.sp.toLocaleString("es-AR")}.`);
+        if (x.arq && has(q, /arquitectura|generacion/)) L.push(`Arquitectura: ${x.arq}.`);
+        if (L.length) return reply([P(`${nm}:`), UL(L), P("Dato de la ficha del fabricante" + (g.vdate ? `, revisada el ${g.vdate}` : "") + ".")], { basis: "cat", links: g.vurl ? [{ label: "Ficha del fabricante", href: g.vurl }] : [] });
+      }
       if (g && famG.length > 1 && has(q, /\bvram\b|memoria de video|cuant[oa]s? (gb|memoria)|de cuantos gb|\b\d+ o \d+ ?gb\b|cuanta memoria|gb tiene/) && !/\b(\d+) ?gb\b/.test(raw2))
         return reply([P(`La ${g.name.replace(/\s+\d+\s?GB$/i, "")} viene en ${famG.map(x => x.vram + " GB").join(" y en ")}${g.spec && g.spec.mt ? " " + g.spec.mt : ""}, según la versión: fijate cuál es en el título de la tienda.`)], { basis: "cat" });
       if (g && famG.length > 1 && (has(q, /igual|diferencia|misma|cambia|rinde (igual|distinto|mas|menos)/) || (raw.match(/\b\d{1,2} ?gb\b/g) || []).length >= 2)) {
@@ -665,12 +779,27 @@
     }
 
     /* act. 54 (jueces): «X o Y» entre dos modelos conocidos es una comparación, aunque no diga «vs» ni «cuál conviene» */
+    // etapa 11 (revisión): «la rx 7600 es mejor que la rtx 4080, no?» → se confirma o se desmiente con la tabla de rendimiento
+    function premise(q) {
+      const m = q.match(/^(?:es verdad que |es cierto que )?(?:el |la )?(.+?) (?:es|rinde|anda) (mejor|mas rapid[ao]|mas potente|superior|peor|mas lent[ao]|inferior) (?:que|a) (?:el |la )?(.+?)(?:,? (?:no|verdad|cierto|che))?$/);
+      if (!m) return null;
+      const a = hwGuess(m[1]), b = hwGuess(m[3], a && !a.amb ? a.k : null);
+      if (!a || !b || a.k !== b.k || a.h.id === b.h.id) return null;
+      const v = versus(m[1] + " vs " + m[3]);
+      const sa = a.k === "gpu" ? a.h.p && a.h.p[0] : a.h.s, sb = b.k === "gpu" ? b.h.p && b.h.p[0] : b.h.s;
+      if (!sa || !sb) return v;
+      const better = /mejor|rapid|potente|superior/.test(m[2]), aWins = sa > sb, close = Math.abs(sa / sb - 1) < 0.03;
+      const verdict = close ? `Rinden prácticamente lo mismo: la diferencia es menor al 3 %.`
+        : (better === aWins ? "Sí: " : "No: ") + `la ${(aWins ? a : b).h.name} rinde más que la ${(aWins ? b : a).h.name} (${Math.round(Math.abs(sa / sb - 1) * 100)} % ${a.k === "gpu" ? "en 1080p, promedio de FPS según la tabla de rendimiento de Tom's Hardware" : "según nuestra tabla de rendimiento"}).`;
+      return v ? Object.assign(v, { blocks: [P(verdict)].concat(v.blocks) }) : reply([P(verdict)], { basis: "cat" });
+    }
+
     function twoModels(q) {
       const body = q.replace(/^(que|cual)\s+(me\s+)?(conviene|es mejor|es mas rapido|rinde mas|elijo)( mas)?[,:\s]*/, "").replace(/^(me conviene|conviene|comparame|compara(r)?)\s+/, "");
       const parts = body.split(/\s+(?:o|vs\.?|versus|contra|y)\s+(?:el |la |un |una )?/);
       if (parts.length !== 2) return false;
       const a = hwGuess(parts[0]), b = hwGuess(parts[1], a && !a.amb ? a.k : null);
-      return !!(a && b && a.h.id !== b.h.id);
+      return !!(a && b && a.h.id !== b.h.id && a.k === b.k);   // etapa 11: «una 5060 y un r5 7600» no es una comparación
     }
 
     /* act. 54: modelos que no existen («RTX 5090 Ti», «RX 7900 XTX Super»): se avisa en lugar de listar otra cosa */
@@ -729,6 +858,11 @@
     }
 
     // act. 54 (prueba a ciegas): «¿qué mother le pongo al Ryzen 5 7600?», «¿qué RAM para ese micro?»
+    // el procesador del que se habla, al precio más barato con stock (para sumar el total aunque no se haya pedido su precio)
+    function cpuPick(cpu) {
+      const r = C.inCat("procesadores").filter(g => !CT.isUsed(g) && (C.hwCpu(g.name) || {}).id === cpu.id).map(g => ({ g, o: cheapOffer(g) })).filter(x => x.o).sort((a, b) => CT.price(a.o) - CT.price(b.o))[0];
+      return r ? { cat: "procesadores", g: r.g, p: CT.price(r.o), store: r.o.store, soft: true } : null;
+    }
     function forCpu(q, raw) {
       const cpu = C.hwCpu(raw) || ((hwGuess(raw, "cpu") || {}).k === "cpu" ? hwGuess(raw, "cpu").h : null);
       if (!cpu) return null;
@@ -741,12 +875,12 @@
       if (has(q, /\bmother|placa madre|motherboard|\bplaca\b(?! de video)/) && !has(q, /sin placa/) && has(q, /que|cual|le pongo|recomend|barat|para/) && !has(q, /compatib|va con|va en|anda|entra|sirve/) && !CHIPSET.some(([re]) => re.test(q))) {
         const list = C.findMoboFor(cpu); A.state.lastKind = "mobo";
         return reply([P(`Para el ${cpu.name} necesitás una placa ${cpu.socket} (${cpu.mem}). Las más convenientes con stock:`), list.length ? UL(L(list, 3)) : P("No encontré placas de ese socket con stock."),
-          P((list[0] && list[0].note ? list[0].note + ". " : "") + stale())], { basis: "cat", links: list.length ? [prodLink(list[0].g), { label: "Ver placas madre", href: "productos.html?cat=motherboards" }] : [] });
+          P((list[0] && list[0].note ? list[0].note + ". " : "") + stale())], { basis: "cat", pick: [list[0] && { cat: "motherboards", g: list[0].g, p: list[0].p, store: list[0].o.store }, cpuPick(cpu)], links: list.length ? [prodLink(list[0].g), { label: "Ver placas madre", href: "productos.html?cat=motherboards" }] : [] });
       }
       if (has(q, /\bram\b|memoria/) && has(q, /que|cual|recomend|le pongo|para|barat/)) {
         const gb = has(q, /\b16 ?gb\b/) ? 16 : has(q, /\b64 ?gb\b/) ? 64 : has(q, /\b8 ?gb\b/) ? 8 : 32, list = C.findRam(cpu, gb);
         return reply([P(`El ${cpu.name} usa ${cpu.mem}. Para jugar y uso general conviene ${gb} GB en dos módulos. Las más baratas con stock:`), list.length ? UL(L(list, 3)) : P("No encontré memorias así con stock."), P(stale())],
-          { basis: "cat", links: list.length ? [prodLink(list[0].g)] : [] });
+          { basis: "cat", pick: [list[0] && { cat: "memorias-ram", g: list[0].g, p: list[0].p, store: list[0].o.store }, cpuPick(cpu)], links: list.length ? [prodLink(list[0].g)] : [] });
       }
       if (has(q, /\bddr ?[45]\b/) && has(q, /va con|usa|acepta|soporta|sirve|compatible|anda|lleva|\bcon\b/)) {
         const d = q.match(/\bddr ?([45])\b/)[1], ok = (cpu.mem || "").includes("DDR" + d);
@@ -868,6 +1002,7 @@
       const L = A.state.last || {};
       if (!L.cpu && !L.gpu) return q;
       if (hwGuess(q) || !REF.test(q)) return q;
+      { const m = q.match(/^y (?:la |el )?(ti|super|xtx|xt|gre)\b/); if (m && L.gpu) return "precio " + norm(L.gpu.name).replace(/ \d+ ?gb$/, "").replace(/ (ti|super|xtx|xt|gre)$/, "") + " " + m[1]; }   // «y la ti?»
       const wantsCpu = /\b(micro|procesador|cpu|mother|placa madre|motherboard|ram|memoria|ddr|socket|cooler|disipador|chipset)\b/.test(q) || (/\bplaca\b(?! de video)/.test(q) && L.kind === "mobo");
       const wantsGpu = /\b(placa de video|grafica|gpu|vram|fuente|placa)\b/.test(q);
       const h = wantsCpu && L.cpu ? L.cpu : wantsGpu && L.gpu ? L.gpu : L.kind === "cpu" || L.kind === "mobo" ? L.cpu || L.gpu : L.gpu || L.cpu;
@@ -886,6 +1021,7 @@
       const qc = withContext(fixText(question0));
       const r = localCore(qc, ctx);
       remember(qc);
+      if (r && r.pick) [].concat(r.pick).filter(x => x && x.g).forEach(x => { if (!(A.state.picks || {})[x.cat] || x.cat !== "procesadores" || !x.soft) A.state.picks = Object.assign({}, A.state.picks, { [x.cat]: x }); });   // etapa 11: para «¿cuánto sale todo junto?»
       return r;
     };
     const localCore = (question0, ctx) => {
@@ -902,6 +1038,9 @@
         return reply([P("¡De nada! Cuando quieras seguimos: preguntame por un producto, una comparación o un armado.")], { basis: "gen", follow: A.suggestions(ctx) });
       }
       if (has(q, UPG)) { A.state.rec = null; return upgradeHint(question); }
+      if (ctx.section !== "armado" && has(q, /\bfuentes?\b/) && has(q, /\b(que|cual|conviene|necesito|recomend\w*|pongo|elijo|compro|uso|va|cuanto|precio|sale)\b/) && !has(q, /que es|para que sirve|fuente de alimentacion es|\d{3,4} ?w\b.*(precio|cuanto|sale)|(corsair|evga|seasonic|thermaltake|cooler master|gigabyte|msi|asus|xpg|be quiet) \w*\d/) && !(has(q, /\d{3,4} ?(w|watts?)\b/) && has(q, /alcanza|sirve|basta|suficiente|aguanta|banca|anda|funciona/))) {
+        const ps = psuForGpu(q, question) || ((hwGuess(q) || {}).k === "gpu" ? null : psuGeneric(q)); if (ps) return ps;
+      }
       // act. 54 (jueces): el recomendador solo sigue si la respuesta le aporta algo (uso, presupuesto, tipo…) y no es otra pregunta
       const isQuestion = has(q, /^(cuant|que |cual|como |donde|cuando|por que|es |son |tiene|trae|sirve|alcanza|conviene|me conviene|hay |puedo|necesito saber)/) || twoModels(q);
       if (A.state.rec) {
@@ -910,9 +1049,11 @@
         if (feeds && !has(q, OTHER) && !twoModels(q)) return recommend(question, ctx);
       }
       { const au = aboutUs(q); if (au) return au; }
+      { const tt = totalCost(q); if (tt) return tt; }
       { const rf = recFollow(q); if (rf) return rf; }
       if (has(q, /\bcuotas?\b|sin interes/) && has(q, /\btiendas?\b/) && !hwGuess(question)) return storesWithInstallments();
       if (has(q, /^(que|qu[eé]) (es|son|significa)|para que sirve|explic|que diferencia|diferencia (entre|de)|vale la pena|no entiendo/) && !has(q, /diferencias? (entre|de) (estos|los dos|ambos)/) && !twoModels(q)) { const g = glossary(q); if (g) return g; }
+      { const pm = premise(q); if (pm) return pm; }
       if (twoModels(q)) { const v = versus(question); if (v) return v; }
       { const ns = noSuchModel(q) || noSuchCpu(q); if (ns) return ns; }
       { const cf = caseFit(q, question); if (cf) return cf; }
@@ -923,6 +1064,8 @@
       { const ra = ramAdvice(q); if (ra) return ra; }
       if (has(q, /mas potente|mas poderos[ao]|la mejor placa|tope de gama|mas rapida que (tienen|hay)/) && has(q, /placa|video|gpu/)) { const sg = strongestGpu(); if (sg) return sg; }
       if (has(q, /etiqueta|verificado|estimado|pendiente de verif|sin datos|que significa (el|la) (cartel|marca)/)) return aboutTags();
+      if (stores.length === 1 && (has(q, /precio|cuanto|sale|cuesta|vale|stock|tiene|tienen|hay|esta|venden|a cuanto/) || hwGuess(q.replace(STORE_ALIASES[stores[0]], " ")) || q.replace(STORE_ALIASES[stores[0]], " ").replace(/\b(y|en|de|del|la|el|los|las|que|tal|es|son|me|un|una|tienda|che)\b/g, " ").trim().length >= 4) && !has(q, /confiable|reputacion|opinion|opinan|que onda|como es|recomendable|anda bien|serio|envio|garantia|segur|estafa|direccion|telefono|contacto|donde queda|horario/)) { const ps = productAtStore(q, stores[0]); if (ps) return ps; }
+      if (!stores.length && has(q, /(que|cual|en que|la) tienda|donde (esta|sale|lo|la|compro|consigo|conviene)/) && has(q, /barat|precio|conviene|sale|comprar?|consigo|esta/) && (exactModel(q) || hwGuess(q))) { const pr = aboutPrice(q.replace(/(cual es )?(en )?(que|cual|la) tienda( mas barata| esta| sale| la venden| conviene)?( para comprar)?|donde (esta|sale|compro|consigo|conviene)( comprar)?/g, " precio "), ctx); if (pr) return pr; }
       if (stores.length || has(q, /(que )?tiendas|donde (compro|conviene)|confiable|reputacion|opiniones de la tienda|(que|cual|en que) tienda|tienda (conviene|me conviene|es mejor|recomend)/)) {
         if (stores.length || has(q, /tiendas?|confiable|reputacion/)) return aboutStores(q, stores);
       }
@@ -935,14 +1078,14 @@
         const an = ctx.answers || {}; return reply([P("Las recomendaciones salen de lo que respondiste:"), UL([`Usos: ${(an.usos || []).join(", ") || "sin elegir"}`, `Tipo: ${an.tipo || "sin definir"}`, `Presupuesto: ${an.budget ? CT.ARS(an.budget) : "sin definir"}`]), P("Cuanto más completes, más ajustadas son las opciones. Cada una indica qué datos faltan.")], { basis: "app" });
       }
       { const fc = forCpu(q, question); if (fc) return fc; }
-      { const sf = specFacts(q, question); if (sf) return sf; }
+      if (!has(q, /\bcuotas?\b|sin interes/)) { const sf = specFacts(q, question); if (sf) return sf; }
       { const pf = productFacts(q, question, ctx); if (pf) return pf; }
       { const ps = psuForGpu(q, question); if (ps) return ps; }
       if (!A.state.rec) { const pa = pieceAdvice(q, question); if (pa) return pa; }
       if (has(q, /\bcuotas?\b|sin interes|financ/)) return installments(q, question, ctx);
       if (has(q, /bajo (de )?precio|subio|historial|evolucion|minimo historico|conviene (comprar|esperar)|esperar (a|que)|va a bajar|precio (anterior|historico)/)) return history(q, question, ctx);
       if (has(q, /\bvs\.?\b|versus|\bcontra\b/) || has(q, /^(compar\w*|diferencias? entre|cual es mejor|que es mejor|que conviene)\b.+\b(con|y|o)\b/) || has(q, /\S\s+o\s+(el |la )?\S.*(cual|que) (es )?(mejor|conviene|me conviene|rinde mas|elijo)/)) { const v = versus(question); if (v) return v; }
-      const shortModelPrice = hwGuess(question) && has(q, /\bprecio\b|\bcuanto\b|\bsale\b|\bcuesta\b|\bvale\b|a cuanto/) && q.split(" ").length <= 9 && !has(q, /\bpc\b|notebook|combo|\+/);
+      const shortModelPrice = hwGuess(question) && has(q, /\bprecio\b|\bcuanto\b|\bsalen?\b|\bcuestan?\b|\bvalen?\b|a cuanto/) && q.split(" ").length <= 9 && !has(q, /\bpc\b|notebook|combo|\+/);
       if ((has(q, /mas barat|\bbarat[oa]s?\b|mas economic|menor precio|lo barato|economic[oa]s?\b|mejor precio|precio mas bajo|precio minimo|mas conveniente de precio/) || shortModelPrice) && !has(q, /tienda/)) { const ch = cheapest(q, question, shortModelPrice && !has(q, /barat|economic|menor precio|mejor precio|precio mas bajo|precio minimo/)); if (ch) return ch; }
       if (has(q, /compatib|va con|funciona con|entra en|sirve con/)) return compat();
       if (has(q, /recomend|que (compro|me conviene|notebook|pc|placa|procesador)|quiero (una|un|jugar|armar|comprar) |quiero jugar|busco jugar|\bjugar\b|busco (una|un) |necesito (una|un) |armame|me armo|presupuesto|para (jugar|estudiar|trabajar|programar|editar)/)
@@ -965,34 +1108,46 @@
       return nb ? ["¿Cuánto pesa y qué batería tiene?"].concat(base).slice(0, 4) : base;
     };
 
-    /* ---- respaldo con IA (opcional, vía proxy propio) ---- */
-    A.remote = async (question, ctx, history) => {
-      if (!A.endpoint) return null;
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null, to = ctrl && setTimeout(() => ctrl.abort(), 20000);
+    /* ---- etapa 11: intérprete con IA (opcional, Cloudflare Workers AI) ----
+       La IA NO responde: solo reescribe el mensaje para que se entienda solo («y la ti?» → «cuánto sale la rtx 5060 ti»).
+       Los precios, el stock y los datos los sigue armando el motor de reglas con el catálogo. Si la IA no está, tarda o
+       se agotó el cupo gratuito, el asistente sigue igual que antes, sin avisos. */
+    A.aiDown = false;
+    A.interpret = async (question, history) => {
+      if (!A.endpoint || A.aiDown) return null;
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null, to = ctrl && setTimeout(() => ctrl.abort(), 7000);
       try {
         const r = await (opts.fetch || root.fetch)(A.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl && ctrl.signal,
-          body: JSON.stringify({ q: String(question).slice(0, 500), context: A.contextLines(ctx).slice(0, 12), history: (history || []).slice(-4) }) });
-        if (r.status === 429) return reply([P("Se alcanzó el límite de consultas a la IA por ahora. Probá de nuevo en unos minutos; mientras tanto puedo ayudarte con los datos del catálogo.")], { src: "ai", basis: "none" });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        const j = await r.json(); if (!j || typeof j.answer !== "string" || !j.answer.trim()) throw new Error("respuesta vacía");
-        return reply(j.answer.split(/\n{2,}/).slice(0, 6).map(t => P(t.trim())), { src: "ai", basis: "ai" });
-      } catch (e) {
-        return reply([P("No pude conectar con el servicio de IA (" + (e.name === "AbortError" ? "tardó demasiado" : e.message) + "). Puedo seguir respondiendo con los datos del catálogo.")], { src: "error", basis: "none" });
-      } finally { if (to) clearTimeout(to); }
+          body: JSON.stringify({ q: String(question).slice(0, 300), history: (history || []).slice(-6).map(h => h.r === "assistant"
+            ? { r: "assistant", c: String(h.c || "").replace(/\s+/g, " ").match(/^.*?(?=\.\s|:\s(?!\$)|$)/)[0].slice(0, 160) }   // de la respuesta, solo el encabezado: los nombres de productos de la lista confunden a la IA
+            : { r: "user", c: String(h.c || "").slice(0, 200) }) }) });
+        if (r.status === 404 || r.status === 405 || r.status === 503) { A.aiDown = true; return null; }   // no está desplegada: no se vuelve a intentar en esta visita
+        if (!r.ok) return null;
+        const j = await r.json(); const q = j && typeof j.q === "string" ? j.q.trim() : "";
+        return q && q.length <= 300 && norm(q) !== norm(question) ? q : null;
+      } catch { return null; } finally { if (to) clearTimeout(to); }
     };
 
     A.HIST = data.HIST || null;
     A.ask = async (question, ctx, history) => {
-      if (!A.HIST && opts.loadHistory && /bajo (de )?precio|subio|historial|evolucion|minimo historico|conviene (comprar|esperar)|esperar (a|que)|va a bajar|precio (anterior|historico)/.test(norm(question))) {
+      // el widget agrega la pregunta actual al historial antes de llamar: se la saca para mandar solo lo anterior
+      const prev = (history || []).slice(); if (prev.length && prev[prev.length - 1].r === "user" && prev[prev.length - 1].c === String(question).slice(0, 300)) prev.pop();
+      let q = question, via = null;
+      const keep = /todo junto|en total|\btotal\b|sumame|sumado/.test(fixText(question));   // el total lo resuelven las reglas con lo visto en la charla
+      const social = keep || /^(hola|buenas|buen dia|buenas (tardes|noches)|hey|chau|adios|nos vemos|(muchas )?gracias|grax|genial|joya|perfecto|barbaro|de diez|excelente|ok|dale|listo|buenisimo)\b/.test(fixText(question)) && fixText(question).split(" ").length <= 6;
+      const fx = fixText(question), selfOk = fx.split(" ").length >= 5 && !REF.test(fx) && !/^(y|e|pero|entonces|che|o sea|osea|bueno y)\b/.test(fx) && !/\b(las dos|los dos|ambas|ambos|todo junto|eso|esos|esas)\b/.test(fx)
+        && (!!hwGuess(question) || /\b(placas? de video|procesador|micro|mother|motherboard|memoria|ram|ddr[45]|fuente|ssd|disco|nvme|monitor|notebook|gabinete|cooler)\b/.test(fx));
+      if (!social && !selfOk && prev.some(h => h.r === "user")) { const iq = await A.interpret(question, prev); if (iq) { q = iq; via = iq; } }   // en una conversación, la IA aclara a qué se refiere
+      if (!A.HIST && opts.loadHistory && /bajo (de )?precio|subio|historial|evolucion|minimo historico|conviene (comprar|esperar)|esperar (a|que)|va a bajar|precio (anterior|historico)/.test(norm(q))) {
         try { A.HIST = await opts.loadHistory(); } catch { A.HIST = null; }
       }
-      const l = A.local(question, ctx);
-      if (l) return l;
-      const r = await A.remote(question, ctx, history);
-      if (r) return r;
-      const near = A.findProducts(question, 2);
+      let l = A.local(q, ctx);
+      if (!l && via) l = A.local(question, ctx);   // la versión de la IA no se entendió: se prueba la original
+      if (!l && !via && !social) { const iq = await A.interpret(question, prev); if (iq) { via = iq; l = A.local(iq, ctx); } }   // pregunta suelta que las reglas no entendieron
+      if (l) { if (via) l.understood = via; return l; }
+      const near = A.findProducts(q, 2);
       return reply([P("No tengo ese dato y prefiero no inventarlo."), P("Puedo ayudarte con: precios y stock del catálogo, fichas de notebooks (peso, medidas, garantía), reputación verificada de las tiendas, explicaciones de términos técnicos y recomendaciones según tu uso y presupuesto."),
-        near.length ? P("¿Quizás buscabas: " + near.map(g => g.name.slice(0, 50)).join(" · ") + "?") : P("")], { basis: "none", follow: A.suggestions(ctx) });
+        near.length ? P("¿Quizás buscabas: " + near.map(g => g.name.slice(0, 50)).join(" · ") + "?") : P("")], { basis: "none", follow: A.suggestions(ctx), understood: via || undefined });
     };
     A.BASIS = BASIS;
     return A;
@@ -1010,7 +1165,7 @@
 #ctas-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .ctas-m{max-width:92%;padding:8px 11px;border-radius:12px;word-wrap:break-word}.ctas-m p{margin:0 0 6px}.ctas-m p:last-child{margin:0}.ctas-m ul{margin:4px 0 6px;padding-left:18px}
 .ctas-u{align-self:flex-end;background:var(--acc,#1f6feb);color:var(--card,#fff)}.ctas-b{align-self:flex-start;background:var(--soft,#eef0f3)}
-.ctas-src{display:block;margin-top:6px;font-size:12px;color:var(--mut,#6a7280)}.ctas-ai{border-left:3px solid var(--warn,#b7791f)}
+.ctas-src{display:block;margin-top:6px;font-size:12px;color:var(--mut,#6a7280)}.ctas-und{margin:0 0 6px;font-style:italic}
 #ctas-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
 #ctas-chips button{border:1px solid var(--line,#e3e6ea);background:var(--card,#fff);color:var(--tx,#16191f);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
 #ctas-form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line,#e3e6ea)}
@@ -1038,6 +1193,11 @@
         if (!HW) throw new Error("no se pudo cargar la base de hardware");
         let st = {}; try { st = JSON.parse(sessionStorage.getItem("ctas-state") || "{}"); } catch { }
         eng = CT.makeAssistant({ HW, PR, META, SPECS, STORES, CFG }, { state: st, loadHistory: () => j("data/history.json", null) });   // act. 49: historial solo si se pregunta
+        // etapa 11: en el dominio del sitio, el intérprete con IA vive en /api/asistente (Cloudflare). Solo se usa si responde.
+        if (!eng.endpoint && /(^|\.)kyranohard\.com\.ar$/.test(location.hostname)) {
+          const ok = await (async () => { try { const r = await fetch("/api/asistente", { cache: "no-store" }); return r.ok && (await r.json()).ok === true; } catch { return false; } })();
+          if (ok) eng.endpoint = "/api/asistente";
+        }
         return eng;
       })());
       const ctx = () => { try { return Object.assign({ section }, cfg.context ? cfg.context() : {}); } catch { return { section }; } };
@@ -1051,11 +1211,11 @@
       const body = p.querySelector("#ctas-body"), chips = p.querySelector("#ctas-chips"), input = p.querySelector("#ctas-in"), mode = p.querySelector("#ctas-mode");
 
       const render = (m, who, at) => {
-        const d = document.createElement("div"); d.className = "ctas-m " + (who === "u" ? "ctas-u" : "ctas-b" + (m.src === "ai" ? " ctas-ai" : ""));
+        const d = document.createElement("div"); d.className = "ctas-m " + (who === "u" ? "ctas-u" : "ctas-b");
         if (who === "u") d.textContent = m; else {
-          d.innerHTML = m.blocks.map(b => b.t === "ul" ? "<ul>" + b.items.map(i => "<li>" + esc(i) + "</li>").join("") + "</ul>" : b.text ? "<p>" + esc(b.text) + "</p>" : "").join("") +
+          d.innerHTML = (m.understood ? `<span class="ctas-src ctas-und">Entendí: «${esc(m.understood)}»</span>` : "") + m.blocks.map(b => b.t === "ul" ? "<ul>" + b.items.map(i => "<li>" + esc(i) + "</li>").join("") + "</ul>" : b.text ? "<p>" + esc(b.text) + "</p>" : "").join("") +
             (m.links.length ? '<div class="ctas-a">' + m.links.filter(l => l.href && l.href !== "#").map(l => `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener nofollow"' : ""}>${esc(l.label)}</a>`).join("") + "</div>" : "") +
-            `<span class="ctas-src">${m.basis === "ai" ? "Respuesta generada por IA: puede equivocarse. Verificá los datos en el catálogo." : esc(eng ? eng.BASIS[m.basis] || "" : "")}</span>`;
+            `<span class="ctas-src">${esc(eng ? eng.BASIS[m.basis] || "" : "")}</span>`;
         }
         if (at && at.parentNode) at.replaceWith(d); else body.appendChild(d);
         body.scrollTop = body.scrollHeight;
@@ -1076,7 +1236,7 @@
         if (!body.children.length) {
           mode.textContent = "Cargando…";
           const slot = document.createElement("div"); slot.className = "ctas-m ctas-b"; slot.textContent = "Cargando…"; body.appendChild(slot);   // act. 51: el saludo queda primero
-          try { const e = await load(); mode.textContent = e.endpoint ? "Asistente con reglas del catálogo + IA opcional (puede equivocarse). Se envía solo tu pregunta y un resumen de la página." : "Asistente local con reglas y datos del catálogo. No usa IA generativa y no envía tus datos a ningún servicio."; render(e.local("hola", ctx()), "b", slot); if (body.children.length === 1) setChips(e.suggestions(ctx())); }
+          try { const e = await load(); mode.textContent = e.endpoint ? "Precios y datos del catálogo. En las conversaciones, una IA (Cloudflare) interpreta a qué te referís; no escribas datos personales." : "Asistente local con reglas y datos del catálogo. No usa IA generativa y no envía tus datos a ningún servicio."; render(e.local("hola", ctx()), "b", slot); if (body.children.length === 1) setChips(e.suggestions(ctx())); }
           catch (err) { slot.remove(); mode.textContent = "Sin conexión al catálogo"; }
         }
         input.focus();
