@@ -2,7 +2,7 @@
 name = "kyranohard-asistente"
 main = "asistente-ia.js"
 compatibility_date = "2026-11-01"
-workers_dev = true
+workers_dev = false   # solo en kyranohard.com.ar/api/asistente (no hace falta subdominio workers.dev)
 
 # La IA de la propia cuenta de Cloudflare (Workers AI): no hace falta ninguna clave de terceros.
 [ai]
