@@ -32,6 +32,8 @@ jobs:
           node-version: 22
       - name: Pruebas del intérprete
         run: node tests/test_worker.mjs
+      - name: Revisar wrangler.toml (rutas fuera de las secciones)
+        run: python3 -c "import tomllib;d=tomllib.load(open('worker/wrangler.toml','rb'));assert d.get('routes'),'faltan las rutas';assert d['ai']['binding']=='AI';print('ok',d['routes'])"
       - name: ¿Están los secretos?
         id: chk
         env:
