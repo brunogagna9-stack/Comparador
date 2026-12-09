@@ -26,7 +26,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
 for (const f of walk(dir)) {
   if (f.endsWith(".js")) file(f, "js");
   else if (f.endsWith(".css")) file(f, "css");
-  else if (f.endsWith(".html")) {
+  else if (f.endsWith(".html") && !/[\\/]producto-[^\\/]+\.html$/.test(f)) {   // etapa 12: las ~29.000 páginas fijas casi no tienen código propio
     const src = fs.readFileSync(f, "utf8");
     let bad = false;
     const out = src

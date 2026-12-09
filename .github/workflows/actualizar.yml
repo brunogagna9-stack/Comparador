@@ -62,6 +62,10 @@ jobs:
           NOTIFY_FROM: ${{ secrets.NOTIFY_FROM }}
       - name: Copiar el sitio listo para publicar (antes de tocar git)
         run: cp -r site "$RUNNER_TEMP/site_publicar"
+      - name: Páginas fijas de cada producto para buscadores (etapa 12; si falla, se publica como antes)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/fichas.py "$RUNNER_TEMP/site_publicar"
       - name: Achicar JavaScript y CSS de la copia que se publica (esbuild; si falla se publica sin achicar)
         continue-on-error: true
         timeout-minutes: 5

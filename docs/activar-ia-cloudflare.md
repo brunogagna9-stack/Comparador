@@ -27,10 +27,10 @@ En el panel de Cloudflare, entrá al dominio kyranohard.com.ar. En la columna de
 
 ## 4. Desplegar
 
-Entrá a GitHub → **Actions** → **Desplegar intérprete con IA del asistente** → **Run workflow**.
-Si sale con tilde verde, ya está activo. El último paso del workflow le hace una pregunta de prueba al intérprete.
-
-Avisame cuando lo hayas hecho y lo verifico en el sitio.
+No hace falta hacer nada: cada vez que se publica un cambio en `worker/`, GitHub lo despliega solo
+(workflow «Desplegar intérprete con IA del asistente»). El botón **Run workflow** aparece en Actions recién
+cuando ese workflow está publicado; sirve para volver a desplegar a mano si alguna vez hiciera falta.
+Activado el 7/12/2026.
 
 ## Qué tenés que saber
 
