@@ -652,7 +652,7 @@ def test_estructura_del_sitio():
     assert 'id="q"' in (site / "comparar.html").read_text(encoding="utf-8")
     # abrir un producto en otra pestaña: enlace real en cada tarjeta y botón en la ventana de detalle
     assert 'class="stretch"' in p and "Abrir en otra pestaña" in p and "DET.url" in p
-    assert (site / "js" / "detail.js").exists() and "Dónde comprarlo" in (site / "producto.html").read_text(encoding="utf-8")
+    assert (site / "js" / "detail.js").exists() and "Dónde comprarlo" in (site / "js" / "producto.js").read_text(encoding="utf-8")
 
 
 def test_correccion_de_categorias():
@@ -1218,7 +1218,7 @@ def test_actualizacion_38_fichas_fotos_cuotas_marcas():
         (Path(d) / "p").mkdir(); (Path(d) / "p" / "99.json").write_text("{}")      # parte vieja: se borra
         bd.write_shards(groups, hist, d)
         assert sorted(x.name for x in (Path(d) / "p").glob("*.json")) == [f"{i:02d}.json" for i in range(bd.SHARDS)]
-    html = open("site/producto.html", encoding="utf-8").read()
+    html = open("site/producto.html", encoding="utf-8").read() + open("site/js/producto.js", encoding="utf-8").read()   # etapa 12: el script pasó a js/producto.js
     assert "function shardOf(id){let h=0;for(const ch of String(id)){h=(h*31+ch.codePointAt(0))>>>0}return h%64}" in html
     assert "data/p/" in html and 'j("data/products.json",[])' in html               # con respaldo al catálogo completo
     assert bd.SHARDS == 64
@@ -1395,7 +1395,7 @@ def test_actualizacion_39_kyranohard():
     pr = (site / "productos.html").read_text(encoding="utf-8")
     assert "data/cat/${cat0}.json" in pr and "function loadFull()" in pr and "loadFull().then(openList)" in pr
     assert 'j("data/armar.json",null).then(d=>d&&d.length?d:j("data/products.json",[]))' in (site / "armado.html").read_text(encoding="utf-8")
-    po = (site / "producto.html").read_text(encoding="utf-8")
+    po = (site / "producto.html").read_text(encoding="utf-8") + (site / "js" / "producto.js").read_text(encoding="utf-8")
     assert '"@type":"AggregateOffer",priceCurrency:"ARS"' in po and "seo(g)" in po
     # 7) portada: decide antes de dibujar si va el 3D (sin saltos y sin 3D por software)
     ix = (site / "index.html").read_text(encoding="utf-8")
@@ -1588,7 +1588,7 @@ def test_actualizacion_43_precio_objetivo():
     assert not notify.evaluate([r], prod(890), {})[0], "cuenta sin la columna nueva: no rompe"
     sql = open("data_src/supabase_43_precio_objetivo.sql", encoding="utf-8").read()
     assert "add column if not exists target_price" in sql and "f.target_price" in sql and "to service_role" in sql
-    p = open("site/productos.html", encoding="utf-8").read(); f = open("site/producto.html", encoding="utf-8").read()
+    p = open("site/productos.html", encoding="utf-8").read(); f = open("site/producto.html", encoding="utf-8").read() + open("site/js/producto.js", encoding="utf-8").read()
     assert 'id="csi"' in p and "hasCsi" in p and "tgHit" in p and 'id="tg"' in f and "reportLink" in f
     print("precio objetivo: OK")
 
@@ -1618,7 +1618,7 @@ def test_actualizacion_43_guias_de_precios():
         assert "Precios de fuentes de alimentación en Argentina" in h and "15 de noviembre de 2026" in h
         assert "<b>14</b> fuentes" in h, "13 con precio válido + 1 con baja; el de precio inusual no cuenta"
         assert ">Producto &lt;1&gt; &amp; co</a>" in h and "<1></a>" not in h and "</script><" not in h.split("ld+json")[1].split("</head>")[0][:-10].replace("</script>\n", ""), "nombres escapados"
-        assert "arrancan en <b>$900</b>" in h and "▼ 10,5%" in h and 'href="producto.html?id=p52"' in h
+        assert "arrancan en <b>$900</b>" in h and "▼ 10,5%" in h and 'href="producto-p52.html"' in h
         assert ">$1<" not in h and ">$2<" not in h, "sin stock o precio inusual no se muestran como mejor precio"
         assert 'rel="canonical" href="https://kyranohard.com.ar/precios-fuentes.html"' in h and "application/ld+json" in h
         sm = (site / "sitemap-guias.xml").read_text()
@@ -2205,3 +2205,57 @@ def test_actualizacion_54_categorias():
              ("Cooler Master Hyper 212 Black Edition Fan 120mm", "refrigeracion", "refrigeracion")]
     for n, c, want in casos:
         assert f(n, c) == want, (n, f(n, c), want)
+
+
+def test_etapa_12_paginas_fijas_de_producto():
+    from pathlib import Path
+    """Etapa 12: una página fija por producto (producto-<id>.html) con título, descripción, canónica, datos
+    estructurados y contenido inicial; sitemap con las fijas; la ficha dinámica queda noindex. Sin inventar datos."""
+    import importlib, json, shutil, tempfile
+    fichas = importlib.import_module("scripts.fichas")
+    with tempfile.TemporaryDirectory() as d:
+        site = Path(d) / "site"
+        shutil.copytree("site", site, ignore=shutil.ignore_patterns("data"))
+        (site / "data").mkdir()
+        groups = [
+            {"id": "gpu-1", "name": 'Placa <b>"X"</b> & co', "category": "placas-de-video", "brand": "ASUS", "image": "https://a.com/i.jpg", "offers": [
+                {"store": "A", "price_cash": 900, "price_list": 1000, "stock": None}, {"store": "B", "price_cash": 950, "stock": True},
+                {"store": "C", "price_cash": 500, "stock": False}, {"store": "D", "price_cash": 10, "stock": True, "anom": True}]},
+            {"id": "sin-stock", "name": "Viejo", "category": "otros", "offers": [{"store": "A", "price_cash": 300, "stock": False}]},
+            {"id": "sinprecio", "name": "Nada", "category": "otros", "offers": [{"store": "A", "stock": True}]},
+            {"id": "Raro/../x", "name": "Id raro", "category": "otros", "offers": [{"store": "A", "price_cash": 5, "stock": True}]},
+        ]
+        (site / "data" / "products.json").write_text(json.dumps(groups), encoding="utf-8")
+        (site / "data" / "meta.json").write_text(json.dumps({"updated": "2026-12-08T10:00:00+00:00"}), encoding="utf-8")
+        assert fichas.main(site) == 0
+        assert sorted(p.name for p in site.glob("producto-*.html")) == ["producto-gpu-1.html", "producto-sin-stock.html"]
+        h = (site / "producto-gpu-1.html").read_text(encoding="utf-8")
+        assert '<link rel="canonical" href="https://kyranohard.com.ar/producto-gpu-1.html">' in h and 'og:url" content="https://kyranohard.com.ar/producto-gpu-1.html"' in h
+        assert "<title>Placa &lt;b&gt;&quot;X&quot;&lt;/b&gt; &amp; co: precio desde $900 · KyraNoHard</title>" in h, "escapado y desde el más barato con stock"
+        assert "desde $900 en A y 2 tiendas más" in h and "6 de diciembre" not in h and "8 de diciembre de 2026" in h
+        assert 'window.KN_PID="gpu-1"' in h and 'name="robots"' not in h and "<b>\"X\"</b>" not in h
+        ld = json.loads(h.split('id="ld-product">')[1].split("</script>")[0])
+        assert ld["offers"]["lowPrice"] == 900 and ld["offers"]["highPrice"] == 950 and ld["offers"]["offerCount"] == 2 and ld["offers"]["availability"].endswith("InStock")
+        assert ld["brand"]["name"] == "ASUS" and ld["image"] == ["https://a.com/i.jpg"], "precio inusual y sin stock no cuentan"
+        tabla = h.split("Dónde comprarlo")[1]
+        assert tabla.index(">B<") < tabla.index(">A<") < tabla.index(">C<") and ">D<" not in tabla, "con stock, sin confirmar, sin stock; sin el inusual"
+        s2 = (site / "producto-sin-stock.html").read_text(encoding="utf-8")
+        assert "hoy figura sin stock" in s2 and "OutOfStock" in s2
+        sm = (site / "sitemap-productos.xml").read_text()
+        assert sm.count("<url>") == 2 and "producto-gpu-1.html</loc><lastmod>2026-12-08</lastmod>" in sm and "producto.html?id" not in sm
+        assert json.loads((site / "data" / "meta.json").read_text())["fichas"] == 2
+        po = (site / "producto.html").read_text(encoding="utf-8")
+        assert po.count('<meta name="robots" content="noindex, follow">') == 1
+        assert fichas.main(site) == 0 and (site / "producto.html").read_text(encoding="utf-8").count("noindex") == 1, "se puede volver a correr"
+        # si la plantilla cambia y no encaja, no se toca nada
+        (site / "producto.html").write_text(po.replace('<span id="bc"></span>', ""), encoding="utf-8")
+        try:
+            fichas.main(site); assert False
+        except ValueError:
+            pass
+    js = open("site/js/producto.js", encoding="utf-8").read()
+    assert "window.KN_PID||" in js and "history.replaceState" in js and '"producto-"+g.id+".html"' in js and "KN_FICHAS" in js
+    assert "/producto-([a-z0-9][a-z0-9._-]*)\\.html$/" in open("site/404.html", encoding="utf-8").read()
+    wf = open(".github/workflows/actualizar.yml", encoding="utf-8").read()
+    assert wf.index("python scripts/fichas.py") > wf.index('cp -r site "$RUNNER_TEMP/site_publicar"') and wf.index("python scripts/fichas.py") < wf.index("minificar.mjs")
+    print("etapa 12 páginas fijas: OK")

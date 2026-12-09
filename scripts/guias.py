@@ -47,7 +47,7 @@ def rows(items):
         n = len({x["store"] for x in g["offers"]})
         chg = g.get("chg") or {}
         baja = f' <span class="dn">▼ {abs(chg["pct"]):g}%</span>'.replace(".", ",") if chg.get("pct", 0) < 0 and not o.get("anom") else ""
-        out.append(f'<tr><td><a href="producto.html?id={quote(g["id"], safe="")}">{e(g["name"])}</a></td>'
+        out.append(f'<tr><td><a href="producto-{quote(g["id"], safe="")}.html">{e(g["name"])}</a></td>'
                    f'<td class="n">{ars(price(o))}{baja}</td><td>{e(o["store"])}</td><td class="n">{n}</td></tr>')
     return "\n".join(out)
 
@@ -79,7 +79,7 @@ def page(cat, groups, updated, others=()):
     canon = f"{URL}precios-{cat}.html"
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": h1, "numberOfItems": len(multi or cheap),
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": g["name"],
-                               "url": URL + "producto.html?id=" + quote(g["id"], safe="")} for i, (g, _) in enumerate((multi or cheap)[:20])]}
+                               "url": URL + "producto-" + quote(g["id"], safe="") + ".html"} for i, (g, _) in enumerate((multi or cheap)[:20])]}
     body = f"""<main class="doc">
 <nav class="crumb" aria-label="Ruta"><a href="./">Inicio</a> › <a href="productos.html">Productos</a> › {e(title)}</nav>
 <h1>{e(h1)}</h1>
