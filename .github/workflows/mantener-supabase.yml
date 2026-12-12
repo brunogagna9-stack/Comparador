@@ -1,0 +1,39 @@
+name: Mantener despierta la base de Supabase
+
+# Supabase (plan gratis) pausa los proyectos que pasan 7 días casi sin consultas. La base de las cuentas de
+# KyraNoHard (seguimientos y avisos de precio) recibe pocas, así que llegaron avisos de pausa.
+# Este proceso hace dos veces por día UNA lectura mínima (1 fila de «follows», solo la columna product_id),
+# sin cambiar nada y sin mostrar datos de nadie en el registro. Usa los mismos secretos que los avisos por mail.
+
+on:
+  workflow_dispatch:          # botón «Run workflow» para probarlo a mano
+  schedule:
+    - cron: "23 4,16 * * *"   # 01:23 y 13:23 hora de Argentina (GitHub a veces saltea alguno: por eso son 2 por día)
+
+permissions:
+  contents: read
+
+jobs:
+  consultar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Consulta liviana a Supabase (no cambia nada)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "Faltan los secretos SUPABASE_URL o SUPABASE_SECRET_KEY (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          URL="${SUPABASE_URL%/}"
+          codigo=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 \
+            -H "apikey: $SUPABASE_SECRET_KEY" -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+            "$URL/rest/v1/follows?select=product_id&limit=1")
+          echo "Supabase respondió HTTP $codigo"
+          if [ "$codigo" != "200" ]; then
+            echo "La consulta no funcionó. Si dice 540 o 503, el proyecto puede estar pausado: reactivalo desde el panel de Supabase."
+            exit 1
+          fi
+          echo "Listo: la base registró actividad."
