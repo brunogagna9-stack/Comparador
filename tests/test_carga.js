@@ -104,6 +104,18 @@ const prod = (id, k, url) => ({ id, name: "P " + id, category: "mouses", offers:
 
   // 6) cargador del asistente: el botón está desde el principio y el asistente se baja recién al tocarlo
   await asistente();
+
+  // 7) act. 56: el buscador baja las fotos por partes, con la misma cuenta que build_data.py (search_img_part)
+  {
+    const asked = [], parts = { "097": { a: "https://x/a.jpg" } };
+    const sx = { fetch: u => { asked.push(u); const k = (u.match(/bi256\/(\d{3})\.json$/) || [])[1]; return Promise.resolve({ ok: !!parts[k], json: async () => parts[k] }); }, console };
+    sx.globalThis = sx; vm.createContext(sx); vm.runInContext(fs.readFileSync(path.join(ROOT, "site/js/search.js"), "utf8"), sx);
+    const S = sx.SRCH;
+    ok(S.part("a") === 97 && S.part("placa-de-video-geforce-rtx-5060-8gb-msi-ventus-2x-oc-gddr7") === 49 && S.part("ean4711377340281") === 218 && S.part("ñandú-ü") === 227, "misma cuenta que Python");
+    S._set([["a", "Placa RTX", "placas-de-video", 1, 10, 1], ["b", "Viejo", "otros", "https://x/b.jpg", 5, 1]]);
+    ok(S.imgUrl({ id: "b", img: "https://x/b.jpg" }) === "https://x/b.jpg", "buscar.json viejo (con la foto adentro) sigue andando");
+    ok(S.imgUrl({ id: "a", img: 1 }) === "" && asked.length === 0, "la foto no se pide hasta que se muestra el resultado");
+  }
   console.log(`carga diferida: ${n} pruebas OK`);
 })().catch(e => { console.error(e); process.exit(1); });
 

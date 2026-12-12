@@ -1120,8 +1120,12 @@ def test_actualizacion_36_buscador_y_armado():
          {"id": "b", "name": "Mouse", "category": "mouses", "image": "http://inseguro/b.jpg", "image_fb": "https://ok/b.jpg", "offers": [{"store": "T1", "price_cash": 10, "anom": True}]},
          {"id": "c", "name": "Teclado", "category": "teclados", "image": "http://x", "offers": [{"store": "T1", "price_list": 50}]}]
     r = build_data.search_index(G)["items"]
-    assert r[0] == ["a", "Placa de Video RTX 5060", "placas-de-video", "https://x/a.jpg", 850, 3]   # el más barato CON stock
-    assert [x[0] for x in r] == ["a", "c"] and r[1][3] == ""                                       # sin precios raros ni fotos http
+    assert r[0] == ["a", "Placa de Video RTX 5060", "placas-de-video", 1, 850, 3]   # el más barato CON stock
+    assert [x[0] for x in r] == ["a", "c"] and r[1][3] == 0                         # sin precios raros ni fotos http
+    # act. 56: las fotos van aparte, repartidas en partes chicas que el buscador baja solo para lo que muestra
+    imgs = build_data.search_images(G)
+    assert len(imgs) == build_data.SEARCH_IMG_PARTS and imgs[build_data.search_img_part("a")] == {"a": "https://x/a.jpg"}
+    assert sum(len(p) for p in imgs) == 1                                             # «b» (precio raro) y «c» (http) no
     root = Path(__file__).resolve().parent.parent / "site"
     rd = lambda f: (root / f).read_text(encoding="utf-8")
     assert "js/search.js" in rd("js/layout.js") and "SRCH.mount" in rd("js/layout.js")

@@ -1219,8 +1219,9 @@ def home_summary(groups, recent_days=14):
 ARMAR_CATS = ("procesadores", "refrigeracion", "motherboards", "memorias-ram", "almacenamiento", "placas-de-video", "gabinetes", "fuentes", "monitores")
 def search_index(groups):
     """Índice liviano para el autocompletado de los buscadores (buscar.json, actualización 36): por producto
-    [id, nombre, categoría, foto, precio más bajo con stock (0 si no hay), cantidad de tiendas]. Se descarga recién
-    cuando la persona toca un buscador."""
+    [id, nombre, categoría, tiene foto (1/0), precio más bajo con stock (0 si no hay), cantidad de tiendas]. Se descarga
+    recién cuando la persona toca un buscador. act. 56: las direcciones de las fotos eran el 36 % del archivo comprimido
+    (~550 KB de 1,5 MB) y el desplegable muestra 5 a 8; ahora van aparte (search_images) y se bajan solo las que se ven."""
     price = lambda o: o.get("price_cash") or o.get("price_list")
     rows = []
     for g in groups:
@@ -1228,14 +1229,49 @@ def search_index(groups):
         if not offs:
             continue
         live = [o for o in offs if o.get("stock") is True] or [o for o in offs if o.get("stock") is not False] or offs   # act. 50
-        img = g.get("image") or ""
-        if not img.startswith("https://"):
-            img = g.get("image_fb") or ""
-            if not img.startswith("https://"):
-                img = ""
-        rows.append([g["id"], g.get("name") or "", g.get("category") or "otros", img, round(min(price(o) for o in live)),
-                     len({o.get("store") for o in offs})])
-    return {"v": 1, "items": rows}
+        rows.append([g["id"], g.get("name") or "", g.get("category") or "otros", 1 if search_image(g) else 0,
+                     round(min(price(o) for o in live)), len({o.get("store") for o in offs})])
+    return {"v": 2, "items": rows}
+
+
+def search_image(g):
+    """Foto que muestra el autocompletado: la principal o la de respaldo, solo si es https."""
+    for img in (g.get("image") or "", g.get("image_fb") or ""):
+        if img.startswith("https://"):
+            return img
+    return ""
+
+
+SEARCH_IMG_PARTS = 256   # act. 56: ~105 fotos por parte, unos 5 KB comprimidos; la misma cuenta en site/js/search.js
+SEARCH_IMG_DIR = f"bi{SEARCH_IMG_PARTS}"
+
+
+def search_img_part(pid):
+    """Parte (0..SEARCH_IMG_PARTS-1) de la foto de un producto: misma cuenta que shard_of y que SRCH.part en search.js."""
+    h = 0
+    for ch in str(pid):
+        h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+    return h % SEARCH_IMG_PARTS
+
+
+def search_images(groups):
+    """Fotos del autocompletado repartidas en SEARCH_IMG_PARTS archivos {id: foto} (solo productos de buscar.json)."""
+    parts = [{} for _ in range(SEARCH_IMG_PARTS)]
+    for g in groups:
+        img = search_image(g)
+        if img and any((o.get("price_cash") or o.get("price_list")) and not o.get("anom") for o in g.get("offers") or []):
+            parts[search_img_part(g["id"])][g["id"]] = img
+    return parts
+
+
+def write_search_images(groups, data_dir=None):
+    d = Path(data_dir or DATA) / SEARCH_IMG_DIR
+    d.mkdir(parents=True, exist_ok=True)
+    (d / ".gitignore").write_text("*.json\n")   # como las partes de las fichas: se regeneran y solo se publican
+    for old in d.glob("*.json"):
+        old.unlink()
+    for i, part in enumerate(search_images(groups)):
+        (d / f"{i:03d}.json").write_text(json.dumps(part, ensure_ascii=False, separators=(",", ":")))
 
 
 SHARDS = 512   # actualización 38: la ficha de producto descarga solo su parte del catálogo (site/data/p512/NN.json)
@@ -1704,6 +1740,7 @@ def main(only):
     (DATA / "encontra.json").write_text(json.dumps(armar_catalog(groups, ENCONTRA_CATS, only_stock=True), ensure_ascii=False, separators=(",", ":")))
     (DATA / "home.json").write_text(json.dumps(home_summary(groups), ensure_ascii=False, separators=(",", ":")))
     (DATA / "buscar.json").write_text(json.dumps(search_index(groups), ensure_ascii=False, separators=(",", ":")))
+    write_search_images(groups)
     write_shards(groups, hist)
     write_categories(groups, hist)
     write_sitemap(groups, dt.datetime.now(dt.timezone.utc).isoformat())

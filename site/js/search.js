@@ -1,7 +1,8 @@
 /* KyraNoHard · autocompletado de los buscadores con foto (actualización 36).
    SRCH.mount(input, {go}) muestra hasta 8 productos mientras se escribe. Elegir uno abre su ficha (producto.html?id=…);
    Enter sin elegir, o «Ver todos los resultados», hace la búsqueda en Productos (go). El índice (data/buscar.json:
-   [id, nombre, categoría, foto, precio, tiendas]) se descarga recién la primera vez que se toca un buscador. */
+   [id, nombre, categoría, tiene foto, precio, tiendas]) se descarga recién la primera vez que se toca un buscador;
+   las fotos, por partes (act. 56). */
 (function (root) {
   "use strict";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -15,6 +16,13 @@
   const RANK = { "placas-de-video": 6, procesadores: 6, notebooks: 5, "pcs-armadas": 5, monitores: 5, motherboards: 4, "memorias-ram": 4, almacenamiento: 4,
     fuentes: 3, gabinetes: 3, refrigeracion: 3, mouses: 3, teclados: 3, auriculares: 3, perifericos: 2, redes: 1, accesorios: 0, otros: 0 };
   let DATA = null, LOADING = null;
+  // act. 56: las fotos ya no vienen en buscar.json (eran 550 KB de 1,5 MB comprimidos). Están en data/bi256/NNN.json
+  // ({id: foto}, ~4 KB cada uno) y se bajan solo las partes de los resultados que se ven. Misma cuenta que build_data.py.
+  const IMG_PARTS = 256, IMGS = {}, IMG_LOAD = {};
+  const part = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % IMG_PARTS; };
+  const imgPart = n => IMG_LOAD[n] || (IMG_LOAD[n] = fetch("data/bi" + IMG_PARTS + "/" + String(n).padStart(3, "0") + ".json")
+    .then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => (IMGS[n] = j || {})).catch(() => { delete IMG_LOAD[n]; return null; }));
+  const imgUrl = it => typeof it.img === "string" ? it.img : it.img && IMGS[part(it.id)] ? IMGS[part(it.id)][it.id] || "" : "";
   function load() {
     if (DATA) return Promise.resolve(DATA);
     if (!LOADING) LOADING = fetch("data/buscar.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); })
@@ -53,8 +61,13 @@
     s.onerror = () => { FZP = null; r(false); }; document.head.appendChild(s); })));
   const mark = (txt, q) => { let h = esc(txt); norm(q).split(/\s+/).filter(w => w.length > 1).forEach(w => {
     h = h.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>"); }); return h; };
-  const thumb = it => { const ic = root.ICONS ? root.ICONS.svg(it.cat, 22) : "";
-    return `<span class="sr-im">${it.img ? `<img loading="lazy" decoding="async" alt="" width="44" height="44" src="${esc(it.img)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:${esc(JSON.stringify(ic))}}))">` : ic}</span>`; };
+  const imgTag = (src, ic) => `<img loading="lazy" decoding="async" alt="" width="44" height="44" src="${esc(src)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:${esc(JSON.stringify(ic))}}))">`;
+  const thumb = it => { const ic = root.ICONS ? root.ICONS.svg(it.cat, 22) : "", src = imgUrl(it);
+    if (src) return `<span class="sr-im">${imgTag(src, ic)}</span>`;
+    return it.img ? `<span class="sr-im" data-im="${esc(it.id)}">${ic}</span>` : `<span class="sr-im">${ic}</span>`; };
+  // pone las fotos que faltan cuando llega su parte (mientras tanto se ve el ícono de la categoría)
+  const fillImgs = box => box.querySelectorAll(".sr-im[data-im]").forEach(el => { const id = el.getAttribute("data-im");
+    imgPart(part(id)).then(j => { const src = j && j[id]; if (src && el.isConnected) { el.removeAttribute("data-im"); el.innerHTML = imgTag(src, el.innerHTML); } }); });
 
   let uid = 0;
   function mount(inp, opt) {
@@ -83,7 +96,7 @@
         fuzzy().then(ok => { if (document.activeElement === inp && inp.value.trim() === q) { if (ok) draw(); else { dd.innerHTML = `<div class="sr-m">No encontramos productos con «${esc(q)}».</div>` + all; } } }); return; }
       const fz = res.fuzzy && rows ? `<div class="sr-m">No hay coincidencias exactas con «${esc(q)}»: estos son los más parecidos.</div>` : "";
       dd.innerHTML = fz + (rows || `<div class="sr-m">No encontramos productos con «${esc(q)}».</div>`) + all;
-      dd.hidden = false; place(); inp.setAttribute("aria-expanded", "true");
+      dd.hidden = false; place(); inp.setAttribute("aria-expanded", "true"); fillImgs(dd);
       if (act >= 0) inp.setAttribute("aria-activedescendant", act === res.list.length ? id + "-all" : id + "-" + act);
     }
     const kick = () => { clearTimeout(tm); tm = setTimeout(() => { act = -1; if (DATA) draw(); else { draw(); load().then(d => { if (!d) { dd.innerHTML = `<div class="sr-m">No se pudieron cargar las sugerencias. Apretá Enter para buscar.</div>`; return; } if (document.activeElement === inp) draw(); }); } }, 90); };
@@ -107,6 +120,6 @@
     dd.addEventListener("click", e => { if (e.target.closest(".sr-all")) { e.preventDefault(); go(inp.value.trim()); } });
     document.addEventListener("click", e => { if (!host.contains(e.target) && !dd.contains(e.target)) close(); });
   }
-  root.SRCH = { mount, find, load, _set: d => { DATA = d.map(r => ({ id: r[0], name: r[1], cat: r[2], img: r[3], p: r[4], n: r[5], k: norm(r[1]) })); } };
+  root.SRCH = { mount, find, load, part, imgUrl, _set: d => { DATA = d.map(r => ({ id: r[0], name: r[1], cat: r[2], img: r[3], p: r[4], n: r[5], k: norm(r[1]) })); } };
   if (typeof module !== "undefined" && module.exports) module.exports = root.SRCH;
 })(typeof window !== "undefined" ? window : globalThis);
