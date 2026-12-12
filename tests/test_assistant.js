@@ -241,5 +241,20 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     assert(/placas de video más rápidas en 1440p/.test(r) && /8 GB: puede quedar corta/.test(r) && /más de 8 GB que entra es la GeForce RTX 3060 12GB/.test(r), r);
     const v = txt(await mk().ask("cuanto sale la 5060 ti de 16?", {})); assert(/RTX 5060 Ti 16GB/.test(v) && /\$1\.010\.000/.test(v), v);
   });
+  await t("act. 56: modelo sin stock nuevo («rtx 4060»): lo dice primero, ofrece la de outlet y una nueva que rinde igual, y el botón coincide", async () => {
+    const P2 = JSON.parse(JSON.stringify(PR)).filter(g => !(g.category === "placas-de-video" && /rtx ?4060(?! ?ti)/i.test(g.name)));
+    const off = (store, p, stock) => ({ store, url: "https://ejemplo.invalid/" + store + "/" + p, price_cash: p, price_list: p, stock });
+    P2.push({ id: "z4060a", name: "Placa de Video Gigabyte GeForce RTX 4060 8GB Eagle OC", category: "placas-de-video", offers: [off("Dinobyte", 620000, false)] },
+      { id: "z4060b", name: "Placa de Video MSI GeForce RTX 4060 8GB Ventus 2X", category: "placas-de-video", offers: [off("Dinobyte", 700000, false)] },
+      { id: "z4060o", name: "Placa de Video Zotac RTX 4060 8GB - Outlet", category: "placas-de-video", offers: [off("NET Gaming", 764100, null)] });
+    const r = await CT.makeAssistant({ HW, PR: P2, META, SPECS, STORES, CFG: {} }, {}).ask("cuanto sale la rtx 4060", {}), s = txt(r);
+    assert(/ninguno figura con stock/.test(s) && /Encontré 2 productos/.test(s), s);
+    assert(/outlet o usada que figura disponible: .*Zotac.*\$764\.100 en NET Gaming/.test(s) && /menos garantía/.test(s), s);
+    assert(/más barata que hoy rinde igual o más/.test(s), s);
+    assert(!r.links.some(l => /Ver en la tienda más barata/.test(l.label)) && r.links.some(l => l.href === "producto.html?id=z4060o"), JSON.stringify(r.links));
+    const ok = await mk().ask("cuanto sale la rtx 5060 ti 16gb", {});   // con stock: el botón lleva a la primera de la lista
+    const first = (ok.blocks.find(b => b.items) || { items: [""] }).items[0], lk = ok.links.find(l => /tienda más barata/.test(l.label));
+    if (lk) assert(first.includes(lk.href.split("/")[3]) || /Compragamer/.test(first), first + " / " + lk.href);
+  });
   console.log(n + " pruebas del asistente OK");
 })();

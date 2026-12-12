@@ -23,7 +23,7 @@ const isStatic = p => /\/(fonts|img)\/|favicon\.ico$/.test(p);
 // 20 MB en el teléfono y los volvía a escribir en cada visita, sin acelerar nada (siempre se va primero a la red).
 // Se siguen guardando los chicos que hacen falta para abrir sin conexión: home, meta, config, stores, alias, hardware,
 // verified, dolar y la primera página de Productos (cat/_inicio.json).
-const NO_CACHE = /\/data\/((products|history|armar|armar_per|encontra|buscar|specs)\.json|cat\/(?!_inicio\.json$)[^/]+\.json|p\d*\/[^/]+\.json)$/;
+const NO_CACHE = /\/data\/((products|history|armar|armar_per|encontra|buscar|specs)\.json|cat\/(?!_inicio\.json$)[^/]+\.json|(p|bi)\d*\/[^/]+\.json)$/;   // act. 56: también las fotos del buscador (bi256)
 
 async function networkFirst(req) {
   const c = await caches.open(VER);

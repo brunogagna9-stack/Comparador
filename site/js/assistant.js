@@ -324,15 +324,34 @@
       // act. 54 (prueba a ciegas): antes mostraba tres fichas sin ordenar, a veces encabezadas por ofertas sin stock.
       // Ahora: todas las ofertas de las fichas que coinciden, de la más barata a la más cara, primero las que no figuran sin stock.
       const wantUsed = has(q, /usad|outlet|reacondicion|open ?box/);
-      const rows = gs.filter(g => wantUsed || !CT.isUsed(g) || gs.every(x => CT.isUsed(x))).flatMap(g => g.offers.filter(o => CT.price(o) && !o.anom).map(o => ({ g, o })))
+      const shown = gs.filter(g => wantUsed || !CT.isUsed(g) || gs.every(x => CT.isUsed(x)));
+      const rows = shown.flatMap(g => g.offers.filter(o => CT.price(o) && !o.anom).map(o => ({ g, o })))
         .sort((a, b) => (a.o.stock === false) - (b.o.stock === false) || CT.price(a.o) - CT.price(b.o));
       const seen = new Set(), top = rows.filter(r => { const k = r.g.id + "|" + r.o.store; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
-      const blocks = [P(gs.length > 1 ? `Encontré ${gs.length} productos que coinciden. Las ofertas, de la más barata a la más cara:` : gs[0].name + ":"),
-        UL(top.map(r => (gs.length > 1 ? r.g.name + " — " : "") + `${CT.ARS(CT.price(r.o))} en ${r.o.store} (${r.o.stock === true ? "con stock" : r.o.stock === false ? "sin stock" : "stock sin confirmar"})`))];
-      blocks.push(P(A.freshness().text + " " + stale()));
-      if (gs.some(g => g.offers.length > 1)) blocks.push(P("El precio no incluye el envío: se calcula en cada tienda."));
+      const lineOf = r => (shown.length > 1 ? r.g.name + " — " : "") + `${CT.ARS(CT.price(r.o))} en ${r.o.store} (${r.o.stock === true ? "con stock" : r.o.stock === false ? "sin stock" : "stock sin confirmar"})`;
       const pk = top.find(r => r.o.stock !== false);
-      return reply(blocks, { basis: "cat", pick: pk && { cat: pk.g.category, g: pk.g, p: CT.price(pk.o), store: pk.o.store }, links: gs.slice(0, 1).map(g => ({ label: "Ver en la tienda más barata", href: (C.bestOffer(g) || g.offers[0] || {}).url })).filter(l => l.href) });
+      // act. 56 (revisión en vivo): «cuánto sale la rtx 4060» listaba solo ofertas sin stock como si nada y el botón
+      // «tienda más barata» llevaba a una placa de outlet que no estaba en la lista. Ahora, si ninguna nueva figura con stock,
+      // se dice primero, se muestra la de outlet/usada disponible (si hay) y la más barata que rinde igual o más hoy.
+      if (!pk) {
+        const head = shown.length > 1 ? `Encontré ${shown.length} productos que coinciden, pero hoy ninguno figura con stock en las tiendas conectadas.` : `${shown[0].name}: hoy no figura con stock en las tiendas conectadas.`;
+        const blocks = [P(head + (top.length ? (top.length > 1 ? " Los últimos precios publicados (los más bajos):" : " Último precio publicado:") : ""))];
+        if (top.length) blocks.push(UL(top.slice(0, 3).map(lineOf)));   // sin stock: con tres alcanza, el resto está en Productos
+        const usedAlt = wantUsed ? null : gs.filter(g => CT.isUsed(g)).map(g => ({ g, o: cheapOffer(g) })).filter(x => x.o).sort((a, b) => CT.price(a.o) - CT.price(b.o))[0] || null;
+        if (usedAlt) blocks.push(P(`Hay una de outlet o usada que figura disponible: ${usedAlt.g.name} — ${offTxt(usedAlt.o)}. Puede tener menos garantía.`));
+        const em = exactModel(q), h = em && em.hg.k === "gpu" ? em.hg.h : null;
+        const similar = h && h.p && C.inCat ? C.inCat("placas-de-video").filter(okPiece).map(g => ({ g, hw: C.hwGpu(g.name), o: cheapOffer(g) }))
+          .filter(x => x.o && x.hw && x.hw.id !== h.id && x.hw.p && x.hw.p[0] >= h.p[0]).sort((a, b) => CT.price(a.o) - CT.price(b.o))[0] : null;
+        if (similar) blocks.push(P(`Si la querés nueva, la más barata que hoy rinde igual o más es una ${similar.hw.name}: ${similar.g.name} — ${offTxt(similar.o)}.`));
+        blocks.push(P(A.freshness().text + " " + stale()));
+        const links = [similar && { label: "Ver la alternativa nueva", href: prodLink(similar.g).href }, usedAlt && { label: "Ver la de outlet", href: prodLink(usedAlt.g).href }].filter(Boolean);
+        return reply(blocks, { basis: "cat", pick: similar && { cat: "placas-de-video", g: similar.g, p: CT.price(similar.o), store: similar.o.store }, links });
+      }
+      const blocks = [P(shown.length > 1 ? `Encontré ${shown.length} productos que coinciden. Las ofertas, de la más barata a la más cara:` : shown[0].name + ":"), UL(top.map(lineOf))];
+      blocks.push(P(A.freshness().text + " " + stale()));
+      if (shown.some(g => g.offers.length > 1)) blocks.push(P("El precio no incluye el envío: se calcula en cada tienda."));
+      // act. 56: el botón lleva a la misma oferta que encabeza la lista (antes usaba la primera ficha, aunque no fuera la más barata)
+      return reply(blocks, { basis: "cat", pick: { cat: pk.g.category, g: pk.g, p: CT.price(pk.o), store: pk.o.store }, links: pk.o.url ? [{ label: "Ver en la tienda más barata", href: pk.o.url }] : [prodLink(pk.g)] });
     }
 
     function comparison(ctx) {
