@@ -41,8 +41,8 @@
 .gpk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;padding:7px 8px;margin:6px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
 @media (hover:hover) and (pointer:fine){.gpk:hover{border-color:var(--acc)}}.gpk.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card))}
 .gpk b{display:block;font-size:14px}.gpk .note{display:block}
-.gpk .th{width:52px;height:52px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.gpk .th img{max-width:100%;max-height:100%;object-fit:contain}.gpk .th svg{width:24px;height:24px;color:#94a3b8}
-.shopi .th{width:52px;height:52px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.gpk .th{width:52px;height:52px;background:var(--imbg,#fff);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.gpk .th img{max-width:100%;max-height:100%;object-fit:contain}.gpk .th svg{width:24px;height:24px;color:#94a3b8}
+.shopi .th{width:52px;height:52px;background:var(--imbg,#fff);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
 .shopi .th img{max-width:100%;max-height:100%;object-fit:contain}.shopi .th svg{width:24px;height:24px;color:#94a3b8}
 .part .pt{display:flex;align-items:center;gap:8px}.part .pt svg{width:18px;height:18px;color:var(--acc);flex:none}
 @media(max-width:520px){.shopi>div:not(.mhide),.shopi>.mhide>div{grid-template-columns:44px minmax(0,1fr)}.shopi>div:not(.mhide)>span:last-child,.shopi>.mhide>div>span:last-child{grid-column:2}.shopi .th{width:44px;height:44px}}
@@ -118,7 +118,7 @@ function build(g,A){
 function gameRow(gm,g,c){
   const r=S.res,G=g.p[r],cf=c.s?C.cpuFps(c):null,est=cf?Math.min(G,cf):G;
   let chip,txt;
-  if(gm.kind==="ligero"){chip=["c-ok","Excelente"];txt=`Esta placa supera por mucho los requisitos oficiales (son de la era GeForce 400–500). Con cualquier placa de esta lista juega fluido; los FPS altos dependen sobre todo del procesador.`}
+  if(gm.kind==="ligero"){chip=["c-ok","Excelente"];txt=`Esta placa supera por mucho los requisitos oficiales${gm.lvl?` (${esc(gm.lvl)})`:""}. Con cualquier placa de esta lista juega fluido; los FPS altos dependen sobre todo del procesador.`}   // act. 55: el texto ya no da por hecho que todos los livianos son de la era GeForce 400–500
   else if(gm.kind==="cpu"){chip=["c-ok","Excelente"];txt=`La placa no es el límite: supera ampliamente lo oficial. En este juego los FPS los define el procesador${c.s?` (puntaje de juegos de tu CPU: ${c.s}/100)`:` (sin dato de rendimiento comparable para este CPU)`}.`}
   else if(gm.kind==="mmo"){
     if(g.p[0]>=50){chip=["c-ok","Cumple lo recomendado"];txt=`Placa por encima de la recomendada oficial (RTX 2070 / RX 5700 XT, de nivel aproximado a una RX 6600 o RTX 3060). Promedio estimado de juegos exigentes: ~${Math.round(est)} FPS a ${RES[r]}.`}
@@ -209,7 +209,7 @@ function setMode(){
   setMode();
 })();
 </script>
-<script src="js/assistant.js" defer></script>
+<script src="js/asistente-carga.js" defer></script>
 <script>addEventListener("DOMContentLoaded",()=>{CT.CTAssistant.mount({section:"armado",context:()=>({gpuId:S.mode==="gpu"?S.id:null,res:S.res})})});</script>
 </body>
 </html>

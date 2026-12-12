@@ -14,7 +14,7 @@
   // [selector, título, texto, "desk" | "mob" (opcional: solo en compu o solo en celular)]
   const SEC = [
     { id: "index", u: "index.html", n: "Inicio", steps: [
-      [null, "👋 Bienvenido a KyraNoHard", "En un minuto te mostramos cómo usar la web, sección por sección. Podés salir cuando quieras con la ✕ o la tecla Esc."],
+      [null, "👋 Bienvenido a KyraNoHard", "En un minuto te mostramos cómo usar la web, sección por sección. Podés salir cuando quieras con la ✕."],
       [".hacts", "⚡ ¿Qué querés hacer?", "Estos botones te llevan directo a cada herramienta: ver precios, armar una PC, saber qué actualizar, encontrar tu equipo o comparar piezas."],
       ["header.site nav", "🧭 Menú de secciones", "Desde acá vas a cada sección en cualquier momento. Las vamos a recorrer en este orden."],
       [".hsearch", "🔎 Buscador", "Escribí lo que buscás (por ejemplo «rtx 4060» o «ryzen 5 5600»). Aunque te equivoques al escribir, te mostramos los más parecidos."],
@@ -57,8 +57,9 @@
       ["#cats", "1️⃣ Elegí la categoría", "Placas de video, procesadores, memorias y más."],
       ["#q", "2️⃣ Buscá y sumá productos", "Escribí el nombre o el modelo y tocá el resultado para sumarlo. También podés sumarlos desde Productos con «⚖ Comparar»."],
       ["#out", "📊 La comparación", "Acá aparecen la tabla, los gráficos y qué conviene según el uso. Con «Copiar enlace» la compartís."],
-      ["#kn-guia", "❓ ¿Te perdiste?", "Tocá este botón cuando quieras para volver a ver la guía. Y si tenés dudas, preguntale al asistente."],
-      ["#kn-tab-ai", "💬 ¿Te perdiste?", "Tocá «Asistente» cuando tengas dudas. La guía la volvés a ver desde «Guía rápida», al final de cada página."]
+      ["#kn-guia", "❓ ¿Te perdiste?", "Tocá este botón cuando quieras para volver a ver la guía. Y si tenés dudas, preguntale al asistente.", null, 1],
+      ["#ctas-btn", "💬 ¿Te perdiste?", "Tocá «Asistente» cuando tengas dudas. En su ventana, el botón «?» vuelve a abrir esta guía.", "desk", 1],
+      ["#kn-tab-ai", "💬 ¿Te perdiste?", "Tocá «Asistente» cuando tengas dudas. En su ventana, el botón «?» vuelve a abrir esta guía.", "mob", 1]
     ] }
   ];
   const file = (location.pathname.split("/").pop() || "index.html").toLowerCase().replace(/\.html$/, "") || "index";
@@ -83,7 +84,7 @@
   const okStep = s => !s[3] || (s[3] === "mob") === isMob();
   // espera (hasta ~4 s) a que aparezcan las partes que la página dibuja después de cargar los datos
   function ready(sec) {
-    const want = sec.steps.filter(s => s[0] && okStep(s));
+    const want = sec.steps.filter(s => s[0] && okStep(s) && !s[4]);   // act. 55: los pasos opcionales (s[4]) no se esperan
     return new Promise(res => { const t0 = Date.now(); (function tick() {
       if (want.every(s => visible(document.querySelector(s[0]))) || Date.now() - t0 > 4000) return res();
       setTimeout(tick, 150); })(); });
@@ -125,18 +126,37 @@
         nextBtnText: "Siguiente →", prevBtnText: "← Atrás", doneBtnText: "¡Listo!", allowClose: true, overlayOpacity: 0.55,
         stagePadding: 6, stageRadius: 12, popoverClass: "kn-tour", smoothScroll: true, disableActiveInteraction: true,
         onDestroyed: () => { D = null; seen.set(); if (leaving) return; ss.set(null);
-          toast(last ? "¡Listo! Ya conocés toda la web. La guía la volvés a ver con el botón «? Guía» de abajo a la izquierda." : "Guía cerrada. La volvés a ver con el botón «? Guía» de abajo a la izquierda."); }
+          toast((last ? "¡Listo! Ya conocés toda la web. " : "Guía cerrada. ") + again()); }
       });
       ss.set(null);
       D.drive(at === "last" ? n - 1 : 0);
     } finally { busy = false; }
   }
 
+  // act. 55: dónde se vuelve a abrir la guía (el botón suelto «? Guía» solo queda donde no hay Asistente)
+  const again = () => visible(document.getElementById("kn-guia")) ? "La volvés a ver con el botón «? Guía» de abajo a la izquierda."
+    : "La volvés a ver con el botón «?» de la ventana del Asistente o con «Guía rápida», al final de cada página.";
+  /* act. 55: botón «?» en el encabezado del Asistente (así en PC no hay un flotante más para la guía) */
+  function inAssistant() {
+    const put = () => { const h = document.getElementById("ctas-h"); if (!h) return false;
+      if (!h.querySelector(".kn-gq")) { const b = document.createElement("button"); b.type = "button"; b.className = "kn-gq"; b.setAttribute("data-guia", "");
+        b.setAttribute("aria-label", "Guía rápida: cómo usar la web"); b.title = "Guía rápida: cómo usar la web"; b.textContent = "?";
+        h.insertBefore(b, document.getElementById("ctas-min") || null); }
+      return true; };
+    if (put()) return;
+    const mo = new MutationObserver(() => { if (put()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true });
+    // act. 55: el Asistente se baja recién al tocar su botón (js/asistente-carga.js), así que se espera sin tope de tiempo;
+    // solo mira los hijos directos de <body>, no cuesta nada
+  }
   function closeInvite() { const v = document.getElementById("kn-ginv"); if (v) v.remove(); }
   function invite() {   // primera visita a la portada: se ofrece la guía una sola vez (nunca arranca sola)
     if (seen.get() || file !== "index" || navigator.webdriver) return;
+    // act. 55: si el banner ya muestra la tarjeta «¿Primera vez?», no se suma un cartel que tape contenido
+    if (document.querySelector(".ha.guia")) return;
     setTimeout(() => {
       if (seen.get() || D || document.getElementById("kn-ginv")) return;
+      seen.set();   // act. 55: se ofrece una sola vez aunque no se toque ningún botón
       document.body.insertAdjacentHTML("beforeend", `<div id="kn-ginv" role="dialog" aria-label="Guía rápida"><b>¿Primera vez en KyraNoHard?</b><span>Te mostramos en un minuto cómo usar cada sección.</span><div><button type="button" class="pri" data-guia>Ver la guía rápida</button><button type="button" class="sec" id="kn-ginv-no">Ahora no</button></div></div>`);
       document.getElementById("kn-ginv-no").onclick = () => { seen.set(); closeInvite(); };
     }, 2500);
@@ -151,6 +171,7 @@
       const from = t.dataset.guia === "inicio" || t.closest("#kn-ginv") ? 0 : (here >= 0 ? here : 0);
       start(from, "first");
     });
+    inAssistant();
     const pend = ss.get();
     if (pend && pend.s === here) setTimeout(() => start(here, pend.at), 300); else { if (pend) ss.set(null); invite(); }
   }

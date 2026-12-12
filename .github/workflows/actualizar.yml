@@ -73,6 +73,11 @@ jobs:
           npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/esb" esbuild@0.28.2
           cp scripts/minificar.mjs "$RUNNER_TEMP/esb/"
           node "$RUNNER_TEMP/esb/minificar.mjs" "$RUNNER_TEMP/site_publicar"
+      # act. 55 (juez de rendimiento): cuánto pesa lo que bajan las páginas, en el resumen de cada ejecución
+      - name: Informe de pesos de lo que se publica (solo informa; nunca frena la publicación)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python scripts/pesos.py "$RUNNER_TEMP/site_publicar"
       - name: Guardar datos en el repositorio
         run: |
           git config user.name "actualizador"

@@ -244,4 +244,10 @@ t("procesadores cuyo título menciona el cooler siguen teniendo ficha; los disip
   const r3 = E.oneStore({ cpu: { id: "c" }, ssd: { id: "s" } }, id => id === "s" ? { id: "s", offers: [o("Z", 5)] } : cat[id]);
   assert(r3.full.length === 0 && r3.best && r3.best.n === 1, "ninguna tiene todo: se informa la que más tiene");
 }
+// act. 55 (juez de datos): la potencia máxima de los AMD es TDP × 1,35 (estimado), no un dato de la ficha del fabricante
+t("potencia máxima de AMD: estimada, no del fabricante", () => {
+  const amd = A("cpu", "c1"), intel = A("cpu", "c2");
+  assert(amd.maxp && amd.maxp.src === "regla" && /estimado/.test(amd.maxp.note), JSON.stringify(amd.maxp));
+  assert(intel.maxp && intel.maxp.src === "fab", JSON.stringify(intel.maxp));
+});
 console.log(`armado pieza por pieza: ${n} pruebas OK`);

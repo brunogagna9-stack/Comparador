@@ -1,7 +1,7 @@
 /* KyraNoHard · ficha de producto (etapa 12: antes estaba dentro de producto.html; ahora la comparten las
    páginas fijas producto-<id>.html, que solo traen el contenido inicial para buscadores). */
 const $=s=>document.querySelector(s),{ARS,esc}=CT;
-const CATS={procesadores:"Procesadores",motherboards:"Motherboards","placas-de-video":"Placas de video","memorias-ram":"Memorias RAM",almacenamiento:"Almacenamiento",refrigeracion:"Refrigeración",fuentes:"Fuentes",gabinetes:"Gabinetes",monitores:"Monitores",notebooks:"Notebooks","pcs-armadas":"PCs armadas",mouses:"Mouse",teclados:"Teclados",auriculares:"Auriculares",perifericos:"Otros periféricos",redes:"Redes",accesorios:"Cables y accesorios",otros:"Otros"};
+const CATS={procesadores:"Procesadores",motherboards:"Motherboards (placas madre)","placas-de-video":"Placas de video","memorias-ram":"Memorias RAM",almacenamiento:"Almacenamiento",refrigeracion:"Refrigeración",fuentes:"Fuentes",gabinetes:"Gabinetes",monitores:"Monitores",notebooks:"Notebooks","pcs-armadas":"PCs armadas",mouses:"Mouse",teclados:"Teclados",auriculares:"Auriculares",perifericos:"Otros periféricos",redes:"Redes",accesorios:"Cables y accesorios",otros:"Otros"};
 const price=o=>o.price_cash??o.price_list;
 let FOLLOW={};try{FOLLOW=JSON.parse(localStorage.getItem("seg")||"{}")}catch{}
 let LIST=[];try{LIST=JSON.parse(localStorage.getItem("lista")||"[]")}catch{}
@@ -52,9 +52,9 @@ function usdLine(ars,D){
     return `<div class="usd" title="Precio en pesos dividido por la cotización de venta de cada dólar">≈ ${parts.join(" · ")} <span class="sub">· cotización <a href="https://dolarapi.com" target="_blank" rel="noopener">DolarApi.com</a> del ${esc(f)}</span></div>`;
   }catch{return ""}
 }
-// misma cuenta que build_data.py → shard_of (SHARDS = 64)
-function shardOf(id){let h=0;for(const ch of String(id)){h=(h*31+ch.codePointAt(0))>>>0}return h%64}
-async function j(u,d){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}}
+// act. 55: la cuenta de la parte del catálogo (misma que build_data.py → shard_of) está en js/detail.js: DET.shardUrl(id)
+// act. 55: config.json y meta.json salen del pedido compartido de js/layout.js (window.knData); si falla, se piden acá como antes
+async function j(u,d){try{if(window.knData&&/^data\/(config|meta)\.json$/.test(u))return await knData(u)}catch{}try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}}
 function imgFail(el){const fb=el.dataset.fb;if(fb&&el.src!==fb){el.src=fb;return}const sp=document.createElement("span");sp.className="ph";sp.innerHTML=`${ICONS.svg(el.dataset.cat||"otros",44)}Sin foto`;el.replaceWith(sp)}
 window.imgFail=imgFail;
 function specs(g,HW,PR,META,SP){
@@ -67,9 +67,13 @@ function specs(g,HW,PR,META,SP){
 }
 (async()=>{
   const id=window.KN_PID||new URLSearchParams(location.search).get("id");   // etapa 12: la página fija trae el id
-  // actualización 38: se baja solo la parte del catálogo de este producto (data/p/NN.json, ~50 KB); si todavía no
+  // actualización 38: se baja solo la parte del catálogo de este producto (data/p512/NN.json, ~15 KB); si todavía no
   // existe (sitio sin regenerar) o no lo tiene, se usa el catálogo completo como antes.
-  const [SH,META,CFG,STORES,HW,SP,DOL]=await Promise.all([id?j(`data/p/${String(shardOf(id)).padStart(2,"0")}.json`,null):null,j("data/meta.json",{}),j("data/config.json",{stores:{}}),j("data/stores.json",{stores:{}}),j("data/hardware.json",null),j("data/specs.json",null),j("data/dolar.json",null)]);
+  // act. 55: la base de hardware y las fichas técnicas solo sirven para «Especificaciones», que va al final: se piden en
+  // paralelo pero la página se dibuja sin esperarlas. specs.json (1,6 MB, 128 KB comprimido) solo si el producto tiene
+  // ficha (g.spec): sin eso CT.create no la usa (lib.js → C.spec).
+  const HWP=j("data/hardware.json",null);
+  const [SH,META,CFG,STORES,DOL]=await Promise.all([id?j(DET.shardUrl(id),null):null,j("data/meta.json",{}),j("data/config.json",{stores:{}}),j("data/stores.json",{stores:{}}),j("data/dolar.json",null)]);
   window.KN_FICHAS=!!(META&&META.fichas);
   let g=SH&&SH.g&&SH.g[id],HIST=(SH&&SH.h)||{};
   if(!g&&id){const AL=await j("data/alias.json",{});if(AL&&typeof AL[id]==="string"&&AL[id]!==id){location.replace("producto.html?id="+encodeURIComponent(AL[id])+location.hash);return}}   // act. 50: ficha unida a otra
@@ -83,7 +87,7 @@ function specs(g,HW,PR,META,SP){
   $("#bc").innerHTML=` · <a href="productos.html?cat=${encodeURIComponent(g.category)}">${esc(CATS[g.category]||g.category)}</a>`;
   const stale=s=>DET.staleTxt(META,s),ctx={HIST,META,CFG,REP,stale};
   const best=price(g.offers[0]),c=(g.chg&&!(g.offers[0]&&g.offers[0].anom))?g.chg:null;
-  const img=g.image?`<img data-cat="${esc(g.category)}" data-fb="${esc(g.image_fb||"")}" src="${esc(g.image)}" alt="${esc(g.name)}" onerror="imgFail(this)">`:`<span class="ph">${ICONS.svg(g.category||"otros",44)}Sin foto</span>`;
+  const img=g.image?`<img data-cat="${esc(g.category)}" data-fb="${esc(g.image_fb||"")}" src="${esc(g.image)}" alt="${esc(g.name)}" fetchpriority="high" onerror="imgFail(this)">`:`<span class="ph">${ICONS.svg(g.category||"otros",44)}Sin foto</span>`;
   const inList=()=>LIST.includes(g.id),fol=()=>!!FOLLOW[g.id];
   const cmpLink=CT.CATS&&CT.CATS[g.category]?`comparar.html#${new URLSearchParams({cat:g.category,ids:g.id})}`:null;
   // actualización 43: precio objetivo («avisarme cuando baje de $X»), solo para productos seguidos
@@ -97,21 +101,36 @@ function specs(g,HW,PR,META,SP){
     return `<form class="tg" id="tg" novalidate><label for="tgv">🎯 Avisarme cuando baje de</label><span class="tgi">$<input id="tgv" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="${esc(Math.round(best*0.9).toLocaleString("es-AR"))}" value="${t?esc(t.toLocaleString("es-AR")):""}" aria-describedby="tgh"></span><button class="btn" type="submit">${t?"Cambiar":"Guardar"}</button>${t?'<button class="btn" type="button" id="tgx">Quitar</button>':""}
       <div class="sub" id="tgh" role="status">${TGMSG?`<b>${esc(TGMSG)}</b> `:""}${hit?`<span class="dn">Ya está en tu precio objetivo (${ARS(t)}) o por debajo.</span>`:t?`Te falta que baje ${ARS(best-t)} (${Math.round((best-t)/best*100)}%). Lo vas a ver marcado en Productos → Seguidos${ACCON()?"; con tu cuenta, también te llega un mail":""}.`:`Elegí un precio: cuando el mejor precio llegue a ese valor, lo vas a ver marcado en Productos → Seguidos${ACCON()?" y, con tu cuenta, te llega un mail":""}.`}</div></form>`;
   };
+  /* act. 55: un solo renglón sobre el precio (antes eran tres que decían casi lo mismo con números distintos):
+     el veredicto contra el precio habitual si lo hay; si no, la baja o suba reciente; y «el más bajo registrado» al final. */
+  const pctTxt=v=>Math.abs(v).toLocaleString("es-AR",{maximumFractionDigits:1});
+  const dropLine=()=>{
+    const vd=DET.verdict(g,ctx),lowTxt="es el precio más bajo que registramos";
+    if(vd)return g.low&&/class="vd dn"/.test(vd)?vd.replace(/<\/div>$/,` Hoy ${lowTxt}.</div>`):vd;
+    if(c)return `<div class="vd ${c.pct<0?"dn":"up"}">${c.pct<0?"▼ Bajó":"▲ Subió"} ${pctTxt(c.pct)}% (antes ${ARS(c.prev)})${c.pct<0&&g.low?`: hoy ${lowTxt}`:""}.</div>`;
+    return g.low?`<div class="vd dn">Hoy ${lowTxt}.</div>`:"";
+  };
   const head=()=>`<div class="ph1"><div class="im">${img}</div><div class="pd"><div><span class="tag2">${esc(CATS[g.category]||g.category)}</span>${g.brand?`<span class="tag2">${esc(g.brand)}</span>`:""}${g.img_src?`<span class="tag2" title="Ninguna tienda publica foto de este producto">Foto: ${esc(g.img_src)}</span>`:""}</div>
     <h1>${esc(g.name)}</h1>
     <div class="big">${ARS(best)} <span class="sub">en ${esc(g.offers[0].store)}${g.offers.length>1?` · comparado en ${g.offers.length} tiendas`:" · 1 tienda"}</span></div>
     ${usdLine(best,DOL)}
-    ${DET.verdict(g,ctx)}
-    ${c?`<div class="${c.pct<0?"dn":"up"}">${c.pct<0?"▼ Bajó":"▲ Subió"} ${Math.abs(c.pct)}% (antes ${ARS(c.prev)})</div>`:""}${g.low?'<div class="dn">Está en su mínimo histórico</div>':""}
+    ${dropLine()}
     <div class="acts"><a class="btn pri" href="${esc(g.offers[0].url)}" target="_blank" rel="noopener nofollow">Ir a la tienda más barata ↗</a><button class="btn" id="fl">${inList()?"✓ En mi lista (quitar)":"+ Agregar a mi lista"}</button><button class="btn" id="fb">${fol()?"★ Siguiendo":"☆ Seguir precio"}</button><button class="btn" id="fcmp">${CT.cmp.has(g.id,g.category)?"✓ En la comparación (quitar)":"⚖ Agregar a la comparación"}</button><button class="btn" id="fs">${SHMSG||"↗ Compartir"}</button></div>
     ${targetBox()}
-    ${CT.cmp.list(g.category).length?`<div class="sub" style="margin-top:8px" role="status">${CMPMSG?`<b>${esc(CMPMSG)}</b><br>`:""}Comparación de ${esc((CT.CATS[g.category]||g.category).toLowerCase())}: <b>${CT.cmp.list(g.category).length} de ${CT.CMP_MAX}</b> · <a href="comparar.html#cat=${encodeURIComponent(g.category)}">Ver comparación →</a></div>`:CMPMSG?`<div class="sub" style="margin-top:8px" role="status"><b>${esc(CMPMSG)}</b></div>`:""}
+    ${CT.cmp.list(g.category).length?`<div class="sub cmpst" style="margin-top:8px" role="status">${CMPMSG?`<b>${esc(CMPMSG)}</b><br>`:""}Comparación de ${esc((CT.CATS[g.category]||g.category).toLowerCase())}: <b>${CT.cmp.list(g.category).length} de ${CT.CMP_MAX}</b> · <a href="comparar.html#cat=${encodeURIComponent(g.category)}">Ver comparación →</a></div>`:CMPMSG?`<div class="sub cmpst" style="margin-top:8px" role="status"><b>${esc(CMPMSG)}</b></div>`:""}
     ${g.offers.some(o=>o.anom)?'<div class="alert">Alguna oferta cambió de precio de forma muy brusca. Puede ser un error de la tienda: confirmalo antes de comprar.</div>':""}</div></div>`;
   $("#pd").innerHTML=`<div id="hd">${head()}</div>
    <h2>Dónde comprarlo</h2>${DET.offersTable(g,ctx)}<p class="sub" style="margin:8px 0 0">${g.offers.some(o=>REP.get(o.store))?"La reputación es el puntaje público de cada tienda en Google Maps (con su fecha); no se promedian fuentes. ":""}Los precios no incluyen envío: se calcula en cada tienda.</p>
    <h2>Historial de precio</h2>${DET.chart(g,ctx)||'<p class="sub">Todavía no hay historial: se va armando con cada actualización.</p>'}
-   <h2>Especificaciones</h2>${specs(g,HW,PR,META,SP)}
+   <h2>Especificaciones</h2><div id="specs" aria-busy="true"><p class="sub">Cargando especificaciones…</p></div>
    ${reportLink(g,CFG)}`;
+  Promise.all([HWP,g.spec?j("data/specs.json",null):null]).then(([HW,SP])=>{const el=$("#specs");if(!el)return;el.innerHTML=specs(g,HW,PR,META,SP);el.removeAttribute("aria-busy")});
+  /* act. 55: con muchas tiendas se ven las 5 más baratas y «Ver las N tiendas restantes» (antes 20+ filas antes de las especificaciones) */
+  {const tw=$("#pd .offt"),rows=tw?[...tw.querySelectorAll("tr")].slice(1):[];
+    if(rows.length>6){rows.slice(5).forEach(r=>r.classList.add("xtra"));tw.classList.add("cut");
+      const n=rows.length-5,b=document.createElement("button");b.type="button";b.className="btn moreoff";b.setAttribute("aria-expanded","false");b.textContent=`Ver las ${n} tiendas restantes`;
+      b.onclick=()=>{const on=tw.classList.toggle("cut");b.setAttribute("aria-expanded",on?"false":"true");b.textContent=on?`Ver las ${n} tiendas restantes`:"Ver menos tiendas";if(on)tw.scrollIntoView({block:"nearest"})};
+      tw.after(b)}}
   const bind=()=>{
     $("#fcmp").onclick=()=>{const r=CT.cmp.toggle(g.id,g.category),l=(CT.CATS[g.category]||g.category).toLowerCase();CMPMSG=r.full?`Ya tenés ${CT.CMP_MAX} ${l} para comparar: quitá uno en Comparar para sumar otro.`:r.on?`Agregado a la comparación de ${l}.`:"Quitado de la comparación.";$("#hd").innerHTML=head();CMPMSG="";bind()};
     $("#fl").onclick=()=>{const i=LIST.indexOf(g.id);i>=0?LIST.splice(i,1):LIST.push(g.id);save("lista",LIST);CTL.count(LIST.length);$("#hd").innerHTML=head();bind()};

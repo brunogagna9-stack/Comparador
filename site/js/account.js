@@ -99,7 +99,9 @@
     const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("no se pudo cargar " + src)); document.head.appendChild(s); });
 
   A.ready = (async () => {
-    let cfg = null; try { const r = await fetch("data/config.json", { cache: "no-cache" }); cfg = r.ok ? await r.json() : null; } catch (e) { }
+    // act. 55: si js/layout.js ya pidió config.json, se usa ese mismo pedido (window.knData); si no, se pide como antes
+    let cfg = null; try { if (root.knData) cfg = await root.knData("data/config.json"); } catch (e) { }
+    if (!cfg) try { const r = await fetch("data/config.json", { cache: "no-cache" }); cfg = r.ok ? await r.json() : null; } catch (e) { }
     const v = A.validCfg(cfg && cfg.accounts);
     if (!v.ok) { A.status = v.why; if (v.why === "secret") console.error("KyraNoHard: config.json tiene una clave SECRETA de Supabase. No se usa. Borrala de inmediato y rotala en Supabase."); fire("acc:ready", A); return A; }
     try { await loadScript(SB_JS); } catch (e) { A.status = "error"; fire("acc:ready", A); return A; }

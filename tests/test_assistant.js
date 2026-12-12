@@ -71,10 +71,15 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     let r = await B.ask("quiero jugar", { section: "encontra" }); assert(/qué juegos/.test(txt(r)) && r.follow.length);
     r = await B.ask("Valorant y Fortnite", {}); assert(/presupuesto/.test(txt(r)));
     // act. 54: el mínimo sube de $2.030.000 a $2.070.000 porque el armado prefiere una placa B (no la de entrada) si cuesta hasta 40 % más
-    r = await B.ask("tengo 1.800.000 pesos", {}); const low = txt(r); assert(/no encontré un equipo/.test(low) && /\$2\.070\.000/.test(low), "presupuesto insuficiente: lo dice y da el mínimo real: " + low);   // armado RTX 5060 Ti + Ryzen 5 9600X + disipador + gabinete (act. 24: procesador que cumpla el puntaje; act. 26: se suman disipador y gabinete)
+    // act. 55 (juez 2): «competitivo» ya no pide 100 FPS en juegos AAA: con RX 6600 + Ryzen 5 5600 alcanza ($1.235.000 en el catálogo de prueba).
+    // Con menos presupuesto se muestra esa opción diciendo cuánto se pasa, más una alternativa que sí entra, cada una con su enlace.
+    r = await B.ask("tengo 1.000.000 pesos", {}); const low = txt(r);
+    assert(/no encontré un equipo/.test(low) && /\$1\.235\.000 \(te pasás \$235\.000\)/.test(low) && /Dentro de tu presupuesto/.test(low), "presupuesto insuficiente: da la opción más barata y cuánto se pasa: " + low);
+    assert(r.links.length >= 2 && /^encontra\.html\?uso=gaming_comp/.test(r.links[0].href), JSON.stringify(r.links));
+    const r6 = txt(await B.ask("y con 600.000?", {})); assert(/Con \$600\.000/.test(r6) && /te pasás \$635\.000/.test(r6), "el presupuesto nuevo reemplaza al anterior: " + r6);
     const B2 = mk(); await B2.ask("quiero jugar", {}); await B2.ask("Valorant y Fortnite", {}); r = await B2.ask("presupuesto 3 millones", {}); const s = txt(r); assert(/opciones/.test(s) && /\$/.test(s), s);
     const prices = [...s.matchAll(/\$([\d.]+)/g)].map(m => +m[1].replace(/\./g, "")); assert(prices.length && prices.every(p => p <= 3000000), "respeta el presupuesto: " + prices);
-    assert(r.links[0].href === "encontra.html");
+    assert(/^encontra\.html\?uso=gaming_comp,gaming_casual&res=1080&b=3000000&ver=1$/.test(r.links[0].href), r.links[0].href);   // act. 55: abre el recomendador ya respondido
     const C2 = mk(); await C2.ask("quiero una notebook para estudiar", {}); r = await C2.ask("no sé", {}); assert(/opciones|encontré/.test(txt(r)));
   });
   await t("compatibilidad: con el socket del fabricante responde sí o no; sin modelo, guía general", async () => {
@@ -204,6 +209,37 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
   await t("act. 50: «A vs B» con chips conocidos compara piezas de la misma categoría", async () => {
     const r = await A.ask("Ryzen 5 7600 vs Ryzen 7 7800X3D", {});
     assert(/comparar\.html#cat=procesadores/.test((r.links[0] || {}).href || ""), txt(r));
+  });
+  /* ---- act. 55 (jueces 1 y 2): recomendador y asistente para alguien sin conocimientos técnicos ---- */
+  await t("act. 55: el presupuesto no sale de «cs2», «240 fps», «1440p» ni «16 gb»; uno nuevo reemplaza al anterior", async () => {
+    const r1 = txt(await mk().ask("pc para cs2 con 1.200.000", {})); assert(/Con \$1\.200\.000/.test(r1) && !/No tengo ese dato/.test(r1), r1);
+    const r2 = txt(await mk().ask("pc para valorant y cs2 a 240 fps con 1200000", {})); assert(/Con \$1\.200\.000/.test(r2) && !/FPS \(cuadros/.test(r2), r2);
+    const r3 = txt(await mk().ask("pc con 16 gb de ram para jugar fortnite, 650 w, tengo 900 mil", {})); assert(/Con \$900\.000/.test(r3), r3);
+    const X = mk(); await X.ask("pc para cs2 con 2 palos", {}); const r4 = txt(await X.ask("pc para cs2 con 1.200.000", {})); assert(/Con \$1\.200\.000/.test(r4) && !/\$2\.000\.000/.test(r4), r4);
+  });
+  await t("act. 55: «fortnite y warzone, tengo 1 palo»: avisa cuánto se pasa la opción que cumple y que Warzone necesita placa de video", async () => {
+    const r = await mk().ask("fortnite y warzone, tengo 1 palo", {}), s = txt(r);
+    assert(/Con \$1\.000\.000/.test(s) && /te pasás \$\d/.test(s) && /Warzone[^.]*NO andan bien sin placa de video/.test(s), s);
+    assert(!/3400g/i.test(s), "ya no propone el Ryzen 5 3400G con 8 GB: " + s);
+    assert(r.links.every(l => l.href) && r.links.length >= 3, "cada equipo sugerido tiene su enlace: " + JSON.stringify(r.links));
+  });
+  await t("act. 55: «¿qué le cambio / qué le pongo / qué le agrego?» va a «¿Qué actualizar?» con el equipo y sin la pregunta", async () => {
+    const u = await mk().ask("tengo un ryzen 5 3600 y una 1660 super, que le cambio?", {});
+    assert(/Ryzen 5 3600 y GeForce GTX 1660 SUPER/.test(txt(u)) && u.links[0].href === "actualizar.html#t=" + encodeURIComponent("ryzen 5 3600 y una 1660 super"), txt(u) + u.links[0].href);
+    const g = await mk().ask("tengo un i5 de hace unos años y 8 de ram, que le agrego?", {});
+    assert(/i5 sin el modelo exacto/.test(txt(g)) && /8 GB de RAM/.test(txt(g)) && /^actualizar\.html#t=/.test(g.links[0].href), txt(g));
+    assert(/actualizar/.test(mk().local("que le pongo a mi pc?", {}).links[0].href));
+  });
+  await t("act. 55: preguntas de consejo se contestan con texto, no con un producto", async () => {
+    const a = await mk().ask("me conviene armarla o comprar una ya armada?", {}), s = txt(a);
+    assert(/PC ya armada/.test(s) && /Por piezas/.test(s) && !/\$\d/.test(s) && a.basis === "gen", s);
+    assert(/escritorio/.test(txt(await mk().ask("notebook o pc de escritorio, que me conviene?", {}))));
+    const nv = txt(await mk().ask("que es mejor nvidia o amd?", {})); assert(/DLSS/.test(nv) && !/\$\d/.test(nv), nv);
+  });
+  await t("act. 55: «placa para 1440p» es placa de video y las de 8 GB pierden puesto; «de 16» elige la de 16 GB", async () => {
+    const r = txt(await mk().ask("placa para 1440p con 1 millon", {}));
+    assert(/placas de video más rápidas en 1440p/.test(r) && /8 GB: puede quedar corta/.test(r) && /más de 8 GB que entra es la GeForce RTX 3060 12GB/.test(r), r);
+    const v = txt(await mk().ask("cuanto sale la 5060 ti de 16?", {})); assert(/RTX 5060 Ti 16GB/.test(v) && /\$1\.010\.000/.test(v), v);
   });
   console.log(n + " pruebas del asistente OK");
 })();

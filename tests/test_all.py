@@ -1215,13 +1215,16 @@ def test_actualizacion_38_fichas_fotos_cuotas_marcas():
     p = parts[bd.shard_of("id7")]
     assert p["g"]["id7"]["name"] == "P7" and p["h"]["k7"] == [["2026-11-01", 100.0]] and "_v" not in p["h"]
     with tempfile.TemporaryDirectory() as d:
-        (Path(d) / "p").mkdir(); (Path(d) / "p" / "99.json").write_text("{}")      # parte vieja: se borra
+        (Path(d) / "p").mkdir(); (Path(d) / "p" / "99.json").write_text("{}")      # parte vieja (carpeta de antes): se borra
+        (Path(d) / bd.SHARD_DIR).mkdir(); (Path(d) / bd.SHARD_DIR / "9999.json").write_text("{}")
         bd.write_shards(groups, hist, d)
-        assert sorted(x.name for x in (Path(d) / "p").glob("*.json")) == [f"{i:02d}.json" for i in range(bd.SHARDS)]
+        assert sorted(x.name for x in (Path(d) / bd.SHARD_DIR).glob("*.json")) == sorted(f"{i:02d}.json" for i in range(bd.SHARDS))
+        assert not list((Path(d) / "p").glob("*.json"))
     html = open("site/producto.html", encoding="utf-8").read() + open("site/js/producto.js", encoding="utf-8").read()   # etapa 12: el script pasó a js/producto.js
-    assert "function shardOf(id){let h=0;for(const ch of String(id)){h=(h*31+ch.codePointAt(0))>>>0}return h%64}" in html
-    assert "data/p/" in html and 'j("data/products.json",[])' in html               # con respaldo al catálogo completo
-    assert bd.SHARDS == 64
+    det = open("site/js/detail.js", encoding="utf-8").read()   # act. 55: la cuenta de la parte vive en detail.js (ficha y Productos)
+    assert f"DET.SHARDS = {bd.SHARDS};" in det and "h = (h * 31 + ch.codePointAt(0)) >>> 0" in det and 'DET.shardUrl = id => "data/p" + DET.SHARDS + "/"' in det
+    assert "DET.shardUrl(id)" in html and 'j("data/products.json",[])' in html               # con respaldo al catálogo completo
+    assert bd.SHARDS == 512 and bd.SHARD_DIR == "p512"
     # 2) fotos: la original pesada (static.nb.com.ar) solo si no hay otra
     offs = [{"store": "Compragamer", "image": "https://static.nb.com.ar/i/x.png"}, {"store": "Armytech", "image": "https://armytech.com.ar/a.jpg"}]
     assert bd.pick_image(offs)[0] == "https://armytech.com.ar/a.jpg"
@@ -1315,12 +1318,15 @@ def test_actualizacion_40_velocidad_e_interfaz():
     cf = bd.category_files(G, {})
     assert cf["fuentes"]["t"] == cf["mouses"]["t"] == {"todos": 3, "bajaron": 1, "subieron": 1, "sc": {"A": 3, "B": 1}, "cc": {"fuentes": 2, "mouses": 1}}
     pr = (site / "productos.html").read_text(encoding="utf-8")
-    assert "TOT=p.t&&typeof p.t.todos===" in pr and "if(!FULL&&(!TOT||Object.keys(FOLLOW).length" in pr and "fuzzyQ();" in pr
-    # asistente diferido en todas las páginas que lo usan
+    # act. 55: sin categoría, el catálogo liviano se baja después solo si hace falta (búsqueda vieja: !TOT); con seguidos,
+    # solo las partes de esos productos
+    assert "TOT=p.t&&typeof p.t.todos===" in pr and "if(!FULL&&!TOT)idle(()=>loadFull()" in pr and "else if(!FULL&&Object.keys(FOLLOW).length)idle(()=>loadFollowed()" in pr and "fuzzyQ();" in pr
+    # asistente diferido en todas las páginas que lo usan (act. 55: lo baja js/asistente-carga.js al tocar el botón)
     for f in site.glob("*.html"):
         h = f.read_text(encoding="utf-8")
-        if "js/assistant.js" in h:
-            assert '<script src="js/assistant.js" defer></script>' in h and 'addEventListener("DOMContentLoaded",()=>{CT.CTAssistant' in h, f
+        assert "js/assistant.js" not in h, f
+        if "js/asistente-carga.js" in h:
+            assert '<script src="js/asistente-carga.js" defer></script>' in h and 'addEventListener("DOMContentLoaded",()=>{CT.CTAssistant' in h, f
     lay = (site / "js" / "layout.js").read_text(encoding="utf-8")
     assert 'sr.type = "speculationrules"' in lay and "a.stretch, [data-open]" in lay
     assert "@view-transition{navigation:auto}" in (site / "css" / "layout.css").read_text(encoding="utf-8")
@@ -1382,10 +1388,11 @@ def test_actualizacion_39_kyranohard():
     groups.append({"id": "sinprecio", "category": "otros", "offers": [{"k": "kz", "store": "A"}]})
     hist = {f"k{i}": [["2026-11-01", 10]] for i in range(10)}
     parts = bd.category_files(groups, hist)
-    assert sorted(parts) == ["otros", "placas-de-video", "procesadores"] and len(parts["procesadores"]["g"]) == 5 and parts["procesadores"]["h"]["k1"]
+    # act. 55: las categorías ya no llevan el historial (la vista rápida lo trae de la parte del producto)
+    assert sorted(parts) == ["otros", "placas-de-video", "procesadores"] and len(parts["procesadores"]["g"]) == 5 and "h" not in parts["procesadores"]
     with tempfile.TemporaryDirectory() as d:
         bd.write_categories(groups, hist, d)
-        assert (Path(d) / "cat" / ".gitignore").read_text() == "*.json\n" and len([f for f in (Path(d) / "cat").glob("*.json") if f.name != "_inicio.json"]) == 3
+        assert (Path(d) / "cat" / ".gitignore").read_text() == "*.json\n" and len([f for f in (Path(d) / "cat").glob("*.json") if not f.name.startswith("_")]) == 3
         n = bd.write_sitemap(groups, "2026-11-14T03:00", d)
         x = (Path(d) / "sitemap-productos.xml").read_text(encoding="utf-8")
         xml.dom.minidom.parseString(x)
@@ -1642,12 +1649,11 @@ def test_actualizacion_44_celular():
               g(6, "mouses", [])]                                                          # sin ofertas: no cuenta
     hist = {"a2": [[1, 2]]}
     ini = bd.inicio_file(groups, hist, {"todos": 6})
-    assert set(ini) == {"v", "t", "n", "cc", "g", "h"} and ini["n"] == 5 and ini["t"] == {"todos": 6}
+    assert set(ini) == {"v", "t", "n", "cc", "g"} and ini["n"] == 5 and ini["t"] == {"todos": 6}   # act. 55: sin "h"
     assert ini["cc"] == {"mouses": 1, "placas-de-video": 3, "procesadores": 1}
     ids = [x["id"] for x in ini["g"]]
     assert ids.index("p3") < ids.index("p2"), "con el mismo puntaje va primero el más barato"
     assert ids.index("p2") < ids.index("p4") and "p6" not in ids, ids
-    assert ini["h"] == {"a2": [[1, 2]]}
     assert len(bd.inicio_file([g(i, "mouses", [o("A", i + 1)]) for i in range(80)], {}, {})["g"]) == bd.INICIO_N
     parts = bd.category_files(groups, hist)
     assert parts["placas-de-video"]["t"]["cc"]["placas-de-video"] == 3 and parts["mouses"]["t"]["cc"]["mouses"] == 2
@@ -2241,6 +2247,9 @@ def test_etapa_12_paginas_fijas_de_producto():
         assert tabla.index(">B<") < tabla.index(">A<") < tabla.index(">C<") and ">D<" not in tabla, "con stock, sin confirmar, sin stock; sin el inusual"
         s2 = (site / "producto-sin-stock.html").read_text(encoding="utf-8")
         assert "hoy figura sin stock" in s2 and "OutOfStock" in s2
+        # act. 55: la foto ya viene en la página fija (se ve antes de que cargue el script), con prioridad; sin foto, nada
+        assert '<div class="ph1"><div class="im"><img src="https://a.com/i.jpg"' in h and 'fetchpriority="high"' in h
+        assert '<div class="ph1">' not in s2 and "fetchpriority" not in s2
         sm = (site / "sitemap-productos.xml").read_text()
         assert sm.count("<url>") == 2 and "producto-gpu-1.html</loc><lastmod>2026-12-08</lastmod>" in sm and "producto.html?id" not in sm
         assert json.loads((site / "data" / "meta.json").read_text())["fichas"] == 2
@@ -2259,3 +2268,259 @@ def test_etapa_12_paginas_fijas_de_producto():
     wf = open(".github/workflows/actualizar.yml", encoding="utf-8").read()
     assert wf.index("python scripts/fichas.py") > wf.index('cp -r site "$RUNNER_TEMP/site_publicar"') and wf.index("python scripts/fichas.py") < wf.index("minificar.mjs")
     print("etapa 12 páginas fijas: OK")
+
+
+def test_actualizacion_55_agrupado():
+    """Juez de datos (act. 55): variantes distintas no comparten ficha (2X/3X, «8 GB», LCD, Flow/3DHP, V2, pack, MHz,
+    notebooks con otra RAM, kits con procesador); el título es el de la oferta que se muestra primero; el id viejo no queda
+    pegado a la variante equivocada. Y no se separa de más (una tienda que agrega «3X» o escribe «3-Pack»)."""
+    import build_data as bd
+    def it(store, name, price, cat, pn=None, stock=True):
+        return {"store": store, "name": name, "url": f"https://{store.lower().replace(' ', '')}.ar/{abs(hash(name)) % 10**8}",
+                "price_cash": price, "price_list": None, "stock": stock, "sku": None, "pn": pn, "image": None, "category": cat,
+                "cuotas": None, "rating": None, "prev_cash": None}
+    def groups_of(items):
+        gs = bd.build(items)
+        return gs, {o["url"]: g for g in gs for o in g["offers"]}
+    V = "placas-de-video"
+    items = [it("MEXX", "Placa De Video GeForce RTX 5060 8Gb Msi Ventus 2X Oc", 967979, V),
+             it("Slot One", "Placa De Video MSI RTX 5060 VENTUS 2X OC 8GB", 1077167, V),
+             it("Maximus", "Placa de Video Msi Nvidia Geforce RTX 5060 Ventus 2X 8GB OC GDDR7", 1154040, V),
+             it("Dinobyte", "Video Geforce Msi Ventus 3X RTX 5060 8GB OC", 983100, V, stock=None),
+             it("Gezatek", "Placa de Video MSI NVIDIA GeForce RTX 5060 VENTUS 3X OC 8Gb GDDR7", 1049990, V)]
+    gs, of = groups_of(items)
+    g2, g3 = of[items[0]["url"]], of[items[3]["url"]]
+    assert g2 is not g3 and len(g2["offers"]) == 3 and len(g3["offers"]) == 2, [(g["name"], len(g["offers"])) for g in gs]
+    assert of[items[2]["url"]] is g2, "«Msi Nvidia» es MSI: la misma 2X no queda aparte"
+    assert "2X" in g2["name"] and "3X" in g3["name"]
+    # una tienda que agrega «3X» a un modelo que las otras escriben sin cantidad no se separa…
+    a = it("A", "Placa de Video GIGABYTE GeForce RTX 5060 Eagle MAX OC 8GB", 950000, V)
+    b = it("XT-PC", "PLACA DE VIDEO GeForce RTX 5060 8GB GIGABYTE EAGLE MAX OC 3X", 1031965, V)
+    assert len(bd.build([a, b])) == 1
+    # …pero «Windforce OC V2» y «Windforce OC» sí (y la unión de placas de video no las vuelve a juntar)
+    assert len(bd.build([it("A", "Placa de Video Gigabyte RTX 3050 Windforce OC V2 6G", 600000, V),
+                         it("B", "Placa de Video Gigabyte RTX 3050 Windforce OC 6G", 380000, V)])) == 2
+    # notebooks: «8 GB» con espacio y otra RAM / otra pantalla
+    N = "notebooks"
+    nb = [it("Max Tecno", 'Notebook Lenovo ThinkBook Core 5 210H 8 GB 512 GB SSD 16" FREEDOS', 1785095, N),
+          it("Nickhard", 'Notebook Lenovo ThinkBook Core 5 210H 24 GB 512 GB SSD 16" FREEDOS', 2368600, N),
+          it("MEXX", 'Notebook Lenovo ThinkBook Core 5 210H 32GB 512GB SSD 16" FREEDOS', 2262629, N),
+          it("Click Gaming", 'Notebook Lenovo ThinkBook 16″ Core 5 210H 8GB 512GB', 1663000, N)]
+    gs, of = groups_of(nb)
+    assert len(gs) == 3 and of[nb[0]["url"]] is of[nb[3]["url"]] and "8" in of[nb[0]["url"]]["name"]
+    assert bd._ram_storage("PC Ecovision AMD Athlon 3000G + 8 GB + 240 GB + 1 TB") == (8, frozenset({240, 1024}))
+    assert bd._screen("Notebook Acer Travelmate P2 14\" Intel Core I5 16 GB RAM 512 GB SSD Windows 11 Pro", "notebooks") == 14
+    assert bd._screen("Monitor Samsung LED 22 D300") == 22 and bd._screen("Monitor LG 27GP750-B 240Hz 12 meses") is None
+    # refrigeración: LCD, Flow/3DHP, pack
+    R = "refrigeracion"
+    rf = [it("A", "Water Cooler COOLER MASTER ML 240 Atmos II LCD ARGB 240MM", 369753, R),
+          it("B", "WATER COOLER MASTER MASTERLIQUID 240 ATMOS II LCD ARGB", 367997, R),
+          it("C", "Watercooler Cooler Master MasterLiquid Atmos II 240 ARGB", 301400, R),
+          it("D", "CPU Cooler COOLER MASTER Hyper 212 Flow ARGB", 40966, R),
+          it("E", "CPU Cooler Cooler Master Hyper 212 3DHP Black ARGB", 63450, R),
+          it("F", "Fan Cooler Master MF120 Lite ARGB 3-Pack", 51485, R),
+          it("G", "Cooler fan Cooler Master MF120 Lite ARGB Pack x3", 35000, R),
+          it("H", "Fan Cooler Master MF120 Lite ARGB", 15000, R)]
+    gs, of = groups_of(rf)
+    assert of[rf[0]["url"]] is of[rf[1]["url"]] and of[rf[2]["url"]] is not of[rf[0]["url"]], "LCD aparte"
+    assert of[rf[3]["url"]] is not of[rf[4]["url"]], "Flow y 3DHP aparte"
+    assert of[rf[5]["url"]] is of[rf[6]["url"]] and of[rf[7]["url"]] is not of[rf[5]["url"]], "«3-Pack» = «Pack x3»; suelto aparte"
+    # memorias: MHz distintos (aunque compartan código) y MHz sin «MHz» no separa
+    M = "memorias-ram"
+    rm = [it("A", "Memoria RAM DDR5 PATRIOT 32GB 2x16GB 7400MHz Viper Venom CL36", 2453649, M, "PVV532G740C36K"),
+          it("Compragamer", "Memoria Patriot DDR5 32GB (2x16GB) 6400MHz Viper Venom CL32", 1043650, M, "PVV532G740C36K"),
+          it("B", "Memoria RAM DDR4 KINGSTON 32GB 3600MHz Fury Renegade RGB", 1116122, M, "KF436C16RB2A32"),
+          it("XT-PC", "MEMORIA 32GB DDR4 3600 KINGSTON FURY RENEGADE RGB", 1146285, M, "KF436C16RB2A32")]
+    gs, of = groups_of(rm)
+    assert of[rm[0]["url"]] is not of[rm[1]["url"]] and of[rm[2]["url"]] is of[rm[3]["url"]]
+    # procesadores: kit con water cooler de otra marca aparte; «c/cooler» y «s/cooler» del mismo modelo aparte
+    P = "procesadores"
+    cp = [it("A", "Procesador AMD Ryzen 7 7700X 5.4GHz AM5", 626346, P), it("B", "Procesador Amd Ryzen 7 7700x Am5", 632015, P),
+          it("Compragamer", "Procesador AMD Ryzen 7 7700X 5.4GHz Turbo + Corsair NAUTILUS 240 RS LCD Water Cooler", 709409, P),
+          it("XT-PC", "MICRO AMD 3000G ATHLON C/VIDEO C/COOLER CPU AM4", 57940, P),
+          it("Y", "Micro Procesador AMD Athlon 3000G 3.5 GHz C/Cooler AM4", 71636, P),
+          it("Z", "MICRO AMD ATHLON 3000G C/VIDEO S/COOLER CPU AM4", 48800, P)]
+    gs, of = groups_of(cp)
+    assert of[cp[0]["url"]] is of[cp[1]["url"]] and of[cp[2]["url"]] is not of[cp[0]["url"]]
+    assert of[cp[3]["url"]] is of[cp[4]["url"]] and of[cp[5]["url"]] is not of[cp[3]["url"]]
+    assert bd._cpu_cooler("Procesador AMD Ryzen 7 5700X - No incluye Cooler") is None, "en un 5700X «sin cooler» es lo normal"
+    # título: el de la oferta que se muestra primero (stock confirmado, más barata), no el más largo
+    t = [dict(store="A", name="Water Cooler X Atmos II 240", price_cash=200, stock=True),
+         dict(store="B", name="Water Cooler X Atmos II 240 Edición Especial Larga", price_cash=300, stock=True),
+         dict(store="C", name="Water Cooler X Atmos II 240 LCD ARGB Mucho Más Largo Todavía", price_cash=150, stock=None)]
+    assert bd.pick_title(t) == "Water Cooler X Atmos II 240 Edición Especial Larga", "mismo producto, título más completo"
+    assert bd.pick_title(t[:1] + t[2:]) == "Water Cooler X Atmos II 240"
+    g = {"id": "x", "offers": [{"k": "a", "store": "A", "price_cash": 100, "stock": True}, {"k": "b", "store": "B", "price_cash": 90, "stock": None}],
+         "_titles": {"a": "Placa MSI RTX 5060 Ventus 2X OC 8GB", "b": "Placa MSI RTX 5060 Ventus 3X OC 8GB Muy Larga"}, "name": "?"}
+    bd.annotate_changes([g], {}, "2026-12-12")
+    assert g["name"] == "Placa MSI RTX 5060 Ventus 2X OC 8GB" and "_titles" not in g
+    # id estable: «…-ventus-3x-…» no queda en la ficha de la 2X
+    prev = [{"id": "video-geforce-msi-ventus-3x-rtx-5060-8gb-oc", "offers": [{"url": "https://a/1"}, {"url": "https://b/2"}, {"url": "https://c/3"}]}]
+    new = [{"id": "nuevo-2x", "name": "Placa MSI RTX 5060 Ventus 2X OC 8GB", "category": V, "offers": [{"url": "https://a/1"}, {"url": "https://b/2"}]},
+           {"id": "nuevo-3x", "name": "Placa MSI RTX 5060 Ventus 3X OC 8GB", "category": V, "offers": [{"url": "https://c/3"}]}]
+    alias = bd.stabilize_ids(new, prev)
+    assert new[0]["id"] == "nuevo-2x" and new[1]["id"] == "video-geforce-msi-ventus-3x-rtx-5060-8gb-oc", [x["id"] for x in new]
+    assert bd.id_contradicts("water-cooler-atmos-ii-lcd-240", {"name": "Water Cooler Atmos II 240", "category": R})
+    assert not bd.id_contradicts("pn912v535027", {"name": "Placa MSI Ventus 2X", "category": V})
+    print("act. 55 agrupado: OK")
+
+
+def test_actualizacion_55_fotos():
+    """act. 55: carteles de «no disponible», banners y fotos repetidas en muchos modelos no se muestran."""
+    assert not bd.good_image("https://www.gamingcity.com.ar/imagenes/img-no-disponible.jpg")
+    assert not bd.good_image("https://www.compufanstore.com.ar/Temp/App_WebSite/App_PictureFiles/cyberdays.png")
+    assert not bd.good_image("https://ejemplo.com/banner-navidad.webp")
+    assert bd.good_image("https://ejemplo.com/rtx-5060-ventus-2x.webp")
+    V = "placas-de-video"
+    gz = "https://cdn.gezatek.com.ar/geza-navidad.webp"
+    items = [{"name": f"Placa de Video MSI GeForce RTX 50{n}0 Ventus 2X 8GB", "category": V, "store": "Gezatek",
+              "image": gz} for n in (5, 6, 7, 8, 9)]
+    items.append({"name": "Placa de Video MSI GeForce RTX 5060 Ventus 2X 8GB", "category": V, "store": "Nickhard",
+                  "image": "https://nickhard.com/ventus-2x.webp"})
+    banned = bd.shared_images(items)
+    assert banned == {gz}, banned
+    # con otra tienda: se usa su foto; sola: queda el ícono de la categoría
+    assert bd.pick_image([items[1], items[5]], banned)[0] == "https://nickhard.com/ventus-2x.webp"
+    assert bd.pick_image([items[0]], banned) == (None, None)
+    # la misma foto en 4 modelos (o en 5 publicaciones del mismo modelo) no se descarta
+    assert not bd.shared_images(items[:4])
+    same = [dict(items[1], store=f"T{k}") for k in range(6)]
+    assert not bd.shared_images(same)
+    print("act. 55 fotos: OK")
+
+
+def test_actualizacion_55_bajas():
+    """act. 55 (juez de datos): las bajas se miden contra el precio habitual, no cuentan el paso de lista a contado
+    y no se anuncian si antes el precio estaba fuera de mercado."""
+    # Killblade: 108.990 → 152.379 (suba) → 89.999: es −17 %, no −41 %
+    g = {"id": "kb", "category": "memorias-ram", "name": "Memoria Sodimm DDR4 8GB Killblade",
+         "offers": [{"k": "a", "store": "I", "price_cash": 89999, "stock": True}]}
+    hist = {"a": [["2026-10-27", 108990], ["2026-11-05", 152379], ["2026-12-08", 89999]]}
+    bd.annotate_changes([g], hist, "2026-12-10")
+    assert g["chg"]["prev"] == 108990 and g["chg"]["pct"] == -17.4, g["chg"]
+    # Vulcan Z: el «precio anterior» es el de lista de hoy → no bajó, la tienda mostró el contado
+    g = {"id": "vz", "category": "memorias-ram", "name": "Memoria Vulcan Z 8GB DDR4",
+         "offers": [{"k": "b", "store": "N", "price_cash": 114985, "price_list": 176900, "stock": True}]}
+    bd.annotate_changes([g], {"b": [["2026-12-02", 176900], ["2026-12-03", 114985]]}, "2026-12-04")
+    assert not g.get("chg")
+    # baja que solo deshace parte de una suba reciente: no se anuncia
+    g = {"id": "x", "offers": [{"k": "c", "store": "T", "price_cash": 189990, "stock": True}]}
+    bd.annotate_changes([g], {"c": [["2026-10-30", 187990], ["2026-11-25", 194990], ["2026-12-12", 189990]]}, "2026-12-12")
+    assert not g.get("chg")
+    # precio habitual: mediana del precio vigente en los 30 días anteriores
+    assert bd.usual_price([["2026-11-01", 100], ["2026-12-01", 200]], "2026-12-11") == 100
+    assert bd.usual_price([["2026-12-09", 100]], "2026-12-11") is None, "con menos de 7 días no se opina"
+    # baja genuina después de semanas estable: igual que antes
+    g = {"id": "y", "offers": [{"k": "d", "store": "T", "price_cash": 170000, "stock": True}]}
+    bd.annotate_changes([g], {"d": [["2026-10-25", 200000], ["2026-11-05", 200000], ["2026-11-19", 170000]]}, "2026-11-20")
+    assert g["chg"]["pct"] == -15.0
+    # Patriot: antes costaba más que 9 de cada 10 memorias DDR5 de 32 GB → baja marcada «hi» y fuera de la portada
+    others = [{"id": f"m{i}", "category": "memorias-ram", "name": f"Memoria Kingston Fury DDR5 32GB 2x16GB 60{i:02d}MHz",
+               "offers": [{"k": f"o{i}", "store": "S", "price_cash": 1_200_000 + i * 40_000, "stock": True}]} for i in range(12)]
+    server = {"id": "srv", "category": "memorias-ram", "name": "Memoria DDR5 HPE 32GB 2Rx8 PC5-4800B-R Smart Kit",
+              "offers": [{"k": "srv", "store": "S", "price_cash": 5_000_000, "stock": True}]}
+    pat = {"id": "pat", "category": "memorias-ram", "name": "Memoria RAM Patriot Viper Elite 5 32GB (2x16GB) DDR5 6600MHz",
+           "image": "x", "offers": [{"k": "p", "store": "Acuario", "price_cash": 1_100_676, "stock": True}]}
+    hist = {"p": [["2026-11-17", 1_809_619], ["2026-11-24", 1_855_144], ["2026-12-02", 1_877_907], ["2026-12-10", 1_100_676]]}
+    bd.annotate_changes(others + [server, pat], hist, "2026-12-11")
+    assert pat["chg"].get("hi") and pat["offers"][0]["chg"].get("hi"), pat["chg"]
+    assert not bd.market_key(server["name"], "memorias-ram"), "la memoria de servidor no es del mismo mercado"
+    home = bd.home_summary(others + [server, pat])
+    assert not home["drops"], "una baja desde un precio fuera de mercado no va a la portada"
+    # mismo producto: antes costaba más del 5 % por encima de todas las demás tiendas
+    g = {"id": "z", "category": "fuentes", "name": "Fuente 650W",
+         "offers": [{"k": "e", "store": "A", "price_cash": 86750, "stock": True},
+                    {"k": "f", "store": "B", "price_cash": 86900, "stock": True}]}
+    bd.annotate_changes([g], {"e": [["2026-11-01", 100600], ["2026-12-11", 86750]]}, "2026-12-12")
+    assert g["chg"]["pct"] == -13.8 and g["chg"].get("hi")
+    print("act. 55 bajas: OK")
+
+def test_actualizacion_55_rendimiento():
+    """Act. 55 (juez de rendimiento): datos más livianos para Productos y la ficha, partes de 512, el servicio offline no
+    guarda archivos grandes, cuentas y asistente bajo demanda, 3D solo en equipos que lo aguantan, informe de pesos."""
+    import os, re, shutil, subprocess, tempfile
+    from pathlib import Path
+    site = Path("site")
+    # 1) catálogo liviano para las listas: sin enlaces, claves de historial, puntajes ni ofertas viejas; precios siempre
+    G = [{"id": "a", "name": "A", "category": "mouses", "brand": "", "image": "https://x/a.jpg", "chg": None, "low": False, "spec": "s1",
+          "old_offers": [{"store": "Z"}], "offers": [{"store": "S", "url": "https://s/a", "k": "S|a", "price_cash": 10, "price_list": None, "stock": None,
+          "cuotas": None, "rating": {"score": 5}, "low": True, "chg": {"pct": -3}}]},
+         {"id": "b", "name": "B", "category": "otros", "offers": [{"store": "T", "url": "u", "k": "T|b", "price_cash": None, "price_list": 7, "stock": False, "anom": True}]}]
+    L = bd.lista_file(G)
+    assert L["v"] == 1 and [g["id"] for g in L["g"]] == ["a", "b"]
+    a, b = L["g"]
+    assert a == {"id": "a", "name": "A", "category": "mouses", "image": "https://x/a.jpg", "spec": "s1",
+                 "offers": [{"store": "S", "price_cash": 10, "price_list": None, "chg": {"pct": -3}, "low": True}]}, a
+    assert b["offers"] == [{"store": "T", "price_cash": None, "price_list": 7, "stock": False, "anom": True}]
+    with tempfile.TemporaryDirectory() as d:
+        bd.write_categories(G, {}, d)
+        assert json.loads((Path(d) / "cat" / "_lista.json").read_text())["g"] == L["g"]
+        ini = json.loads((Path(d) / "cat" / "_inicio.json").read_text())
+        assert "h" not in ini and "h" not in json.loads((Path(d) / "cat" / "mouses.json").read_text())
+    # 2) la parte de cada producto: la misma cuenta en Python y en JavaScript (si no, la ficha abriría la parte equivocada)
+    ids = ["tca1200nv", "id7", "Raro/../x", "ñandú-ü", "😀x", "a" * 300, "", "0"] + [f"p{i}" for i in range(200)]
+    if shutil.which("node"):
+        js = "const DET={};" + re.search(r"DET\.SHARDS = .*?\n.*?\n.*?\n", open("site/js/detail.js", encoding="utf-8").read()).group(0)
+        out = subprocess.run(["node", "-e", js + "const ids=JSON.parse(process.argv[1]);console.log(JSON.stringify(ids.map(i=>[DET.shardOf(i),DET.shardUrl(i)])))", json.dumps(ids)],
+                             capture_output=True, text=True, check=True).stdout
+        for i, (n, u) in zip(ids, json.loads(out)):
+            assert n == bd.shard_of(i) and u == f"data/{bd.SHARD_DIR}/{bd.shard_of(i):02d}.json", (i, n, u)
+    # 3) el servicio offline no guarda los archivos grandes de datos (sí los chicos y el inicio de Productos)
+    sw = (site / "sw.js").read_text(encoding="utf-8")
+    assert 'VER = "kyra-v9"' in sw
+    rx = re.compile(re.search(r"NO_CACHE = /(.*)/;", sw).group(1).replace("\\/", "/"))
+    for u in ("products", "history", "armar", "armar_per", "encontra", "buscar", "specs", "cat/placas-de-video", "cat/_lista", "p512/443", "p/03"):
+        assert rx.search(f"https://kyranohard.com.ar/data/{u}.json"), u
+    for u in ("meta", "config", "stores", "home", "hardware", "dolar", "cat/_inicio"):
+        assert not rx.search(f"https://kyranohard.com.ar/data/{u}.json"), u
+    # 4) Productos: buscar o abrir una vista rápida no baja history.json; la PC no baja el catálogo completo de fondo
+    pr = (site / "productos.html").read_text(encoding="utf-8")
+    assert 'j("data/cat/_lista.json",null)' in pr and "data/history.json" in pr.split("function oldFull")[1].split("}")[0]
+    scripts = lambda h: "".join(re.findall(r"<script[^>]*>(.*?)</script>", h, re.S))
+    assert pr.count("data/history.json") == 1 and 'pointer:fine)").matches' not in scripts(pr)
+    assert 'pointer:fine)").matches' not in scripts((site / "comparar.html").read_text(encoding="utf-8"))
+    # 5) la ficha: specs.json solo si el producto tiene ficha técnica; foto principal con prioridad
+    po = (site / "js" / "producto.js").read_text(encoding="utf-8")
+    assert 'g.spec?j("data/specs.json",null):null' in po and 'fetchpriority="high"' in po
+    # 6) cuentas (Supabase) solo con sesión guardada o en «Mi cuenta»; config.json y meta.json una sola vez
+    lay = (site / "js" / "layout.js").read_text(encoding="utf-8")
+    assert "/^sb-[a-z0-9-]+-auth-token/" in lay and "hasSession()" in lay and 'ab.hidden = false' in lay
+    assert lay.count('fetch("data/config.json"') == 0 and lay.count('fetch("data/meta.json"') == 0 and "window.knData" in lay
+    assert "root.knData" in (site / "js" / "account.js").read_text(encoding="utf-8")
+    assert "scan(document, true)" in lay and "scan(document, false)" not in lay
+    # 7) asistente: el botón es el mismo (mismas reglas de estilo que js/assistant.js) y baja el asistente al tocarlo
+    carga = (site / "js" / "asistente-carga.js").read_text(encoding="utf-8")
+    asst = (site / "js" / "assistant.js").read_text(encoding="utf-8")
+    regla = re.search(r"\n(#ctas-btn\{position:fixed[^\n]*\})\n", carga).group(1)
+    assert regla in asst, "el botón del cargador tiene que verse igual que el del asistente"
+    for frag in ("#ctas-btn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:0;justify-content:center}#ctas-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#ctas-btn svg{width:22px;height:22px}",
+                 "#ctas-btn:active{transform:scale(.96)}", "outline:3px solid var(--acc,#2556d9);outline-offset:2px"):
+        assert frag in carga and frag in asst, frag
+    ico = re.search(r"const ICON = '([^']*)'", carga).group(1)
+    assert ico in asst and 's.src = "js/assistant.js"' in carga
+    # 8) portada: sin 3D en celulares (pantalla táctil) ni en equipos con 4 GB o menos
+    ix = (site / "index.html").read_text(encoding="utf-8")
+    assert "(pointer:coarse)" in ix and "m<=4" in ix and "window.__pc3dOk=ok" in ix
+    # 9) buscador: en el celular el índice se baja con la primera letra, no al tocar la caja
+    se = (site / "js" / "search.js").read_text(encoding="utf-8")
+    assert "if (!lazyIdx) load();" in se and "(pointer:coarse)" in se
+    # 10) informe de pesos: solo informa (siempre termina bien) y marca lo que pasa los límites
+    pesos = __import__("importlib").import_module("scripts.pesos")
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "data" / "cat").mkdir(parents=True); (Path(d) / "data" / "p512").mkdir()
+        (Path(d) / "data" / "cat" / "_inicio.json").write_text(json.dumps({"g": [os.urandom(8).hex() for _ in range(12000)]}))
+        (Path(d) / "data" / "p512" / "00.json").write_text("{}")
+        (Path(d) / "data" / "buscar.json").write_text("[]")
+        resumen = Path(d) / "resumen.md"
+        os.environ["GITHUB_STEP_SUMMARY"] = str(resumen)
+        try:
+            assert pesos.main(["pesos.py", d]) == 0
+            assert pesos.main(["pesos.py", str(Path(d) / "no-existe")]) == 0
+        finally:
+            del os.environ["GITHUB_STEP_SUMMARY"]
+        txt = resumen.read_text(encoding="utf-8")
+        assert "cat/_inicio.json" in txt and "⚠" in txt and "buscar.json" in txt and "Para revisar" in txt
+    wf = open(".github/workflows/actualizar.yml", encoding="utf-8").read()
+    paso = wf.split("python scripts/pesos.py")[0].rsplit("- name:", 1)[1]
+    assert "continue-on-error: true" in paso and wf.index("python scripts/pesos.py") > wf.index("minificar.mjs")
+    print("act. 55 rendimiento: OK")

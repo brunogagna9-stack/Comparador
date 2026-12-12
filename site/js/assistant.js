@@ -70,18 +70,26 @@
     [/fortnite|minecraft|gta|roblox|fifa|ea fc|casual/, "gaming_casual"],
   ];
 
+  /* act. 55 (juez gamer): el presupuesto ya no sale del primer número que aparece. Se descartan los números pegados a letras
+     («cs2», «rtx4060», «i5 12400f») y los que son otra medida (240 fps, 144 hz, 1440p, 16 gb, 650 w, 330 mm…); de los que
+     quedan se toma el primero que, con su unidad (mil, millones, lucas, palos, k), llega a $100.000. */
   function parseBudget(raw) {
     const q = norm(raw);
     if (!/presupuesto|\$|pesos|hasta|gastar|gasto|tengo|millon|\bmil\b|\blucas?\b|\bpalos?\b|\bluca\b|\d{2,3}[.,]\d{3}|\d+ ?k\b|\b\d{6,8}\b/.test(q)) return null;   // act. 51: «800000» sin puntos
-    const m = q.match(/(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(millones|millon|mill|mil|k|lucas?|palos?)?\b/) || (/\b(un|1) (palo|millon)\b/.test(q) ? ["", "1", "millon"] : null);   // act. 52: «800 lucas», «1 palo»
-    if (!m) return null;
-    let s = m[1], n;
-    if (/^\d{1,3}([.,]\d{3})+$/.test(s)) n = parseFloat(s.replace(/[.,]/g, ""));
-    else n = parseFloat(s.replace(",", "."));
-    const u = m[2];
-    if (/\by medio\b/.test(q) && n < 1000) n += 0.5;   // act. 54: «1 palo y medio», «un millón y medio»
-    if (u && /^(millon|millones|mill|palos?)$/.test(u)) n *= 1e6; else if (u === "mil" || u === "k" || /^lucas?$/.test(u)) n *= 1e3;   // act. 49: «300 mil» se tomaba como 300 millones
-    return n >= 100000 ? Math.round(n) : null;
+    const re = /(^|[^a-z0-9.,])(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(millones|millon|mill|mil|k|lucas?|palos?|m|fps|hz|gb|tb|mb|ghz|mhz|w|watts?|mm|p|pulgadas|pulg|nucleos|hilos|"|'')?(?![a-z0-9])/g;
+    let m;
+    while ((m = re.exec(q))) {
+      const s = m[2], u = m[3] || "";
+      if (u && !/^(millones|millon|mill|mil|k|lucas?|palos?|m)$/.test(u)) continue;   // otra medida
+      if (/(ultra|core|\bi[3579]|ryzen|ryzen [3579]|\br[3579]|rtx|gtx|rx|arc|radeon|geforce|intel|amd|athlon|pentium|celeron|xeon|threadripper|[a-z]\d{3,4})\s*-?\s*([3579]\s*)?$/.test(q.slice(Math.max(0, m.index - 16), m.index + m[1].length))) continue;   // un modelo: «Core Ultra 9 285K», «i7-14700K»
+      let n = /^\d{1,3}([.,]\d{3})+$/.test(s) ? parseFloat(s.replace(/[.,]/g, "")) : parseFloat(s.replace(",", "."));
+      if (u === "m" && n >= 1000) continue;
+      if (/\by medio\b/.test(q) && n < 1000 && u) n += 0.5;   // act. 54: «1 palo y medio», «un millón y medio»
+      if (/^(millon|millones|mill|palos?|m)$/.test(u)) n *= 1e6; else if (u === "mil" || u === "k" || /^lucas?$/.test(u)) n *= 1e3;   // act. 49: «300 mil» se tomaba como 300 millones
+      if (n >= 100000) return Math.round(n);
+    }
+    if (/\b(un|1) (palo|millon)\b/.test(q)) return /\by medio\b/.test(q) ? 1500000 : 1000000;   // act. 52: «un palo»
+    return null;
   }
 
   function parseRec(raw) {
@@ -367,22 +375,40 @@
       const a = { usos: st.usos, tipo: st.tipo || null, budget: st.budget || null, res: st.res || (st.usos.some(u => /gaming/.test(u)) ? "1080" : null), portable: st.portable || null, enfoque: null };
       if (!C.recommend) return reply([P("Abrí «Encontrá tu equipo» para ver las opciones.")], { links: [{ label: "Encontrá tu equipo", href: "encontra.html" }] });
       const R = C.recommend(a); A.state.rec = null;
-      const out = [];
-      R.sections.forEach(s => (s.picks || []).slice(0, 2).forEach(pk => out.push(`${pk.label}: ${pk.c.g ? pk.c.g.name : "PC por componentes"} — ${CT.ARS(pk.c.total)}${pk.c.o ? " en " + pk.c.o.store : ""}`)));
+      // act. 55 (jueces 1 y 2): cada equipo sugerido lleva su enlace (la PC armada a su ficha; el armado por piezas al
+      // recomendador con las mismas respuestas), y el enlace general abre el recomendador ya respondido
+      const USO_ES = { oficina: "oficina", estudio: "estudiar", programacion: "programar", multitarea: "multitarea", diseno: "diseño", video: "editar video", render3d: "3D", streaming: "streaming", gaming_comp: "juegos competitivos", gaming_pesado: "juegos exigentes", gaming_casual: "juegos livianos" };
+      const enc = (x = a) => "encontra.html?" + ["uso=" + x.usos.join(","), x.res ? "res=" + x.res : "", x.budget ? "b=" + x.budget : "", x.tipo && ["pc", "armada", "componentes", "notebook"].includes(x.tipo) ? "tipo=" + x.tipo : "", "ver=1"].filter(Boolean).join("&");
+      const isProd = c => c && c.g && c.kind !== "build" && PR.some(g => g.id === c.g.id);
+      const desc = c => c.kind === "build" ? `PC por piezas: ${c.c ? c.c.name : "procesador"}${c.g ? " + " + c.g.name : " (gráficos integrados)"}` : c.g ? c.g.name : "PC por componentes";
+      const linkOf = (c, x) => isProd(c) ? prodLink(c.g) : { label: "Ver el armado por piezas", href: enc(x) };
+      const out = [], links = [];
+      R.sections.forEach(s => (s.picks || []).slice(0, 2).forEach(pk => { out.push(`${pk.label}: ${desc(pk.c)} — ${CT.ARS(pk.c.total)}${pk.c.o ? " en " + pk.c.o.store : ""}`); if (isProd(pk.c)) links.push(prodLink(pk.c.g)); }));
       if (!out.length) {   // act. 51: sin la frase repetida y con un camino para seguir
         A.state.rec = Object.assign({}, st); delete A.state.rec.budget;   // sigue el mismo pedido si responde con otro presupuesto
-        const min = R.insufficient && R.insufficient.minTotal, why = R.insufficient && R.insufficient.reason || "";
-        const head = min && a.budget ? `Con ${CT.ARS(a.budget)} no encontré un equipo con stock que cumpla lo que necesitás. La opción más económica que lo cumple cuesta unos ${CT.ARS(min)}.`
+        A.state.lastRec = { ids: [], budget: a.budget || null, tipo: a.tipo || null, usos: a.usos, res: st.res || null };   // act. 55: «¿y con 1.500.000?»
+        const I = R.insufficient || {}, min = I.minTotal, why = I.reason || "";
+        const head = min && a.budget ? `Con ${CT.ARS(a.budget)} no encontré un equipo con stock que cumpla lo que necesitás.` + (I.over ? "" : ` La opción más económica que lo cumple cuesta unos ${CT.ARS(min)}.`)
           : R.insufficient ? `No encontré opciones que cumplan lo que necesitás${/presupuesto/.test(why) ? " con ese presupuesto" : ": " + why}.` + (min ? ` La más económica que cumple cuesta unos ${CT.ARS(min)}.` : "") : "No encontré opciones con stock que cumplan eso en el catálogo.";
-        // act. 54 (prueba a ciegas): Valorant o Fortnite andan con gráficos integrados: se ofrece esa salida si entra en el presupuesto
-        const light = (a.usos || []).some(u => /gaming_(comp|casual)/.test(u)) && a.budget ? C.inCat("pcs-armadas").filter(g => !CT.isUsed(g) && /\b(pc|armada|computadora)\b/.test(norm(g.name)) && !/combo|\bkit\b|actualizaci/.test(norm(g.name)) && /\b(3400g|4600g|5600g|5700g|8500g|8600g|8700g|5600gt|8300g)\b/.test(norm(g.name)) && !/\b(rtx|gtx|rx ?\d{3,4})\b/.test(norm(g.name)))
-          .map(g => ({ g, o: cheapOffer(g) })).filter(x => x.o && CT.price(x.o) <= a.budget).sort((x, y) => CT.price(x.o) - CT.price(y.o))[0] : null;
-        const lightP = light ? [P(`Si es para Valorant, CS2, LoL o Fortnite en calidad baja (suele superar los 60 FPS, aunque no los 144 de un monitor gamer), alcanza con un equipo con gráficos integrados Ryzen «G»: por ejemplo ${light.g.name} — ${offTxt(light.o)}.`)] : [];
-        return reply([P(head)].concat(lightP).concat([P("Podés subir el presupuesto, bajar la exigencia (por ejemplo jugar en 1080p) o ver todas las opciones en el cuestionario.")]), { basis: "cat", links: [{ label: "Encontrá tu equipo", href: "encontra.html" }],
+        /* act. 55 (jueces 1 y 2): la misma salida que el recomendador. Primero la opción más barata que cumple, diciendo cuánto
+           se pasa del presupuesto; después una alternativa que SÍ entra (juegos casuales o gráficos integrados con 16 GB),
+           cada una con su enlace. Antes se sugería un Ryzen 5 3400G con 8 GB, sin enlace, incluso para Warzone. */
+        const bl = [P(head)], ls = [];
+        if (I.over && a.budget) { bl.push(P(`La más barata que cumple: ${desc(I.over.c)} — ${CT.ARS(I.over.c.total)}${I.over.c.o ? " en " + I.over.c.o.store : ""} (te pasás ${CT.ARS(I.over.c.total - a.budget)}).`)); ls.push(linkOf(I.over.c, Object.assign({}, a, { budget: null }))); }
+        (I.alt || []).slice(0, 1).forEach(x => {
+          const pesado = (a.usos || []).includes("gaming_pesado");
+          bl.push(P(`Dentro de tu presupuesto: ${desc(x.c)} — ${CT.ARS(x.c.total)}${x.c.o ? " en " + x.c.o.store : ""}. ` + (x.kind === "igpu"
+            ? "Tiene gráficos integrados: alcanza para juegos livianos (Fortnite, Valorant, LoL, Minecraft, Roblox) en calidad baja o media, y la placa de video se puede sumar más adelante." + (pesado ? " Ojo: Warzone, Cyberpunk y otros juegos exigentes NO andan bien sin placa de video." : "")
+            : "Rinde menos de lo que pediste: es para jugar en calidad media o baja.")));
+          ls.push(linkOf(x.c, x.a));
+        });
+        const res = a.res && a.res !== "1080" ? " o bajar la resolución a 1080p" : "";
+        bl.push(P(`Podés subir el presupuesto${res}, o ver todas las opciones en el recomendador.`));
+        return reply(bl, { basis: "cat", links: [{ label: "Encontrá tu equipo", href: enc() }].concat(ls),
           follow: min ? [`Mi presupuesto es ${CT.ARS(Math.ceil(min / 50000) * 50000)}`, "Quiero una notebook para estudiar"] : undefined });
       }
-      A.state.lastRec = { ids: [].concat(...R.sections.map(s => (s.picks || []).slice(0, 2).map(pk => pk.c.g && pk.c.g.id))).filter(Boolean).slice(0, 4), budget: a.budget || null, tipo: a.tipo || null, usos: a.usos };   // act. 54: «y en cuotas?», «de esas dos…»
-      return reply([P((a.budget ? `Con ${CT.ARS(a.budget)}` + (a.usos && a.usos.length ? ` para ${a.usos.map(u => ({ oficina: "oficina", estudio: "estudiar", programacion: "programar", multitarea: "multitarea", diseno: "diseño", video: "editar video", render3d: "3D", streaming: "streaming", gaming_comp: "juegos competitivos", gaming_pesado: "juegos exigentes", gaming_casual: "juegos livianos" }[u] || u)).join(" y ")}` : "") + ", según el catálogo actual estas serían buenas opciones:" : "Según el catálogo actual, estas serían buenas opciones para lo que me contaste:")), UL(out.slice(0, 4)), P("Para ver el detalle (qué hace bien, limitaciones, datos pendientes) y ajustar prioridades, usá el cuestionario completo. " + stale())], { basis: "cat", links: [{ label: "Ver recomendaciones completas", href: "encontra.html" }] });
+      A.state.lastRec = { ids: [].concat(...R.sections.map(s => (s.picks || []).slice(0, 2).map(pk => pk.c.g && pk.c.g.id))).filter(Boolean).slice(0, 4), budget: a.budget || null, tipo: a.tipo || null, usos: a.usos, res: st.res || null };   // act. 54: «y en cuotas?», «de esas dos…»
+      return reply([P((a.budget ? `Con ${CT.ARS(a.budget)}` + (a.usos && a.usos.length ? ` para ${a.usos.map(u => USO_ES[u] || u).join(" y ")}` : "") + ", según el catálogo actual estas serían buenas opciones:" : "Según el catálogo actual, estas serían buenas opciones para lo que me contaste:")), UL(out.slice(0, 4)), P("Para ver el detalle (qué hace bien, limitaciones, datos pendientes) y ajustar prioridades, usá el cuestionario completo. " + stale())], { basis: "cat", links: [{ label: "Ver recomendaciones completas", href: enc() }].concat(links.slice(0, 3)) });
     }
 
     function glossary(q) {
@@ -640,12 +666,16 @@
         list = list.map(x => Object.assign(x, { hw: C.hwGpu(x.g.name) })).filter(x => x.hw && x.hw.p);
         const best = new Map();   // la más barata de cada modelo de GPU
         list.forEach(x => { const b = best.get(x.hw.id); if (!b || CT.price(x.o) < CT.price(b.o)) best.set(x.hw.id, x); });
-        const top = [...best.values()].sort((a, b) => b.hw.p[res] - a.hw.p[res] || CT.price(a.o) - CT.price(b.o)).slice(0, 5);
+        // act. 55 (juez 2): en 1440p o 4K, las de 8 GB de VRAM pierden puesto (en juegos nuevos se quedan cortas de memoria)
+        const eff = x => x.hw.p[res] * (res >= 1 && x.hw.vram && x.hw.vram <= 8 ? 0.85 : 1);
+        const top = [...best.values()].sort((a, b) => eff(b) - eff(a) || CT.price(a.o) - CT.price(b.o)).slice(0, 5);
         if (!top.length) return null;
         const ref = top[0].hw.p[res];
-        intro = `Las placas de video más rápidas en ${RN} que entran en ${CT.ARS(budget)}, con stock (la más barata de cada modelo):`;
-        lines = top.map(x => `${x.hw.name} (${x.hw.vram} GB) — ${CT.ARS(CT.price(x.o))} en ${x.o.store}${x.hw === top[0].hw ? " · la más rápida de la lista" : ` · ~${Math.round(x.hw.p[res] / ref * 100)}% del rendimiento de la primera`} · fuente recomendada ${x.hw.psu} W`);
+        intro = `Las placas de video más rápidas en ${RN} que entran en ${CT.ARS(budget)}, con stock (la más barata de cada modelo)${res >= 1 ? "; a esta resolución, las de 8 GB de memoria de video pierden puesto" : ""}:`;
+        lines = top.map(x => `${x.hw.name} (${x.hw.vram} GB) — ${CT.ARS(CT.price(x.o))} en ${x.o.store}${x.hw === top[0].hw ? " · la primera opción" : ` · ~${Math.round(x.hw.p[res] / ref * 100)}% del rendimiento de la primera`}${res >= 1 && x.hw.vram <= 8 ? " · 8 GB: puede quedar corta en juegos nuevos" : ""} · fuente recomendada ${x.hw.psu} W`);
         foot = "El rendimiento relativo sale de pruebas publicadas (no de las tiendas) y es un promedio de juegos: confirmá el modelo exacto en la tienda.";
+        const big = res >= 1 && top[0].hw.vram <= 8 && [...best.values()].filter(x => x.hw.vram > 8).sort((a, b) => b.hw.p[res] - a.hw.p[res])[0];
+        if (big) foot = `Si preferís más memoria de video (rinde menos en promedio, pero aguanta mejor los juegos nuevos en ${RN}), la mejor con más de 8 GB que entra es la ${big.hw.name} (${big.hw.vram} GB) a ${CT.ARS(CT.price(big.o))}. ` + foot;
         return reply([P(intro), UL(lines), P(foot + " " + stale())], { basis: "cat", links: [prodLink(top[0].g), cmpLink(top.slice(0, 4).map(x => x.g))].filter(Boolean) });
       }
       if (cat === "procesadores") {
@@ -978,13 +1008,57 @@
         { basis: "gen", links: [{ label: "Ver gabinetes", href: "productos.html?cat=gabinetes" }] });
     }
 
+    /* act. 55 (juez 1): preguntas de consejo («¿me conviene armarla o comprarla armada?», «¿notebook o PC?», «¿NVIDIA o AMD?»)
+       se contestan primero con texto claro. Antes la primera respondía con una PC de $5.258.300 que nadie había pedido. */
+    function advice(q) {
+      const asks = has(q, /convien|mejor|\bo\b|\bvs\b|vale la pena|que (me )?(recomend|aconsej)|diferencia/);
+      if (!asks) return null;
+      if ((has(q, /\barmarl[ao]\b|\barmar\b|por (piezas|partes|componentes)|armarla yo|la armo/) && has(q, /armad[ao]|hecha|lista|completa|ya armad/))
+        || (has(q, /convien|vale la pena|es mejor/) && has(q, /\b(pc|computadora|compu) armada|comprarla armada|armarla|por piezas|por componentes/) && !parseBudget(q) && q.split(" ").length <= 9)) {
+        return reply([P("Depende de qué te importe más. Las dos opciones sirven:"), UL([
+          "PC ya armada: la comprás en una sola tienda, viene probada y con una sola garantía para todo el equipo. Lo que hay que mirar es lo que no se ve en la foto: que la fuente sea de marca y certificada, que la memoria venga en dos módulos y que el procesador no sea muy viejo.",
+          "Por piezas: elegís cada componente, comprás cada uno donde esté más barato y después es más fácil mejorarla. A cambio, hay que armarla (o pagar el armado; muchas tiendas lo hacen si les comprás todo), cada tienda cobra su envío y cada pieza tiene su propia garantía."]),
+          P("Si no tenés experiencia y querés algo simple, una PC armada de una tienda confiable es lo más cómodo. En precio no hay una regla fija: hoy a veces sale más barata la armada y a veces por piezas. En «Encontrá tu equipo» te mostramos las dos, con el total, para tu uso y tu presupuesto.")],
+          { basis: "gen", links: [{ label: "Encontrá tu equipo", href: "encontra.html" }, { label: "Armado de PC", href: "armado.html" }], follow: ["PC para jugar Fortnite con 1.000.000", "PC para estudiar con 600.000"] });
+      }
+      if (has(q, /notebook|laptop|portatil/) && has(q, /\bpc\b|escritorio|torre|computadora de escritorio/)) {
+        return reply([P("Depende sobre todo de si la vas a llevar a otro lado:"), UL([
+          "Notebook: la llevás a donde quieras y ocupa poco. Por el mismo precio rinde menos, casi no se puede mejorar (a lo sumo memoria y disco) y si se rompe una parte es más caro arreglarla.",
+          "PC de escritorio: por la misma plata rinde más, se puede mejorar de a poco (placa de video, memoria, disco) y se arregla más fácil. Necesitás monitor, teclado y mouse si no los tenés."]),
+          P("Para jugar o editar video en casa, conviene la PC de escritorio. Para estudiar o trabajar en distintos lugares, la notebook.")],
+          { basis: "gen", links: [{ label: "Encontrá tu equipo", href: "encontra.html" }], follow: ["Quiero una notebook para estudiar", "PC para jugar con 1.500.000"] });
+      }
+      if (!hwGuess(q) && has(q, /\bnvidia\b|geforce/) && has(q, /\bamd\b|radeon/)) {
+        return reply([P("Las dos marcas de placas de video andan bien; conviene comparar el modelo puntual con su precio. En general:"), UL([
+          "NVIDIA (GeForce RTX): DLSS (mejora los FPS con buena imagen), mejor trazado de rayos y mejor codificador para transmitir o editar video.",
+          "AMD (Radeon RX): suele dar más FPS por el mismo precio y, en algunos modelos, más memoria de video (VRAM), que ayuda en 1440p y en juegos nuevos."]),
+          P("Si me decís dos modelos (por ejemplo «¿RTX 5060 o RX 9060 XT 16 GB?») te comparo rendimiento y precio de hoy.")], { basis: "gen", follow: ["¿RTX 5060 o RX 9060 XT 16GB?"] });
+      }
+      if (!hwGuess(q) && has(q, /\bintel\b/) && has(q, /\bamd\b|ryzen/) && has(q, /procesador|micro|cpu|intel|ryzen/)) {
+        return reply([P("Los dos andan bien; lo que importa es el modelo y el precio total con la placa madre y la memoria. En general:"), UL([
+          "AMD (Ryzen): la plataforma AM5 se puede mejorar con procesadores nuevos durante varios años, y los modelos «X3D» son de los mejores para jugar. Un Ryzen 5 5600 (AM4) es de lo más barato que rinde bien para jugar.",
+          "Intel (Core): los i5 de 12.ª a 14.ª generación con placa DDR4 salen económicos y andan muy bien para jugar y trabajar."]),
+          P("Si me decís dos modelos te comparo rendimiento y precio de hoy.")], { basis: "gen" });
+      }
+      return null;
+    }
+
     // act. 51 (jueces): «tengo Ryzen 5 3600 y GTX 1660, ¿qué mejoro?» va a «¿Qué actualizar?» con lo que escribió
     const UPG = /que (le )?(mejoro|actualizo|cambio primero|conviene (mejorar|cambiar|actualizar))|que (pieza|componente) (cambio|mejoro|actualizo)|(mejorar|actualizar) (mi|la) (pc|compu|computadora|equipo|maquina)|\bupgrade\b|cuello de botella (de|en) mi/;
+    // act. 55 (juez 2): «tengo un ryzen 5 3600 y una 1660 super, ¿qué le cambio?», «¿qué le pongo a mi pc?», «¿qué le agrego?»
+    const UPG2 = q => has(q, /\bque (le )?(cambio|pongo|agrego|meto|sumo)( primero| a (mi|la|esta) (pc|compu|computadora|maquina|equipo))?$/)
+      || (has(q, /\btengo\b|\bmi (pc|compu|computadora|maquina|equipo)\b/) && has(q, /\bque (le )?(cambio|pongo|agrego|meto|sumo|mejoro|actualizo)\b|\b(cambiar|mejorar|actualizar|agregarle|ponerle|cambiarle)\b.*\b(algo|que)\b/) && !has(q, /\bque (fuente|procesador|micro|placa|ram|memoria|mother|disco|ssd|gabinete|cooler|monitor)\b/));
     function upgradeHint(raw) {
-      const cpu = C.hwCpu(raw), gpu = C.hwGpu(raw), seen = [cpu && cpu.name, gpu && gpu.name].filter(Boolean);
-      return reply([P(seen.length ? `Entendí que tenés ${seen.join(" y ")}.` : "Para decirte qué conviene mejorar necesito saber qué tenés (al menos el procesador o la placa de video)."),
-        P("En «¿Qué actualizar?» comparamos tu equipo con lo que hay en el catálogo y te decimos qué pieza limita, cuánto mejorarías y cuánto cuesta. Te dejo tu equipo ya cargado.")],
-        { basis: "app", links: [{ label: "Ver qué actualizar", href: "actualizar.html#t=" + encodeURIComponent(raw.slice(0, 300)) }] });
+      const cpu = C.hwCpu(raw), gq = raw.replace(/\b(ryzen|r)\s?[3579]\s?\d{4}\w*|\b(core\s+)?i[3579][\s-]?\d{4,5}\w*/g, " "), gu = hwGuess(gq, "gpu");   // act. 55: «una 1660 super» sin «gtx»
+      const gpu = C.hwGpu(gq) || (gu && gu.k === "gpu" ? gu.h : null), seen = [cpu && cpu.name, gpu && gpu.name].filter(Boolean);
+      const generic = !cpu && /\b(core )?i[3579]\b(?![- ]?\d)|\bryzen [357]\b(?! ?\d{3,4})/.test(raw);   // act. 55: «un i5 de hace unos años»
+      const ram = (raw.match(/\b(4|6|8|12|16|32|64) ?(gb|gigas?)? ?(de )?(ram|memoria)\b/) || [])[1];
+      const t = raw.replace(/,?\s*\b(y )?(que|cual) (le )?(cambio|pongo|agrego|meto|sumo|mejoro|actualizo|conviene\b.*)\b.*$/, "").replace(/^(hola,? )?(tengo|uso) (una? )?/, "");   // la pregunta no es parte del equipo
+      const have = seen.concat(generic ? ["un procesador " + raw.match(/\b(core )?i[3579]\b|\bryzen [357]\b/)[0] + " sin el modelo exacto"] : []).concat(ram ? [ram + " GB de RAM"] : []);
+      return reply([P(have.length ? `Entendí que tenés ${have.join(", ").replace(/, ([^,]*)$/, " y $1")}.` : "Para decirte qué conviene mejorar necesito saber qué tenés (al menos el procesador o la placa de video)."),
+        generic ? P("Sin el modelo exacto calculamos con uno típico de esa familia y te lo avisamos; si lo sabés (lo ves en Windows, en Configuración > Sistema > Información), escribilo y la respuesta es más precisa.") : null,
+        P("En «¿Qué actualizar?» comparamos tu equipo con lo que hay en el catálogo y te decimos qué pieza limita, cuánto mejorarías y cuánto cuesta. Te dejo tu equipo ya cargado.")].filter(Boolean),
+        { basis: "app", links: [{ label: "Ver qué actualizar", href: "actualizar.html#t=" + encodeURIComponent((t || raw).slice(0, 300)) }] });
     }
     const OTHER = /\bvs\.?\b|versus|cuotas?|tiendas?\b|mas barat|(^|[^a-z])que (es|son|significa)\b|para que sirve|historial|bajo de precio|compatib|guia|que (le )?mejoro|actualiz/;
 
@@ -993,7 +1067,10 @@
       [/\bryzn\b|\brizen\b|\braizen\b|\bryzen?e\b|\brayzen\b/g, "ryzen"], [/\bprosesador\b|\bprocesadro\b|\bprocesdor\b/g, "procesador"], [/\bnotbook\b|\bnotebok\b|\bnotboock\b|\bnootebook\b/g, "notebook"],
       [/\bmemorya\b|\bmemria\b/g, "memoria"], [/\bmotherbord\b|\bmadre\b(?= ?b\d)/g, "mother"], [/\btarjeta (de )?(video|grafica)\b|\bgrafica\b(?! integrad)/g, "placa de video"],
       [/\bfuentes? de poder\b/g, "fuente"], [/\bmonitro\b|\bmonito\b/g, "monitor"], [/\brtx(\d{4})/g, "rtx $1"], [/\bgtx(\d{3,4})/g, "gtx $1"], [/\brx(\d{3,4})/g, "rx $1"],
-      [/\b(xq|pq|porq)\b/g, "por que"], [/^(q|k)\b/, "que"], [/\b(q|k) (es|son|significa|onda|fuente|placa|ram|me|le|conviene)\b/g, "que $2"], [/\bxfa\b/g, ""]];
+      [/\b(xq|pq|porq)\b/g, "por que"],
+      // act. 55 (juez 2): «9060 xt de 16» es la de 16 GB; «placa para 1440p» es la placa de video
+      [/(\b(?:rtx |gtx |rx )?\d{4}(?: ?(?:ti super|ti|super|xtx|xt|gre))?) (?:de|con) (8|12|16|20|24|32)\b(?! ?(?:gb|gigas?))(?! ?(?:de )?(?:ram|memoria))/g, "$1 $2gb"],   // solo el número suelto: «de 8gb» queda igual (ver noSuchModel)
+      [/\bplaca\b(?! (de video|madre|base|de sonido|de red|wifi|mother))(?=.*\b(1080p?|1440p?|4k|2k|fps|jugar|juegos?|gamer|vram)\b)/g, "placa de video"], [/^(q|k)\b/, "que"], [/\b(q|k) (es|son|significa|onda|fuente|placa|ram|me|le|conviene)\b/g, "que $2"], [/\bxfa\b/g, ""]];
     const fixText = t => TYPOS.reduce((x, [re, to]) => x.replace(re, to), norm(t).replace(/[¿?¡!]+/g, " ").replace(/\s+/g, " ").trim());
 
     /* act. 54 (prueba a ciegas): la conversación recuerda el último procesador y la última placa de video nombrados */
@@ -1001,7 +1078,7 @@
     function withContext(q) {
       const L = A.state.last || {};
       if (!L.cpu && !L.gpu) return q;
-      if (hwGuess(q) || !REF.test(q)) return q;
+      if (hwGuess(q) || !REF.test(q) || /\btengo\b/.test(q)) return q;   // act. 55: «tengo un i5…, ¿qué le agrego?» habla de SU equipo
       { const m = q.match(/^y (?:la |el )?(ti|super|xtx|xt|gre)\b/); if (m && L.gpu) return "precio " + norm(L.gpu.name).replace(/ \d+ ?gb$/, "").replace(/ (ti|super|xtx|xt|gre)$/, "") + " " + m[1]; }   // «y la ti?»
       const wantsCpu = /\b(micro|procesador|cpu|mother|placa madre|motherboard|ram|memoria|ddr|socket|cooler|disipador|chipset)\b/.test(q) || (/\bplaca\b(?! de video)/.test(q) && L.kind === "mobo");
       const wantsGpu = /\b(placa de video|grafica|gpu|vram|fuente|placa)\b/.test(q);
@@ -1037,7 +1114,7 @@
       if (has(q, /^(muchas )?(gracias|grax|genial|buenisimo|joya|perfecto|barbaro|de diez|excelente|dale gracias|ok gracias|listo gracias)\b/) && q.split(" ").length <= 5) {
         return reply([P("¡De nada! Cuando quieras seguimos: preguntame por un producto, una comparación o un armado.")], { basis: "gen", follow: A.suggestions(ctx) });
       }
-      if (has(q, UPG)) { A.state.rec = null; return upgradeHint(question); }
+      if (has(q, UPG) || UPG2(q)) { A.state.rec = null; return upgradeHint(question); }
       if (ctx.section !== "armado" && has(q, /\bfuentes?\b/) && has(q, /\b(que|cual|conviene|necesito|recomend\w*|pongo|elijo|compro|uso|va|cuanto|precio|sale)\b/) && !has(q, /que es|para que sirve|fuente de alimentacion es|\d{3,4} ?w\b.*(precio|cuanto|sale)|(corsair|evga|seasonic|thermaltake|cooler master|gigabyte|msi|asus|xpg|be quiet) \w*\d/) && !(has(q, /\d{3,4} ?(w|watts?)\b/) && has(q, /alcanza|sirve|basta|suficiente|aguanta|banca|anda|funciona/))) {
         const ps = psuForGpu(q, question) || ((hwGuess(q) || {}).k === "gpu" ? null : psuGeneric(q)); if (ps) return ps;
       }
@@ -1048,6 +1125,12 @@
         const feeds = pr.budget || pr.dunno || pr.res || ((pr.usos || pr.tipo || pr.vagueGaming) && !isQuestion);
         if (feeds && !has(q, OTHER) && !twoModels(q)) return recommend(question, ctx);
       }
+      // act. 55 (juez 2): «¿y con 1.200.000?» después de una recomendación: mismo pedido, presupuesto nuevo
+      if (!A.state.rec && A.state.lastRec && A.state.lastRec.usos && parseBudget(question) && q.split(" ").length <= 8 && !hwGuess(question)
+        && has(q, /^(y |pero |y si |si )?(con|tengo|hasta|por|mi presupuesto|presupuesto|son|me alcanza|alcanza|cuento con|gastando)?\b/) && !has(q, OTHER) && !(parseRec(question).usos)) {
+        const L = A.state.lastRec; A.state.rec = { usos: L.usos, tipo: L.tipo || undefined, res: L.res || undefined }; return recommend(question, ctx);
+      }
+      { const ad = advice(q); if (ad) return ad; }
       { const au = aboutUs(q); if (au) return au; }
       { const tt = totalCost(q); if (tt) return tt; }
       { const rf = recFollow(q); if (rf) return rf; }
@@ -1090,6 +1173,7 @@
       if (has(q, /compatib|va con|funciona con|entra en|sirve con/)) return compat();
       if (has(q, /recomend|que (compro|me conviene|notebook|pc|placa|procesador)|quiero (una|un|jugar|armar|comprar) |quiero jugar|busco jugar|\bjugar\b|busco (una|un) |necesito (una|un) |armame|me armo|presupuesto|para (jugar|estudiar|trabajar|programar|editar)/)
         || (parseBudget(question) && has(q, /\b(pc|computadora|compu|notebook|equipo|gamer|maquina)\b/))
+        || (parseBudget(question) && (has(q, /\bjueg|\bjuga/) || USO_WORDS.some(([re]) => re.test(q))) && !hwGuess(question))   // act. 55: «fortnite y warzone, tengo 1 palo»
         || (has(q, /\bnotebook|laptop/) && USO_WORDS.some(([re]) => re.test(q)))) return recommend(question, ctx);
       const pr = aboutPrice(question, ctx); if (pr) return pr;
       const g = glossary(q); if (g) return g;
@@ -1155,25 +1239,26 @@
 
   /* ---------------- widget (solo navegador) ---------------- */
   const CSS = `
-#ctas-btn{position:fixed;right:16px;bottom:16px;z-index:9998;display:flex;align-items:center;gap:8px;padding:12px 16px;border:0;border-radius:999px;background:#2a56d8;color:#fff;font:600 14px var(--font);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}
-#ctas-btn:focus-visible,#ctas-p button:focus-visible,#ctas-p input:focus-visible,#ctas-p a:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
-#ctas-p{position:fixed;right:16px;bottom:16px;z-index:9999;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100dvh - 32px));display:none;flex-direction:column;background:var(--card,#fff);color:var(--tx,#16191f);border:1px solid var(--line,#e3e6ea);border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.3);font:14px/1.45 var(--font);overflow:hidden}
+#ctas-btn{position:fixed;right:16px;bottom:16px;z-index:9998;display:flex;align-items:center;gap:8px;padding:13px 18px;border:0;border-radius:999px;background:#2a56d8;color:#fff;font:600 15px var(--font);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#ctas-btn:focus-visible,#ctas-p button:focus-visible,#ctas-p input:focus-visible,#ctas-p a:focus-visible{outline:3px solid var(--acc,#2556d9);outline-offset:2px;box-shadow:none}#ctas-h button:focus-visible{outline-color:var(--card,#fff);outline-offset:1px}
+#ctas-p{position:fixed;right:16px;bottom:16px;z-index:9999;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100dvh - 32px));display:none;flex-direction:column;background:var(--card,#fff);color:var(--tx,#16191f);border:1px solid var(--line,#e3e6ea);border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.3);font:16px/1.5 var(--font);overflow:hidden}
 #ctas-p.open{display:flex}#ctas-p.min{height:auto}#ctas-p.min #ctas-body,#ctas-p.min #ctas-form,#ctas-p.min #ctas-chips{display:none}
 #ctas-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--acc,#1f6feb);color:var(--card,#fff)}#ctas-h b{flex:1}
-#ctas-h button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:6px;width:30px;height:30px;font-size:16px;cursor:pointer}
-#ctas-mode{font-size:12px;padding:6px 12px;background:var(--soft,#eef0f3);color:var(--mut,#6a7280);border-bottom:1px solid var(--line,#e3e6ea)}
+#ctas-h button{background:rgba(255,255,255,.18);border:0;color:inherit;border-radius:999px;width:36px;height:36px;font-size:18px;font-weight:700;cursor:pointer}
+#ctas-mode{font-size:13px;padding:6px 12px;background:var(--soft,#eef0f3);color:var(--mut,#6a7280);border-bottom:1px solid var(--line,#e3e6ea)}
 #ctas-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .ctas-m{max-width:92%;padding:8px 11px;border-radius:12px;word-wrap:break-word}.ctas-m p{margin:0 0 6px}.ctas-m p:last-child{margin:0}.ctas-m ul{margin:4px 0 6px;padding-left:18px}
 .ctas-u{align-self:flex-end;background:var(--acc,#1f6feb);color:var(--card,#fff)}.ctas-b{align-self:flex-start;background:var(--soft,#eef0f3)}
-.ctas-src{display:block;margin-top:6px;font-size:12px;color:var(--mut,#6a7280)}.ctas-und{margin:0 0 6px;font-style:italic}
+.ctas-src{display:block;margin-top:6px;font-size:13px;color:var(--mut,#6a7280)}.ctas-und{margin:0 0 6px;font-style:italic}
 #ctas-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
-#ctas-chips button{border:1px solid var(--line,#e3e6ea);background:var(--card,#fff);color:var(--tx,#16191f);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+#ctas-chips button{border:1px solid var(--line,#e3e6ea);background:var(--card,#fff);color:var(--tx,#16191f);border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
 #ctas-form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line,#e3e6ea)}
 #ctas-form input{flex:1;min-width:0;padding:10px;border:1px solid var(--line,#e3e6ea);border-radius:8px;background:var(--card,#fff);color:var(--tx,#16191f);font:inherit}
 #ctas-form button{padding:0 14px;border:0;border-radius:8px;background:var(--acc,#1f6feb);color:var(--card,#fff);font-weight:600;cursor:pointer}
 .ctas-a a{display:inline-block;margin:4px 8px 0 0;font-weight:600}
-@media(max-width:560px){#ctas-p{right:0;bottom:0;width:100vw;height:min(78dvh,640px);border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}#ctas-btn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:0;justify-content:center}#ctas-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#ctas-btn svg{width:22px;height:22px}}
+@media(max-width:560px){#ctas-p{left:0;right:0;bottom:0;width:auto;height:min(78dvh,640px);border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}#ctas-btn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:0;justify-content:center}#ctas-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#ctas-btn svg{width:22px;height:22px}}
 #ctas-btn:active{transform:scale(.96)}#ctas-body{overscroll-behavior:contain}
+@media(pointer:coarse){#ctas-h button{width:44px;height:44px}#ctas-chips button,#ctas-form button{min-height:44px}}
 @media(prefers-reduced-motion:no-preference){#ctas-p.open{animation:ctasin .18s ease-out}@keyframes ctasin{from{opacity:0;transform:translateY(8px)}}}`;
 
   CT.CTAssistant = {

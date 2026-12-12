@@ -103,11 +103,17 @@
     return o;
   }
   const CERT = { white: 1, bronze: 2, silver: 3, gold: 4, platinum: 5, titanium: 6 };
+  /* act. 55: fabricantes de fuentes conocidos (con reseñas independientes y garantía oficial en el país en la mayoría de los
+     casos). No es una garantía de calidad de cada modelo: sirve para no elegir una genérica cuando la diferencia es chica. */
+  const PSU_BRAND = /\b(corsair|seasonic|be ?quiet|evga|msi|cooler ?master|thermaltake|gigabyte|aorus|asus|xpg|adata|nzxt|antec|fsp|lian ?li|deepcool|gamer ?storm|montech|super ?flower|silverstone|fractal|phanteks|cougar)\b/i;
+  CT.psuBrand = n => PSU_BRAND.test(n || "");
   function psuSpec(n) {
     const ws = [...n.matchAll(/(\d{3,4})\s?w\b/gi)].map(m => +m[1]).filter(x => x >= 150 && x <= 2000);
-    const w = ws.length ? [Math.min(...ws)] : null, c = n.match(/80\s?\+?\s?plus\s?(white|bronze|silver|gold|platinum|titanium)?/i);
+    // act. 55: también «80+ Bronze» y los nombres en castellano («80 Plus Bronce», «Blanco»), que antes quedaban sin certificación o como White
+    const w = ws.length ? [Math.min(...ws)] : null, c = n.match(/80\s?(?:\+\s?plus|\+|plus)\s?(?:(white|blanc[oa]|bronze|bronce|silver|plata|gold|oro|platinum|platino|titanium|titanio)\b)?/i);
     const cy = !c && n.match(/cybenetics\s?(bronze|silver|gold|platinum|titanium|diamond)/i);
-    const cert = c ? (c[1] ? c[1].toLowerCase() : "white") : null;
+    const CERT_ES = { blanco: "white", blanca: "white", bronce: "bronze", plata: "silver", oro: "gold", platino: "platinum", titanio: "titanium" };
+    const cert = c ? (c[1] ? CERT_ES[c[1].toLowerCase()] || c[1].toLowerCase() : "white") : null;
     return { w: w ? w[0] : null, wMany: ws.length > 1 && new Set(ws).size > 1, cert, certRank: cert ? CERT[cert] : null, cyb: cy ? "Cybenetics " + cy[1][0].toUpperCase() + cy[1].slice(1).toLowerCase() : null, modular: /modular/i.test(n) && !/no modular|semi/i.test(n), semi: /semi[- ]?modular/i.test(n),
       atx3: (n.match(/atx\s?3\.\d/i) || [null])[0], bulk: /bulk/i.test(n) };
   }
@@ -343,7 +349,22 @@
       return C.cheapest(inCat("placas-de-video").filter(p => !isPc(p.name) && !NOT_PC.test(p.name) && t(p.name) && (vramOf(p.name) == null || vramOf(p.name) === g.vram))); });
     C.findCpu = memo(c => { const t = rxm(c.m);
       return C.cheapest(inCat("procesadores").filter(p => { const n = cpuClean(p.name); return t(n) && !/cooler|disipador|fan|\bkit\b|combo|pc /i.test(n); })); });
-    C.findPsu = w => C.cheapest(inCat("fuentes").filter(p => { const s = psuSpec(p.name); return s.w && s.w >= w && s.w <= w + 250 && s.cert && !/combo|gabinete/i.test(p.name); }));
+    /* act. 55 (juez gamer): con placa de video dedicada (gpu = true) la fuente tiene que ser 80 Plus Bronze o mejor (nada de
+       «80 Plus White»). Entre las que cumplen se prefiere una de marca reconocida si cuesta hasta $35.000 o un 50 % más que
+       la genérica más barata (en un armado de $1,5–4 millones es un 1–2 % del total, y la fuente alimenta a todo lo demás).
+       Si ninguna de marca entra en ese margen, va primero la genérica y se dice por qué. */
+    C.findPsu = (w, gpu) => {
+      const list = C.cheapest(inCat("fuentes").filter(p => { const s = psuSpec(p.name); return s.w && s.w >= w && s.w <= w + 250 && s.cert && (!gpu || s.certRank >= 2) && !/combo|gabinete/i.test(p.name); }), 80);
+      const brand = list.filter(x => CT.psuBrand(x.g.name)), gen = list.filter(x => !CT.psuBrand(x.g.name));
+      const minTxt = gpu ? "80 Plus Bronze o mejor" : "con certificación 80 Plus";
+      if (brand.length && (!gen.length || brand[0].p <= gen[0].p + Math.max(35000, gen[0].p * 0.5))) {
+        brand.forEach(x => { x.note = `Marca reconocida y ${minTxt}: es la que alimenta toda la PC y cuesta poco más que una genérica.`; });
+        gen.forEach(x => { x.note = "Genérica: más barata, pero de calidad menos probada."; });
+        return brand.slice(0, 2).concat(gen.slice(0, 1), brand.slice(2)).slice(0, 3);
+      }
+      list.forEach(x => { x.note = CT.psuBrand(x.g.name) ? `Marca reconocida y ${minTxt}.` : `No hay una de marca reconocida a precio parecido: esta es ${minTxt}${gpu ? ", lo mínimo que aceptamos con placa de video" : ""}.`; });
+      return list.slice(0, 3);
+    };
     C.findMobo = c => C.cheapest(inCat("motherboards").filter(p => moboSpec(p.name).socket === c.socket));
     C.findRam = (c, gb) => { const ddr = c.mem === "DDR5" ? /ddr5/i : c.mem === "DDR4" ? /ddr4/i : /ddr[45]/i;
       const all = inCat("memorias-ram").filter(p => { const s = ramSpec(p.name); return ddr.test(p.name) && !s.laptop && s.gb && s.gb >= gb && s.gb <= gb * 2; });
@@ -411,9 +432,11 @@
       if (c.socket === "LGA1700" && /^i\d-1[34]\d{3}/.test(id) && /^(h610|b660|h670|z690)$/.test(ch)) return "bios";
       return "ok";
     };
-    C.findMoboFor = c => {
+    // act. 55 (juez gamer): con «ddr» solo placas de esa memoria (en LGA1700 hay placas DDR4 y DDR5 y la memoria elegida tiene
+    // que coincidir; una placa de ese socket que no dice qué memoria usa queda afuera en ese caso)
+    C.findMoboFor = (c, ddr) => {
       const heavy = (c.maxp || 0) > 160, entry = /^(a620|h610|a520|a320|h810)$/, kOc = c.vendor === "Intel" && /k/i.test(c.id.split("-").pop());
-      const all = inCat("motherboards").filter(p => moboSpec(p.name).socket === c.socket);
+      const all = inCat("motherboards").filter(p => moboSpec(p.name).socket === c.socket && (!ddr || moboSpec(p.name).ddr === ddr));
       const upper = all.filter(p => !entry.test((moboSpec(p.name).chipset || "").toLowerCase()));
       // act. 54 (juez 3): un Intel «K» con una H810/H610 no tiene sentido; y si una B860/B760 cuesta hasta 40 % más que la de
       // entrada, se prefiere (es la que recomienda el propio texto del armado)
@@ -443,11 +466,14 @@
       return pickVer(rows); };
     // Placas de video que en la mayoría de los modelos usan el conector de 16 pines (12V-2x6 / 12VHPWR)
     CT.uses16pin = g => g.vendor === "NVIDIA" && /rtx\s?[45]0\d0/i.test(g.name) && g.tgp >= 200;
-    C.findPsuFor = (w, g) => { const base = C.findPsu(w);
+    C.findPsuFor = (w, g) => { const base = C.findPsu(w, true);
       if (!g || !CT.uses16pin(g) || !base.length) return base;
-      const a3 = inCat("fuentes").filter(p => { const s = psuSpec(p.name); return s.w && s.w >= w && s.w <= w + 250 && s.cert && /atx\s?3|12vhpwr|12v-?2x6|pcie\s?5/i.test(p.name) && !/combo|gabinete/i.test(p.name); });
-      const best3 = C.cheapest(a3, 3);
-      return best3.length && best3[0].p <= base[0].p * 1.2 ? best3.map(x => Object.assign(x, { note: "ATX 3.x: trae el conector de 16 pines" })) : base.map(x => Object.assign(x, { note: "usá el adaptador de 16 pines que viene con la placa de video" })); };
+      // act. 55: Bronze o mejor también acá; de 250 W para arriba (RTX 5070 en adelante) se exige ATX 3.x con el conector de
+      // 16 pines nativo si existe en el catálogo, sin importar la diferencia de precio (es una pieza de $1–13 millones)
+      const a3 = inCat("fuentes").filter(p => { const s = psuSpec(p.name); return s.w && s.w >= w && s.w <= w + 250 && s.cert && s.certRank >= 2 && /atx\s?3|12vhpwr|12v-?2x6|pcie\s?5/i.test(p.name) && !/combo|gabinete/i.test(p.name); });
+      const l3 = C.cheapest(a3, 40), b3 = l3.filter(x => CT.psuBrand(x.g.name)), best3 = (b3.length && (!l3.length || b3[0].p <= l3[0].p + Math.max(35000, l3[0].p * 0.5)) ? b3.concat(l3.filter(x => !b3.includes(x))) : l3).slice(0, 3);
+      const must = g.tgp >= 250, n3 = x => (CT.psuBrand(x.g.name) ? "Marca reconocida, " : "") + "ATX 3.x: trae el conector de 16 pines de la placa, sin adaptador.";
+      return best3.length && (must || best3[0].p <= base[0].p * 1.2) ? best3.map(x => Object.assign(x, { note: n3(x) })) : base.map(x => Object.assign(x, { note: (x.note ? x.note + " " : "") + "Usá el adaptador de 16 pines que viene con la placa de video." })); };
 
     /* act. 45: el catálogo no cambia mientras la página está abierta, así que cada búsqueda de pieza se calcula una sola vez
        por combinación de datos (antes Armado repetía las mismas búsquedas entre miles de productos decenas de veces).
@@ -455,22 +481,36 @@
     const memoK = (f, key) => { const m = new Map(); return (...a) => { const k = key(...a); let v = m.get(k);
       if (v === undefined) { v = f(...a); m.set(k, v); } return Array.isArray(v) ? v.map(x => Object.assign({}, x)) : v; }; };
     const cpuKey = c => [c.id, c.name, c.socket, c.maxp, c.tdp, c.mem].join("|");
-    C.findPsu = memoK(C.findPsu, w => w);
+    C.findPsu = memoK(C.findPsu, (w, gpu) => w + "|" + !!gpu);
     C.findMobo = memoK(C.findMobo, c => c.socket);
     C.findRam = memoK(C.findRam, (c, gb) => c.mem + "|" + gb);
     C.findSsd = memoK(C.findSsd, gb => gb);
     C.findCooler = memoK(C.findCooler, cpuKey);
-    C.findMoboFor = memoK(C.findMoboFor, cpuKey);
+    C.findMoboFor = memoK(C.findMoboFor, (c, ddr) => cpuKey(c) + "|" + (ddr || ""));
+    /* act. 55: memoria de la plataforma. Si el socket acepta DDR4 y DDR5 (LGA1700), se elige la combinación placa + memoria
+       más barata de las dos y se usa la MISMA en la placa, sus alternativas y la memoria (antes podía salir una placa DDR5
+       con memoria DDR4). */
+    C.platDdr = memoK((c, gb) => {
+      if (c.mem !== "DDR4/DDR5") return c.mem;
+      const cost = d => { const m = C.findMoboFor(c, d)[0], r = C.findRam({ mem: d }, gb)[0]; return m && r ? m.p + r.p : Infinity; };
+      const c4 = cost("DDR4"), c5 = cost("DDR5");
+      return c4 === Infinity && c5 === Infinity ? null : c4 <= c5 ? "DDR4" : "DDR5";
+    }, (c, gb) => cpuKey(c) + "|" + gb);
     C.findCase = memoK(C.findCase, (m, gn, gc) => [m, gn, gc].join("|"));
     C.findPsuFor = memoK(C.findPsuFor, (w, g) => [w, g && g.vendor, g && g.name, g && g.tgp].join("|"));
 
     /* ---------- lógica de armado (la misma que usaba armado.html) ---------- */
     C.cpuFps = c => c.s ? HW.ref.gpu_fps_ref * c.s / HW.ref.cpu_score_ref : null;
+    /* act. 55 (juez gamer): para RECOMENDAR una compra también se aceptan los procesadores con puntaje estimado («se») de
+       confianza alta o media, con un margen en contra (puntaje ×0,95). Antes se excluían todos y los armados salían siempre
+       con el i5-14400F, aunque un Ryzen 5 5600 + A520M cuesta ~$117.000 menos y rinde parecido para jugar. Los de confianza
+       baja (supuestos nuestros sin medición, p. ej. Ryzen 5 5500) siguen sin recomendarse para comprar. */
+    C.cpuS = c => !c || !c.s ? null : !c.se ? c.s : c.se.conf === "baja" ? null : Math.round(c.s * 0.95 * 10) / 10;
+    C.cpuFpsRec = c => C.cpuS(c) ? HW.ref.gpu_fps_ref * C.cpuS(c) / HW.ref.cpu_score_ref : null;
     C.pickCpu = (Gv, factor, vendor) => {
-      /* para RECOMENDAR una compra solo se usan procesadores con puntaje medido (los estimados sirven para evaluar lo que ya se tiene) */
-      const l = HW.cpus.filter(c => c.s && !c.se && (!vendor || c.vendor === vendor)).sort((a, b) => a.s - b.s);
+      const l = HW.cpus.filter(c => C.cpuS(c) && (!vendor || c.vendor === vendor)).sort((a, b) => C.cpuS(a) - C.cpuS(b));
       // entre los que alcanzan, el más barato con stock (si ninguno tiene precio, el de menor puntaje que alcanza)
-      const okAll = l.filter(c => C.cpuFps(c) >= factor * Gv);
+      const okAll = l.filter(c => C.cpuFpsRec(c) >= factor * Gv);
       if (!okAll.length) return { c: l[l.length - 1], short: true };
       const price = c => { const x = C.findCpu ? C.findCpu(c)[0] : null; return x ? x.p : Infinity; };
       const best = okAll.reduce((m, c) => price(c) < price(m) ? c : m, okAll[0]);
@@ -499,39 +539,39 @@
        cuáles coinciden entre mínimo y sugerido. */
     C.parts = (g, c, short, kind, res, ov = {}) => {
       const ramGb = Math.max(kind === "min" ? 16 : 32, ov.ram || 0), ssdGb = Math.max(kind === "min" ? 500 : 1000, ov.ssd || 0), p = C.psuFor(g, c), psuW = kind === "min" ? p.min : p.sug;
-      const ssdLabel = ssdGb >= 1000 ? ssdGb / 1000 + " TB" : ssdGb + " GB";
+      const ssdLabel = ssdGb >= 1000 ? ssdGb / 1000 + " TB" : ssdGb + " GB", ddr = C.platDdr(c, ramGb) || c.mem;   // act. 55: misma DDR en placa y memoria
       return [
         { slot: "gpu", label: "Placa de video", key: "gpu:" + g.id, title: "Placa de video: " + g.name,
           why: `${g.vram} GB de VRAM · consumo ${g.tgp} W (${g.vendor}).`, shop: C.findGpu(g) },
         { slot: "cpu", label: "Procesador", key: "cpu:" + c.id, title: "Procesador: " + c.name,
           why: `${c.socket} · ${c.mem} · ${c.tdp} W base, ${c.maxp ? `hasta ~${c.maxp} W${c.vendor === "AMD" ? " (estimado)" : ""}` : "potencia máxima no publicada"}.` +
-            (c.s ? ` Puntaje de juegos ${c.s}/100${c.se ? " (estimado)" : ""} (≈${Math.round(C.cpuFps(c))} FPS máx. en el suite).` : "") +
+            (c.s ? ` Puntaje de juegos ${c.s}/100${c.se ? " (estimado: para elegirlo le restamos un 5 %)" : ""} (≈${Math.round(C.cpuFps(c))} FPS máx. en el suite).` : "") +
             (short ? " Es el más potente de la lista y aun así podría limitar a esta placa." : ""), shop: C.findCpu(c) },
         { slot: "psu", label: "Fuente de poder", key: "psu:" + psuW + (CT.uses16pin(g) ? ":16" : ""), title: `Fuente de poder: ${psuW} W o más`,
           why: "Incluye procesador al máximo + placa + ~100 W del resto. " + (kind === "min" ? "Es el piso: no bajes de este valor." : "Con ~25 % de margen para que trabaje holgada y dure más.") +
-            (CT.uses16pin(g) ? " Esta placa usa en la mayoría de los modelos el conector de 16 pines (12V-2x6): se prefieren fuentes ATX 3.x que lo traen; si no, se usa el adaptador que viene con la placa." : " Debe tener los conectores de la placa (8 pines PCIe) y certificación 80 Plus."), shop: C.findPsuFor(psuW, g), watts: psuW },
-        C.moboPart(c),
-        { slot: "ram", label: "Memoria RAM", key: "ram:" + ramGb + ":" + c.mem, title: `Memoria RAM: ${ramGb} GB ${c.mem === "DDR4/DDR5" ? "(DDR4 o DDR5 según la placa)" : c.mem}`,
-          why: "En dos módulos (dual channel). " + (kind === "min" ? "16 GB es lo que piden hoy los juegos exigentes." : "32 GB da margen para juegos nuevos y varias aplicaciones a la vez."), shop: C.findRam(c, ramGb) },
+            (CT.uses16pin(g) ? " Esta placa usa en la mayoría de los modelos el conector de 16 pines (12V-2x6): se prefieren fuentes ATX 3.x que lo traen; si no, se usa el adaptador que viene con la placa." : " Debe tener los conectores de la placa (8 pines PCIe) y ser 80 Plus Bronze o mejor (act. 55): una genérica sin certificar es lo primero que conviene evitar."), shop: C.findPsuFor(psuW, g), watts: psuW },
+        C.moboPart(c, ddr),
+        { slot: "ram", label: "Memoria RAM", key: "ram:" + ramGb + ":" + ddr, title: `Memoria RAM: ${ramGb} GB ${ddr === "DDR4/DDR5" ? "(DDR4 o DDR5 según la placa)" : ddr}`,
+          why: "En dos módulos (dual channel). " + (kind === "min" ? "16 GB es lo que piden hoy los juegos exigentes." : "32 GB da margen para juegos nuevos y varias aplicaciones a la vez."), shop: C.findRam({ mem: ddr }, ramGb) },
         { slot: "ssd", label: "Almacenamiento", key: "ssd:" + ssdGb, title: `Almacenamiento: SSD ${ssdLabel} (NVMe preferido)`,
           why: "Cyberpunk 2077 y Black Myth: Wukong exigen SSD; ocupan 70 y 130 GB.", shop: C.findSsd(ssdGb) },
-      ].concat(C.extraParts(c, g));
+      ].concat(C.extraParts(c, g, ddr));
     };
     /* placa madre con aviso de BIOS y sin placas de entrada para procesadores de alto consumo */
-    C.moboPart = c => { const shop = C.findMoboFor(c), b = shop[0];
+    C.moboPart = (c, ddr) => { const shop = C.findMoboFor(c, ddr || undefined), b = shop[0];
       const heavy = (c.maxp || 0) > 160;
       return { slot: "mobo", label: "Placa madre", key: "mobo:" + (b ? b.g.id : c.socket) + (b && b.bios === "bios" ? ":bios" : ""), title: `Placa madre (socket ${c.socket})`,
         why: MOBO_WHY[c.socket] + (heavy ? ` Para un procesador de ~${c.maxp} W se evitan las placas de entrada (A620/H610), que suelen quedar justas de alimentación.` : "") +
           (b && b.bios === "bios" ? ` ⚠ La más conveniente puede necesitar actualizar la BIOS para ${c.name}.` : ""), shop }; };
     /* disipador (si el procesador no lo trae) y gabinete */
-    C.extraParts = (c, g) => {
+    C.extraParts = (c, g, ddr) => {
       const out = [], cpuL = C.findCpu(c)[0], inc = CT.coolerIncluded(c, cpuL ? cpuL.g.name : "");
       if (inc !== true) { const tier = C.coolerTier(c), w = c.maxp || Math.round((c.tdp || 65) * 1.35);
         out.push({ slot: "cooler", label: "Disipador del procesador", key: "cooler:" + tier + ":" + inc, title: `Disipador del procesador${inc === null ? " (si no lo trae)" : ""}`,
           why: (inc === false ? "Este procesador (o la publicación más barata) viene sin disipador. " : "No sabemos si la caja trae disipador: confirmalo con la tienda; si lo trae, podés sacarlo del total. ") +
             (tier === 1 ? `Consume hasta ~${w} W: alcanza un disipador de aire común.` : tier === 2 ? `Consume hasta ~${w} W: hace falta un disipador de aire tipo torre o una líquida de 240 mm.` : `Consume hasta ~${w} W: conviene una refrigeración líquida de 360 mm.`) +
             " Primero van los que tienen el soporte para " + c.socket + " verificado en la ficha del fabricante.", shop: C.findCooler(c), optional: inc === null }); }
-      const mobo = C.findMoboFor(c)[0], f = mobo ? moboSpec(mobo.g.name).form : null;
+      const mobo = C.findMoboFor(c, ddr || undefined)[0], f = mobo ? moboSpec(mobo.g.name).form : null;
       out.push({ slot: "case", label: "Gabinete", key: "case:" + (f || "?"), title: `Gabinete${f ? " (para placa " + f + ")" : " (para placa ATX)"}`,
         why: (g ? `Primero van los gabinetes con ficha del fabricante verificada (tamaño de placa y largo de la placa de video); los demás dicen qué confirmar. ` : "") + "Que entre la fuente (ATX) y, si elegís líquida, que tenga lugar para el radiador.",
         shop: C.findCase(mobo && mobo.g.name, g && (C.findGpu(g)[0] || {}).g ? C.findGpu(g)[0].g.name : null, g && g.id) });

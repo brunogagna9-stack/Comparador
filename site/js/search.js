@@ -87,7 +87,11 @@
       if (act >= 0) inp.setAttribute("aria-activedescendant", act === res.list.length ? id + "-all" : id + "-" + act);
     }
     const kick = () => { clearTimeout(tm); tm = setTimeout(() => { act = -1; if (DATA) draw(); else { draw(); load().then(d => { if (!d) { dd.innerHTML = `<div class="sr-m">No se pudieron cargar las sugerencias. Apretá Enter para buscar.</div>`; return; } if (document.activeElement === inp) draw(); }); } }, 90); };
-    inp.addEventListener("focus", () => { load(); if (inp.value.trim().length >= 2) kick(); });
+    // act. 55 (juez de rendimiento): el índice pesa 1,5 MB comprimido. En el celular (pantalla táctil) o con ahorro de
+    // datos se baja con la primera tecla y no con solo tocar el buscador (muchos lo tocan para nada o para ir a otra
+    // sección). En la PC se sigue pidiendo al hacer foco, así las sugerencias aparecen enseguida.
+    const lazyIdx = (() => { try { return !!((root.matchMedia && root.matchMedia("(pointer:coarse)").matches) || (root.navigator && root.navigator.connection && root.navigator.connection.saveData)); } catch (e) { return false; } })();
+    inp.addEventListener("focus", () => { if (!lazyIdx) load(); if (inp.value.trim().length >= 2) kick(); });
     inp.addEventListener("input", kick);
     inp.addEventListener("keydown", e => {
       const n = res.list.length;

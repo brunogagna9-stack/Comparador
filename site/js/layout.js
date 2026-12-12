@@ -13,6 +13,18 @@
   const file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   const page = (document.body && document.body.dataset.page) || (file.replace(".html", "") || "index");
   const isProducts = file === "productos.html" || file === "productos";   // solo el listado filtra en vivo; producto.html se comporta como las demás secciones
+  /* act. 55 (juez de rendimiento): config.json y meta.json se pedían 2 o 3 veces por página (encabezado, cuentas y la
+     página). Ahora se piden una vez, apenas carga este archivo (el primero de cada página), y quien los necesite usa
+     window.knData(dirección). Cada uno recibe su propia copia (se vuelve a leer el texto): nadie modifica la de otro.
+     Si el pedido compartido falla, knData rechaza y cada página usa su valor de respaldo, como antes. */
+  const SHARED = {};
+  const knData = window.knData = u => {
+    if (!/^data\/(config|meta)\.json$/.test(u)) return Promise.reject(new Error("solo config.json y meta.json"));
+    const p = SHARED[u] || (SHARED[u] = fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.text() : null).catch(() => null)
+      .then(t => { if (t == null) delete SHARED[u]; return t; }));   // si falló, el próximo lo vuelve a pedir
+    return p.then(t => { if (t == null) throw new Error("sin datos: " + u); return JSON.parse(t); });
+  };
+  knData("data/config.json").catch(() => null); knData("data/meta.json").catch(() => null);
 
   const CART = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.7l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 7H6"/></svg>';
   const LENS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -43,6 +55,9 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     if (window.matchMedia) { const mq = matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", paint); }
     paint();
   }
+  // act. 55: ¿hay una sesión de Supabase guardada en este navegador? (clave «sb-<proyecto>-auth-token», también la de
+  // un ingreso a medio hacer: «…-auth-token-code-verifier»)
+  function hasSession() { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^sb-[a-z0-9-]+-auth-token/.test(k)) return true; } } catch (e) { } return false; }
   function listCount() { try { const l = JSON.parse(localStorage.getItem("lista") || "[]"); return Array.isArray(l) ? l.length : 0; } catch { return 0; } }
 
   const header = `<header class="site"><div class="hin">
@@ -85,12 +100,24 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     <button class="up" type="button" id="fup">↑ Volver arriba</button></div></footer>
   <button id="totop" type="button" aria-label="Volver arriba">↑ Volver arriba</button>`;
 
+  /* act. 55: en celular y tablet el menú se desliza de costado. La sección actual queda a la vista y el desvanecido del
+     borde derecho (css/layout.css) se saca cuando ya no queda nada más para ver. */
+  function navHint() {
+    const nav = document.querySelector("header.site nav"); if (!nav) return;
+    const end = () => nav.classList.toggle("kn-fin", nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4);
+    nav.addEventListener("scroll", end, { passive: true }); addEventListener("resize", end, { passive: true });
+    requestAnimationFrame(() => {   // se mide en el próximo cuadro: no frena el primer dibujo de la página
+      const on = nav.querySelector("a.on");
+      if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2);
+      end(); });
+  }
   function mountHeader() {
     if (document.querySelector("header.site")) return;
     const old = document.querySelector("body > header"); if (old) old.remove();
     document.body.insertAdjacentHTML("afterbegin", header);
     themeBtn();
     CTL.count(listCount());
+    navHint();
     // Fuera de «Productos», el buscador y el carrito llevan a Productos.
     if (!isProducts) {
       const q = document.getElementById("qh");
@@ -169,10 +196,11 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     document.getElementById("fup").onclick = top; document.getElementById("totop").onclick = top;
     // actualización 41: guía rápida (botón ❓ abajo a la izquierda; Driver.js se baja recién al abrirla)
     if (!document.querySelector('script[src$="js/guia.js"]')) { const g = document.createElement("script"); g.src = "js/guia.js"; g.async = true; document.head.appendChild(g); }
-    const tt = document.getElementById("totop"), onScroll = () => tt.classList.toggle("on", window.scrollY > 700);
+    // act. 55: «Volver arriba» aparece recién después de bajar bastante (antes, a los 700 px ya se sumaba a los otros flotantes)
+    const tt = document.getElementById("totop"), onScroll = () => tt.classList.toggle("on", window.scrollY > 1500);
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
     // Datos opcionales del sitio (aviso de actualización, mail de contacto, avisos de bajas).
-    fetch("data/config.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(cfg => {
+    knData("data/config.json").catch(() => null).then(cfg => {
       cfg = cfg || {};
       const c = cfg.contact_email;
       if (typeof c === "string" && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(c)) { const li = document.getElementById("fcontact"); li.hidden = false; li.innerHTML = `<a href="mailto:${esc(c)}">${esc(c)}</a>`; }
@@ -183,16 +211,24 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       const ac = cfg.accounts || {};
       if (typeof ac.supabase_url === "string" && ac.supabase_url) document.getElementById("facct").hidden = false;
       if (typeof ac.supabase_url === "string" && ac.supabase_url && typeof ac.supabase_publishable_key === "string" && ac.supabase_publishable_key && !window.ACC && !document.querySelector('script[src$="js/account.js"]')) {
-        // actualización 42: fuera de «Mi cuenta», la parte de cuentas (librería de Supabase, ~55 KB) se carga cuando la
-        // página ya terminó de dibujarse y el teléfono está libre; la sincronización llega igual, unos segundos después.
+        // act. 55 (juez de rendimiento): el botón «Ingresar» (👤, lleva a Mi cuenta) se muestra enseguida, sin esperar la
+        // librería. Antes lo mostraba js/account.js, que se cargaba en TODAS las páginas para cualquier visitante
+        // (Supabase + cuentas: 58 KB comprimidos, 213 KB). Ahora, fuera de «Mi cuenta», solo se carga si este navegador
+        // tiene una sesión guardada (la clave sb-…-auth-token que deja Supabase al ingresar) o si la dirección trae la
+        // vuelta de un enlace de confirmación. Sin sesión no hay nada que sincronizar: seguir precios y la lista se
+        // guardan igual en el navegador y se suben a la cuenta la próxima vez que se ingrese (account.js los junta).
+        const okCfg = /^https:\/\/[a-z0-9-]{6,63}\.supabase\.co\/*$/.test(ac.supabase_url.trim()) && /^(sb_publishable_|eyJ)/.test(ac.supabase_publishable_key.trim());   // igual que ACC.validCfg, en corto
+        const ab = document.getElementById("accbtn"); if (ab && okCfg) ab.hidden = false;
         const load = () => { if (window.ACC || document.querySelector('script[src$="js/account.js"]')) return;
           const sc = document.createElement("script"); sc.src = "js/account.js"; document.head.appendChild(sc); };
         if (/cuenta\.html$/.test(location.pathname)) load();
-        else { const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(load, { timeout: 4000 });
+        else if (hasSession() || /(access_token|refresh_token|error_description)=|type=(recovery|signup|magiclink|invite)/.test(location.hash) || /[?&]code=/.test(location.search)) {
+          // actualización 42: se carga cuando la página ya terminó de dibujarse y el teléfono está libre
+          const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 1500)))(load, { timeout: 4000 });
           if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true }); } }
       if (!isProducts && (ok(A.email_form_url) || ok(A.whatsapp_channel_url))) { const b = document.getElementById("abtn"); b.hidden = false; b.onclick = () => { location.href = "productos.html?avisos=1"; }; }
     });
-    fetch("data/meta.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(m => {
+    knData("data/meta.json").catch(() => null).then(m => {
       if (m && m.updated) { const d = new Date(m.updated); if (!isNaN(d)) document.getElementById("fupd").textContent = "Última lectura de precios: " + d.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }); }
     });
   }
@@ -260,7 +296,9 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       els.forEach((el, i) => { if (show[i]) return;                                                     // …después se escribe
         const sib = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
         el.style.setProperty("--d", Math.min(sib, 8) * 45 + "ms"); el.classList.add("ct-rv"); io.observe(el); }); };
-    scan(document, false);
+    // act. 55 (juez de rendimiento): al cargar tampoco se oculta lo que ya está a la vista (antes desaparecía todo hasta
+    // 0,9 s y volvía a aparecer: la página parecía más lenta y la foto principal se pintaba tarde). Solo se anima lo de abajo.
+    scan(document, true);
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(nd => { if (nd.nodeType === 1) { if (nd.matches && nd.matches(RV)) { scan(nd.parentElement || document, true); } else scan(nd, true); } })))
       .observe(document.body, { childList: true, subtree: true });
     // red de seguridad: si algo quedó oculto (por ejemplo, al imprimir), se muestra

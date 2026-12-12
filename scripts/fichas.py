@@ -102,11 +102,20 @@ def page(tpl, g, updated, CATS):
         for o in rows[:MAX_ROWS])
     more = f'<p class="sub">Y {len(rows) - MAX_ROWS} ofertas más en la ficha completa.</p>' if len(rows) > MAX_ROWS else ""
     lead = (f'Desde <b>{ars(ps[0])}</b> en {e(best.get("store"))}' if stock else f'Sin stock hoy. Último precio: <b>{ars(ps[0])}</b>')
+    # act. 55 (juez de rendimiento): la foto ya viene en el HTML, así el navegador la empieza a bajar antes de que corra el
+    # JavaScript (es lo más grande de la ficha). Va en el mismo recuadro cuadrado (.im) de la ficha completa, que reserva
+    # su lugar: no hace falta width/height (con medidas fijas una foto chica se vería agrandada). Cuando js/producto.js
+    # dibuja la ficha usa la misma dirección, que ya está bajada.
+    img = str(g.get("image") or "")
+    pic = (f'<div class="im"><img src="{e(img)}" alt="{e(name)}" fetchpriority="high" data-cat="{e(cat)}" data-fb="{e(g.get("image_fb") or "")}"'
+           ' onerror="window.imgFail?imgFail(this):this.remove()"></div>') if img.startswith("https://") else ""
     pd = (f'<div class="pd"><h1>{e(name)}</h1><p class="big">{ars(ps[0])}</p>'
           f'<p class="sub">{lead} · {n} tienda{"s" if n != 1 else ""}' + (f" · actualizado el {e(f)}" if f else "") + "</p>"
           f'<h2>Dónde comprarlo</h2><div class="tw2" tabindex="0" role="region" aria-label="Ofertas por tienda"><table>'
           f'<tr><th>Tienda</th><th class="n">Contado</th><th class="n">Lista</th><th>Stock</th></tr>{trs}</table></div>{more}'
           '<p class="sub">Cargando historial de precios, cuotas y especificaciones…</p></div>')
+    if pic:
+        pd = f'<div class="ph1">{pic}{pd}</div>'
     bc = f' · <a href="productos.html?cat={e(cat)}">{e(CATS.get(cat, cat))}</a>' if cat else ""
 
     s = tpl

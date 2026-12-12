@@ -11,6 +11,8 @@
     est: ["Estimado", "Calculado por KyraNoHard a partir de otros datos; no es una medición."],
     pend: ["Pendiente de verificar", "Tomado del título de la tienda o cargado sin comprobarlo todavía contra la ficha del fabricante."],
     nd: ["Sin datos", "No tenemos este dato: no lo inventamos."],
+    // act. 55 (jueces): el precio, la tienda y el stock no son datos del fabricante: los leemos en la página de la tienda
+    tienda: ["Leído en la tienda", "Lo leímos en la página de la tienda en la última actualización (precio, stock y nombre). Puede cambiar: confirmalo en la tienda antes de comprar."],
   };
   const spNote = r => `${r.src}${r.sku ? " · SKU " + r.sku : ""} · ${r.date}` + (r.note ? " · " + r.note : "");
   const ND = { v: null, disp: "Sin datos", tag: "nd" };
@@ -45,14 +47,14 @@
     const perPrice = (v, p, k) => v != null && p ? v / p * k : null;
     const priceRow = {
       id: "price", label: "Precio (efectivo/transferencia)", help: "Precio más bajo con stock entre las tiendas del comparador, en pesos argentinos. Se actualiza varias veces por día.", dir: "min", chart: "$",
-      get: it => it.p ? mk(it.p, ARS(it.p), "ver") : ND
+      get: it => it.p ? mk(it.p, ARS(it.p), "tienda") : ND
     };
     const storeRow = {
-      id: "store", label: "Tienda", help: "Tienda de la oferta más barata.", get: it => it.o ? { v: null, text: it.o.store, disp: it.o.store, tag: "ver", url: it.o.url } : ND
+      id: "store", label: "Tienda", help: "Tienda de la oferta más barata.", get: it => it.o ? { v: null, text: it.o.store, disp: it.o.store, tag: "tienda", url: it.o.url } : ND
     };
     const stockRow = {
       id: "stock", label: "Disponibilidad", help: "Según lo que informa la tienda en el momento de la última actualización.",
-      get: it => !it.o ? ND : it.inStock ? { v: null, text: it.o.stock ? "Con stock" : "Stock sin confirmar", disp: it.o.stock ? "Con stock" : "Stock sin confirmar", tag: it.o.stock ? "ver" : "pend" } : { v: null, text: "Sin stock", disp: "Sin stock", tag: "ver" }
+      get: it => !it.o ? ND : it.inStock ? { v: null, text: it.o.stock ? "Con stock" : "Stock sin confirmar", disp: it.o.stock ? "Con stock" : "Stock sin confirmar", tag: it.o.stock ? "tienda" : "pend" } : { v: null, text: "Sin stock", disp: "Sin stock", tag: "tienda" }
     };
     const tail = [priceRow, storeRow, stockRow];
 
@@ -233,7 +235,7 @@
         return { v: typeof t === "number" && dir ? t : null, text: d, disp: d, tag: "pend", note: "Leído del título de la tienda." };
       } };
     }
-    const BASIC = [{ id: "name", label: "Producto", help: "Nombre en la tienda.", get: it => ({ v: null, text: it.name, disp: it.name, tag: "ver" }) }];
+    const BASIC = [{ id: "name", label: "Producto", help: "Nombre en la tienda.", get: it => ({ v: null, text: it.name, disp: it.name, tag: "tienda" }) }];
 
     /* Criterios de decisión: cada "uso" pondera solo métricas con dato; sin datos suficientes el resultado es inconcluso. */
     const USES = {

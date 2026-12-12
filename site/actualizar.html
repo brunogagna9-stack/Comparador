@@ -32,8 +32,8 @@
 <link rel="stylesheet" href="css/layout.css">
 <style>
 textarea{width:100%;min-height:70px;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;resize:vertical}
-.ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.ex button{padding:5px 11px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--tx);cursor:pointer;font:inherit;font-size:12.5px}
-.seen{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.seen span{padding:3px 10px;border-radius:99px;background:var(--soft);font-size:12.5px}.seen span.bad{background:var(--warnbg);color:var(--warn)}
+.ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.ex button{padding:5px 11px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--tx);cursor:pointer;font:inherit;font-size:14px}
+.seen{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.seen span{padding:3px 10px;border-radius:99px;background:var(--soft);font-size:14px}.seen span.bad{background:var(--warnbg);color:var(--warn)}
 .bars{display:grid;gap:10px;margin:10px 0 4px}.bar{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:13px}
 .bar .tr{position:relative;height:12px;border-radius:99px;background:var(--soft);overflow:visible}.bar .tr i{display:block;height:100%;border-radius:99px;background:var(--acc)}
 .bar .tr em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tx)}
@@ -44,7 +44,7 @@ textarea{width:100%;min-height:70px;margin-top:6px;padding:10px;border:1px solid
 @media(max-width:600px){.bar{grid-template-columns:1fr 70px}.bar .tr{grid-column:1 / -1;order:3}}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
 .slots .f label{display:flex;align-items:center;gap:6px}.slots input{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
-.slots .st{min-height:18px;font-size:12px;color:var(--mut);margin-top:3px}.slots .st.ok{color:var(--ok)}.slots .st.bad{color:var(--warn)}
+.slots .st{min-height:18px;font-size:13.5px;color:var(--mut);margin-top:3px}.slots .st.ok{color:var(--ok)}.slots .st.bad{color:var(--warn)}
 .slots .ico{display:inline-flex;color:var(--mut)}
 details.paste{margin-top:10px}details.paste summary{cursor:pointer;font-size:13px;color:var(--acc)}
 @media(max-width:860px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.slots{grid-template-columns:1fr}}
@@ -153,7 +153,7 @@ const slotText=()=>SLOTS.map(sl=>{let v=$("#u-"+sl.k).value.trim();if(v&&sl.k===
 function status(sl){
   const v=$("#u-"+sl.k).value.trim(),el=$("#st-"+sl.k);if(!v){el.className="st";el.textContent="";return}
   const t=sl.k==="mobo"&&!/placa|mother/i.test(v)?"Placa madre "+v:sl.k==="psu"&&/^\d{3,4}$/.test(v)?v+" W":v;
-  const o=C.parseOwned(t),hit=sl.k==="cpu"?o.cpu&&o.cpu.name:sl.k==="gpu"?(o.gpu&&o.gpu.name)||o.gpuText:sl.k==="ram"?o.ram&&o.ram.gb+" GB"+(o.ram.ddr?" "+o.ram.ddr:""):sl.k==="psu"?o.psu&&o.psu.w+" W":sl.k==="mobo"?o.mobo&&[o.mobo.chipset,o.mobo.socket].filter(Boolean).join(" · "):o.storage&&o.storage.text;
+  const o=C.parseOwned(t),hit=sl.k==="cpu"?o.cpu&&o.cpu.name+(o.assumed?" (supuesto: escribí el modelo exacto si lo sabés)":""):sl.k==="gpu"?(o.gpu&&o.gpu.name)||o.gpuText:sl.k==="ram"?o.ram&&o.ram.gb+" GB"+(o.ram.ddr?" "+o.ram.ddr:""):sl.k==="psu"?o.psu&&o.psu.w+" W":sl.k==="mobo"?o.mobo&&[o.mobo.chipset,o.mobo.socket].filter(Boolean).join(" · "):o.storage&&o.storage.text;
   const known=sl.k==="cpu"?!!o.cpu:sl.k==="gpu"?!!o.gpu:!!hit;
   el.className="st "+(known?"ok":"bad");
   el.textContent=known?"✓ "+hit:sl.k==="cpu"&&o.cpuText?"No está en nuestra base de rendimiento: lo usamos solo para el socket.":sl.k==="gpu"&&o.gpuText?"La conocemos, pero sin FPS medidos.":"No lo reconocemos: revisá cómo está escrito.";
@@ -166,9 +166,9 @@ function buildSlots(){
     inp.addEventListener("change",()=>status(sl));inp.addEventListener("blur",()=>status(sl));});
 }
 function fromText(text){
+  // act. 55 (juez 2): el texto libre completa los campos que reconoce y deja como estaban los demás (antes los borraba todos)
   const o=C.parseOwned(text),set=(k,v)=>{if(v){$("#u-"+k).value=v}};
-  SLOTS.forEach(sl=>$("#u-"+sl.k).value="");
-  set("cpu",o.cpu?o.cpu.name:o.cpuText);set("gpu",o.gpu?o.gpu.name:o.gpuText);set("ram",o.ram&&o.ram.text);set("psu",o.psu&&o.psu.w+" W");set("mobo",o.mobo&&(o.mobo.chipset||o.mobo.text));set("st",o.storage&&o.storage.text);
+  set("cpu",o.assumed?o.assumed.text.replace(/^(tengo|tiene|uso)\s+(una?\s+)?/i,""):o.cpu?o.cpu.name:o.cpuText);set("gpu",o.gpu?o.gpu.name:o.gpuText);set("ram",o.ram&&(o.ram.gb+" GB"+(o.ram.ddr?" "+o.ram.ddr:"")));set("psu",o.psu&&o.psu.w+" W");set("mobo",o.mobo&&(o.mobo.chipset||o.mobo.text));set("st",o.storage&&o.storage.text);
   SLOTS.forEach(sl=>status(sl));
 }
 function render(){
@@ -224,7 +224,7 @@ function render(){
   $("#go").onclick=render;
 })();
 </script>
-<script src="js/assistant.js" defer></script>
+<script src="js/asistente-carga.js" defer></script>
 <script>addEventListener("DOMContentLoaded",()=>{CT.CTAssistant.mount({section:"actualizar",context:()=>({})})});</script>
 </body>
 </html>

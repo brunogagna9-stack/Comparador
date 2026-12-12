@@ -32,8 +32,8 @@
 <link rel="stylesheet" href="css/layout.css">
 <style>
 .st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.st h3{margin:0 0 4px;font-size:17px}.st .meta{color:var(--mut);font-size:12.5px;margin-bottom:8px}
-.st dl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;margin:8px 0}.st dt{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}.st dd{margin:0;overflow-wrap:anywhere}
+.st h3{margin:0 0 4px;font-size:17px}.st .meta{color:var(--mut);font-size:14px;margin-bottom:8px}
+.st dl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;margin:8px 0}.st dt{color:var(--mut);font-size:14px;font-weight:600}.st dd{margin:0;overflow-wrap:anywhere}
 .rep a{text-decoration:underline;text-underline-offset:2px}
 .int-completa{background:var(--okbg);color:var(--ok)}.int-parcial{background:var(--warnbg);color:var(--warn)}.int-no{background:var(--badbg);color:#a3271a}@media (prefers-color-scheme:dark){/*tema*/:root:not([data-theme=light]) .int-no{color:var(--bad)}}:root[data-theme=dark] .int-no{color:var(--bad)}
 .rep{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.rep b{font-size:20px}
@@ -88,7 +88,7 @@ function card(name,s,meta,count){
   $("#out").innerHTML=Object.entries(STORES.stores).filter(([n])=>!(META.stores&&META.stores[n]&&META.stores[n].hidden)).map(([n,s])=>card(n,s,META,cnt[n]==null&&META.stores&&META.stores[n]?null:(cnt[n]||0))).join("");
 })();
 </script>
-<script src="js/assistant.js" defer></script>
+<script src="js/asistente-carga.js" defer></script>
 <script>addEventListener("DOMContentLoaded",()=>{CT.CTAssistant.mount({section:"tiendas"})});</script>
 </body>
 </html>

@@ -24,10 +24,12 @@
   if(!pts.length)return "";
   const t0=Math.min(...all,D(today)-86400000*7),t1=Math.max(D(today),...all);
   const mn=Math.min(...pts),mx=Math.max(...pts),pad=(mx-mn)*.15||mx*.05,lo=mn-pad,hi=mx+pad;
-  const W=760,H=230,L=64,R=10,T=10,B=26,X=t=>L+(t-t0)/(t1-t0||1)*(W-L-R),Y=p=>T+(1-(p-lo)/(hi-lo))*(H-T-B);
+  // act. 55: en el celular el dibujo es más angosto y la letra más grande (antes, 11 px escalados quedaban en ~5 px)
+  const nar=typeof innerWidth==="number"&&innerWidth<640,FS=nar?16:12;
+  const W=nar?420:760,H=nar?260:230,L=nar?96:70,R=10,T=10,B=nar?30:26,X=t=>L+(t-t0)/(t1-t0||1)*(W-L-R),Y=p=>T+(1-(p-lo)/(hi-lo))*(H-T-B);
   let svg=`<svg viewBox="0 0 ${W} ${H}">`;
-  for(let i=0;i<=3;i++){const p=lo+(hi-lo)*i/3,y=Y(p);svg+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${ARS(p)}</text>`}
-  for(let i=0;i<=4;i++){const t=t0+(t1-t0)*i/4;svg+=`<text x="${X(t)}" y="${H-6}" text-anchor="${i==0?"start":i==4?"end":"middle"}" font-size="11" fill="currentColor" opacity=".6">${new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"short"})}</text>`}
+  for(let i=0;i<=3;i++){const p=lo+(hi-lo)*i/3,y=Y(p);svg+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="${FS}" fill="currentColor" opacity=".75">${ARS(p)}</text>`}
+  for(let i=0;i<=4;i+=nar?2:1){const t=t0+(t1-t0)*i/4;svg+=`<text x="${X(t)}" y="${H-6}" text-anchor="${i==0?"start":i==4?"end":"middle"}" font-size="${FS}" fill="currentColor" opacity=".75">${new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"short"})}</text>`}
   lines.forEach(l=>{let d="",prev=null;
     const s=l.s.map(x=>[x[0]?D(x[0]):t0,x[1]]);s.push([D(today),s[s.length-1][1]]);
     s.forEach(([t,p],i)=>{d+=i==0?`M${X(t)},${Y(p)}`:`H${X(t)}V${Y(p)}`});
@@ -64,7 +66,10 @@
     const pct = Math.round(Math.abs(u.diff) * 100), drop = !!(g.chg && g.chg.pct < 0 && !(g.offers[0] && g.offers[0].anom));
     const base = `su precio habitual de los últimos ${u.days} días (${ARS(u.med)})`;
     let cls = "", txt = "";
-    if (u.diff <= -0.05) { cls = "dn"; txt = `✓ ${drop ? "Baja real" : "Buen precio"}: está ${pct}% por debajo de ${base}.`; }
+    /* act. 55: si antes de bajar estaba más caro que cualquier otra tienda (o que todos los productos parecidos), la baja
+       no es una oferta: no se dice «Baja real» aunque esté por debajo de su propio historial */
+    if (drop && g.chg.hi) { cls = "sub"; txt = "Bajó, pero antes estaba más caro que en las demás tiendas o que casi todos los productos parecidos: no es una oferta especial."; }
+    else if (u.diff <= -0.05) { cls = "dn"; txt = `✓ ${drop ? "Baja real" : "Buen precio"}: está ${pct}% por debajo de ${base}.`; }
     else if (u.diff >= 0.05) { cls = "up"; txt = `▲ Hoy está ${pct}% más caro que ${base}.${drop ? " Bajó hace poco, pero antes había subido más." : ""}`; }
     else if (drop && g.chg.pct <= -5) { cls = "sub"; /* solo si la «baja» fue grande: una de 1 o 2% no merece el aviso */ txt = `La baja reciente lo dejó en ${base.replace(/ \(.*\)$/, "")}: no es una oferta especial.`; }
     else return "";
@@ -85,12 +90,18 @@
   return list.map((o,k)=>{
     const st=o.stock===true?'<span class="in">● Con stock</span>':o.stock===false?'<span class="out">● Sin stock</span>':'<span class="sub">a confirmar</span>';
     const rt=o.rating?` ⭐${o.rating.score}${o.rating.count?` (${o.rating.count})`:""}`:"";
-    const ch=o.chg?` <span class="${o.chg.pct<0?"dn":"up"}">${o.chg.pct<0?"▼":"▲"}${Math.abs(o.chg.pct)}%</span>`:"";
+    const ch=o.chg?` <span class="${o.chg.pct<0?"dn":"up"}">${o.chg.pct<0?"▼":"▲"} ${Math.abs(o.chg.pct).toLocaleString("es-AR")}%</span>`:"";
     const cu=o.cuotas?esc(o.cuotas):(CFG.stores[o.store]?.cuotas&&o.price_list?`${CFG.stores[o.store].cuotas.n} cuotas${CFG.stores[o.store].cuotas.sin_interes?" sin interés":""} de ${ARS(o.price_list/CFG.stores[o.store].cuotas.n)}`:'<span class="sub">consultar</span>');
     const sv=stale(o.store),stx=typeof sv==="string"&&sv?sv:sv?"dato viejo":"";
-    return `<tr class="${k===0&&o.stock!==false?"best":""}${o._old?" old":""}"><td><b>${esc(o.store)}</b>${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Lista / tarjeta">${ARS(o.price_list)}</td><td data-l="Cuotas">${cu}</td><td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a></td></tr>`}).join("");
+    return `<tr class="${k===0&&o.stock!==false?"best":""}${o._old?" old":""}"><td><b>${esc(o.store)}</b>${k===0&&o.stock!==false&&!o._old?'<span class="bestpill">Más barata</span>':""}${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Lista / tarjeta">${ARS(o.price_list)}</td><td data-l="Cuotas">${cu}</td><td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a></td></tr>`}).join("");
   };
   DET.offersTable = (g, ctx) => `<div class="tw2 offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${DET.offerRows(g, ctx)}</table></div>`;
   DET.url = id => "producto.html?id=" + encodeURIComponent(id);
+  /* act. 55: parte del catálogo de un producto (data/p512/NN.json: el producto completo, con los enlaces a las tiendas, y
+     el historial de sus ofertas). Misma cuenta que build_data.py → shard_of; la carpeta lleva la cantidad de partes
+     (SHARD_DIR). La usan la ficha (producto.js) y la vista rápida de «Productos». */
+  DET.SHARDS = 512;
+  DET.shardOf = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % DET.SHARDS; };
+  DET.shardUrl = id => "data/p" + DET.SHARDS + "/" + String(DET.shardOf(id)).padStart(2, "0") + ".json";
   if (typeof module !== "undefined" && module.exports) module.exports = DET; else root.DET = DET;
 })(typeof self !== "undefined" ? self : this);

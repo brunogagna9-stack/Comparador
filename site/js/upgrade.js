@@ -31,14 +31,29 @@
     /* ---------- 1. de texto libre a componentes ---------- */
     C.parseOwned = function (text) {
       const o = { cpu: null, gpu: null, cpuText: null, gpuText: null, ram: null, psu: null, mobo: null, storage: null, socketGuess: null, unknown: [], seen: [] };
+      // act. 55: «ryzen 5 3600 gtx 1660 super 16gb» todo junto: se corta antes de la placa de video y de «N GB de RAM»
+      text = String(text || "").replace(/\s+(?=(?:una?\s+)?(?:rtx|gtx|rx\s?\d|radeon|geforce|arc\s)\b)/gi, ", ").replace(/\s+(?=\d{1,3}\s?(?:gb|gigas?)\s?(?:de\s)?(?:ram|memoria|ddr\d)\b)/gi, ", ");
       const toks = String(text || "").split(/[\n,;+·|]|\s\/\s|\sy\s/i).map(s => s.trim()).filter(Boolean);
+      // act. 55 (juez 2): «una 1660 super» (sin «gtx») también se reconoce; antes solo un número suelto («3060»)
       const lenientGpu = tok => {
-        const m = tok.match(/^(\d{4})\s*(ti super|ti|super|xtx|xt|gre)?$/i);
+        if (/ryzen|intel|core|\bi[3579]\b|athlon|pentium|celeron|\bgb\b|ram|memoria|ddr|ssd|disco|\bw\b|watt/i.test(tok)) return null;
+        const m = tok.match(/(?:^|\s)(\d{4})\s*(ti super|ti|super|xtx|xt|gre)?\s*$/i);
         if (!m) return null;
-        return C.hwGpu("rtx " + tok, null) || C.hwGpu("rx " + tok, null);
+        const t = m[1] + (m[2] ? " " + m[2] : "");
+        return C.hwGpu("rtx " + t, null) || C.hwGpu("gtx " + t, null) || C.hwGpu("rx " + t, null);
       };
+      /* act. 55 (juez 2): «tengo un i5 de hace unos años» o «un ryzen 5» sin modelo. En lugar de no entender nada, se asume un
+         modelo típico de esa familia y se avisa con claridad (o.assumed): un i5 «de hace unos años» → Core i5-10400 (2020).
+         Si el modelo real es más viejo, rinde menos; por eso se pide confirmar el modelo exacto. */
+      const GENERIC = [[/\b(?:core\s?)?i3\b(?![- ]?\d)/i, "i3-10100"], [/\b(?:core\s?)?i5\b(?![- ]?\d)/i, "i5-10400"], [/\b(?:core\s?)?i7\b(?![- ]?\d)/i, "i7-10700"],
+        [/\bryzen\s?3\b(?!\s?\d{3,4})/i, "r3-4100"], [/\bryzen\s?5\b(?!\s?\d{3,4})/i, "r5-3600"], [/\bryzen\s?7\b(?!\s?\d{3,4})/i, "r7-5700"]];
       for (const tok of toks) {
-        const g = C.hwGpu(tok) || lenientGpu(tok);
+        // act. 55: «8 de ram», «16 gigas de memoria»: la RAM sin «GB»
+        const rw = tok.match(/\b(\d{1,3})\s?(?:gb|gigas?|g)?\s?(?:de\s)?(?:ram|memoria)\b/i);
+        if (rw && !/\b(rtx|gtx|rx|radeon|geforce|placa)\b/i.test(tok) && [4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128].includes(+rw[1])) { const d = (tok.match(/ddr\s?([345])/i) || [])[1]; o.ram = { gb: +rw[1], ddr: d ? "DDR" + d : null, text: tok }; o.seen.push(["Memoria", rw[1] + " GB" + (d ? " DDR" + d : ""), tok]); continue; }
+        let g = C.hwGpu(tok) || lenientGpu(tok);
+        { const m = !g && tok.match(/^(.*\D)\s?(\d{1,3})\s?gb$/i), g2 = m && (C.hwGpu(m[1]) || lenientGpu(m[1]));   // act. 55: «gtx 1660 super 16gb»: los 16 GB son la RAM
+          if (g2 && g2.vram !== +m[2] && [8, 12, 16, 24, 32, 64].includes(+m[2])) { g = g2; if (!o.ram) { o.ram = { gb: +m[2], ddr: null, text: m[2] + " GB" }; o.seen.push(["Memoria", m[2] + " GB", m[2] + " GB"]); } } }
         const c = g ? null : C.hwCpu(tok);
         if (g) { if (!o.gpu) { o.gpu = g; o.seen.push(["Placa de video", g.name, tok]); } else o.unknown.push(tok); continue; }
         if (c) { if (!o.cpu) { o.cpu = c; o.seen.push(["Procesador", c.name, tok]); } else o.unknown.push(tok); continue; }
@@ -53,11 +68,39 @@
           const r = CT.parse(tok, "memorias-ram");
           if (r.gb) { o.ram = { gb: r.gb, ddr: r.ddr, mhz: r.mhz, text: tok }; o.seen.push(["Memoria", r.gb + " GB" + (r.ddr ? " " + r.ddr : ""), tok]); continue; }
         }
+        { const gen = !o.cpu && !/rtx|gtx|radeon|geforce/i.test(tok) && GENERIC.find(([re]) => re.test(tok)), hc = gen && (HW.cpus || []).find(c => c.id === gen[1]);
+          if (hc) { o.cpu = hc; o.assumed = { text: tok, name: hc.name }; o.seen.push(["Procesador", hc.name + " (supuesto)", tok]); continue; } }
         if (/ryzen|core\s?i[3579]|\bi[3579][- ]\d|intel|ultra|athlon|pentium|celeron/i.test(tok) && !/rtx|gtx|radeon|geforce/i.test(tok)) { o.cpuText = o.cpuText || tok; o.socketGuess = guessSocket(tok); continue; }
         if (/\brtx\b|\bgtx\b|radeon|geforce|\brx\s?\d|\barc\b|vega|\bgt\s?\d/i.test(tok)) { o.gpuText = o.gpuText || tok; continue; }
         o.unknown.push(tok);
       }
       return o;
+    };
+
+    /* act. 55 (juez 2): puntaje APROXIMADO para evaluar el procesador que la persona YA TIENE cuando no figura en la tabla
+       (75 de 118, entre ellos el Ryzen 5 3600, el 12100F y el 10400). Nunca se usa para recomendar comprar uno.
+       1) Si existe la versión «X»/«K» del mismo modelo con puntaje, se toma ese puntaje ×0,95 (los modelos sin X/K
+          tienen menos frecuencia). 2) Si no, una referencia por familia y generación, relativa a procesadores medidos
+          (Ryzen 5 5600 = 54,7, Ryzen 5 5500 = 45,6, Ryzen 5 7600 = 66,7, i5-12400F = 47,5), tomada a la baja según
+          las diferencias que muestran las comparativas publicadas (TechSpot/Hardware Unboxed, Tom's Hardware):
+          Zen 2 (Ryzen 3000 y 4000) ~20 % por debajo del 5600; Intel 10.ª/11.ª gen. en ese mismo rango; Zen+ (3200G/3400G)
+          ~40 % por debajo. Se muestra siempre como «estimado, confianza baja». */
+    const byId = id => (HW.cpus || []).find(c => c.id === id);
+    const FAM = [
+      [/^r[579]-5(9|95)\d\dx/, "r7-5800x", 0.97], [/^r5-5600(xt|t)$/, "r5-5600", 1], [/^r7-5700$/, "r5-5600", 1],
+      [/^r[357]-5\d{3}g|^r[57]-5[67]\d\dge|^r5-5650g|^r7-5755ge|^r5-5500x3d$/, "r5-5500", 1], [/^r3-5300g/, "r5-5500", 0.85],
+      [/^r5-3600|^r5-4[56]00/, "r5-5600", 0.78], [/^r3-4100/, "r5-5600", 0.66], [/^r[35]-3[24]00g/, "r5-5600", 0.6],
+      [/^r[57]-8[4-7]00[gf]/, "r5-7600", 0.85], [/^r5-8500g/, "r5-7600", 0.78],
+      [/^i3-1[234]1\d\d/, "i5-12400f", 0.9], [/^i5-12400t/, "i5-12400f", 0.9],
+      [/^i5-10400/, "r5-5600", 0.76], [/^i[57]-1(0[67]|1[4-7])00/, "r5-5600", 0.82], [/^i9-11900/, "r5-5600", 0.87], [/^i3-101/, "r5-5600", 0.6],
+      [/^(c|pg|p|a)-/, "r5-5600", 0.35]];
+    C.approxCpu = c => {
+      if (!c || c.s) return null;
+      const n = c.name, sib = (HW.cpus || []).find(x => x.s && x.socket === c.socket && (x.name === n + "X" || x.name === n + "K" || x.name === n.replace(/F$/, "") + "K" || x.name === n.replace(/F$/, "") + "KF"));
+      if (sib) return { s: Math.round(sib.s * 0.95 * 10) / 10, n: `Aproximado a partir del ${sib.name} (misma familia, un poco más rápido): su puntaje menos un 5 %.` };
+      const f = FAM.find(([re]) => re.test(c.id)), ref = f && byId(f[1]);
+      if (!ref || !ref.s) return null;
+      return { s: Math.round(ref.s * f[2] * 10) / 10, n: `Aproximado por familia y generación, comparado con el ${ref.name} (${f[2] === 1 ? "rendimiento parecido" : `~${Math.round((1 - f[2]) * 100)} % menos`}, según comparativas publicadas). Es una referencia: el real puede variar.` };
     };
 
     /* ---------- 2. diagnóstico ---------- */
@@ -71,6 +114,8 @@
 
     C.advise = function (opts) {
       const o = opts.owned || C.parseOwned(opts.text), res = opts.res ?? 0, target = opts.fps || 60, budget = opts.budget > 0 ? +opts.budget : null;
+      // act. 55: procesador sin puntaje → puntaje aproximado (solo para diagnosticar lo que ya tiene), marcado como estimado
+      { const ap = o.cpu && !o.cpu.s && C.approxCpu(o.cpu); if (ap) o.cpu = Object.assign({}, o.cpu, { s: ap.s, se: { conf: "baja", n: ap.n }, approx: true }); }
       const gpu = o.gpu, cpu = o.cpu;
       const gF = gpu ? gpu.p[res] : null, cF = cpu && cpu.s ? C.cpuFps(cpu) : null;
       const out = { o, res, target, budget, steps: [], notes: [], cur: { gF, cF, eff: null, limiter: null, meets: null }, unknown: [], head: "" };
@@ -81,6 +126,8 @@
       if (o.cpuText && !cpu) out.unknown.push({ slot: "Procesador", text: o.cpuText, why: "No está en nuestra base de rendimiento" + (o.socketGuess ? ` (por el número del modelo parece ser socket ${o.socketGuess})` : "") + ". No inventamos un puntaje: por eso no podemos decir si limita a tu placa." });
       if (o.gpuText && !gpu) out.unknown.push({ slot: "Placa de video", text: o.gpuText, why: "No está en la tabla de rendimiento que usamos (solo mide placas de las últimas generaciones). No inventamos un puntaje." });
       if (cpu && !cpu.s) out.unknown.push({ slot: "Procesador", text: cpu.name, why: "Lo conocemos pero no tiene un puntaje de juegos comparable." });
+      if (o.assumed) out.notes.unshift(`No dijiste el modelo exacto del procesador («${o.assumed.text}»): calculamos con un ${o.assumed.name}, uno típico de esa familia. Si el tuyo es más viejo, rinde menos y conviene cambiarlo antes. El modelo exacto lo ves en Windows, en Configuración > Sistema > Información.`);
+      if (cpu && cpu.approx) out.notes.push(`El puntaje de tu ${cpu.name} es aproximado (no está en la tabla de pruebas): tomalo como una referencia.`);
 
       /* estado actual */
       if (gF != null && cF != null) {
@@ -108,7 +155,7 @@
           const capped = cF != null && cF < g.p[res] * 0.9;
           const ref = cpu || null, need = ref ? C.psuFor(g, ref).min : g.psu;
           const psuOk = o.psu ? o.psu.w >= need : null;
-          const psuShop = psuOk === false ? best(C.findPsu(CT.up50(need * 1.15))) : null;
+          const psuShop = psuOk === false ? best(C.findPsu(CT.up50(need * 1.15), true)) : null;
           const extra = psuShop ? psuShop.p : 0;
           if (budget && pr + extra > budget) { fueraPresup++; return; }
           items.push({ kind: "gpu", g, shop, price: pr, reach, capped, need, psuOk, psuShop, total: pr + extra, meets: reach >= target });
@@ -117,7 +164,12 @@
         const ok = items.filter(x => x.meets);
         const pick = [];
         const add = x => { if (x && !pick.includes(x)) pick.push(x); };
-        add(ok[0]); add(ok.find(x => x.reach >= target * 1.2)); add(ok.find(x => x.reach >= target * 1.45)); add(ok[ok.length - 1]);
+        /* act. 55 (juez 2): antes se agregaba SIEMPRE la placa más cara (una RTX 5090 de $13.499.890 para un Ryzen 5 3600).
+           Ahora las opciones después de la primera tienen tope: que tu procesador las pueda aprovechar (no más de ~1,1 veces
+           los FPS que mueve) y que no cuesten más de 3 veces la primera opción. */
+        const cap = x => (cF == null || x.g.p[res] <= cF * 1.1) && (!ok[0] || x.price <= ok[0].price * 3);
+        const more = ok.slice(1).filter(cap);
+        add(ok[0]); add(more.find(x => x.reach >= target * 1.2)); add(more.find(x => x.reach >= target * 1.45)); add(more[more.length - 1]);
         if (!ok.length) items.slice().sort((a, b) => b.reach - a.reach || a.price - b.price).slice(0, 2).forEach(add); // nada llega al objetivo: lo mejor disponible
         return { options: pick, sinStock, fueraPresup, hayOk: ok.length > 0 };
       };
@@ -127,7 +179,7 @@
         const base = cF, same = [], other = [];
         const gCap = gF != null ? gF : target;
         HW.cpus.forEach(c => {
-          if (!c.s || c === cpu) return;
+          if (!c.s || (cpu && c.id === cpu.id)) return;
           if (cpu && c.s < cpu.s * 1.1) return;
           const f = C.cpuFps(c), reach = Math.min(gCap, f);
           if (cpu && c.socket === cpu.socket) {

@@ -15,14 +15,14 @@
     { id: "render3d", label: "Modelado 3D, render, arquitectura y CAD", g: "Creación" },
     { id: "streaming", label: "Streaming, grabación y creación de contenido", g: "Creación" },
     { id: "gaming_casual", label: "Gaming casual", g: "Juegos" },
-    { id: "gaming_comp", label: "Gaming competitivo y muchos FPS", g: "Juegos" },
+    { id: "gaming_comp", label: "Juegos competitivos a muchos FPS (CS2, Valorant, Fortnite, LoL)", g: "Juegos" },
     { id: "gaming_pesado", label: "Juegos exigentes (gráficos altos)", g: "Juegos" },
     { id: "eficiencia", label: "Bajo consumo, poco ruido o portabilidad", g: "Preferencias" },
   ];
   const USO_TXT = {
     oficina: "navegar, usar Office y hacer videollamadas", estudio: "clases virtuales, apuntes y trabajos", programacion: "programar y compilar proyectos",
     multitarea: "tener muchas aplicaciones abiertas", diseno: "editar imágenes y diseñar", video: "editar video", render3d: "modelar y renderizar en 3D",
-    streaming: "transmitir y grabar", gaming_casual: "jugar sin exigencias altas", gaming_comp: "jugar a muchos FPS", gaming_pesado: "jugar títulos exigentes",
+    streaming: "transmitir y grabar", gaming_casual: "jugar sin exigencias altas", gaming_comp: "jugar competitivo (CS2, Valorant, Fortnite, LoL) a muchos FPS", gaming_pesado: "jugar títulos exigentes",
     eficiencia: "uso general con bajo consumo",
   };
   const RESIDX = { "1080": 0, "1440": 1, "4k": 2 };
@@ -40,7 +40,12 @@
     if (u.has("streaming")) { up(512, 16, 32); gpu("gaming", { res: 0, fps: 45 }); n.cores = Math.max(n.cores || 0, 6); }
     if (u.has("gaming_casual")) { up(512, 16, 16); gpu("gaming", { res: n.res, fps: 45 }); }
     if (u.has("gaming_pesado")) { up(1000, 16, 32); gpu("gaming", { res: n.res, fps: 60 }); }
-    if (u.has("gaming_comp")) { up(512, 16, 16); gpu("gaming", { res: 0, fps: 100 }); n.cpuScore = 70; }
+    /* act. 55 (jueces 1 y 2): «competitivo» son juegos livianos para la placa (CS2, Valorant, Fortnite, LoL) jugados en 1080p a
+       muchos FPS para monitores de 144/240 Hz. Antes se pedían 100 FPS de promedio en juegos AAA en Ultra y un procesador de
+       70 o más, y el mínimo pasaba de $2,2 millones (más caro que «exigentes»). Ahora: placa de ~60 FPS en 1080p AAA (se
+       acepta desde 50 para incluir la RX 6600, que en esos juegos supera de sobra los 144 FPS) y procesador de puntaje ≥ 52
+       (≈55; deja entrar al Ryzen 5 5600 estimado con su margen y al i5-14400F). Son umbrales nuestros, conservadores. */
+    if (u.has("gaming_comp")) { up(512, 16, 16); gpu("gaming", { res: 0, fps: 50 }); n.cpuScore = Math.max(n.cpuScore || 0, 52); n.comp = true; }
     n.gaming = n.gpu === "gaming";
     if (n.gaming) n.why.push("tu uso necesita una placa de video dedicada");
     if (n.res > 0 && n.gaming) n.why.push("a " + CT.RES[n.res] + " la placa debe ser más potente que para 1080p");
@@ -69,7 +74,7 @@
     const lbl = { eco: "Opción económica", bal: "Opción equilibrada", perf: "Opción de mayor rendimiento", one: "Opción encontrada" };
 
     /* elige hasta 3 alternativas distintas; cands = [{score,total,...}] ya válidas para los requisitos */
-    C.pick3 = (cands, budget, enfoque) => {
+    C.pick3 = (cands, budget, enfoque, res) => {
       const under = budget ? cands.filter(c => c.total <= budget) : cands.slice();
       if (!under.length) return { picks: [], under: 0 };
       const byTotal = under.slice().sort((a, b) => a.total - b.total || b.score - a.score);
@@ -82,7 +87,9 @@
       // la equilibrada queda en el medio: más cara que la económica y más barata que la de mayor rendimiento
       const mid = under.filter(c => c !== eco && c !== perf && c.total >= eco.total && c.total <= perf.total);
       const rest = mid.length ? mid : under.filter(c => c !== eco && c !== perf && c.total <= perf.total);
-      const bal = rest.slice().sort((a, b) => b.score / b.total - a.score / a.total)[0];
+      // act. 55 (juez 2): en 1440p o 4K, para la equilibrada, las placas de 8 GB de VRAM cuentan un 15 % menos
+      const vramOf = c => ((c.kind === "build" ? c.g : c.hg) || {}).vram, bsc = c => c.score * (res >= 1 && vramOf(c) && vramOf(c) <= 8 ? 0.85 : 1);
+      const bal = rest.slice().sort((a, b) => bsc(b) / b.total - bsc(a) / a.total)[0];
       const picks = [];
       const add = (k, c) => { if (c && !picks.find(p => p.c === c)) picks.push({ k, label: lbl[k], c }); };
       add("eco", eco); add("bal", bal); add("perf", perf);
@@ -124,14 +131,20 @@
         if (!s.ram || !s.ssd) { excl.datos++; return; }
         if (s.ram < n.ram.min) { excl.ram++; return; }
         if (s.ssd < n.ssd) { excl.ssd++; return; }
+        // act. 55 (juez 2): edición de video / 3D pide 8 núcleos; antes se recomendaban PC con Ryzen 5 5500 (6 núcleos)
+        if (n.cores && hc && hc.spec && hc.spec.cores && hc.spec.cores < n.cores) { excl.cores = (excl.cores || 0) + 1; return; }
         let fps = null, cpuKnown = false;
         if (n.gaming) {
           if (!hg) { excl.gpu++; return; }
           if (n.gpuReq.some(r => hg.p[r.res] < r.fps)) { excl.gpu++; return; }
           fps = hg.p[res]; const cf = hc && hc.s ? C.cpuFps(hc) : null; cpuKnown = !!cf; if (cf) fps = Math.min(fps, cf);
-          if (n.cpuScore && !(hc && hc.s >= n.cpuScore)) { excl.gpu++; return; }
+          if (n.cpuScore && !(hc && C.cpuS(hc) >= n.cpuScore)) { excl.gpu++; return; }   // act. 55: estimados con margen
         } else if (!s.gpu) { const ig = CT.hasIgpu(g.name); if (ig !== true) { excl.gpu++; return; } }
-        const score = n.gaming ? fps : s.ram / 16 + s.ssd / 512 + (hc ? hc.spec.threads / 8 : 0);
+        // act. 55: para editar video o 3D también cuentan los núcleos (antes solo los FPS en juegos) y el procesador conocido por
+        // sus núcleos ya alcanza para elegirlo como «de mayor rendimiento»
+        const work = n.cores >= 8 && hc && hc.spec ? hc.spec.cores * 6 + s.ram / 4 : 0;
+        if (work) cpuKnown = true;
+        const score = n.gaming ? fps + work : s.ram / 16 + s.ssd / 512 + (hc ? hc.spec.threads / 8 : 0);
         cands.push({ kind: "pc", g, o, total: CT.price(o), score, s, hg, hc, fps, cpuKnown });
       });
       return { cands, excl };
@@ -143,14 +156,15 @@
        (p. ej. 8 núcleos para editar video o puntaje alto para muchos FPS). En ese caso se busca el más barato con stock que
        sí lo cumpla; si ninguno alcanza a la placa, se usa el más rápido de los que cumplen y se avisa (short). */
     const fitCpu = (cc, g, res, factor, n) => {
-      const ok = c => c.s && !c.se && (!n.cpuScore || c.s >= n.cpuScore) && (!n.cores || (c.spec && c.spec.cores >= n.cores));
+      // act. 55: los puntajes estimados cuentan con margen (C.cpuS) en lugar de excluirse
+      const ok = c => C.cpuS(c) && (!n.cpuScore || C.cpuS(c) >= n.cpuScore) && (!n.cores || (c.spec && c.spec.cores >= n.cores));
       if (ok(cc.c)) return cc;
       const pool = HW.cpus.filter(c => ok(c) && C.findCpu(c).length);
       if (!pool.length) return null;
       const Gv = g.p[res], price1 = c => C.findCpu(c)[0].p;
-      const enough = pool.filter(c => C.cpuFps(c) >= factor * Gv).sort((x, y) => price1(x) - price1(y));
+      const enough = pool.filter(c => C.cpuFpsRec(c) >= factor * Gv).sort((x, y) => price1(x) - price1(y));
       if (enough.length) return { c: enough[0], short: false };
-      return { c: pool.sort((x, y) => C.cpuFps(y) - C.cpuFps(x))[0], short: true };
+      return { c: pool.sort((x, y) => C.cpuFpsRec(y) - C.cpuFpsRec(x))[0], short: true };
     };
     C.recBuilds = (a, n) => {
       const cands = [], res = n.res;
@@ -163,7 +177,7 @@
             if (!cc) return;
             const parts = C.parts(g, cc.c, cc.short, kind, res, { ram: kind === "min" ? n.ram.min : n.ram.rec, ssd: n.ssd });
             const b = finalize("", parts, { g, c: cc.c, cfg: kind, short: cc.short });
-            const cf = cc.c.s ? C.cpuFps(cc.c) : null, fps = cf ? Math.min(g.p[res], cf) : g.p[res];
+            const cf = cc.c.s ? C.cpuFpsRec(cc.c) : null, fps = cf ? Math.min(g.p[res], cf) : g.p[res];
             Object.assign(b, { score: fps, fps });
             if (b.priced >= parts.length - 1 && !b.missing.some(m => ["Placa de video", "Procesador", "Fuente de poder"].includes(m))) cands.push(b);
           });
@@ -174,14 +188,14 @@
           if (!c.spec.igpu || (n.cores && c.spec.cores < n.cores)) return;
           const cpuShop = C.findCpu(c).filter(x => CT.hasIgpu(x.g.name) === true); if (!cpuShop.length) return;
           psuRam.forEach(([kind, gb]) => {
-            const w = CT.up50((c.maxp || c.tdp * 2) + 150), ram = gb;
+            const w = CT.up50((c.maxp || c.tdp * 2) + 150), ram = gb, ddr = C.platDdr(c, ram) || c.mem;   // act. 55: misma DDR en placa y memoria
             const parts = [
               { slot: "cpu", label: "Procesador", title: "Procesador: " + c.name, why: `${c.socket} · ${c.cores || c.spec.cores} núcleos · gráficos integrados (sin placa de video).`, shop: cpuShop, key: "cpu:" + c.id },
-              C.moboPart(c),
-              { slot: "ram", label: "Memoria RAM", title: `Memoria RAM: ${ram} GB ${c.mem}`, why: "En dos módulos si es posible.", shop: C.findRam(c, ram), key: "ram:" + ram },
+              C.moboPart(c, ddr),
+              { slot: "ram", label: "Memoria RAM", title: `Memoria RAM: ${ram} GB ${ddr}`, why: "En dos módulos si es posible.", shop: C.findRam({ mem: ddr }, ram), key: "ram:" + ram + ":" + ddr },
               { slot: "ssd", label: "Almacenamiento", title: `SSD ${n.ssd >= 1000 ? "1 TB" : n.ssd >= 500 ? "500 GB" : "250 GB"}`, why: "NVMe preferido.", shop: C.findSsd(n.ssd >= 1000 ? 1000 : n.ssd >= 500 ? 500 : 250), key: "ssd" },
               { slot: "psu", label: "Fuente de poder", title: `Fuente de poder: ${w} W o más`, why: "Procesador al máximo + resto del equipo; 80 Plus.", shop: C.findPsu(w), key: "psu:" + w },
-            ].concat(C.extraParts(c, null));
+            ].concat(C.extraParts(c, null, ddr));
             const b = finalize("", parts, { c, cfg: kind });
             Object.assign(b, { score: c.spec.threads + ram / 4 });
             if (b.priced >= parts.length - 1 && !b.missing.includes("Procesador") && !b.missing.includes("Placa madre")) cands.push(b);
@@ -286,7 +300,26 @@
       });
       if ((a.usos || []).includes("video") || (a.usos || []).includes("render3d")) limits.push("No tenemos benchmarks de render/edición: la potencia del procesador para esos programas no está medida en nuestras fuentes.");
       if (a.usos && a.usos.includes("gaming_comp") && !c.cpuKnown && c.kind === "pc") limits.push("Para muchos FPS importa el procesador y el monitor de alta frecuencia (Hz).");
+      // act. 55: qué esperar en juegos competitivos, sin inventar FPS por juego (no tenemos esas mediciones): según el procesador
+      if (a.usos && a.usos.includes("gaming_comp") && n.gaming && (c.kind === "build" || c.kind === "pc")) {
+        const cs = C.cpuS(c.kind === "build" ? c.c : c.hc);
+        if (cs) does.push(cs >= 65 ? "Juegos competitivos (CS2, Valorant, Fortnite en calidad competitiva): procesador de los más rápidos para muchos FPS, ideal para monitores de 144 Hz y bueno para 240 Hz (estimado)."
+          : "Juegos competitivos (CS2, Valorant, Fortnite en calidad competitiva): alcanza para aprovechar un monitor de 144 Hz; para 240 Hz conviene un procesador más rápido (estimado).");
+      }
       return { pros, cons, does, limits, specs };
+    };
+
+    /* act. 55: alternativa con gráficos integrados para quien no llega a una placa de video. Se elige el mejor video integrado
+       que entra en el presupuesto (orden aproximado: 8700G > 8600G > 5700G/5600GT/5600G > 5300G/8500G > 3400G), siempre con
+       16 GB y SSD de 512 GB, entre PC armadas y armados por componentes. */
+    const IGPU_RANK = { "r7-8700g": 6, "r5-8600g": 5, "r7-5700g": 4, "r5-5600gt": 4, "r5-5600g": 4, "r5-5650g": 4, "r5-5600ge": 4, "r7-5700ge": 4, "r7-5755ge": 4, "r3-5300g": 3, "r5-8500g": 3, "r5-4600g": 3, "r5-3400g": 1, "r3-3200g": 0 };
+    const igpuOf = name => { const h = C.hwCpu(name); return h && IGPU_RANK[h.id] != null ? h : null; };
+    C.igpuAlt = budget => {
+      const ia = { usos: ["estudio"], res: "1080" }, n2 = { ram: { min: 16, rec: 16 }, ssd: 500, gpu: "none", gaming: false, gpuReq: [], cpuScore: null, cores: null, res: 0, notes: [], why: [] };
+      const pcs = C.recPcs(ia, n2).cands.filter(x => !x.s.gpu && x.s.ram >= 16 && igpuOf(x.g.name)).map(x => Object.assign(x, { rank: IGPU_RANK[igpuOf(x.g.name).id] }));
+      const bs = C.recBuilds(ia, n2).cands.filter(x => IGPU_RANK[x.c.id] != null && x.cfg === "min").map(x => Object.assign(x, { rank: IGPU_RANK[x.c.id] }));
+      const ok = pcs.concat(bs).filter(x => x.total <= budget && x.rank >= 1).sort((x, y) => y.rank - x.rank || x.total - y.total);
+      return ok[0] ? { c: ok[0], n: n2, a: ia, kind: "igpu" } : null;
     };
 
     /* ---------- 7. orquestador ---------- */
@@ -294,7 +327,7 @@
       const n = CT.needs(a); n.budget = a.budget || null;
       const tipo = a.tipo || "nose", out = { n, sections: [], insufficient: null, upgrade: null, notes: [] };
       if (a.have && a.have.tiene) { out.upgrade = C.upgrade(a, n); return out; }
-      const mk = (key, title, cands, excl) => ({ key, title, cands, excl, ...C.pick3(cands, a.budget, a.enfoque) });
+      const mk = (key, title, cands, excl) => ({ key, title, cands, excl, ...C.pick3(cands, a.budget, a.enfoque, n.res) });
       const want = tipo === "nose" ? (n.gaming ? ["armada", "componentes"] : ["armada", "notebook"]) : tipo === "pc" ? ["armada", "componentes"] : [tipo];
       if (want.includes("armada")) { const r = C.recPcs(a, n); out.sections.push(mk("pc", "PC armada", r.cands, r.excl)); }
       if (want.includes("componentes")) { const r = C.recBuilds(a, n); out.sections.push(mk("build", "PC por componentes", r.cands)); }
@@ -307,11 +340,24 @@
         const minTotal = all.length ? Math.min(...all.map(c => c.total)) : null;
         const alt = [];
         if (n.gaming && a.budget) { /* ¿qué sí se puede jugar con ese presupuesto? */
-          const r = CT.needs({ usos: ["gaming_casual"], res: "1080" }); r.budget = a.budget;
-          const cs = [...C.recBuilds({ usos: ["gaming_casual"], res: "1080" }, r).cands, ...C.recPcs({ usos: ["gaming_casual"], res: "1080" }, r).cands].filter(c => c.total <= a.budget).sort((x, y) => y.score - x.score);
-          if (cs[0]) alt.push({ c: cs[0], n: r });
+          const ca = { usos: ["gaming_casual"], res: "1080" }, r = CT.needs(ca); r.budget = a.budget;
+          const cs = [...C.recBuilds(ca, r).cands, ...C.recPcs(ca, r).cands].filter(c => c.total <= a.budget).sort((x, y) => y.score - x.score);
+          if (cs[0] && !(a.usos || []).every(u => u === "gaming_casual")) alt.push({ c: cs[0], n: r, a: ca, kind: "casual" });
+          // act. 55 (jueces 1 y 2): si tampoco alcanza para una placa de video, un equipo con gráficos integrados de los buenos
+          // (Ryzen «G») y 16 GB, para juegos livianos; la placa de video se suma después. Se avisa que Warzone, Cyberpunk y
+          // similares la necesitan. Antes se ofrecía un Ryzen 5 3400G de 2019 con 8 GB en un solo módulo.
+          const ig = C.igpuAlt(a.budget); if (ig && !alt.length) alt.push(ig);
         }
-        out.insufficient = { minTotal, budget: a.budget, alt, reason: all.length ? "con tu presupuesto no hay productos que cumplan lo que necesitás" : "no encontramos en el catálogo productos con stock que cumplan esos requisitos",
+        // act. 55 (juez 1): en lugar de un «no alcanza» sin nada, la opción más barata que sí cumple, con cuánto te pasás
+        const cheap = a.budget && all.length ? all.slice().sort((x, y) => x.total - y.total || y.score - x.score)[0] : null;
+        const over = cheap ? Object.assign({ k: "over", label: `La más barata que cumple (te pasás ${ARS(cheap.total - a.budget)})`, c: cheap, over: cheap.total - a.budget }, C.explain(a, n, cheap)) : null;
+        alt.forEach(x => {
+          Object.assign(x, C.explain(x.a, x.n, x.c), { k: "alt", label: x.kind === "igpu" ? "Alternativa dentro de tu presupuesto: gráficos integrados" : "Alternativa dentro de tu presupuesto: juegos casuales" });
+          if (x.kind === "igpu") { x.does = ["Juegos livianos con los gráficos integrados: Fortnite, Valorant, LoL, Minecraft o Roblox en calidad baja o media (1080p o 720p)."];
+            x.limits.unshift("Warzone, Cyberpunk y otros juegos exigentes necesitan una placa de video: se puede sumar más adelante (revisá que la fuente alcance para la que elijas).", "Pedí la memoria en dos módulos (dual channel): con gráficos integrados se nota mucho."); }
+          else x.limits.unshift("Rinde menos de lo que pediste: es para jugar en calidad media o baja.");
+        });
+        out.insufficient = { minTotal, budget: a.budget, alt, over, reason: all.length ? "con tu presupuesto no hay productos que cumplan lo que necesitás" : "no encontramos en el catálogo productos con stock que cumplan esos requisitos",
           hard: [n.cores ? `procesador de ${n.cores} núcleos o más` : null, n.cpuScore ? "procesador rápido para muchos FPS" : null, n.gpuReq.length ? `placa de video para ~${Math.max(...n.gpuReq.map(r => r.fps))} FPS` : null, `${n.ram.min} GB de RAM`, `SSD de ${n.ssd >= 1000 ? "1 TB" : n.ssd + " GB"}`].filter(Boolean) };
       }
       out.updated = upd;

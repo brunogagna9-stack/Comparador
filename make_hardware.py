@@ -243,7 +243,7 @@ LEG = [
 
 # Juegos: requisitos oficiales (textuales) y tipo
 GAMES = [
-    {"id": "lol", "name": "League of Legends", "kind": "ligero",
+    {"id": "lol", "name": "League of Legends", "kind": "ligero", "lvl": "son de la era GeForce 400–500",
      "min": "CPU Core i3-530 / FX-4100 · GPU GeForce serie 400 / HD 6570 · 2 GB RAM",
      "rec": "CPU Core i5-8250 / Ryzen 3 1200 · GPU GeForce 560 / Radeon HD 6950 · 4 GB RAM",
      "src": "https://support.riotgames.com/en-us/league-of-legends/performance/minimum-and-recommended-system-requirements-league-of-legends"},
@@ -268,6 +268,34 @@ GAMES = [
      "min": "CPU Core i5-8400 / Ryzen 5 1600 · GPU GTX 1060 6GB / RX 580 8GB · 16 GB RAM (con DLSS/FSR)",
      "rec": "CPU Core i7-9700 / Ryzen 5 5500 · GPU RTX 2060 / RX 5700 XT / Arc A750 · 16 GB RAM · SSD obligatorio (con DLSS/FSR)",
      "src": "https://store.steampowered.com/app/2358720/Black_Myth_Wukong/"},
+    # act. 55 (jueces 1 y 2): los juegos más pedidos. Son los requisitos OFICIALES publicados por cada estudio, resumidos;
+    # no son FPS medidos ni los inventamos. Las placas que recomienda el sitio superan con mucho estos niveles, por eso van
+    # como «ligero» (o «cpu» si los FPS altos dependen del procesador). «lvl» es el nivel de placa que pide lo recomendado.
+    {"id": "fortnite", "name": "Fortnite", "kind": "ligero", "lvl": "lo recomendado es del nivel de una GTX 960",
+     "min": "CPU Core i3-3225 · GPU Intel HD 4000 / Radeon Vega 8 · 8 GB RAM",
+     "rec": "CPU Core i5-7300U / Ryzen 3 3300U · GPU GTX 960 / R9 280 (2 GB) · 16 GB RAM · SSD NVMe",
+     "src": "https://store.epicgames.com/p/fortnite",
+     "note": "Requisitos aproximados según Epic Games; para jugar a 144 FPS o más hace falta bastante más que lo recomendado."},
+    {"id": "valorant", "name": "Valorant", "kind": "cpu", "lvl": "son de placas de entrada de hace años",
+     "min": "CPU Core 2 Duo E8400 / Athlon 200GE · GPU Intel HD 4000 / Radeon R5 200 · 4 GB RAM (30 FPS)",
+     "rec": "CPU Core i3-4150 / Ryzen 3 1200 · GPU GT 730 / R7 240 (60 FPS); para 144 FPS: Core i5-9400F / Ryzen 5 2600X y GTX 1050 Ti / R7 370",
+     "src": "https://support-valorant.riotgames.com/hc/en-us/articles/360046160933-What-are-the-Minimum-Requirements-for-VALORANT",
+     "note": "Requisitos aproximados según Riot Games; confirmalos en la fuente."},
+    {"id": "minecraft", "name": "Minecraft", "kind": "ligero", "lvl": "lo recomendado es del nivel de una GeForce serie 700",
+     "min": "CPU Core i3-3210 / A8-7600 · GPU Intel HD 4000 / Radeon R5 / GeForce serie 400 · 4 GB RAM",
+     "rec": "CPU Core i5-4690 / A10-7800 · GPU GeForce serie 700 / Radeon RX 200 · 8 GB RAM",
+     "src": "https://help.minecraft.net/",
+     "note": "Requisitos aproximados de Minecraft: Java Edition según Mojang; con mods o shaders pide bastante más."},
+    {"id": "roblox", "name": "Roblox", "kind": "ligero", "lvl": "pide una placa con DirectX 10 de menos de 5 años",
+     "min": "CPU de 1,6 GHz o más (de 2005 en adelante) · GPU con DirectX 10 de menos de 5 años · 1 GB RAM",
+     "rec": "No publica requisitos recomendados",
+     "src": "https://en.help.roblox.com/hc/en-us/articles/203312800-General-System-Requirements",
+     "note": "Requisitos aproximados según Roblox."},
+    {"id": "gtav", "name": "GTA V", "kind": "ligero", "lvl": "lo recomendado es del nivel de una GTX 660", "alias": ["gta"],
+     "min": "CPU Core 2 Quad Q6600 / Phenom 9850 · GPU 9800 GT 1 GB / HD 4870 1 GB · 4 GB RAM",
+     "rec": "CPU Core i5-3470 / FX-8350 · GPU GTX 660 2 GB / HD 7870 2 GB · 8 GB RAM",
+     "src": "https://store.steampowered.com/app/271590/Grand_Theft_Auto_V_Legacy/",
+     "note": "Requisitos aproximados de la versión «Legacy» según Rockstar; la versión «Enhanced» (2025) pide más: revisá su página en Steam."},
 ]
 
 # ---- Especificaciones ampliadas (para "Comparar hardware") ----

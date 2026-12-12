@@ -32,41 +32,41 @@
 <style>
 .wrap{max-width:1280px;margin:auto;padding:16px 16px 20px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
 aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;align-self:start;position:sticky;top:calc(var(--hh) + 14px);max-height:calc(100vh - var(--hh) - 28px);overflow-y:auto;overscroll-behavior:contain}
-aside h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}aside h4:first-child{margin-top:0}
-.catlist{display:flex;flex-direction:column;gap:2px;max-height:min(60vh,520px);overflow-y:auto;overscroll-behavior:contain}
-.catlist button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;color:var(--tx);font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;cursor:pointer}
-.catlist button svg{width:16px;height:16px;color:var(--acc);flex:none}.catlist button .c{margin-left:auto;color:var(--mut);font-size:12px}
+aside h4{margin:16px 0 8px;font-size:15px;font-weight:700;color:var(--tx)}aside h4:first-child{margin-top:0}
+.catlist{display:flex;flex-direction:column;gap:2px}/* act. 55: sin desplazamiento propio (un solo scroll, el del panel) */
+.catlist button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;color:var(--tx);font:inherit;font-size:15px;padding:8px;border-radius:10px;cursor:pointer}
+.catlist button svg{width:16px;height:16px;color:var(--acc);flex:none}.catlist button .c{margin-left:auto;color:var(--mut);font-size:14px}
 @media (hover:hover) and (pointer:fine){.catlist button:hover{background:var(--soft)}}.catlist button.on{background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:700}
 .catsel{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 .catsel svg{width:16px;height:16px;color:var(--acc);flex:none}.catsel b{flex:1;min-width:0}
-.catchg{border:0;background:none;color:var(--acc);font:600 13px var(--font);cursor:pointer;text-decoration:underline;padding:2px}
-.fl label{display:flex;gap:7px;align-items:center;padding:2px 0;cursor:pointer}.fl .c{margin-left:auto;color:var(--mut);font-size:12px}
+.catchg{border:0;background:none;color:var(--acc);font:600 14px var(--font);cursor:pointer;text-decoration:underline;padding:4px 6px}
+.fl label{display:flex;gap:9px;align-items:center;padding:4px 0;cursor:pointer;font-size:15px;line-height:1.3}.fl .c{margin-left:auto;color:var(--mut);font-size:14px}.fl input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;accent-color:var(--acc)}
 select,input[type=number]{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
-.rng{display:flex;gap:6px}.more{background:none;border:0;color:var(--acc);padding:4px 0;font-size:12px}
+.rng{display:flex;gap:6px}.more{background:none;border:0;color:var(--acc);padding:6px 0;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
-.tab{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:7px 13px;border-radius:999px}
-.tab.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}.tab .n{opacity:.7;margin-left:4px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;font-size:15px}
+.tab.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}.tab .n{opacity:.9;margin-left:4px}
 .sortw{margin-left:auto;display:flex;gap:8px;align-items:center}.sortw select{width:auto}
-.summary{color:var(--mut);margin:4px 0 10px;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.summary{color:var(--mut);margin:4px 0 10px;font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .qact{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 6px 4px 12px;border-radius:999px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--tx)}
-.qact button{border:0;border-radius:999px;background:var(--acc);color:var(--card,#fff);font:600 12.5px var(--font);padding:5px 11px;cursor:pointer}@media (hover:hover) and (pointer:fine){.qact button:hover{filter:brightness(1.1)}}
+.qact button{border:0;border-radius:999px;background:var(--acc);color:var(--card,#fff);font:600 14px var(--font);padding:6px 12px;cursor:pointer}@media (hover:hover) and (pointer:fine){.qact button:hover{filter:brightness(1.1)}}
 .alert{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--up);border-radius:10px;padding:10px 14px;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;position:relative;display:flex;flex-direction:column}
 @media (hover:hover) and (pointer:fine){.card:hover{border-color:var(--acc)}}
 a.sec,a.pri{display:inline-flex;align-items:center;gap:4px}.stretch{position:absolute;inset:0;z-index:1;border-radius:inherit}.stretch:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.card .star,.card .addl,.card .cmpb{z-index:2}
-.im{aspect-ratio:1;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px;position:relative}
-.im img{max-width:100%;max-height:100%;object-fit:contain}.im .ph{color:#b8bec9;font-size:12px}
-.badge{position:absolute;left:6px;top:6px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.im{aspect-ratio:1;background:var(--imbg,#fff);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px;position:relative}
+.im img{max-width:100%;max-height:100%;object-fit:contain}.im .ph{color:#b8bec9;font-size:13px}
+.badge{position:absolute;left:6px;top:6px;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px}
 .badge.d{background:#cdf5df;color:#0b6b4a}.badge.u{background:#ffd9d4;color:#a3281a}
-.star{position:absolute;right:6px;top:6px;background:rgba(255,255,255,.9);border:0;border-radius:50%;width:28px;height:28px;font-size:15px;line-height:28px;color:#555}.star.on{color:#e0a100}
-.st{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.star{position:absolute;right:6px;top:6px;background:rgba(255,255,255,.9);border:0;border-radius:50%;width:32px;height:32px;font-size:17px;line-height:32px;color:#3d4554}.star.on{color:#a86f00}
+.st{font-size:14px;color:var(--mut)}/* act. 55: tienda sin mayúsculas chicas */
 .nm{font-weight:600;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
-.pr{font-size:18px;font-weight:700;margin-top:auto}.stk{font-size:12px;font-weight:600;margin-top:1px}.stk.y{color:var(--ok)}.stk.n{color:var(--bad)}.stk.q{color:var(--mut);font-weight:500}.old{font-size:12px;color:var(--mut);text-decoration:line-through;margin-left:6px;font-weight:400}
-.sub{font-size:12px;color:var(--mut)}.low{color:var(--down);font-weight:600}
+.pr{font-size:18px;font-weight:700;margin-top:auto}.stk{font-size:14px;font-weight:600;margin-top:1px}.stk.y{color:var(--ok)}.stk.n{color:var(--bad)}.stk.q{color:var(--mut);font-weight:500}.old{font-size:14px;color:var(--mut);text-decoration:line-through;margin-left:6px;font-weight:400;letter-spacing:0}
+.sub{font-size:14px;color:var(--mut)}.low{color:var(--down);font-weight:600}
 .empty{padding:40px;text-align:center;color:var(--mut)}
-.pager{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:22px 0 4px}.pager button{min-width:40px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--tx);font-weight:600}@media (hover:hover) and (pointer:fine){.pager button:hover:not(:disabled){background:var(--soft);border-color:var(--acc)}}.pager button.on{background:var(--grad);color:#fff;border-color:transparent;cursor:default}.pager button:disabled{opacity:.55;cursor:not-allowed}.pager .gap{padding:0 4px;color:var(--mut)}
-.pinfo{text-align:center;color:var(--mut);font-size:12.5px;margin-top:8px}
+.pager{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:22px 0 4px}.pager button{min-width:44px;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--tx);font-weight:600}@media (hover:hover) and (pointer:fine){.pager button:hover:not(:disabled){background:var(--soft);border-color:var(--acc)}}.pager button.on{background:var(--grad);color:#fff;border-color:transparent;cursor:default}.pager button:disabled{opacity:.55;cursor:not-allowed}.pager .gap{padding:0 4px;color:var(--mut)}
+.pinfo{text-align:center;color:var(--mut);font-size:14px;margin-top:8px}
 .ptitle{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:0 0 10px}.ptitle h1{margin:0;font-size:24px;letter-spacing:-.5px}
 .cmpnote{margin-top:10px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));font-size:13.5px}
 #cmptoast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);background:#0f172a;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:95;font-size:14px;max-width:calc(100vw - 32px);transition:transform .2s}
@@ -76,11 +76,11 @@ a.sec,a.pri{display:inline-flex;align-items:center;gap:4px}.stretch{position:abs
 .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:24px;color:var(--mut)}
 .mh{display:flex;gap:16px;align-items:center;margin-bottom:12px}.mh .im{width:120px;flex:none;margin:0}
 .big{font-size:26px;font-weight:800}.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);margin-right:6px}
-table{width:100%;border-collapse:collapse}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--mut);font-weight:500}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut);font-weight:500}
 td.n,th.n{text-align:right;white-space:nowrap}tr.best td{background:var(--best)}.in{color:var(--down)}.out{color:var(--up)}
 .up{color:var(--up);font-weight:600}.dn{color:var(--down);font-weight:600}
 .chart{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px}.chart svg{width:100%;height:auto;display:block}
-.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 #fbtn{display:none}
 .demo{background:#fff3cd;color:#6b4e00;padding:8px 12px;text-align:center;font-size:13px}
 @media(max-width:1180px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -100,16 +100,16 @@ td.n,th.n{text-align:right;white-space:nowrap}tr.best td{background:var(--best)}
 
 /* ---- rediseño (actualización 5) ---- */
 aside{border-radius:var(--r);box-shadow:var(--sh)}
-.fresh{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}.fresh.old{text-decoration:none;margin-left:0}.fresh i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#12a37a}.fresh.mid i{background:#e0a100}.fresh.old i{background:#d64545}
+.fresh{font-size:13.5px;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}.fresh.old{text-decoration:none;margin-left:0}.fresh i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#12a37a}.fresh.mid i{background:#e0a100}.fresh.old i{background:#d64545}
 .tab{box-shadow:var(--sh);transition:transform .08s}.tab:active{transform:translateY(1px)}.tab.on{background:var(--grad);border-color:transparent;color:#fff}
 .card{border-radius:16px;box-shadow:var(--sh);transition:transform .15s,border-color .15s,box-shadow .15s}@media (hover:hover) and (pointer:fine){.card:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 28px rgba(37,99,235,.18)}}
-.im{border-radius:12px;background:#fff}.pr{font-size:19px;letter-spacing:-.4px}
+.im{border-radius:12px;background:var(--imbg,#fff)}.pr{font-size:19px;letter-spacing:-.4px}
 
-.cmpb{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.94);border:0;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;color:#0f172a;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}.cmpb.on{background:#1d4ed8;color:#fff}
-.addl{position:absolute;right:6px;bottom:6px;min-height:28px;background:rgba(255,255,255,.94);border:0;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;color:#0f172a;box-shadow:0 1px 4px rgba(0,0,0,.2)}.addl.on{background:#0b7a58;color:#fff}
+.cmpb{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.94);border:0;border-radius:999px;padding:5px 11px;min-height:32px;font-size:13px;font-weight:700;color:#0f172a;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}.cmpb.on{background:#1d4ed8;color:#fff}
+.addl{position:absolute;right:6px;bottom:6px;min-height:32px;background:rgba(255,255,255,.94);border:0;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;color:#0f172a;box-shadow:0 1px 4px rgba(0,0,0,.2)}.addl.on{background:#0b7a58;color:#fff}
 .warnpill{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--warnbg);color:var(--warn);font-weight:600;margin-left:4px}
 .box{border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-.rep{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.rep{display:block;font-size:14px;color:var(--mut);font-weight:400}
 .pri{background:var(--grad);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700}.sec{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:600;color:var(--tx)}
 .li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.li .nm{min-height:0;margin:0}
 .tot2{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft)}.tot2 b{font-size:18px}
@@ -118,9 +118,9 @@ aside{border-radius:var(--r);box-shadow:var(--sh)}
 @media(max-width:800px){.li{grid-template-columns:1fr auto}}
 
 /* ---- imágenes, filtros plegables y celular (actualización 6) ---- */
-.im .ph{display:flex;flex-direction:column;align-items:center;gap:4px;color:#5b6472;font-size:12px}.im .ph svg{color:#94a3b8}
+.im .ph{display:flex;flex-direction:column;align-items:center;gap:4px;color:#5b6472;font-size:13px}.im .ph svg{color:#94a3b8}
 aside details{border-top:1px solid var(--line);padding:8px 0}aside details:first-of-type{margin-top:10px}
-aside summary{cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:700;list-style:none;display:flex;justify-content:space-between;padding:2px 0}
+aside summary{cursor:pointer;font-size:15px;color:var(--tx);font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}/* act. 55: títulos de filtro sin mayúsculas chicas */
 aside summary::-webkit-details-marker{display:none}aside summary::after{content:"▾";transition:transform .15s}aside details:not([open]) summary::after{transform:rotate(-90deg)}
 aside details>*:not(summary){margin-top:6px}
 @media(max-width:800px){
@@ -129,7 +129,7 @@ aside details>*:not(summary){margin-top:6px}
   .tab{white-space:nowrap;padding:6px 11px;font-size:13px}
   .sortw{margin-left:0;width:100%}.sortw select{flex:1;width:auto}
   .grid{gap:8px}.card{padding:7px;border-radius:12px}@media (hover:hover) and (pointer:fine){.card:hover{transform:none}}
-  .im{aspect-ratio:1/.85;margin-bottom:6px}.nm{font-size:13px;min-height:2.6em;margin-bottom:4px}.pr{font-size:16px}.sub,.st{font-size:12px}
+  .im{aspect-ratio:1/.85;margin-bottom:6px}.nm{font-size:14px;line-height:1.35;min-height:2.7em;margin-bottom:4px}.pr{font-size:17px}.sub,.st{font-size:14px}
   .addl{padding:2px 9px;font-size:12px;min-height:28px}
 }
 /* ---- vistas: íconos grandes, íconos chicos y lista (actualización 41, como en ComparáSúper) ---- */
@@ -139,11 +139,11 @@ aside details>*:not(summary){margin-top:6px}
 .vopts{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:6px;min-width:220px}
 .vopts button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--tx);padding:9px 10px;border-radius:8px;text-align:left;font:inherit;font-size:14.5px;cursor:pointer}
 .vopts button.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}@media (hover:hover) and (pointer:fine){.vopts button:hover{background:color-mix(in srgb,var(--acc) 12%,transparent)}}
-.vopts .vi{font-size:20px;width:24px;text-align:center}.vopts small{display:block;color:var(--mut);font-size:12px}.vopts b{margin-left:auto;color:var(--acc)}
+.vopts .vi{font-size:20px;width:24px;text-align:center}.vopts small{display:block;color:var(--mut);font-size:13px}.vopts b{margin-left:auto;color:var(--acc)}
 .grid.v-m{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid.v-s{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .grid.v-s .card{padding:8px}.grid.v-s .im{margin-bottom:6px}.grid.v-s .nm{font-size:13px;min-height:2.6em;margin-bottom:3px}
-.grid.v-s .pr{font-size:16px}.grid.v-s .old,.grid.v-s .sub,.grid.v-s .rep{display:none}.grid.v-s .st{font-size:11px}
+.grid.v-s .pr{font-size:16px}.grid.v-s .old,.grid.v-s .sub,.grid.v-s .rep{display:none}.grid.v-s .st{font-size:13px}
 .grid.v-s .tx{display:none}.grid.v-s .cmpb,.grid.v-s .addl{min-width:30px;min-height:28px;padding:3px 8px;font-size:13px}
 .grid.v-l{display:flex;flex-direction:column;gap:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
 .grid.v-l .card.lrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto auto;gap:14px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:10px 14px}
@@ -157,7 +157,7 @@ aside details>*:not(summary){margin-top:6px}
 @media(max-width:1180px){.grid.v-m{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.v-s{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:800px){.grid.v-m{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.v-s{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
   .wrap>main{min-width:0}.sortw{flex-wrap:nowrap}.sortw select{min-width:0}.vopts{right:auto;left:0}
-  .grid.v-s .card{padding:6px}.grid.v-s .nm{font-size:11.5px}.grid.v-s .pr{font-size:14px}.grid.v-s .st{display:none}
+  .grid.v-s .card{padding:6px}.grid.v-s .nm{font-size:12.5px}.grid.v-s .pr{font-size:15px}.grid.v-s .st{display:none}
   .grid.v-s .star{width:24px;height:24px;line-height:24px;font-size:13px}.grid.v-s .cmpb,.grid.v-s .addl{min-width:26px;min-height:24px;padding:1px 6px;font-size:12px}
   .grid.v-l .card.lrow{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"im inf pr" "im ac ac";gap:6px 10px;padding:10px}
   .lrow .im{width:56px;grid-area:im;align-self:start}.lrow .li-i{grid-area:inf}.lrow .li-p{grid-area:pr;align-self:start}.lrow .li-a{grid-area:ac;justify-content:flex-start}
@@ -167,11 +167,49 @@ aside details>*:not(summary){margin-top:6px}
 [hidden]{display:none!important}
 /* ---- filtros por categoría (actualización 27) ---- */
 #fxbox details{border-top:1px solid var(--line);padding:8px 0}
-#fxbox .fl{max-height:236px;overflow-y:auto;overscroll-behavior:contain}
-#fxbox label.zero{opacity:.45}#fxbox .fxn{font-size:11.5px;color:var(--mut);margin:4px 0 0;line-height:1.35}
-#fxbox .fxh{font-size:12px;color:var(--mut);margin:12px 0 0;padding-top:8px;border-top:2px solid var(--line)}
-.zl{display:block;font-size:12px;color:var(--mut);margin:2px 0 3px}.zs{width:100%;min-width:0;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);margin-bottom:6px;font:inherit}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}.chip{border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--tx);border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer}@media (hover:hover) and (pointer:fine){.chip:hover{text-decoration:line-through}}
+/* act. 55: sin desplazamiento propio; las listas largas muestran las 8 opciones con más productos y «Ver las N restantes» */
+#fxbox label.zero{opacity:.7}#fxbox .fxn{font-size:13.5px;color:var(--mut);margin:6px 0 0;line-height:1.4}
+#fxbox .fxq{margin:0 0 6px}#fxbox .fxh{font-size:14px;color:var(--mut);margin:12px 0 0;padding-top:8px;border-top:2px solid var(--line)}
+.zl{display:block;font-size:14px;color:var(--mut);margin:2px 0 3px}.zs{width:100%;min-width:0;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);margin-bottom:6px;font:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}.chip{border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--tx);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}@media (hover:hover) and (pointer:fine){.chip:hover{text-decoration:line-through}}
+
+/* act. 55: la reputación de la tarjeta usa la letra de la tienda; en «íconos chicos» queda solo «★ 4,5» */
+.st .rep1,.st .rep0{font-size:inherit}.grid.v-s .st .rn{display:none}
+/* ===== act. 55 · celular y tablet: botones de 44 px y acciones de la tarjeta en su propia fila =====
+   En pantallas táctiles todo lo que se toca mide al menos 44 px de alto. En el celular (2 columnas) «Comparar» y
+   «+ Lista» salen de la foto y van en una fila abajo de la tarjeta, cada uno con medio ancho: un toque errado ya no
+   abre el producto. */
+@media (pointer:coarse){
+  .tab,.vbtn,.chip,.sortw select,.qact button{min-height:44px}
+  .tab,.chip{display:inline-flex;align-items:center}
+  .fl label{min-height:44px;padding:0}
+  .fl input[type=checkbox]{width:22px;height:22px}
+  .catlist button{min-height:44px}
+  .catchg,.more{min-height:44px}
+  aside summary{min-height:44px}
+  .star{width:44px;height:44px;line-height:44px;font-size:21px}
+  .lrow .li-a button{min-height:44px;min-width:44px}
+  .grid.v-s .card .star{width:36px;height:36px;line-height:36px;font-size:17px}
+}
+@media(max-width:800px){
+  .grid.v-m .st .rn,.grid.v-s .st .rn{display:none}/* en la tarjeta chica queda «★ 4,5»; la cantidad de opiniones está en la ficha */
+  .grid:is(.v-m,.v-s) .card{padding-bottom:58px}
+  .grid:is(.v-m,.v-s) .card .im{position:static}
+  .grid:is(.v-m,.v-s) .card .badge{left:13px;top:13px}
+  .grid:is(.v-m,.v-s) .card .star{right:13px;top:13px}
+  .grid:is(.v-m,.v-s) .card :is(.cmpb,.addl){bottom:7px;min-height:44px;padding:0 4px;border:1px solid var(--line2);background:var(--card2);color:var(--tx);box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:999px}
+  .grid:is(.v-m,.v-s) .card .cmpb{left:7px;right:calc(50% + 3px)}
+  .grid:is(.v-m,.v-s) .card .addl{left:calc(50% + 3px);right:7px}
+  .grid:is(.v-m,.v-s) .card .cmpb.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  .grid:is(.v-m,.v-s) .card .addl.on{background:#0b7a58;border-color:#0b7a58;color:#fff}
+  .grid.v-m .card :is(.cmpb,.addl){font-size:0}
+  .grid.v-m .card :is(.cmpb,.addl) .tx{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grid.v-m .card .addl:not(.on) .tx::before{content:"+"}
+  .grid.v-m .card :is(.cmpb,.addl).on .tx::before{content:"✓"}
+  .grid.v-s .card :is(.cmpb,.addl){font-size:18px;min-width:0}
+}
+/* celulares angostos: «Comparar» sin ícono para que entre en medio ancho */
+@media(max-width:420px){.grid.v-m .card .cmpb .tx::before,.grid.v-m .card .addl.on .tx::before{content:none!important}.grid.v-m .card :is(.cmpb,.addl) .tx{font-size:13.5px}}
 </style>
 </head>
 <body data-page="productos">
@@ -206,10 +244,10 @@ aside details>*:not(summary){margin-top:6px}
 <div class="live" id="live" role="status" aria-live="polite"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Detalle"><div class="box" id="box"></div></div>
 <!-- act. 50: las librerías van ANTES del script de la página (antes, si los datos llegaban rápido, «REP is not defined» dejaba Productos vacía) -->
-<script src="js/lib.js"></script><script src="js/facets.js"></script><script src="js/icons.js"></script><script src="js/rep.js"></script><script src="js/detail.js"></script><script src="js/assistant.js" defer></script>
+<script src="js/lib.js"></script><script src="js/facets.js"></script><script src="js/icons.js"></script><script src="js/rep.js"></script><script src="js/detail.js"></script><script src="js/asistente-carga.js" defer></script>
 <script>
 const $=s=>document.querySelector(s),ARS=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-AR");
-const CATS={procesadores:"Procesadores",motherboards:"Motherboards","placas-de-video":"Placas de video","memorias-ram":"Memorias RAM",almacenamiento:"Almacenamiento",refrigeracion:"Refrigeración",fuentes:"Fuentes",gabinetes:"Gabinetes",monitores:"Monitores",notebooks:"Notebooks","pcs-armadas":"PCs armadas",mouses:"Mouse",teclados:"Teclados",auriculares:"Auriculares",perifericos:"Otros periféricos",redes:"Redes",accesorios:"Cables y accesorios",otros:"Otros"};
+const CATS={procesadores:"Procesadores",motherboards:"Motherboards (placas madre)","placas-de-video":"Placas de video","memorias-ram":"Memorias RAM",almacenamiento:"Almacenamiento",refrigeracion:"Refrigeración",fuentes:"Fuentes",gabinetes:"Gabinetes",monitores:"Monitores",notebooks:"Notebooks","pcs-armadas":"PCs armadas",mouses:"Mouse",teclados:"Teclados",auriculares:"Auriculares",perifericos:"Otros periféricos",redes:"Redes",accesorios:"Cables y accesorios",otros:"Otros"};
 const FB={};   // id -> imagen de respaldo (miniatura) si la de alta resolución falla
 function imgFail(el){const id=el.dataset.id,fb=FB[id];
   if(fb&&el.src!==fb){el.src=fb;return}
@@ -240,16 +278,17 @@ let STORES={stores:{}};
 const stale=s=>DET.staleTxt(META,s);   // la tienda no respondió en la última lectura: se muestran datos anteriores
 const rep1=s=>REP.get(s);
 const saveF=()=>{try{localStorage.setItem("seg",JSON.stringify(FOLLOW))}catch{}};
-addEventListener("acc:synced",e=>{if(!e.detail||!e.detail.changed||!DATA.length)return;try{FOLLOW=JSON.parse(localStorage.getItem("seg")||"{}")}catch{}alertBox();render()});
+addEventListener("acc:synced",e=>{if(!e.detail||!e.detail.changed||!DATA.length)return;try{FOLLOW=JSON.parse(localStorage.getItem("seg")||"{}")}catch{}alertBox();render();if(!FULL)loadFollowed()});
 function openAlerts(){
-  const A=CFG.alerts||{},ok=u=>typeof u==="string"&&/^https:\/\//.test(u);
+  MID=null;const A=CFG.alerts||{},ok=u=>typeof u==="string"&&/^https:\/\//.test(u);
   $("#box").innerHTML=`<button class="x" id="cx" aria-label="Cerrar">×</button><h2 style="margin:0 0 6px">🔔 Avisos de bajas de precio</h2>
   <p class="sub" style="margin:0 0 12px">Una vez por semana te mandamos las mayores bajas confirmadas (sin saltos raros ni productos sin stock). Podés darte de baja cuando quieras.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">${ok(A.email_form_url)?`<a class="pri" href="${esc(A.email_form_url)}" target="_blank" rel="noopener noreferrer">✉️ Recibir por mail</a>`:""}${ok(A.whatsapp_channel_url)?`<a class="sec" href="${esc(A.whatsapp_channel_url)}" target="_blank" rel="noopener noreferrer">💬 Seguir el canal de WhatsApp</a>`:""}</div>
   <p class="sub" style="margin:12px 0 0">Tu mail lo guarda el servicio de envío (Brevo), no este sitio. El canal de WhatsApp es público: nadie ve tu número.</p>`;
   $("#modal").classList.add("on");$("#cx").onclick=()=>$("#modal").classList.remove("on");
 }
-async function j(u,d){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}}
+// act. 55: config.json y meta.json salen del pedido compartido de js/layout.js (window.knData); si falla, se piden acá como antes
+async function j(u,d){try{if(window.knData&&/^data\/(config|meta)\.json$/.test(u))return await knData(u)}catch{}try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}}
 
 function visible(g){ // oferta(s) que pasan los filtros de tienda/stock
   return g.offers.filter(o=>(!S.stores.size||S.stores.has(o.store))&&(!S.stock||o.stock!==false)&&(!S.zone||REP.zone(o.store)===S.zone));
@@ -339,6 +378,20 @@ function renderSide(){
   $("#bmore").textContent=total>10&&!S.bq?(S.allBrands?"Ver menos":`Ver todas (${total})`):"";
   renderFx();
 }
+/* act. 55: explicación corta de los filtros técnicos (para quien no conoce la jerga) */
+const FXHELP={"placas-de-video:vram":"Cuánta memoria propia tiene la placa. Para jugar hoy conviene 8 GB o más.",
+  "placas-de-video:mem":"Tipo de memoria de la placa: GDDR6X y GDDR7 son más rápidas que GDDR6; GDDR5 es vieja.",
+  "procesadores:socket":"El «enchufe» del procesador: tiene que ser el mismo que el de la placa madre.",
+  "procesadores:igpu":"Con gráficos integrados la PC da imagen sin placa de video.",
+  "memorias-ram:ddr":"DDR4 y DDR5 no se pueden mezclar: tiene que coincidir con lo que acepta tu placa madre.",
+  "memorias-ram:mhz":"Más MHz es un poco más rápida, siempre que tu placa madre lo acepte.",
+  "motherboards:socket":"Tiene que ser el mismo que el del procesador.",
+  "motherboards:chipset":"Define qué funciones trae la placa: A y H son las básicas; B, gama media; X y Z, gama alta.",
+  "fuentes:cert":"Indica cuánta energía aprovecha: Bronze, Gold y Platinum, de menor a mayor eficiencia.",
+  "monitores:hz":"Cuántas imágenes por segundo muestra: con más Hz el movimiento se ve más suave.",
+  "monitores:ms":"Tiempo de respuesta: con menos ms, menos estela en imágenes rápidas.",
+  "monitores:panel":"IPS: mejores colores · VA: mejor contraste · TN: rápido y barato · OLED: el mejor, más caro."};
+const FXMORE=new Set();   // filtros con todas las opciones a la vista («Ver las N restantes»)
 /* filtros propios de la categoría elegida: cada opción muestra cuántos productos quedan si la marcás */
 function renderFx(){
   const box=$("#fxbox");if(!box)return;
@@ -350,7 +403,12 @@ function renderFx(){
     const sel=S.fx[d.k]||new Set();sel.forEach(v=>{if(!(v in c))c[v]=0});
     const opts=FX.sortOpts(d,Object.entries(c));if(opts.length<2&&!sel.size&&!(opts[0]&&opts[0][0]!==FX.NONE))return "";
     const isOpen=first?i<4||sel.size:open.has(d.k)||sel.size;
-    return `<details data-k="${esc(d.k)}" ${isOpen?"open":""}><summary>${esc(d.l)}${sel.size?` (${sel.size})`:""}</summary><div class="fl">${opts.map(([v,n])=>`<label class="${n?"":"zero"}${v===FX.NONE?" none":""}"><input type="checkbox" data-fx="${esc(d.k)}" value="${esc(v)}" ${sel.has(v)?"checked":""}> ${esc(v)}<span class="c">${n}</span></label>`).join("")}</div>${d.note?`<p class="fxn">${esc(d.note)}</p>`:""}</details>`}).join("")+
+    // act. 55: las listas largas muestran las 8 opciones con más productos (y las tildadas), en su orden; el resto con «Ver las N restantes»
+    let show=opts,rest=0;
+    if(opts.length>10&&!FXMORE.has(S.cat+":"+d.k)){const top=new Set(opts.slice().sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]));show=opts.filter(([v])=>top.has(v)||sel.has(v));rest=opts.length-show.length}
+    const more=opts.length>10?`<button type="button" class="more" data-fxmore="${esc(d.k)}" aria-expanded="${rest?"false":"true"}">${rest?`Ver las ${rest} restantes`:"Ver menos"}</button>`:"";
+    const help=FXHELP[S.cat+":"+d.k]||"";
+    return `<details data-k="${esc(d.k)}" ${isOpen?"open":""}><summary>${esc(d.l)}${sel.size?` (${sel.size})`:""}</summary>${help?`<p class="fxn fxq">${esc(help)}</p>`:""}<div class="fl">${show.map(([v,n])=>`<label class="${n?"":"zero"}${v===FX.NONE?" none":""}"><input type="checkbox" data-fx="${esc(d.k)}" value="${esc(v)}" ${sel.has(v)?"checked":""}> ${esc(v)}<span class="c">${n}</span></label>`).join("")}</div>${more}${d.note?`<p class="fxn">${esc(d.note)}</p>`:""}</details>`}).join("")+
     `<p class="fxn">«${FX.NONE}»: la tienda no lo indica y no figura en las fichas que tenemos.</p>`;
 }
 /* act. 50 (juez 1): en el celular no se veía qué filtros estaban activos. Ahora TODOS los filtros activos aparecen como
@@ -385,7 +443,7 @@ function render(){
     $("#grid").setAttribute("aria-busy","true");$("#sum").textContent="Cargando el catálogo completo…";loadFull();return}
   const t=counts(),names={todos:"Todos",bajaron:"▼ Bajaron de precio",subieron:"▲ Subieron de precio",seguidos:"★ Seguidos"};
   $("#tabs").innerHTML=Object.keys(names).map(k=>`<button class="tab ${S.tab===k?"on":""}" data-t="${k}">${names[k]}<span class="n">${t[k]}</span></button>`).join("")+`<button class="tab" id="fbtn" aria-expanded="${$("#side").classList.contains("show")}">☰ Filtros${(()=>{const n=activeFilters().length+(S.cat?Object.values(S.fx).reduce((a,x)=>a+x.size,0):0);return n?` <span class="n">${n}</span>`:""})()}</button>`+
-   `<div class="sortw"><details class="vmenu" id="vmenu"><summary class="vbtn" aria-label="Cambiar la vista (ahora: ${VISTAS[S.vista].t})"><span aria-hidden="true">${VISTAS[S.vista].i}</span> Ver ▾</summary><div class="vopts" role="group" aria-label="Vista de los productos">${Object.entries(VISTAS).map(([k,v])=>`<button type="button" data-vista="${k}" class="${S.vista===k?"on":""}" aria-pressed="${S.vista===k}"><span class="vi" aria-hidden="true">${v.i}</span><span>${v.t}<small>${v.d}</small></span>${S.vista===k?'<b aria-hidden="true">•</b>':""}</button>`).join("")}</div></details><span class="sub">Ordenar</span><select id="sort" aria-label="Ordenar productos">${[["rel","Más relevante"],["price","Menor precio"],["priceDesc","Mayor precio"],["down","Mayor baja %"],["up","Mayor suba %"],["stores","Más tiendas"],["spread","Mayor diferencia entre tiendas"]].map(([v,l])=>`<option value="${v}" ${S.sort===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
+   `<div class="sortw"><details class="vmenu" id="vmenu"><summary class="vbtn" aria-label="Cambiar la vista (ahora: ${VISTAS[S.vista].t})"><span aria-hidden="true">${VISTAS[S.vista].i}</span> Vista ▾</summary><div class="vopts" role="group" aria-label="Vista de los productos">${Object.entries(VISTAS).map(([k,v])=>`<button type="button" data-vista="${k}" class="${S.vista===k?"on":""}" aria-pressed="${S.vista===k}"><span class="vi" aria-hidden="true">${v.i}</span><span>${v.t}<small>${v.d}</small></span>${S.vista===k?'<b aria-hidden="true">•</b>':""}</button>`).join("")}</div></details><span class="sub">Ordenar</span><select id="sort" aria-label="Ordenar productos">${[["rel","Más relevante"],["price","Menor precio"],["priceDesc","Mayor precio"],["down","Mayor baja %"],["up","Mayor suba %"],["stores","Más tiendas"],["spread","Mayor diferencia entre tiendas"]].map(([v,l])=>`<option value="${v}" ${S.sort===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
   $("#sort").onchange=e=>{S.sort=e.target.value;S.page=1;render()};
   fuzzyQ();const rows=filtered().sort(sorter());
   const nAll=INI&&!FULL?INI.n:rows.length;   // con la primera página sola, el total es el del catálogo entero
@@ -417,28 +475,47 @@ function syncUrl(){   // la página, la búsqueda y la categoría quedan en la d
     history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:""))}catch{}
 }
 function goPage(n){S.page=n;render();const t=$(".ptitle");if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(document.querySelector("header.site")?document.querySelector("header.site").offsetHeight:0)-10,behavior:"auto"})}
+const byIdF=id=>DATA.find(x=>x.id===id)||FOLG[id];   // act. 55: también los seguidos que se trajeron de su parte del catálogo
 function alertBox(){
-  const ch=Object.entries(FOLLOW).map(([id,f])=>{const g=DATA.find(x=>x.id===id);return g&&{g,f,d:best(g)-f.price}}).filter(x=>x&&Math.abs(x.d)>0);
+  const ch=Object.entries(FOLLOW).map(([id,f])=>{const g=byIdF(id);return g&&{g,f,d:best(g)-f.price}}).filter(x=>x&&Math.abs(x.d)>0);
   const up=ch.filter(x=>x.d>0),dn=ch.filter(x=>x.d<0),ds=DATA.filter(g=>chgOk(g)&&g.chg.pct>0).length;
   let h="";
-  const hit=Object.keys(FOLLOW).map(id=>DATA.find(x=>x.id===id)).filter(g=>g&&tgHit(g));
+  const hit=Object.keys(FOLLOW).map(byIdF).filter(g=>g&&tgHit(g));
   if(hit.length)h+=`<div class="alert"><b>🎯 ${hit.length===1?"Un producto que seguís llegó":hit.length+" productos que seguís llegaron"} a tu precio objetivo.</b> <a href="#" data-t="seguidos">Ver${hit.length===1?"lo":"los"}</a></div>`;
   if(ch.length)h+=`<div class="alert"><b>Tus productos seguidos:</b> ${up.length?`<span class="up">${up.length} subieron</span>`:""} ${dn.length?`<span class="dn">${dn.length} bajaron</span>`:""} desde que los seguiste. <a href="#" data-t="seguidos">Verlos</a></div>`;
   $("#alert").innerHTML=h;
 }
 const CTX=()=>({HIST,META,CFG,REP,stale});
 const chart=g=>DET.chart(g,CTX());
+/* act. 55 (juez de rendimiento): la vista rápida se abre al instante con lo que ya está y pide a la parte del catálogo
+   del producto (DET.shardUrl: data/p512/NN.json, ~15 KB) lo que falta: el historial de precios y, si el producto vino del
+   catálogo liviano (_lista.json), los enlaces a las tiendas. Del historial se guarda solo el de ese producto.
+   Respaldo: si la parte no existe (sitio sin regenerar), products.json + history.json, como antes. Si la parte existe
+   pero ya no trae el producto (se actualizaron los datos mientras tanto), no se baja el catálogo entero. */
+const PART={},FULLG={},NODET={},FOLG={};let OLDP=null,MID=null;
+function part(id){const u=DET.shardUrl(id);return PART[u]||(PART[u]=j(u,null).then(p=>{if(!p)delete PART[u];return p}))}
+function oldFull(){return OLDP||(OLDP=Promise.all([j("data/products.json",[]),j("data/history.json",{})]).then(r=>{if(!r[0].length)OLDP=null;return r}))}
+async function detail(id){
+  if(FULLG[id])return FULLG[id];
+  const p=await part(id);let g=p&&p.g&&p.g[id],h=p&&p.h;
+  if(!g&&!(p&&p.g)){const [pr,hh]=await oldFull();g=(Array.isArray(pr)?pr:[]).find(x=>x.id===id);h=hh}
+  if(!g||!Array.isArray(g.offers))return null;
+  if(h)for(const o of g.offers)if(o.k&&h[o.k])HIST[o.k]=h[o.k];
+  return FULLG[id]=g;
+}
 function openModal(id){
-  const g=DATA.find(x=>x.id===id);if(!g)return;
-  const rows=DET.offerRows(g,CTX());
+  const g0=DATA.find(x=>x.id===id);if(!g0)return;
+  const full=FULLG[id],g=full||g0,links=!!full||g.offers.every(o=>o.url),wait=!full&&!NODET[id];MID=id;
+  const rows=links?DET.offerRows(g,CTX()):"";
   const c=g.chg,f=!!FOLLOW[g.id];
   $("#box").innerHTML=`<button class="x" id="cx">×</button><div class="mh"><div class="im">${imgTag(g,false)}</div><div><span class="tag">${esc(CATS[g.category]||g.category)}</span>${g.img_src?`<span class="tag" title="Ninguna tienda publica foto de este producto">Foto: ${esc(g.img_src)}</span>`:""}${g.brand?`<span class="tag">${esc(g.brand)}</span>`:""}<h2 style="margin:6px 0">${esc(g.name)}</h2>
   <div class="big">${ARS(best(g))} <span class="sub">en ${esc(g.offers[0].store)}</span></div>
   ${c?`<div class="${c.pct<0?"dn":"up"}">${c.pct<0?"▼ Bajó":"▲ Subió"} ${Math.abs(c.pct).toLocaleString("es-AR")}% (antes ${ARS(c.prev)})</div>`:""}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="tab ${f?"on":""}" id="fb">${f?"★ Siguiendo":"☆ Seguir precio"}</button><button class="pri" id="fl">${LIST.includes(g.id)?"✓ En mi lista (quitar)":"+ Agregar a mi lista"}</button><button class="sec" id="fcmp">${CT.cmp.has(g.id,g.category)?"✓ En la comparación (quitar)":"⚖ Agregar a la comparación"}</button><a class="sec" href="${DET.url(g.id)}" target="_blank" rel="noopener">↗ Abrir en otra pestaña</a></div>${cmpNote(g)}</div></div>
-  <div class="qtw offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${rows}</table></div><p class="sub" style="margin:8px 0 0">${(()=>{const rs=g.offers.map(o=>o.store).filter(x=>rep1(x));return rs.length?"La reputación es el puntaje público de cada tienda en una sola plataforma (fecha en el detalle al pasar el mouse); no se promedian fuentes. ":""})()}Los precios no incluyen envío: se calcula en cada tienda.</p>${g.offers.some(o=>o.anom)?'<div class="alert" style="margin-top:10px;border-left-color:var(--warn)">Alguna oferta cambió de precio de forma muy brusca. Puede ser un error de la tienda: confirmalo antes de comprar.</div>':""}${chart(g)}`;
+  ${links?`<div class="qtw offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${rows}</table></div>`:wait?`<p class="sub" aria-busy="true" style="margin:12px 0 0">Cargando los precios de cada tienda…</p>`:`<p class="sub" style="margin:12px 0 0">No pudimos cargar los precios de cada tienda. <a href="${DET.url(g.id)}">Abrir la ficha del producto</a></p>`}<p class="sub" style="margin:8px 0 0">${(()=>{const rs=g.offers.map(o=>o.store).filter(x=>rep1(x));return rs.length?"La reputación es el puntaje público de cada tienda en una sola plataforma (fecha en el detalle al pasar el mouse); no se promedian fuentes. ":""})()}Los precios no incluyen envío: se calcula en cada tienda.</p>${g.offers.some(o=>o.anom)?'<div class="alert" style="margin-top:10px;border-left-color:var(--warn)">Alguna oferta cambió de precio de forma muy brusca. Puede ser un error de la tienda: confirmalo antes de comprar.</div>':""}${wait?'<div class="chart" aria-busy="true"><b>Historial de precio</b> <span class="sub">Cargando…</span></div>':chart(g)}`;
   $("#modal").classList.add("on");
   $("#cx").onclick=()=>$("#modal").classList.remove("on");
+  if(wait)detail(id).catch(()=>null).then(x=>{if(!x)NODET[id]=1;if(MID===id&&$("#modal").classList.contains("on"))openModal(id)});
   $("#fb").onclick=()=>{toggleF(g.id);openModal(id)};
   $("#fl").onclick=()=>{toggleL(g.id);openModal(id)};
   $("#fcmp").onclick=()=>{toggleC(g.id,true);openModal(id)};
@@ -457,7 +534,7 @@ function toast(t,cat){let el=document.getElementById("cmptoast");if(!el){el=docu
 function toggleL(id){const i=LIST.indexOf(id);i>=0?LIST.splice(i,1):LIST.push(id);saveL();CTL.count(LIST.length);$("#live").textContent=i>=0?"Quitado de tu lista":"Agregado a tu lista";render()}
 function openList(shared){
   // act. 45: shared = productos de una lista que te compartieron (productos.html?compartida=id1,id2…)
-  const ids=shared||LIST;
+  MID=null;const ids=shared||LIST;
   const gs=ids.map(id=>DATA.find(g=>g.id===id)).filter(Boolean);
   const rows=gs.map(g=>{const o=g.offers.filter(x=>x.stock!==false)[0];return {g,o}});
   const sum=rows.filter(r=>r.o).reduce((a,r)=>a+price(r.o),0);
@@ -528,6 +605,7 @@ function bind(){
   $("#qh").oninput=e=>{S.q=e.target.value;if(!FULL)loadFull();re()};
   $("#catbox").onclick=e=>{const c=e.target.closest("#catchg");if(c){S.catOpen=true;if(!FULL){$("#catbox").setAttribute("aria-busy","true");loadFull().then(()=>{$("#catbox").removeAttribute("aria-busy");renderSide()})}else renderSide();return}
     const b=e.target.closest("[data-cat]");if(!b)return;const v=b.dataset.cat;if(v!==S.cat){S.cat=v;S.fx={};S.brands=new Set();S.allBrands=false;S.bq="";$("#bq").value=""}S.catOpen=false;re()};
+  $("#fxbox").addEventListener("click",e=>{const b=e.target.closest("[data-fxmore]");if(!b)return;const k=S.cat+":"+b.dataset.fxmore;FXMORE.has(k)?FXMORE.delete(k):FXMORE.add(k);renderFx();const nb=$("#fxbox").querySelector(`[data-fxmore="${CSS.escape(b.dataset.fxmore)}"]`);if(nb)nb.focus()});   // act. 55
   $("#fxbox").onchange=e=>{const k=e.target.dataset.fx;if(!k)return;const set=S.fx[k]||(S.fx[k]=new Set());e.target.checked?set.add(e.target.value):set.delete(e.target.value);re()};
   const num=v=>v===""?null:Number(v);
   $("#pmin").oninput=e=>{S.pmin=num(e.target.value);re()};$("#pmax").oninput=e=>{S.pmax=num(e.target.value);re()};
@@ -547,8 +625,16 @@ function bind(){
    esa categoría (data/cat/<cat>.json, unos cientos de KB) y se muestra; el catálogo completo llega después, en segundo
    plano, y la página lo incorpora sola. Sin categoría (todas, búsqueda, mi lista) se espera el catálogo completo, como antes. */
 let FULL=false,FULLP=null,HWP=null,TOT=null,INI=null;
-function loadFull(){return FULLP||(FULLP=Promise.all([j("data/products.json",[]),j("data/history.json",{})]).then(([d,h])=>{
-  if(Array.isArray(d)&&d.length){DATA=d;HIST=h||{};FULL=true;INI=null;setupData();if(BOUND)render()}}))}
+/* act. 55 (juez de rendimiento): el «catálogo entero» de esta página es el liviano (data/cat/_lista.json: sin enlaces,
+   sin historial y sin campos vacíos, ~2 MB comprimido) y ya no se baja history.json (14 MB, ~66 MB de memoria al abrirse):
+   antes buscar costaba ~6 MB y casi 100 MB de memoria. Respaldo: sin el liviano, products.json como antes. */
+function loadFull(){return FULLP||(FULLP=j("data/cat/_lista.json",null).then(l=>l&&Array.isArray(l.g)&&l.g.length?l.g:j("data/products.json",[])).then(d=>{
+  if(Array.isArray(d)&&d.length){DATA=d;FULL=true;INI=null;setupData();if(BOUND){render();alertBox()}}}))}
+/* act. 55: con productos seguidos, para avisar cuáles bajaron o llegaron al precio objetivo alcanzan sus partes del
+   catálogo (unos KB cada una), no el catálogo entero. Con muchos seguidos (más de 24) se usa el catálogo liviano. */
+function loadFollowed(){const ids=Object.keys(FOLLOW).filter(id=>!FOLG[id]&&!DATA.some(g=>g.id===id));if(!ids.length)return;
+  if(ids.length>24){loadFull();return}
+  Promise.all(ids.map(id=>detail(id).catch(()=>null).then(g=>{if(g)FOLG[id]=g}))).then(()=>{if(BOUND)alertBox()})}
 /* act. 44: con la primera página del archivo chico (INI), cualquier cosa distinta de «Todos, sin filtros, Relevancia,
    página 1» necesita el catálogo entero. Elegir solo una categoría lleva a esa categoría (archivo de la categoría). */
 function iniOk(){return S.tab==="todos"&&!S.cat&&!S.q.trim()&&!S.brands.size&&!S.stores.size&&S.pmin==null&&S.pmax==null&&!S.stock&&!S.multi&&!S.lowonly&&!S.csi&&!S.zone&&S.sort==="rel"&&S.page===1&&perPage()<=INI.k}
@@ -603,8 +689,11 @@ function setupData(){
   /* act. 40: el catálogo entero (~20 MB sin comprimir) trababa el celular varios segundos aunque nadie lo usara. Con los
      totales precalculados ya no hace falta: se baja recién al buscar, cambiar de categoría o abrir la lista. Solo se baja
      solo si la persona sigue productos (para avisarle cuáles bajaron en todo el catálogo) o si faltan los totales. */
-  const pc=matchMedia("(hover:hover) and (pointer:fine)").matches&&!(navigator.connection&&navigator.connection.saveData);
-  if(!FULL&&(!TOT||Object.keys(FOLLOW).length||(INI&&pc)))(window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>loadFull(),{timeout:3000});
+  /* act. 55 (juez de rendimiento): tampoco en la PC se baja el catálogo «por las duras» (eran 6 MB por visita): llega al
+     buscar o filtrar. Con productos seguidos se piden solo sus partes (loadFollowed). */
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,400));
+  if(!FULL&&!TOT)idle(()=>loadFull(),{timeout:3000});
+  else if(!FULL&&Object.keys(FOLLOW).length)idle(()=>loadFollowed(),{timeout:3000});
 })();
 </script>
 <script>addEventListener("DOMContentLoaded",()=>{CT.CTAssistant.mount({section:"precios",context:()=>({query:S.q,cat:S.cat,ids:filtered().slice(0,3).map(g=>g.id)})})});</script>

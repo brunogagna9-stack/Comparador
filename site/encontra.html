@@ -39,18 +39,18 @@
 @media (hover:hover) and (pointer:fine){.opt:hover{border-color:var(--acc)}}.opt.on{border-color:var(--acc);background:var(--soft);box-shadow:inset 0 0 0 1px var(--acc)}
 .opt .bx{flex:none;width:18px;height:18px;border:2px solid var(--mut);border-radius:5px;margin-top:2px}.opt.rad .bx{border-radius:50%}.opt.on .bx{background:var(--acc);border-color:var(--acc)}
 .opt small{display:block;color:var(--mut)}
-.grp{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin:14px 0 6px}
+.grp{font-size:15px;color:var(--tx);font-weight:700;margin:16px 0 6px}
 .nav2{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{padding:6px 11px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--tx);cursor:pointer;font:inherit}.chips button.on{border-color:var(--acc);background:var(--soft);box-shadow:inset 0 0 0 1px var(--acc)}
 .vs{border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;font-size:13px;background:var(--card2)}.vs b{font-size:13.5px}.vs .up{color:var(--ok);font-weight:700}.vs .meh{color:var(--warn);font-weight:700}
 .cols-h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:-4px 0 8px;font-size:13px;color:var(--mut)}
 @media(max-width:900px){.cols-h{display:none}}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.rc .lab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--acc)}
+.rc .lab{font-size:14px;font-weight:800;color:var(--acc)}
 .rc h3{margin:0;font-size:16px;line-height:1.3}.rc .pr{font-size:22px;font-weight:800}
 .rc ul{margin:2px 0;padding-left:18px}.rc li{margin:2px 0}.rc .pro li::marker{color:var(--ok)}.rc .con li::marker{color:var(--warn)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.kv dt{color:var(--mut)}.kv dd{margin:0}
-.sec{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-top:6px}
+.sec{font-size:14px;font-weight:700;color:var(--mut);margin-top:6px}
 details summary{cursor:pointer;color:var(--acc);font-size:13px}
 .okx{color:var(--ok);font-weight:700}.wx{color:var(--warn);font-weight:700}.bx2{color:var(--bad);font-weight:700}.ux{color:var(--mut);font-weight:700}
 .rrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:3px 0}
@@ -137,20 +137,25 @@ function draw(){
   $("#app").innerHTML=`<div class="prog"><i style="width:${Math.round((step+1)/(vs.length+1)*100)}%"></i></div><div class="panel">${s.render()}
    <div class="nav2"><button class="btn" id="bk" ${step?"":"disabled"}>← Atrás</button><span>${s.skip?'<button class="btn" id="sk">No sé / omitir</button> ':''}<button class="btn pri" id="nx" ${s.ok()?"":"disabled"}>${step===vs.length-1?"Ver recomendaciones":"Siguiente →"}</button></span></div></div>`;
   s.bind();
-  $("#bk").onclick=()=>{step--;draw()};
+  $("#bk").onclick=()=>{step--;draw();toQ()};
   $("#nx").onclick=()=>next();
   if($("#sk"))$("#sk").onclick=()=>{if(s.id==="budget")A.budget=null;if(s.id==="have2")A.have.goal="gpu";next()};
 }
-function next(){const vs=visible();if(step<vs.length-1){step++;draw()}else showResults()}
+/* act. 55 (juez 1): en el celular, al tocar «Siguiente» la pregunta nueva quedaba fuera de la pantalla (arriba): ahora se sube
+   hasta ella, solo si no se ve su comienzo. */
+function toQ(){const a=$("#app");if(!a||!a.getBoundingClientRect)return;const t=a.getBoundingClientRect().top;if(t<0||t>innerHeight*.6)a.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+function next(){const vs=visible();if(step<vs.length-1){step++;draw();toQ()}else showResults()}
 
 /* ---------- resultados ---------- */
 const stockTxt=o=>o.stock===true?'<span class="okx">Con stock</span>':'<span class="ux">Stock sin confirmar</span>';
-const dateTxt=()=>META.updated?`Precio verificado en la tienda · actualizado el ${esc(fdate(META.updated))}`:"Fecha de actualización no disponible";
+const dateTxt=()=>META.updated?`Precio leído en la tienda · actualizado el ${esc(fdate(META.updated))}`:"Fecha de actualización no disponible";
 function specsH(sp){return `<dl class="kv">${sp.map(([k,v,t])=>`<dt>${esc(k)}</dt><dd>${esc(v)} ${tagH(t||"pend")}</dd>`).join("")}</dl>`}
 function li(a){return a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
 function whyTxt(p,n){
   const total=p.c.total,names=A.usos.map(u=>CT.USOS.find(x=>x.id===u).label.toLowerCase());
   let t=`Sirve para ${names.slice(0,3).join(", ")}${names.length>3?" y más":""}`;
+  if(p.k==="over")return `Es la opción más barata que encontramos que cumple todo lo que pediste: cuesta ${ARS(total)}, ${ARS(total-A.budget)} más que tu presupuesto de ${ARS(A.budget)}.`;   // act. 55
+  if(p.k==="alt")return `Entra en tu presupuesto (${ARS(total)} de ${ARS(A.budget)}), pero no cumple todo lo que pediste: leé sus limitaciones antes de decidir.`;
   if(A.budget)t+=`, entra en tu presupuesto (${ARS(total)} de ${ARS(A.budget)})`;
   t+=". "+({eco:"Es la alternativa de menor costo que cumple lo que pediste.",bal:"Busca la mejor relación entre lo que rinde y lo que cuesta dentro de las opciones válidas.",perf:A.budget?"Es la de mayor rendimiento dentro de tu presupuesto.":"Es la de mayor rendimiento entre las opciones que cuestan hasta 2,5 veces la económica (no pusiste tope de presupuesto).",one:"Es la única que cumple todo lo que pediste con stock."})[p.k];
   if(n.gaming&&p.c.fps)t+=` Para tu resolución (${RES[n.res]}) estimamos ~${Math.round(p.c.fps)} FPS promedio en juegos exigentes.`;
@@ -182,10 +187,10 @@ function cardH(p,n,eco){
   const kindTxt={build:"Componentes individuales (armado por tu cuenta)",pc:"PC armada",notebook:"Notebook"}[c.kind];
   const strip=isB?c.parts.map(x=>x.shop&&x.shop[0]).filter(Boolean).slice(0,6).map(x=>ICONS.thumb(x.g,54)).join(""):"";
   let h=`<div class="rc"><div class="lab">${p.label}</div>${isB?(strip?`<div class="strip">${strip}</div>`:""):`<div class="hero">${ICONS.thumb(c.g,150)}</div>`}<h3>${isB?head:QV.link(c.g)}</h3>${isB?"":`<div>${QV.btns(c.g.id)} <a class="note" href="${esc(c.o.url)}" target="_blank" rel="noopener nofollow">Ir a ${esc(c.o.store)} ↗</a></div>`}
-   <div><span class="pr">${ARS(c.total)}${isB&&c.missing.length?"+":""}</span> ${tagH("ver")}<div class="note">${kindTxt} · ${isB?"suma de las opciones más baratas con stock":esc(c.o.store)+REP.badge(c.o.store)+" · "+stockTxt(c.o)} · ARS</div><div class="note">${dateTxt()}</div></div>${vsH(p,eco,n)}`;
+   <div><span class="pr">${ARS(c.total)}${isB&&c.missing.length?"+":""}</span> ${tagH("tienda")}<div class="note">${kindTxt} · ${isB?"suma de las opciones más baratas con stock":esc(c.o.store)+REP.badge(c.o.store)+" · "+stockTxt(c.o)} · ARS</div><div class="note">${dateTxt()}</div></div>${vsH(p,eco,n)}`;
   if(isB){const all=c.parts.map(x=>x.shop&&x.shop[0]&&x.shop[0].g.id).filter(Boolean);
     h+=`<div class="sec">Piezas, especificaciones y precios</div>${partsH(c.parts)}${all.length?`<button type="button" class="qv-all" data-qall="${all.join(",")}"></button>`:""}${BT.actionsH(c.parts,{title:"PC "+buildName(c)+" · KyraNoHard"})}${c.missing.length?`<div class="stale">Sin precio en el comparador: ${c.missing.map(esc).join(", ")}. El total es parcial.</div>`:""}`;
-    h+=`<div class="note">Incluye gabinete y, si el procesador no lo trae, disipador. No incluye periféricos ni sistema operativo. Placa madre y procesador: socket y memoria verificados; la BIOS, avisada cuando puede hacer falta actualizarla.</div>`}
+    h+=`<div class="note">Incluye gabinete y, si el procesador no lo trae, disipador. No incluye periféricos ni sistema operativo. Placa madre y procesador: socket y memoria coinciden (los de la placa salen del título de la tienda); la BIOS, avisada cuando puede hacer falta actualizarla.</div>`}
   if(p.specs.length)h+=`<div class="sec">Especificaciones principales</div>${specsH(p.specs)}`;
   if(p.pros.length)h+=`<div class="sec">Ventajas</div><div class="pro">${li(p.pros)}</div>`;
   if(p.cons.length)h+=`<div class="sec">Desventajas</div><div class="con">${li(p.cons)}</div>`;
@@ -222,7 +227,7 @@ function extrasH(n){
 }
 function gamesNote(){
   const t=A.juegos.toLowerCase().trim();if(!t)return"";
-  const hit=HW.games.filter(g=>t.includes(g.name.toLowerCase().split(":")[0].split(" ")[0])||t.includes(g.id));
+  const hit=HW.games.filter(g=>t.includes(g.name.toLowerCase().split(":")[0].split(" ")[0])||t.includes(g.id)||(g.alias||[]).some(a=>t.includes(a)));   // act. 55: «gta» → GTA V
   let h=`<h2>Lo que escribiste: “${esc(A.juegos)}”</h2><div class="panel">`;
   h+=hit.length?hit.map(g=>`<div><b>${esc(g.name)}</b> · Mínimo: ${esc(g.min)} <span class="note">· <a href="${esc(g.src)}" target="_blank" rel="noopener">fuente</a></span></div>`).join(""):`No tenemos requisitos cargados de esos juegos o programas ${tagH("nd")}. Mirá los requisitos oficiales y compará con las especificaciones de cada resultado.`;
   return h+`<div class="note">Conocemos los requisitos oficiales de: ${HW.games.map(g=>esc(g.name)).join(", ")}. Para el resto, usamos solo tus usos.</div></div>`;
@@ -248,8 +253,11 @@ function showResults(){
     if(R.insufficient){const i=R.insufficient;
       h+=i.budget?`<div class="warn"><b>Con tu presupuesto no alcanza para lo que pediste.</b> ${i.minTotal?`Lo más barato que encontramos que cumple tus requisitos cuesta ${ARS(i.minTotal)} (te faltan ${ARS(i.minTotal-i.budget)}).`:esc(i.reason)}`
         :`<div class="warn"><b>No encontramos una opción con stock que cumpla todo lo que pediste.</b> Hoy el catálogo no tiene una combinación que reúna a la vez: ${esc((i.hard||[]).join(", "))}. Probá quitar alguno de los usos más exigentes o elegir otro tipo de equipo.`;
-      if(i.alt.length){const c=i.alt[0].c;h+=`<br><br><b>Alternativa realista con ${ARS(i.budget)}:</b> bajar la exigencia a juego casual en 1080p. ${c.kind==="build"?esc(buildName(c)):esc(c.g.name)} a ${ARS(c.total)} rendiría ~${Math.round(c.fps||c.score)} FPS promedio en juegos exigentes (estimado).`}
-      h+=i.budget?`<br><br>Otras opciones: subir el presupuesto, apuntar a una resolución menor, o comprar usado/por etapas (empezar por procesador y memoria y sumar la placa de video después).</div>`:`</div>`}
+      // act. 55 (juez 1): ya no termina en «no alcanza»: se muestran la más barata que cumple (con cuánto te pasás) y la alternativa
+      if(i.over||i.alt.length)h+=`<br><br>Igual te mostramos ${i.over?"la opción más barata que cumple lo que pediste":""}${i.over&&i.alt.length?" y ":""}${i.alt.length?"una alternativa que entra en tu presupuesto":""}, para que tengas por dónde seguir.`;
+      h+=i.budget?`<br><br>Otras opciones: subir el presupuesto${n.res>0?", apuntar a una resolución menor":""}, o comprar por etapas (empezar por procesador y memoria y sumar la placa de video después).</div>`:`</div>`;
+      const extra=[i.over,...i.alt].filter(Boolean);
+      if(extra.length)h+=`<div class="grid3">${extra.map(p=>cardH(p,p.n||n,null)).join("")}</div>`}
     if(R.sections.every(s=>!s.picks.length)&&!R.insufficient)h+=`<div class="warn">No encontramos productos con stock que cumplan lo que pediste.<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="redo2">← Cambiar respuestas</button><a class="btn" href="productos.html">Ver todos los productos</a><button type="button" class="btn" id="askai">Preguntarle al asistente</button></div></div>`;
   }
   h+=extrasH(n)+gamesNote();
@@ -287,7 +295,7 @@ let m,SP,VER;
   draw();
 })();
 </script>
-<script src="js/assistant.js" defer></script>
+<script src="js/asistente-carga.js" defer></script>
 <script>addEventListener("DOMContentLoaded",()=>{CT.CTAssistant.mount({section:"encontra",context:()=>({answers:A,step})})});</script>
 </body>
 </html>

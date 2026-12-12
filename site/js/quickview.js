@@ -62,7 +62,7 @@
 #qv-modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;padding:20px;overflow:auto;z-index:90;overscroll-behavior:contain}
 #qv-modal.on{display:flex}#qv-modal .qv-box{background:var(--card);color:var(--tx);border:1px solid var(--line2);border-radius:14px;max-width:640px;width:100%;padding:18px;position:relative;margin:auto}
 #qv-modal .qv-x{position:absolute;right:10px;top:10px;border:0;background:var(--soft);color:var(--tx);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}
-#qv-modal .qv-top{display:flex;gap:14px;align-items:flex-start}#qv-modal .qv-im{flex:none;width:120px;height:120px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#qv-modal .qv-top{display:flex;gap:14px;align-items:flex-start}#qv-modal .qv-im{flex:none;width:120px;height:120px;background:var(--imbg,#fff);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #qv-modal .qv-im img{max-width:100%;max-height:100%;object-fit:contain}#qv-modal h3{margin:0 34px 6px 0;font-size:17px;line-height:1.3}
 #qv-modal .qv-p{font-size:24px;font-weight:800}#qv-modal .qv-acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 #qv-modal table{width:100%;border-collapse:collapse;font-size:13.5px}#qv-modal td{padding:6px 4px;border-top:1px solid var(--line)}#qv-modal td.n{text-align:right;white-space:nowrap}

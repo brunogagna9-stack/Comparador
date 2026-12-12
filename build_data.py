@@ -46,6 +46,16 @@ def brand_of(name):
     return None
 
 
+def partner_brand(name):
+    """act. 55: marca del fabricante de la placa («Placa de Video Msi Nvidia Geforce…» es MSI, no NVIDIA). Antes la misma
+    Ventus quedaba en dos fichas según la tienda escribiera o no «Nvidia» en el título."""
+    n = name.lower()
+    for b, rx in _BRAND_RE:
+        if b not in ("AMD", "Intel", "NVIDIA") and rx.search(n):
+            return {"Msi": "MSI", "Wd": "WD"}.get(b, b)
+    return brand_of(name)
+
+
 def tokens(name):
     return [t for t in re.split(r"[^a-z0-9]+", name.lower()) if t]
 
@@ -87,10 +97,44 @@ SOCKETS = {"1700", "1851", "1200", "1151", "1150", "1155", "1156", "2066", "2011
 NO_LINE_CHECK = {"procesadores"}   # un procesador se identifica solo por su código de modelo
 
 
+# act. 55 (juez de datos): palabras cortas que separan variantes y antes se ignoraban. «Ventus 2X» y «Ventus 3X» quedaban
+# en la misma ficha (con el precio de una bajo el título de la otra), igual que «Atmos II LCD» y el modelo sin pantalla,
+# «Hyper 212 Flow» y «3DHP», «V2» y la versión original, «LP» (perfil bajo) y la placa común, «Ice» (blanca)…
+# Lo que muchas tiendas no escriben (la cantidad de ventiladores 2X/3X, los MHz de una memoria) no se exige acá: lo
+# resuelve split_conflicts, que separa solo cuando dos títulos lo dicen DISTINTO (si uno no lo dice, no contradice).
+_VAR55 = re.compile(r"lcd|amoled|lp|v[2-9]|a1[2-9]|csm|ice|flow|3dhp|sff|blanca|snow")
+_SYN55 = {"3hdp": "3dhp", "white": "blanco", "blanca": "blanco", "ice": "blanco", "snow": "blanco", "black": "negro"}
+_SYN_COLOR = {"negra": "negro", "rosa": "pink", "rosado": "pink"}
+_PACK55 = re.compile(r"\bpack\s?(?:x\s?)?([2-9])\b|\b(?:kit|combo)\s?x\s?([2-9])\b|\bx\s?([2-9])\s?(?:u\b|un\b|unid\w*)|"
+                     r"\b([2-9])\s?(?:u|un|unid\w*)\b(?!\s?\d)|\b(?:(triple)\s?pack|pack\s?(triple))\b|\b(?:(dual)\s?pack|pack\s?(doble|dual))\b")
+
+
+def pack_of(name):
+    """«Pack x3», «Kit x3», «x3 unidades», «3 un», «Triple Pack», «3-Pack», «X3 Fan Pack» → 3; None si es una unidad."""
+    n = (name or "").lower()
+    m = _PACK55.search(n)
+    if not m and re.search(r"\bpack\b", n):   # «3-Pack», «X3 Fan Pack»: el número está en otro lado del título
+        m = re.search(r"\b([2-9])\s?-?\s?pack\b|\bx\s?([2-9])\b|\b([2-9])\s?x\b(?!\s?\d)", n)
+    if not m:
+        return None
+    g = next(g for g in m.groups() if g)
+    return 3 if g == "triple" else 2 if g in ("dual", "doble") else int(g)
+
+
+def ram_mhz(name):
+    """Velocidad de una memoria: «6400MHz», «6400 MT/s» o un número suelto típico («DDR4 3600 Kingston»)."""
+    n = (name or "").lower()
+    m = re.search(r"\b(\d{4})\s?(?:mhz|mt/?s|mts)\b", n) or \
+        re.search(r"(?<![\w.])((?:1[3-9]|[2-9]\d)\d{2})(?![\w.])(?!\s?(?:gb|tb|mb|rpm|w)\b)", n)
+    return int(m.group(1)) if m and 1333 <= int(m.group(1)) <= 9600 else None
+
+
 def match_info(item):
     """Datos para decidir si dos ofertas son el mismo producto; None si no hay información suficiente."""
-    name = item["name"]
-    brand = brand_of(name)
+    # act. 55: «8 GB» (con espacio) es la misma capacidad que «8GB»; antes se perdía y una notebook de 8 GB se unía a la
+    # de 24 GB, o un disco de 14 TB al de 18 TB
+    name = re.sub(r"(\d)\s+(gb|tb)\b", r"\1\2", item["name"], flags=re.I)
+    brand = partner_brand(name) if item["category"] == "placas-de-video" else brand_of(name)
     if not brand:
         return None
     toks = [re.sub(r"^lga(?=\d{4})", "", t) for t in re.split(r"[^a-z0-9]+", name.lower()) if t]   # lga1700 → 1700
@@ -100,7 +144,11 @@ def match_info(item):
     if not codes:
         return None
     caps = frozenset(t for t in toks if _CAP.match(t))
-    var = frozenset(t for t in toks if t in VARIANT_WORDS)
+    cat = item["category"]
+    var = frozenset(_SYN55.get(t, t) for t in toks if t in VARIANT_WORDS or t in _SYN55 or _VAR55.fullmatch(t))
+    pk = pack_of(name)   # act. 55: un pack de 3 ventiladores no es el ventilador suelto
+    if pk and cat != "memorias-ram":
+        var |= {f"pack{pk}"}
     alpha = frozenset(t for t in toks if t.isalpha() and t not in GENERIC_WORDS and t not in VARIANT_WORDS
                       and t != brand.lower() and len(t) >= 1)
     return {"cat": item["category"], "brand": brand, "codes": codes, "caps": caps, "var": var, "alpha": alpha,
@@ -201,8 +249,10 @@ def gid(offers):
 
 # ---------- imágenes ----------
 # Imágenes "sin foto" que las tiendas ponen en su lugar: no sirven y se descartan.
+# act. 55: también «img-no-disponible» (Gaming City, Compufan) y los banners de promoción (cyberdays, navidad).
 PLACEHOLDER_RE = re.compile(r"es-default-|no[-_]?image|sin[-_]?imagen|placeholder|noimg|no[-_]?photo|"
-                            r"image[-_]?not[-_]?found|default[-_]?image|/default\.(jpg|png|webp)", re.I)
+                            r"image[-_]?not[-_]?found|default[-_]?image|/default\.(jpg|png|webp)|"
+                            r"no[-_]?disponible|cyber[-_]?days?|navidad|banner", re.I)
 IMG_RANK = ["Compragamer", "Logg", "MEXX", "Venex", "Gaming City", "NET Gaming", "Katech", "Hardloots", "Click Gaming", "SCP Hardstore", "The Gamer Shop", "Try", "BitHard", "GoldenTech", "Maximus", "Armytech"]   # de más a menos nítidas
 
 
@@ -229,9 +279,31 @@ def hq_image(url):
 HEAVY_IMG_RE = re.compile(r"^https?://static\.nb\.com\.ar/", re.I)
 
 
-def pick_image(offers):
+# act. 55: una misma foto usada por una tienda para 5 o más productos con códigos de modelo distintos no es la foto
+# de ninguno de ellos: es un banner («GEZA NAVIDAD»), un cartel de «sin foto» o una foto genérica de la familia
+# (una notebook HP 840 G9 puesta en una HP 255 G10). Se descarta y se usa la foto de otra tienda o el ícono.
+SHARED_IMG_MIN = 5
+
+
+def _img_model_key(item):
+    mi = match_info(item)
+    codes = mi.get("codes") if mi else None
+    return tuple(sorted(codes)) if codes else re.sub(r"[^a-z0-9]", "", (item.get("name") or "").lower())[:40]
+
+
+def shared_images(items, min_models=SHARED_IMG_MIN):
+    """Direcciones de foto repetidas en min_models o más productos con códigos de modelo distintos."""
+    keys = {}
+    for i in items:
+        u = i.get("image")
+        if u and isinstance(u, str):
+            keys.setdefault(u, set()).add(_img_model_key(i))
+    return {u for u, k in keys.items() if len(k) >= min_models}
+
+
+def pick_image(offers, banned=frozenset()):
     """(imagen, imagen de respaldo): la mejor foto válida entre TODAS las tiendas que venden el producto."""
-    cands = sorted((o for o in offers if good_image(o.get("image"))),
+    cands = sorted((o for o in offers if good_image(o.get("image")) and o["image"] not in banned),
                    key=lambda o: (bool(HEAVY_IMG_RE.search(o["image"])), IMG_RANK.index(o["store"]) if o["store"] in IMG_RANK else 99))
     if not cands:
         return None, None
@@ -298,8 +370,204 @@ def mobo_variant(name):
     return "|".join([m.group(1)] + suf)
 
 
-CPU_COMBO = re.compile(r"\b(mother(board)?|placa madre|\b[abhxz]\d{3}m?(-[a-z]+)?\b(?=.*\b(prime|tuf|asus|msi|gigabyte|asrock|biostar|pro|plus|ds3h|k|e)\b)|"
+CPU_COMBO = re.compile(r"\+ ?(?:cooler ?(?:cpu)? ?|water ?cooler ?|memoria ?|ram ?)?(corsair|nzxt|deepcool|cooler ?master|lian ?li|arctic|thermaltake|id-?cooling|noctua|be ?quiet|asus|msi|gigabyte|"
+                       r"thermalright|aorus|kingston|fury|adata|xpg|patriot|team|crucial)\b|"   # act. 55: kit con cooler o memoria de otra marca
+                       r"\b(mother(board)?|placa madre|\b[abhxz]\d{3}m?(-[a-z]+)?\b(?=.*\b(prime|tuf|asus|msi|gigabyte|asrock|biostar|pro|plus|ds3h|k|e)\b)|"
                        r"\d{1,3} ?gb\b(?! ?(l[23]|cach[eé]))|\bddr[45]\b.*\b\d+ ?gb|\+ ?(mother|placa|memoria|ram))", re.I)
+
+
+# ---- act. 55 (juez de datos): más datos que separan productos dentro de un grupo ----
+# Cada función devuelve una tupla de datos de la oferta. None = el título no lo dice (no contradice a nadie). Un conjunto
+# de marcas (LCD, blanca, V2, pack…) siempre está informado: que el título NO diga «LCD» cuenta como «sin LCD», porque
+# las tiendas escriben la variante cuando la venden.
+def _caps_gb(name):
+    """Capacidades del título en GB, en orden: «16 GB … 512G … 1 TB» → [16, 512, 1024]."""
+    out = []
+    for m in re.finditer(r"(?<![\w.])(\d{1,4})(?:[.,](\d))?\s?(gb|g|tb|t)\b(?!\s?(?:ddr|hz|bps))", (name or "").lower()):
+        v = float(m.group(1) + ("." + m.group(2) if m.group(2) else ""))
+        if m.group(3) in ("g", "t") and (len(m.group(1)) == 4 or v > 2048):   # «Athlon 3000G» no es un disco de 3000 GB
+            continue
+        out.append(int(v * 1024) if m.group(3).startswith("t") else int(v))
+    return out
+
+
+def _ram_storage(name):
+    """(RAM en GB, almacenamiento en GB) de una notebook o PC armada; None lo que no se pueda leer."""
+    caps = _caps_gb(name)
+    ram = next((c for c in caps if 2 <= c <= 128), None)
+    sto = frozenset(c for c in caps if c >= 120 and c != ram) or None
+    return ram, sto
+
+
+def _cpu_tier(name):
+    """«i5», «r7», «u5»… (gama del procesador de una notebook o PC); None si no lo dice."""
+    n = (name or "").lower()
+    m = re.search(r"\bcore\s?(?:ultra\s?)?([3579])\b|\bultra\s?([3579])\b|\b(i|r|u)([3579])\b|\bryzen\s?(?:ai\s?)?([3579])\b|\bi([3579])[- ]?\d{4,5}", n)
+    if not m:
+        return None
+    if m.group(1) or m.group(2):
+        return ("u" if "ultra" in m.group(0) else "i") + (m.group(1) or m.group(2))
+    if m.group(3):
+        return m.group(3) + m.group(4)
+    return ("r" + m.group(5)) if m.group(5) else "i" + m.group(6)
+
+
+def _screen(name, cat="monitores"):
+    """Pulgadas de una pantalla (monitor o notebook): 27, 15.6…; None si no lo dice."""
+    n = (name or "").lower().replace("″", '"').replace("”", '"')
+    m = re.search(r"(?<![\w.,])(1[0-9]|[2-5]\d)(?:[.,](\d))?\s?(?:\"|''|pulgadas|pulg\b|plg\b)", n)
+    if not m:   # sin comillas: «Monitor Samsung LED 24 D300», «Notebook Lenovo V15 15.6 Ryzen 3»
+        rng = r"(?:1[5-9]|[2-5]\d)" if cat == "monitores" else r"(?:1[3-8])"
+        for m in re.finditer(r"(?<![\w.,])(" + rng + r")(?:[.,](\d))?(?![\w.,%/]|\s?(?:hz|ms|w|mm|cm|gb|tb|mhz|bits?|%|fps|nits|cd|k|meses|a[nñ]os|cuotas)\b)", n):
+            if not re.search(r"(windows|win|office|w)\s?$", n[:m.start()]):
+                break
+        else:
+            m = None
+    if not m:
+        return None
+    return float(m.group(1) + ("." + m.group(2) if m.group(2) else ""))
+
+
+def _short_codes(name):
+    """Códigos cortos de modelo de una notebook por letra: «V15 G4» → {v: 15, g: 4}; «TravelMate P2/X2» → {p: 2}/{x: 2}."""
+    out = {}
+    for m in re.finditer(r"\b([a-z])(\d{1,2})\b", (name or "").lower()):
+        if m.group(1) in "iru":   # gama del procesador: va aparte
+            continue
+        out.setdefault(m.group(1), m.group(2))
+    return out
+
+
+def _marks(name, cat):
+    """Marcas de variante (conjunto) que separan productos aunque una tienda no las escriba."""
+    n = re.sub(r"(\d)\s+(gb|tb)\b", r"\1\2", (name or "").lower())
+    toks = set(re.split(r"[^a-z0-9]+", n))
+    out = set()
+    if re.search(r"\blcd\b|\bamoled\b|\bdisplay\b|\bpantalla\b", n) and cat in ("refrigeracion", "gabinetes", "fuentes"):
+        out.add("lcd")
+    if cat in ("placas-de-video", "refrigeracion", "gabinetes", "fuentes", "motherboards"):
+        if re.search(r"\b(white|blanc[oa]s?|ice|snow|wh|wht)\b", n):
+            out.add("blanca")
+        if re.search(r"\b(pink|rosa)\b", n):
+            out.add("rosa")
+    for v in re.findall(r"\bv([2-9])\b", n):
+        out.add("v" + v)
+    if cat == "placas-de-video":
+        if re.search(r"\blp\b|low ?profile|bajo perfil", n):
+            out.add("lp")
+        out |= {t for t in ("sff", "dark", "max", "plus") if t in toks}
+    if cat == "refrigeracion":
+        out |= {t for t in ("flow", "halo", "spectrum", "reverse") if t in toks}
+        if re.search(r"\b[a-z]{1,3}\d{2,3}-r\b", n):   # Corsair «RS120-R» = Reverse
+            out.add("reverse")
+        if toks & {"3dhp", "3hdp"}:
+            out.add("3dhp")
+        rom = re.search(r"\b(ii|iii|iv)\b", n)
+        if rom:
+            out.add(rom.group(1))
+    if cat == "motherboards":
+        if re.search(r"wi-?fi|\bax\d*\b|\bac\b", n):
+            out.add("wifi")
+        if "csm" in toks:
+            out.add("csm")
+    if cat == "almacenamiento" and re.search(r"disipad|heatsink|disipador", n):
+        out.add("disipador")
+    if cat == "pcs-armadas" and re.search(r"\bmonitor\b", n):
+        size = re.search(r"\bmonitor\s?(?:de\s?)?(\d{2})\b", n)
+        out.add("monitor" + (size.group(1) if size else ""))
+    if cat == "fuentes" and "evo" in toks:
+        out.add("evo")
+    pk = pack_of(name)
+    if pk and cat not in ("memorias-ram",):
+        out.add(f"pack{pk}")
+    return frozenset(out)
+
+
+def _gpu_fans(name):
+    n = (name or "").lower()
+    m = re.search(r"\b([1-4])\s?x\b|\bx\s?([1-4])\b(?!\s?\d)", n)   # «Ventus 2X 8GB»: en placas de video no hay kits
+    if m:
+        return int(m.group(1) or m.group(2))
+    if re.search(r"triple ?fan|\btrio\b", n):
+        return 3
+    if re.search(r"dual ?fan|twin ?fan", n):
+        return 2
+    return None
+
+
+_COOLER_YES = re.compile(r"\bcooler\b|wraith|\bcoller\b", re.I)
+_COOLER_NO = re.compile(r"s/ ?cooler|s/ ?coller|sin cooler|s-cooler|no incluye cooler|sin ?videocooler|\btray\b|\boem\b|\bmpk\b", re.I)
+
+
+def _cpu_cooler(name):
+    """True si el título dice que trae cooler, False si dice que no; None si no lo dice. Solo para los modelos que en
+    caja traen cooler (AMD sin «X», Intel i3/i5/Ultra 5 sin «K»): en los demás «sin cooler» es lo normal y no separa
+    (si una tienda escribe «c/cooler» en un i9 es un error del título, no otro producto)."""
+    n = (name or "").lower()
+    amd = re.search(r"\b\d{4}([a-z0-9]{0,3})\b", n) if re.search(r"\b(athlon|ryzen)\b", n) else None   # «AMD 3000G ATHLON»
+    intel = re.search(r"\b(?:i[35]|ultra\s?5)[- ]?\d{3,5}([a-z]{0,2})\b", n)
+    if not ((amd and "x" not in amd.group(1)) or (intel and "k" not in intel.group(1))):
+        return None
+    if _COOLER_NO.search(n):
+        return False
+    return True if _COOLER_YES.search(n) else None
+
+
+def conflict_key(o, cat):
+    """Datos de una oferta que, si dos ofertas los informan distinto, prueban que son productos distintos (act. 50 y 55)."""
+    n = o["name"]
+    if cat == "memorias-ram":
+        so = bool(re.search(r"so-?dimm|\bnotebook\b|\blaptop\b", n, re.I))
+        return (ddr_of(n), ram_total_gb(n), ram_mhz(n), so)
+    if cat == "motherboards":
+        return (ddr_of(n), mobo_variant(n), _marks(n, cat))
+    if cat == "placas-de-video":
+        vram = (lambda m: int(m.group(1)) if m else None)(re.search(r"\b(\d{1,2})\s?gb?\b", n.lower()))
+        return (gpu_chip(n), vram, _gpu_fans(n), _marks(n, cat))
+    if cat == "procesadores":
+        return (_cpu_cooler(n),)
+    if cat in ("notebooks", "pcs-armadas"):
+        ram, sto = _ram_storage(n)
+        codes = _short_codes(n) if cat == "notebooks" else {}
+        return (ram, sto, _cpu_tier(n), _screen(n, cat) if cat == "notebooks" else None,
+                *(codes.get(c) for c in "abcdefghjklmnopqstvwxyz"), _marks(n, cat))
+    if cat == "monitores":
+        return (_screen(n), _marks(n, cat))
+    if cat == "almacenamiento":
+        caps = [c for c in _caps_gb(n) if c >= 32]
+        return (max(caps) if caps else None, _marks(n, cat))
+    if cat == "refrigeracion":
+        size = re.search(r"(?<!\d)(120|140|240|280|360|420)(?!\d)", n)
+        return (int(size.group(1)) if size else None, _marks(n, cat))
+    if cat in ("gabinetes", "fuentes"):
+        fans = re.search(r"(?:\bx\s?|\+\s?|\b)([1-9])\s?x?\s?(?:fans?|ventiladores|coolers)\b|\bfans?\s?(?:a?rgb\s?)?x\s?([1-9])\b", n.lower())
+        watts = re.search(r"\b(\d{3,4})\s?w\b", n.lower()) if cat == "fuentes" else None
+        return (int(fans.group(1) or fans.group(2)) if fans and cat == "gabinetes" else None,
+                int(watts.group(1)) if watts else None, _marks(n, cat))
+    return None
+
+
+def _cluster(offers, keys):
+    """Reparte las ofertas en grupos sin contradicciones. Una oferta va al grupo con el que no se contradice; si encaja en
+    más de uno (no dice el dato que los distingue) queda aparte: mejor no comparar que comparar mal."""
+    order = sorted(range(len(offers)), key=lambda i: -sum(x is not None for x in keys[i]))
+    clusters = []   # [datos conocidos del grupo, índices]
+    alone = []
+    for i in order:
+        k = keys[i]
+        fits = [c for c in clusters if all(a is None or b is None or a == b for a, b in zip(c[0], k))]
+        if len(fits) == 1:
+            c = fits[0]
+            c[0] = tuple(a if a is not None else b for a, b in zip(c[0], k))
+            c[1].append(i)
+        elif not fits:
+            clusters.append([tuple(k), [i]])
+        else:
+            alone.append(i)
+    out = [[offers[i] for i in sorted(c[1])] for c in clusters]
+    if alone:
+        out.append([offers[i] for i in sorted(alone)])
+    return out
 
 
 def split_conflicts(groups_items):
@@ -307,36 +575,31 @@ def split_conflicts(groups_items):
     out, n = [], 0
     for offers in groups_items:
         cat = offers[0].get("category") if offers else None
-        keyf = None
-        if cat == "memorias-ram":
-            keyf = lambda o: (ddr_of(o["name"]), ram_total_gb(o["name"]))
-        elif cat == "motherboards":
-            keyf = lambda o: (ddr_of(o["name"]), mobo_variant(o["name"]))
-        elif cat == "placas-de-video":
-            keyf = lambda o: (gpu_chip(o["name"]), (lambda m: int(m.group(1)) if m else None)(re.search(r"\b(\d{1,2})\s?gb?\b", o["name"].lower())))
         if cat == "procesadores" and len(offers) > 1:
             # act. 51 (jueces): «Procesador Athlon 3000G Cooler Asus Prime A520M-K 8GB» (un combo con placa y memoria) estaba
             # en la misma ficha que el procesador suelto. Las ofertas que además traen placa o memoria van aparte.
+            # act. 55: también los kits con un cooler de otra marca («Core Ultra 5 245K + Corsair Nautilus 240 LCD»).
             combo = [o for o in offers if CPU_COMBO.search(o["name"])]
             if combo and len(combo) < len(offers):
                 n += 1
-                out.append([o for o in offers if o not in combo])
-                out.append(combo)
+                rest = [o for o in offers if o not in combo]
+                out.extend(split_conflicts([rest])[0])
+                out.extend(_cluster(combo, [(o["name"].lower(),) for o in combo]))   # cada kit distinto, aparte
                 continue
-        if not keyf or len(offers) < 2:
+        if len(offers) < 2 or cat is None:
             out.append(offers)
             continue
-        keys = [keyf(o) for o in offers]
+        keys = [conflict_key(o, cat) for o in offers]
+        if keys[0] is None:
+            out.append(offers)
+            continue
         # cada componente se compara solo entre las ofertas que lo informan
         conflict = any(len({k[i] for k in keys if k[i] is not None}) > 1 for i in range(len(keys[0])))
         if not conflict:
             out.append(offers)
             continue
         n += 1
-        buckets = {}
-        for o, k in zip(offers, keys):
-            buckets.setdefault(k if all(x is not None for x in k) else ("?",) + tuple(x for x in k), []).append(o)
-        out.extend(buckets.values())
+        out.extend(_cluster(offers, keys))
     return out, n
 
 
@@ -374,15 +637,19 @@ def gpu_chip(name):
 
 def gpu_key(name):
     n = (name or "").lower()
-    chip, brand = gpu_chip(n), brand_of(name)
+    chip, brand = gpu_chip(n), partner_brand(name)   # act. 55
     vram = re.search(r"\b(\d{1,2})\s?gb?\b", n)
     if not chip or not brand or not vram:
         return None
     toks = set(re.split(r"[^a-z0-9]+", n.replace("x 2", "x2").replace("x 3", "x3")))
-    line = frozenset(toks & GPU_LINE)
+    line = frozenset(toks & GPU_LINE - {"2x", "3x", "x2", "x3"})
     if not line:
         return None
-    return (brand, chip, int(vram.group(1)), line, "oc" in toks, frozenset(toks & GPU_COLOR), is_used(name))
+    # act. 55: la cantidad de ventiladores («2X» = «X2») y las marcas de variante (V2, LP, SFF, Dark, Ice…) son parte de la
+    # clave: si no, esta unión volvía a juntar lo que split_conflicts acababa de separar (Windforce OC y Windforce OC V2)
+    line = line | {f"fans{_gpu_fans(name)}"} | _marks(name, "placas-de-video")
+    color = frozenset(_SYN_COLOR.get(_SYN55.get(t, t), _SYN55.get(t, t)) for t in toks & (GPU_COLOR | {"ice", "snow"}))   # act. 55: White = Blanca = Ice
+    return (brand, chip, int(vram.group(1)), line, "oc" in toks, color, is_used(name))
 
 
 _CPU_CHIPS = None
@@ -511,6 +778,25 @@ def _url_key(u):
     return (u or "").split("#")[0].split("?")[0].rstrip("/").lower()
 
 
+def id_contradicts(old_id, g):
+    """act. 55: ¿el id viejo (que suele ser el título hecho dirección: «video-geforce-msi-ventus-3x-rtx-5060-8gb-oc») dice
+    algo distinto del título del producto nuevo? Solo cuenta lo que el id SÍ dice (puede estar cortado a 60 letras)."""
+    cat, name = g.get("category"), g.get("name") or ""
+    if not cat or not old_id or not name:
+        return False
+    slug = old_id.replace("-", " ")
+    a, b = conflict_key({"name": slug}, cat), conflict_key({"name": name}, cat)
+    if a is None or b is None:
+        return False
+    for x, y in zip(a, b):
+        if isinstance(x, frozenset) or isinstance(y, frozenset):
+            if x and y is not None and x - y:   # una marca que el id dice (LCD, V2, blanca…) y el título no
+                return True
+        elif x is not None and y is not None and x != y:
+            return True
+    return False
+
+
 def stabilize_ids(groups, prev, prev_alias=None):
     """act. 51 (jueces): ~50 fichas por corrida cambiaban de dirección (el id sale del código de producto o del nombre, y
     cambia cuando una tienda suma o saca un código). Si un producto nuevo comparte publicaciones (misma URL de tienda) con
@@ -537,6 +823,8 @@ def stabilize_ids(groups, prev, prev_alias=None):
     for _, _, i, pid in claims:   # cada id viejo, al producto que más publicaciones le heredó (uno por producto)
         if i in got or pid in taken:
             continue
+        if id_contradicts(pid, groups[i]):   # act. 55: el id «…-ventus-3x-…» no puede quedar en la ficha de la 2X
+            continue
         got[i] = pid
         taken.add(pid)
     renamed = {}
@@ -555,6 +843,7 @@ def stabilize_ids(groups, prev, prev_alias=None):
     ids = set(used)
     alias = {}
     now_of = {_url_key(o.get("url")): g["id"] for g in groups for o in g["offers"] if o.get("url")}
+    by_id = {g["id"]: g for g in groups}
     for pg in prev:   # id viejo que ya no existe: a dónde fue la mayoría de sus publicaciones
         if pg["id"] in ids:
             continue
@@ -563,8 +852,9 @@ def stabilize_ids(groups, prev, prev_alias=None):
             nid = now_of.get(_url_key(o.get("url")))
             if nid:
                 cnt[nid] = cnt.get(nid, 0) + 1
-        if cnt:
-            alias[pg["id"]] = max(cnt, key=cnt.get)
+        if cnt:   # act. 55: preferir una ficha que no contradiga lo que dice el id viejo (3X → la 3X, no la 2X)
+            ok = {k: v for k, v in cnt.items() if not id_contradicts(pg["id"], by_id[k])}
+            alias[pg["id"]] = max(ok or cnt, key=(ok or cnt).get)
     for old, new in (prev_alias or {}).items():   # los alias anteriores se conservan (siguiendo la cadena)
         seen = 0
         while new not in ids and new in alias and seen < 5:
@@ -572,6 +862,28 @@ def stabilize_ids(groups, prev, prev_alias=None):
         if new in ids and old not in ids:
             alias.setdefault(old, new)
     return alias
+
+
+def _title_sig(name):
+    """Lo que un título dice de la variante: capacidades, ventiladores, pack y palabras de variante (LCD, V2, blanca…)."""
+    n = re.sub(r"(\d)\s+(gb|tb)\b", r"\1\2", (name or "").lower())
+    toks = set(re.split(r"[^a-z0-9]+", n))
+    var = {_SYN55.get(t, t) for t in toks if t in VARIANT_WORDS or t in _SYN55 or _VAR55.fullmatch(t)}
+    fans = _gpu_fans(n) if re.search(r"\b[1-4]\s?x\b|\bx\s?[1-4]\b", n) else None
+    return (frozenset(var), frozenset(_caps_gb(n)), fans, pack_of(n))
+
+
+def pick_title(offers, top=None):
+    """act. 55 (juez de datos): el título de la ficha es el de la oferta que se muestra primero (stock confirmado y más
+    barata), no el más largo del grupo: antes «Ventus 3X» o «Atmos II LCD» de otra tienda tapaban a la oferta que se
+    mostraba. Si otra tienda escribe el MISMO producto con un título más completo (mismas capacidades y variantes, ni una
+    más ni una menos), se usa ese, que se lee mejor."""
+    if not offers:
+        return ""
+    top = top or min(offers, key=lambda o: (offer_rank(o), o.get("store") or ""))
+    sig = _title_sig(top["name"])
+    same = [o for o in offers if _title_sig(o["name"]) == sig]
+    return max(same, key=lambda o: (len(o["name"]), o["name"]))["name"]
 
 
 def build(all_items, extra_images=None, prev=None, prev_alias=None):
@@ -591,6 +903,7 @@ def build(all_items, extra_images=None, prev=None, prev_alias=None):
     grouped, _ = merge_model_dupes(grouped)
     ALIASES.clear()
     src_of = {}
+    banned_imgs = shared_images(i for offers in grouped for i in offers)   # act. 55
     for offers in grouped:
         offers_all = offers
         src_of[len(groups)] = MERGED_FROM.pop(id(offers), [])
@@ -600,15 +913,16 @@ def build(all_items, extra_images=None, prev=None, prev_alias=None):
             if cur is None or price_of(o) < price_of(cur):
                 best[o["store"]] = o
         offers = sorted(best.values(), key=price_of)
-        main = max(offers, key=lambda o: len(o["name"]))
+        main = {"name": pick_title(offers), "category": offers[0]["category"]}   # act. 55
         brand = next((b for b in (brand_of(o["name"]) for o in offers) if b), None)
-        image, image_fb = pick_image(offers_all)
+        image, image_fb = pick_image(offers_all, banned_imgs)
         groups.append({
             "_pns": sorted(set().union(*[pn_tokens(o) for o in offers_all])),
             "id": gid(offers), "name": clean_name(main["name"]), "category": main["category"], "brand": brand,
             "image": image, **({"image_fb": image_fb} if image_fb else {}),
             "offers": [dict({k: o.get(k) for k in ("store", "url", "price_cash", "price_list", "stock",
                                                     "cuotas", "rating", "prev_cash")}, k=okey(o)) for o in offers],
+            "_titles": {okey(o): o["name"] for o in offers},   # act. 55: para elegir el título después de ordenar (se borra)
         })
     used = {}
     for g in groups:  # ids únicos
@@ -736,6 +1050,49 @@ def real_change(s):
     return True
 
 
+def usual_price(s, day, window=30, min_days=7):
+    """act. 55: precio habitual de una oferta = mediana del precio vigente en cada uno de los `window` días anteriores a
+    `day` (sin contar ese día). None si hay menos de `min_days` días con dato."""
+    d1 = _d(day)
+    if not d1:
+        return None
+    pts = sorted(((_d(x[0]) or dt.date.min), x[1]) for x in s if x[1])
+    vals = []
+    for k in range(1, window + 1):
+        t = d1 - dt.timedelta(days=k)
+        v = None
+        for d, p in pts:
+            if d <= t:
+                v = p
+            else:
+                break
+        if v is not None:
+            vals.append(v)
+    if len(vals) < min_days:
+        return None
+    vals.sort()
+    m = len(vals)
+    return vals[m // 2] if m % 2 else (vals[m // 2 - 1] + vals[m // 2]) / 2
+
+
+def drop_base(s, price_list=None):
+    """act. 55 (juez de datos): contra qué precio se mide una baja. Devuelve None si no es una baja que anunciar.
+    - Si el precio «anterior» es el precio de lista de hoy, no bajó: la tienda pasó de mostrar lista a mostrar contado.
+    - Se mide contra el MENOR entre el precio anterior, el habitual de 30 días y, si el anterior vino de una suba de los
+      últimos 45 días, el precio de antes de esa suba (108.990 → 152.379 → 89.999 es −17 %, no −41 %)."""
+    prev, now = s[-2][1], s[-1][1]
+    if price_list and now < price_list and abs(prev - price_list) / price_list <= 0.01:
+        return None
+    base = prev
+    med = usual_price(s[:-1], s[-1][0])
+    if med:
+        base = min(base, med)
+    a, b = _d(s[-2][0]), _d(s[-1][0])
+    if len(s) >= 3 and s[-3][1] and s[-3][1] < prev and a and b and (b - a).days <= 45:
+        base = min(base, s[-3][1])
+    return base if now < base else None
+
+
 def annotate_changes(groups, hist, today):
     """Agrega a cada oferta y producto el último cambio de precio (bajó/subió) y si está en mínimo histórico."""
     for g in groups:
@@ -745,18 +1102,68 @@ def annotate_changes(groups, hist, today):
             if len(s) >= 2 and days_ago(s[-1][0], today) <= RECENT_DAYS and \
                     abs(s[-1][1] - s[-2][1]) / s[-2][1] * 100 >= MIN_CHG_PCT and real_change(s):
                 prev, now = s[-2][1], s[-1][1]
-                o["chg"] = {"prev": prev, "pct": round((now - prev) / prev * 100, 1), "date": s[-1][0]}
-                if o["chg"]["pct"] <= ANOM_DOWN or o["chg"]["pct"] >= ANOM_UP:
-                    o["anom"] = True   # salto sospechoso (posible error de la tienda): la web avisa que se confirme
+                if now < prev:   # act. 55: una baja se mide contra el precio habitual, no contra el último
+                    prev = drop_base(s, o.get("price_list") if o.get("price_cash") else None)
+                    if not prev or (prev - now) / prev * 100 < MIN_CHG_PCT:
+                        prev = None
+                if prev:
+                    o["chg"] = {"prev": prev, "pct": round((now - prev) / prev * 100, 1), "date": s[-1][0]}
+                    if o["chg"]["pct"] <= ANOM_DOWN or o["chg"]["pct"] >= ANOM_UP:
+                        o["anom"] = True   # salto sospechoso (posible error de la tienda): la web avisa que se confirme
             vals = [x[1] for x in s]
             o["low"] = len(vals) >= 3 and vals[-1] <= min(vals)
         # act. 50 (jueces): la primera oferta (el «mejor precio» de la ficha, del listado y de las guías) es la más barata
         # CON STOCK CONFIRMADO y sin salto sospechoso; las de stock sin confirmar o sospechosas van después aunque sean más
         # baratas (antes ganaba un monitor a $196.550 de una tienda que en su página decía «sin stock»).
         g["offers"].sort(key=offer_rank)
+        titles = g.pop("_titles", None)
+        if titles:   # act. 55: el título acompaña a la oferta que quedó primera (con sus avisos ya calculados)
+            named = [dict(o, name=titles[o["k"]]) for o in g["offers"] if o.get("k") in titles]
+            if named:
+                g["name"] = clean_name(pick_title(named, named[0] if named[0]["k"] == g["offers"][0].get("k") else None))
         top = g["offers"][0]
         g["chg"] = top.get("chg")
         g["low"] = top.get("low", False)
+    mark_overpriced_drops(groups)
+
+
+SERVER_RE = re.compile(r"\becc\b|rdimm|registered|\bhpe\b|smart kit|thinksystem|server|servidor|workstation|quadro|"
+                       r"\brtx a\d|\bpro w\d", re.I)   # piezas de servidor: otro mercado, con otros precios
+
+
+def market_key(name, cat):
+    """act. 55: clase de productos comparables para saber cuánto cobra el mercado (memorias DDR5 de 32 GB, placas RTX
+    5060 de 8 GB, fuentes de 650 W…). None si el título no alcanza para clasificarlo."""
+    if cat not in ("memorias-ram", "placas-de-video", "fuentes", "monitores", "refrigeracion") or SERVER_RE.search(name):
+        return None
+    k = conflict_key({"name": name}, cat)
+    k = {"memorias-ram": lambda: (k[0], k[1], k[3]), "placas-de-video": lambda: k[:2],
+         "fuentes": lambda: k[1:2], "monitores": lambda: k[:1], "refrigeracion": lambda: k[:1]}[cat]()
+    return (cat,) + k if all(x is not None for x in k) else None
+
+
+def mark_overpriced_drops(groups, min_class=10):
+    """act. 55 (juez de datos): una baja cuyo precio anterior superaba en más de 5 % lo que cobra HOY cualquier otra
+    tienda por el mismo producto, o lo que cuestan 9 de cada 10 productos comparables (con 10 o más en la clase), no es
+    una oferta: era un precio fuera de mercado. Se marca chg["hi"]; la portada no la muestra entre las bajas y la ficha
+    no dice «Baja real»."""
+    ok = lambda o: o.get("stock") is not False and not o.get("anom") and price_of(o)
+    top_of = {}
+    for g in groups:
+        mk = market_key(g.get("name") or "", g.get("category"))
+        best = next((o for o in g["offers"] if ok(o) and o.get("stock") is True), None)
+        if mk and best:
+            top_of.setdefault(mk, []).append((g.get("id"), price_of(best)))
+    for g in groups:
+        c = g.get("chg")
+        if not c or c["pct"] >= 0:
+            continue
+        others = [price_of(o) for o in g["offers"][1:] if ok(o)]
+        mk = market_key(g.get("name") or "", g.get("category"))
+        market = sorted(p for i, p in top_of.get(mk, []) if i != g.get("id")) if mk else []
+        if (others and c["prev"] > max(others) * 1.05) or \
+                (len(market) >= min_class and c["prev"] > market[int(0.9 * (len(market) - 1))]):
+            c["hi"] = True   # es el mismo diccionario que el de la primera oferta
 
 
 BUDGET_MIN = float(os.environ.get("BUDGET_MIN", "85"))   # minutos para recolectar (el trabajo de GitHub corta a los 120)
@@ -800,7 +1207,7 @@ def home_summary(groups, recent_days=14):
             best[c] = (score, {"id": g["id"], "name": g["name"], "image": g["image"], "image_fb": g.get("image_fb")})
     # en la portada solo bajas de hardware (no cables, accesorios ni «otros») y sin saltos raros de precio
     ok = lambda g: (g.get("chg") and g["offers"] and not g["offers"][0].get("anom") and g["offers"][0].get("stock") is not False
-                    and g["chg"]["pct"] < 0 and not g.get("dif")
+                    and g["chg"]["pct"] < 0 and not g["chg"].get("hi") and not g.get("dif")   # act. 55: sin bajas desde precios fuera de mercado
                     and g.get("category") not in ("otros", "accesorios", "redes"))
     drops = sorted((g for g in groups if ok(g)), key=lambda g: g["chg"]["pct"])
     slim = lambda g: {"id": g["id"], "name": g["name"], "category": g.get("category"), "image": g.get("image"), "chg": g["chg"],
@@ -831,11 +1238,16 @@ def search_index(groups):
     return {"v": 1, "items": rows}
 
 
-SHARDS = 64   # actualización 38: la ficha de producto descarga solo su parte del catálogo (site/data/p/NN.json)
+SHARDS = 512   # actualización 38: la ficha de producto descarga solo su parte del catálogo (site/data/p512/NN.json)
+# act. 55 (juez de rendimiento): 64 partes pesaban 91 a 125 KB comprimidas (~450 productos cada una); con 512 son ~57
+# productos y unos 15 KB. La carpeta lleva el número de partes: una página vieja guardada en el navegador (con la cuenta
+# de 64) pide data/p/NN.json, no lo encuentra y usa el catálogo completo, en vez de abrir la parte equivocada y decir
+# «No encontramos este producto». Si se vuelve a cambiar SHARDS, cambia la carpeta sola.
+SHARD_DIR = f"p{SHARDS}"
 
 
 def shard_of(pid):
-    """Número de parte (0..SHARDS-1) de un producto. La misma cuenta está en site/producto.html (shardOf)."""
+    """Número de parte (0..SHARDS-1) de un producto. La misma cuenta está en site/js/detail.js (DET.shardOf)."""
     h = 0
     for ch in str(pid):
         h = (h * 31 + ord(ch)) & 0xFFFFFFFF
@@ -857,20 +1269,26 @@ def product_shards(groups, hist):
 
 
 def write_shards(groups, hist, data_dir=None):
-    d = Path(data_dir or DATA) / "p"
+    d = Path(data_dir or DATA) / SHARD_DIR
     d.mkdir(parents=True, exist_ok=True)
     # Se regeneran en cada corrida y solo se publican: no se guardan en el repositorio (no lo engordan cada 6 h).
     (d / ".gitignore").write_text("*.json\n")
     for old in d.glob("*.json"):
         old.unlink()
+    # act. 55: partes de una cuenta anterior (otra carpeta p*/): se borran para no publicarlas
+    for prev in d.parent.iterdir():
+        if prev.is_dir() and prev != d and re.fullmatch(r"p\d*", prev.name):
+            for old in prev.glob("*.json"):
+                old.unlink()
     for i, part in enumerate(product_shards(groups, hist)):
         (d / f"{i:02d}.json").write_text(json.dumps(part, ensure_ascii=False, separators=(",", ":")))
 
 
-def category_files(groups, hist):
-    """Actualización 39: un archivo por categoría (site/data/cat/<categoría>.json) con sus productos completos y el
-    historial de sus ofertas. «Productos» abierto en una categoría muestra eso al instante y baja el catálogo entero
-    después, en segundo plano (antes esperaba ~4 MB para mostrar el primer resultado)."""
+def category_files(groups, hist=None):
+    """Actualización 39: un archivo por categoría (site/data/cat/<categoría>.json) con sus productos completos.
+    «Productos» abierto en una categoría muestra eso al instante (antes esperaba ~4 MB para mostrar el primer resultado).
+    act. 55: ya no lleva el historial de las ofertas (era casi la mitad del archivo): solo lo usa la vista rápida de un
+    producto, que lo pide a su parte del catálogo (data/p512/NN.json). `hist` queda por compatibilidad y no se usa."""
     out = {}
     # actualización 40: los totales de las pestañas (Todos / Bajaron / Subieron) de TODO el catálogo, calculados igual que
     # en la página (un salto sospechoso no cuenta), para no tener que bajar el catálogo entero solo para mostrarlos
@@ -890,12 +1308,7 @@ def category_files(groups, hist):
         c = g.get("category") or "otros"
         tot["cc"][c] = tot["cc"].get(c, 0) + 1
     for g in groups:
-        part = out.setdefault(g.get("category") or "otros", {"v": 1, "t": tot, "g": [], "h": {}})
-        part["g"].append(g)
-        for o in g.get("offers") or []:
-            k = o.get("k")
-            if k and k in hist:
-                part["h"][k] = hist[k]
+        out.setdefault(g.get("category") or "otros", {"v": 1, "t": tot, "g": []})["g"].append(g)
     return out
 
 
@@ -913,7 +1326,7 @@ def _price(o):
     return o.get("price_cash") if o.get("price_cash") is not None else o.get("price_list")
 
 
-def inicio_file(groups, hist, tot):
+def inicio_file(groups, hist, tot):   # `hist` no se usa desde la act. 55
     offs = lambda g: g.get("offers") or []
     chg_ok = lambda g: bool(g.get("chg")) and not (offs(g) and offs(g)[0].get("anom"))
     def rel(g):
@@ -926,8 +1339,7 @@ def inicio_file(groups, hist, tot):
     cc = {}
     for g in vis:
         cc[g.get("category")] = cc.get(g.get("category"), 0) + 1
-    h = {o["k"]: hist[o["k"]] for g in top for o in offs(g) if o.get("k") in hist}
-    return {"v": 1, "t": tot, "n": len(vis), "cc": cc, "g": top, "h": h}
+    return {"v": 1, "t": tot, "n": len(vis), "cc": cc, "g": top}   # act. 55: sin historial (ver category_files)
 
 
 def write_categories(groups, hist, data_dir=None):
@@ -943,6 +1355,33 @@ def write_categories(groups, hist, data_dir=None):
     if parts:
         tot = next(iter(parts.values()))["t"]
         (d / "_inicio.json").write_text(json.dumps(inicio_file(groups, hist, tot), ensure_ascii=False, separators=(",", ":")))
+    (d / "_lista.json").write_text(json.dumps(lista_file(groups), ensure_ascii=False, separators=(",", ":")))
+
+
+# act. 55 (juez de rendimiento): catálogo liviano para las listas de «Productos» (buscar, filtrar, Seguidos, Mi lista):
+# sin enlaces a las tiendas, sin claves de historial, sin ofertas viejas y sin campos vacíos (~2,0 MB comprimido contra
+# 2,8 MB de products.json, y 12 MB contra 19 MB al abrirse). Lo que falta (enlaces, historial) lo trae la vista rápida
+# desde la parte del catálogo del producto. Los precios se copian siempre (también vacíos): la página resta precios para
+# ordenar y null no es lo mismo que «no está». El stock se copia si se sabe (true/false); sin dato queda «a confirmar».
+LISTA_G = ("id", "name", "category", "brand", "image", "image_fb", "chg", "low", "dif", "spec")
+
+
+def lista_file(groups):
+    out = []
+    for g in groups:
+        e = {k: g[k] for k in LISTA_G if g.get(k) not in (None, False, "", [], {})}
+        offs = []
+        for o in g.get("offers") or []:
+            x = {k: o.get(k) for k in ("store", "price_cash", "price_list")}
+            if o.get("stock") is not None:
+                x["stock"] = o["stock"]
+            for k in ("cuotas", "chg", "anom", "low"):
+                if o.get(k):
+                    x[k] = o[k]
+            offs.append(x)
+        e["offers"] = offs
+        out.append(e)
+    return {"v": 1, "g": out}
 
 
 SITE_URL = os.environ.get("SITE_URL", "https://kyranohard.com.ar/")

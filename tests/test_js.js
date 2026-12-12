@@ -174,6 +174,8 @@ t("etiquetas de fiabilidad: verificado / benchmark / estimado / pendiente / sin 
   assert.strictEqual(tag("fpsw", 0), "est"); assert.strictEqual(tag("fps", 0), "bench"); assert.strictEqual(tag("rt", 0), "bench");
   const c2 = C.compare(items(/RTX 3060 12GB/i, /RTX 4060 8GB/i), { res: 1 }); assert.strictEqual(c2.rows.find(r => r.id === "sp").cells[0].tag, "ver"); // 30xx: comprobado contra la ficha de NVIDIA el 24-oct-2026
   assert.strictEqual(c2.rows.find(r => r.id === "tgp").cells[0].tag, "ver"); assert.strictEqual(c2.rows.find(r => r.id === "official").cells[0].tag, "ver");
+  // act. 55 (jueces): el precio y la tienda se leen en la tienda; no llevan el sello «Verificado» (dato del fabricante)
+  assert.strictEqual(c2.rows.find(r => r.id === "price").cells[0].tag, "tienda"); assert(CT.TAGS.tienda && !/fabricante/.test(CT.TAGS.tienda[1]));
   assert.strictEqual(c2.rows.find(r => r.id === "bw").cells[1].tag, "pend");
 });
 t("ganador justificado y reproducible; el 'valor' y el 'consumo' pueden dar otro ganador", () => {
@@ -292,8 +294,14 @@ t("los puntajes estimados se marcan y explican; los medidos no", () => {
   ["r7-9800x3d", "r5-9600x", "i5-14400f", "r7-7800x3d", "u5-225f"].forEach(i => assert(!cpu(i).se, i));
   assert(cpu("r5-5600").s < cpu("r5-5600x").s && cpu("r5-5600x").s < cpu("r7-5800x").s && cpu("r7-5800x").s < cpu("r7-5800x3d").s);
 });
-t("recomendar una compra nunca usa un puntaje estimado", () => {
-  [0, 1, 2].forEach(r => HW.gpus.forEach(g => { const p = CU.pickPair(g, r); assert(!p.cMin.c.se && !p.cSug.c.se, g.id); }));
+// act. 55 (juez 2): para recomendar una compra se aceptan puntajes estimados de confianza alta o media, con margen en contra (×0,95);
+// los de confianza baja siguen fuera
+t("recomendar una compra: solo puntajes medidos o estimados de confianza alta/media, con margen", () => {
+  const okC = c => !c.se || c.se.conf !== "baja";
+  [0, 1, 2].forEach(r => HW.gpus.forEach(g => { const p = CU.pickPair(g, r); assert(okC(p.cMin.c) && okC(p.cSug.c), g.id); }));
+  const c56 = HW.cpus.find(c => c.id === "r5-5600"), c55 = HW.cpus.find(c => c.id === "r5-5500");
+  assert.strictEqual(CU.cpuS(c56), Math.round(c56.s * 0.95 * 10) / 10); assert.strictEqual(CU.cpuS(c55), null);
+  assert.strictEqual(CU.cpuS(HW.cpus.find(c => c.id === "i5-14400f")), HW.cpus.find(c => c.id === "i5-14400f").s);
 });
 t("¿Qué actualizar?: 5800X + RTX 3070 → limita la placa, ofrece placas que llegan al objetivo y avisa de la fuente", () => {
   const r = CU.advise({ text: "Ryzen 7 5800X, RTX 3070, 16 GB DDR4, 650 W, B550", res: 1, fps: 100 });
@@ -337,7 +345,7 @@ t("placas de generaciones anteriores (RTX 2060 Super…): se reconocen, se marca
   assert.strictEqual(r.o.gpu.id, "rtx-2060s"); assert(r.o.gpu.se); assert.strictEqual(r.cur.limiter, "gpu"); assert(r.cur.gF > 30 && r.cur.gF < 50);
   const g = r.steps.find(x => x.kind === "gpu"); assert(g && g.options.length && g.options.every(o => !o.g.se && o.reach >= 60));
   assert(!CU.recommend({ usos: ["gaming_pesado"], tipo: "componentes", budget: 9e6, res: "1080" }).sections[0].picks.some(p => p.c.parts.some(q => q.key && /gpu:(rtx-20|gtx|rx-5|rx-5[0-9]{2}|vega)/.test(q.key))));
-  [0, 1, 2].forEach(res => HW.gpus.filter(g => !g.se).forEach(g => assert(!CU.pickPair(g, res).cMin.c.se)));
+  [0, 1, 2].forEach(res => HW.gpus.filter(g => !g.se).forEach(g => { const c = CU.pickPair(g, res).cMin.c; assert(!c.se || c.se.conf !== "baja"); }));   // act. 55
   // la escala se controla contra una placa que SÍ está en ambas tablas: RTX 3050 (legado 40,5 -> 44,6 medido)
   assert(Math.abs(61.5 * 40.5 / 54.7 - HW.gpus.find(g => g.id === "rtx-3050").p[0]) < 1.2);
 });
@@ -347,12 +355,15 @@ REP.set(STO);
 t("la reputación se muestra con puntaje, cantidad y fuente", () => {
   // act. 42: los valores salen del propio stores.json (se actualizan al volver a consultar las fichas)
   const h = REP.badge("Venex"), r = STO.stores.Venex.reputation[0], nf = n => Number(n).toLocaleString("es-AR");
-  assert(h.includes("★ " + r.score.toLocaleString("es-AR", { minimumFractionDigits: 1 })) && h.includes(nf(r.count) + " op. Google")
+  assert(h.includes("★ " + r.score.toLocaleString("es-AR", { minimumFractionDigits: 1 })) && h.includes(nf(r.count) + " opiniones en Google")
     && h.includes("consultado el " + r.date) && r.count >= 100 && !/pocas opiniones/.test(h));
 });
 t("pocas opiniones se avisa; sin ficha verificable no se inventa puntaje", () => {
   assert(/pocas opiniones/.test(REP.badge("BitHard")) && REP.low(REP.get("BitHard")) && !REP.low(REP.get("Gamer Factory")));
   ["Gaming City", "Hardloots", "TiendaQueNoExiste"].forEach(s => assert(REP.get(s) === null && /sin reputación verificada/.test(REP.badge(s)) && !/★/.test(REP.badge(s))));
+});
+t("act. 55: la reputación de la ficha del servicio postventa se aclara a la vista", () => {
+  assert(/ficha del servicio postventa/.test(REP.badge("Compragamer")) && !/postventa/.test(REP.badge("Venex")));
 });
 t("el texto de la reputación escapa HTML y no promedia fuentes", () => {
   REP.set({ stores: { X: { reputation: [{ source: "Google Maps", listing: "<b>x</b>", score: 4, count: 10, date: "2026-10-24" }] } } });
@@ -493,7 +504,7 @@ t("encontrá: editar video + muchos FPS por componentes ya no queda vacío (busc
   const r = F.recommend({ usos: ["multitarea", "video", "streaming", "gaming_comp", "gaming_pesado"], tipo: "componentes", budget: null, res: "1080", have: null });
   const s = r.sections.find(x => x.key === "build");
   assert(s && s.cands.length > 0, "hay armados posibles"); assert.strictEqual(r.insufficient, null);
-  s.cands.forEach(c => { assert(c.c.s >= 70, "puntaje"); assert(c.c.spec.cores >= 8, "núcleos"); });
+  s.cands.forEach(c => { assert(F.cpuS(c.c) >= r.n.cpuScore, "puntaje"); assert(c.c.spec.cores >= 8, "núcleos"); });   // act. 55: el puntaje pedido ahora es el del perfil competitivo (52), con margen
 });
 t("encontrá: siempre tres columnas en orden económica · equilibrada · rendimiento, con precios crecientes", () => {
   const F = CT.makeFinder(CT.create(HW, PR, {}, null));
@@ -606,6 +617,10 @@ console.log(n + " pruebas de JavaScript OK");
   H = { a: [[day(6), 1000], [day(0), 800]] };
   assert.strictEqual(DET43.verdict(G(800, { pct: -20 }), { HIST: H, META: { updated: "2026-11-15" } }), "");
   assert.strictEqual(DET43.verdict(G(1000), { HIST: { a: [[day(40), 1000]], b: [[day(40), 1500]] }, META: { updated: "2026-11-15" } }), "", "sin cambios: no se muestra nada");
+  // act. 55: si antes de bajar estaba fuera de mercado (chg.hi), no se dice «Baja real»
+  H = { a: [[day(40), 1000], [day(0), 900]], b: [[day(40), 1500]] };
+  const v55 = DET43.verdict(G(900, { pct: -10, hi: true }), { HIST: H, META: { updated: "2026-11-15" } });
+  assert(!/Baja real/.test(v55) && /antes estaba más caro que en las demás tiendas/.test(v55), v55);
 
   // ubicación: solo con dirección verificada y zona
   REP43.set({ stores: { A: { zone: "CABA", contact: { address: "Calle 1, CABA" } }, B: { contact: { address: "Calle 2" } }, C: { zone: "Córdoba", contact: {} } } });
@@ -638,7 +653,7 @@ console.log(n + " pruebas de JavaScript OK");
   const a = C.findPsu(650), b = C.findPsu(650);
   assert.deepStrictEqual(a, b); if (a[0]) { a[0].note = "x"; assert.notStrictEqual(C.findPsu(650)[0].note, "x"); }
   const g16 = HW.gpus.find(x => CT.uses16pin(x));
-  if (g16) { const p1 = C.findPsuFor(650, g16), p2 = C.findPsu(650); if (p1[0] && p2[0] && p1[0].note && /adaptador/.test(p1[0].note)) assert.strictEqual(p2[0].note, undefined); }
+  if (g16) { const p1 = C.findPsuFor(650, g16), p2 = C.findPsu(650); if (p1[0] && p2[0] && p1[0].note && /adaptador/.test(p1[0].note)) assert(!/adaptador/.test(p2[0].note || ""), p2[0].note); }   // act. 55: findPsu ya trae su propia nota (marca / certificación)
   console.log("act. 45 (precios viejos, formato y piezas recordadas): OK");
 }
 
@@ -691,4 +706,71 @@ console.log(n + " pruebas de JavaScript OK");
   assert(/Cambiar piezas en «Armalo vos»/.test(BT.actionsH(parts)) && /data-bshare="armar\.html\?b=/.test(BT.actionsH(parts)));
   assert.strictEqual(BT.actionsH([{ slot: "cpu", shop: [] }]), "");
   console.log("act. 46 (armados conectados con Armalo vos, Comparar y dónde comprar): OK");
+}
+
+/* ---------- act. 55 (juez 2 «mirada gamer» y juez 1): recomendador, armado y «¿Qué actualizar?» ---------- */
+{
+  const PSUX = [["Fuente Genérica 650W 80 Plus White", 40000], ["Fuente Kolink 650W 80 Plus Bronze", 45000], ["Fuente Noganet 700W", 30000]]
+    .map(([name, p], i) => ({ id: "psux" + i, name, category: "fuentes", brand: null, image: null, offers: [{ store: "Compragamer", url: "https://ejemplo.invalid/x" + i, price_cash: p, price_list: p, stock: true, k: "psux" + i }] }));
+  const CP = mkCtx(PR.concat(PSUX));
+  t("act. 55: fuentes con placa de video: Bronze o mejor, de marca si cuesta poco más, nunca «White» ni sin certificar", () => {
+    const l = CP.findPsu(600, true);
+    assert(l.length && l.every(x => !/white|noganet/i.test(x.g.name)), l.map(x => x.g.name).join(" / "));
+    assert(CT.psuBrand(l[0].g.name) && /Marca reconocida/.test(l[0].note || ""), l[0].g.name + " · " + l[0].note);
+    assert(l.some(x => !CT.psuBrand(x.g.name)), "muestra también la genérica más barata, aclarando que es menos probada");
+    assert(CP.findPsu(600, false).some(x => /white/i.test(x.g.name)), "sin placa de video (oficina) se sigue aceptando cualquier 80 Plus");
+    assert.strictEqual(CT.parse("Fuente X 650W 80 Plus Bronce", "fuentes").cert, "bronze"); assert.strictEqual(CT.parse("Fuente X 500W 80+", "fuentes").cert, "white");
+  });
+  t("act. 55: placa de 16 pines de 250 W o más → fuente ATX 3.x (sin adaptador), de marca", () => {
+    const g = gpu("rtx-5070ti"), l = C.findPsuFor(750, g);
+    assert(/ATX 3/i.test(l[0].g.name) && /sin adaptador/.test(l[0].note || ""), l[0].g.name + " · " + l[0].note);
+  });
+  t("act. 55: procesadores con puntaje estimado: se aceptan con margen (×0,95) y el armado sale más barato", () => {
+    const F = mkCtx(), r = F.recommend({ usos: ["gaming_pesado"], tipo: "componentes", budget: 9e6, res: "1080" });
+    const ids = new Set(r.sections[0].cands.map(c => c.c.id)); assert(ids.has("r5-5600"), [...ids].join(","));
+    assert(![...ids].includes("r5-5500"), "el 5500 (estimado de confianza baja, PCIe 3.0) no se recomienda");
+  });
+  t("act. 55: placa madre y memoria del mismo tipo (DDR4/DDR5) en todos los armados", () => {
+    const F = mkCtx();
+    ["gaming_pesado", "gaming_comp", "video"].forEach(u => F.recommend({ usos: [u], tipo: "componentes", budget: null, res: "1080" }).sections[0].cands.forEach(c => {
+      const mobo = c.parts.find(p => p.slot === "mobo"), ram = c.parts.find(p => p.slot === "ram"), d = (ram.title.match(/DDR\d/) || [])[0];
+      (mobo.shop || []).forEach(s => { const sd = CT.parse(s.g.name, "motherboards").ddr; assert(!sd || sd === d, u + ": " + s.g.name + " con " + ram.title); });
+      (ram.shop || []).forEach(s => { const sd = CT.parse(s.g.name, "memorias-ram").ddr; assert(!sd || sd === d, s.g.name); });
+    }));
+  });
+  t("act. 55: «competitivo» = muchos FPS en CS2/Valorant/Fortnite/LoL (procesador ~55, placa ~60 FPS AAA), no 100 FPS en AAA", () => {
+    const n = CT.needs({ usos: ["gaming_comp"], res: "1080" });
+    assert.strictEqual(n.cpuScore, 52); assert(n.gpuReq.every(r => r.fps <= 50), JSON.stringify(n.gpuReq));
+    assert(/CS2/.test(CT.USOS.find(u => u.id === "gaming_comp").label));
+    const r = mkCtx().recommend({ usos: ["gaming_comp"], tipo: "pc", budget: 1500000, res: "1080" });
+    assert(r.sections.some(s => s.picks.length), "con $1.500.000 hay opciones (antes el mínimo era $2.240.626)");
+    const p = r.sections.flatMap(s => s.picks)[0]; assert(p.does.some(d => /144 Hz/.test(d)), p.does.join(" / "));
+  });
+  t("act. 55: presupuesto insuficiente: la más barata que cumple («te pasás») + alternativa con gráficos integrados y 16 GB", () => {
+    const r = mkCtx().recommend({ usos: ["gaming_pesado"], tipo: "nose", budget: 900000, res: "1080" }), i = r.insufficient;
+    assert(i && i.over && i.over.c.total > 900000 && /te pasás \$/.test(i.over.label), JSON.stringify(i && i.over && i.over.label));
+    const ig = i.alt.find(x => x.kind === "igpu"); assert(ig && ig.c.total <= 900000, "alternativa que entra en el presupuesto");
+    assert(ig.limits.some(l => /Warzone/.test(l)) && ig.limits.some(l => /dos módulos/.test(l)), ig.limits.join(" / "));
+    const ram = ig.c.kind === "build" ? +(ig.c.parts.find(p => p.slot === "ram").title.match(/(\d+) GB/) || [])[1] : ig.c.s.ram; assert(ram >= 16, "16 GB: " + ram);
+  });
+  t("act. 55: editar video respeta los 8 núcleos también en las PC armadas", () => {
+    const r = mkCtx().recommend({ usos: ["video"], tipo: "armada", budget: null, res: "1080" });
+    r.sections[0].cands.forEach(c => assert(!c.hc || c.hc.spec.cores >= 8, c.g.name));
+  });
+  t("act. 55: ¿Qué actualizar?: sin placas desproporcionadas, puntaje aproximado y lenguaje común", () => {
+    const r = CU.advise({ text: "ryzen 5 3600 gtx 1660 super 16gb", res: 0, fps: 60 });
+    assert.strictEqual(r.o.gpu && r.o.gpu.id, "gtx-1660s"); assert.strictEqual(r.o.ram && r.o.ram.gb, 16);
+    assert(r.o.cpu.approx && r.o.cpu.se && r.cur.cF > 70 && r.cur.cF < 100, "puntaje aproximado del 3600: " + r.cur.cF);
+    const opts = r.steps.find(s => s.kind === "gpu").options; assert(opts.length);
+    opts.slice(1).forEach(x => assert(x.g.p[0] <= r.cur.cF * 1.1 && x.price <= opts[0].price * 3, x.g.name + " " + x.price));
+    assert(!opts.some(x => /5090|5080|4090/.test(x.g.name)), opts.map(x => x.g.name).join(", "));
+    const g = CU.advise({ text: "tengo un i5 de hace unos años y 8 de ram", res: 0, fps: 60 });
+    assert.strictEqual(g.o.cpu.id, "i5-10400"); assert(g.o.assumed && g.notes[0].includes("modelo exacto"), g.notes.join(" / "));
+    assert.strictEqual(g.o.ram.gb, 8); assert(g.steps.some(s => s.kind === "ram"), "8 GB: sugiere 16 GB");
+    assert.strictEqual(CU.parseOwned("rtx 3060 12gb").gpu.id, HW.gpus.find(x => x.name === "GeForce RTX 3060 12GB").id, "los 12 GB de la placa no son la RAM");
+  });
+  t("act. 55: requisitos aproximados de los juegos más pedidos (oficiales, con fuente)", () => {
+    ["fortnite", "valorant", "minecraft", "roblox", "gtav"].forEach(id => { const g = HW.games.find(x => x.id === id); assert(g && g.min && g.rec && /^https:\/\//.test(g.src) && /aproximad/i.test(g.note), id); });
+  });
+  console.log("act. 55 (recomendador para quien no sabe de hardware): OK");
 }

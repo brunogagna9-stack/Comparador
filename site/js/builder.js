@@ -101,7 +101,9 @@
       const n = g.name, a = {}; k = B.base(k);
       if (k === "cpu") {
         const hw = C.hwCpu(n);
-        if (hw) { a.hw = hw; a.socket = f(hw.socket, "fab", { url: hw.vurl }); a.mem = f(hw.mem, "fab"); a.maxp = f(hw.maxp, "fab");
+        if (hw) { a.hw = hw; a.socket = f(hw.socket, "fab", { url: hw.vurl }); a.mem = f(hw.mem, "fab");
+          // act. 55 (juez de datos): en AMD la potencia máxima no es de la ficha: es el TDP × 1,35 (estimado); en Intel sí es oficial
+          a.maxp = hw.vendor === "AMD" ? f(hw.maxp, "regla", { note: "estimado: TDP × 1,35 (AMD no publica la potencia máxima)" }) : f(hw.maxp, "fab");
           // la ficha agrupa variantes con y sin «F» (12700 / 12700F): los gráficos integrados se deciden por el modelo exacto del título
           const t = CT.hasIgpu(n);
           if (hw.spec && typeof hw.spec.igpu === "boolean") a.igpu = t != null && t !== hw.spec.igpu ? f(t, "regla", { note: t ? "el modelo del título no lleva «F»: trae gráficos integrados" : "el modelo del título lleva «F»: no trae gráficos integrados" }) : f(hw.spec.igpu, "fab"); }

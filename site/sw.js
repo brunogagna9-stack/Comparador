@@ -4,7 +4,7 @@
    - Tipografía, logo e íconos (no cambian): se sirven desde lo guardado.
    - Nada de otros sitios (fotos de las tiendas, cuentas de Supabase) pasa por acá. */
 "use strict";
-const VER = "kyra-v8";
+const VER = "kyra-v9";   // act. 55: versión nueva para borrar del teléfono los archivos grandes que guardaba la anterior
 const STATIC = ["fonts/inter-latin.woff2", "img/logo.svg", "img/icon-192.png", "favicon.ico"];
 const OFFLINE_SHELL = ["./", "index.html", "productos.html", "css/layout.css", "css/shared.css", "js/layout.js", "js/icons.js", "manifest.webmanifest"];
 
@@ -18,7 +18,12 @@ self.addEventListener("activate", e => {
 const isStatic = p => /\/(fonts|img)\/|favicon\.ico$/.test(p);
 // act. 50: los archivos de datos grandes (catálogo entero e historial, más de 30 MB descomprimidos) no se guardan en el
 // teléfono: ocupaban mucho espacio y sin conexión tampoco sirven (los precios estarían viejos).
-const NO_CACHE = /\/data\/(products|history)\.json$/;
+// act. 55 (juez de rendimiento): tampoco los otros JSON grandes (Armalo vos, Encontrá, el índice del buscador, las fichas
+// técnicas, los archivos por categoría y el catálogo liviano, y las partes del catálogo): una visita típica dejaba 15 a
+// 20 MB en el teléfono y los volvía a escribir en cada visita, sin acelerar nada (siempre se va primero a la red).
+// Se siguen guardando los chicos que hacen falta para abrir sin conexión: home, meta, config, stores, alias, hardware,
+// verified, dolar y la primera página de Productos (cat/_inicio.json).
+const NO_CACHE = /\/data\/((products|history|armar|armar_per|encontra|buscar|specs)\.json|cat\/(?!_inicio\.json$)[^/]+\.json|p\d*\/[^/]+\.json)$/;
 
 async function networkFirst(req) {
   const c = await caches.open(VER);
