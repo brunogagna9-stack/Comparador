@@ -2524,3 +2524,59 @@ def test_actualizacion_55_rendimiento():
     paso = wf.split("python scripts/pesos.py")[0].rsplit("- name:", 1)[1]
     assert "continue-on-error: true" in paso and wf.index("python scripts/pesos.py") > wf.index("minificar.mjs")
     print("act. 55 rendimiento: OK")
+
+
+def test_fichas_sin_404():
+    """Avisos de Search Console (29/11 y 3/12/2026, 404): una página fija de producto no desaparece de un día para otro."""
+    import os, shutil, tempfile, importlib.util
+    spec = importlib.util.spec_from_file_location("fichas_t", "scripts/fichas.py")
+    fi = importlib.util.module_from_spec(spec); spec.loader.exec_module(fi)
+    viejo = os.environ.pop("FICHAS_PREV", None)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            site = os.path.join(d, "site")
+            os.makedirs(os.path.join(site, "data")); os.makedirs(os.path.join(site, "js"))
+            shutil.copy("site/producto.html", site); shutil.copy("site/js/producto.js", os.path.join(site, "js"))
+            open(os.path.join(site, "precios-placas-de-video.html"), "w").write("x")
+            of = lambda p: {"store": "Mexx", "price_cash": p, "stock": True, "url": "https://x"}
+            groups = [{"id": "rtx-a", "name": "Placa A", "category": "placas-de-video", "offers": [of(100)]},
+                      {"id": "sin-precio", "name": "Sin precio", "category": "fuentes", "offers": [{"store": "Mexx", "price_cash": 5, "anom": True}]}]
+            json.dump(groups, open(os.path.join(site, "data", "products.json"), "w"))
+            json.dump({"updated": "2026-12-12T10:00:00"}, open(os.path.join(site, "data", "meta.json"), "w"))
+            json.dump({"rtx-viejo": "rtx-a"}, open(os.path.join(site, "data", "alias.json"), "w"))
+            prev = os.path.join(d, "prev.json")
+            json.dump({"ids": {"rtx-a": ["2026-12-11", "Placa A"], "se-fue": ["2026-12-10", "Placa que ya no está"],
+                               "muy-viejo": ["2026-09-01", "X"], "../malo": ["2026-12-10", "X"]}}, open(prev, "w"))
+            os.environ["FICHAS_PREV"] = prev
+            assert fi.main(site) == 0
+            rd = lambda n: open(os.path.join(site, n), encoding="utf-8").read()
+            a = rd("producto-rtx-a.html")
+            assert 'rel="canonical" href="https://kyranohard.com.ar/producto-rtx-a.html"' in a and "noindex" not in a
+            assert "precios-placas-de-video.html" in a and "productos.html?cat=placas-de-video" not in a   # migas de pan indexables
+            s = rd("producto-sin-precio.html")
+            assert 'content="noindex, follow"' in s and 'window.KN_PID="sin-precio"' in s
+            al = rd("producto-rtx-viejo.html")
+            assert 'rel="canonical" href="https://kyranohard.com.ar/producto-rtx-a.html"' in al and 'url=producto-rtx-a.html' in al
+            r = rd("producto-se-fue.html")
+            assert 'content="noindex, follow"' in r and "Placa que ya no está" in r
+            assert not os.path.exists(os.path.join(site, "producto-muy-viejo.html"))     # pasaron más de 60 días
+            sm = rd("sitemap-productos.xml")
+            assert "producto-rtx-a.html" in sm and "sin-precio" not in sm and "se-fue" not in sm and "rtx-viejo" not in sm
+            idx = json.load(open(os.path.join(site, "fichas-indice.json")))["ids"]
+            assert idx["rtx-a"][0] == "2026-12-12" and idx["se-fue"][0] == "2026-12-10" and "muy-viejo" not in idx and "../malo" not in idx
+            # primera vez sin índice publicado: se toman las fichas del sitemap publicado
+            os.environ.pop("FICHAS_PREV")
+            def falsa(u, timeout=30):
+                if u.endswith("fichas-indice.json"):
+                    raise OSError("no existe")
+                return "<urlset><url><loc>https://kyranohard.com.ar/producto-abc.html</loc></url></urlset>"
+            orig, fi.leer_web = fi.leer_web, falsa
+            try:
+                assert fi.indice_anterior("2026-12-12") == {"abc": ["2026-12-12", ""]}
+            finally:
+                fi.leer_web = orig
+    finally:
+        os.environ.pop("FICHAS_PREV", None)
+        if viejo is not None:
+            os.environ["FICHAS_PREV"] = viejo
+    print("fichas sin 404: OK")
