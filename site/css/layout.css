@@ -341,9 +341,9 @@ body:has(#ctas-btn) #kn-guia{display:none}
    3) Números con ancho fijo (precios y cantidades alineados) y títulos que no dejan una palabra sola abajo.
    4) Categorías del inicio más anchas en PC (6 por fila: el nombre entra sin cortarse).
    5) Respuesta al tocar: los botones se hunden un poco; al pasar el mouse, el principal se aclara. */
-:root{--grad:linear-gradient(180deg,#2f63e6 0%,#2152d0 100%);--acc-h:#1d48bf;--ink:#0d1a3a}
-@media (prefers-color-scheme:dark){/*tema*/:root:not([data-theme=light]){--grad:linear-gradient(180deg,#4a78f0 0%,#3561dc 100%);--acc-h:#5b85f5;--ink:#0f1d45}}
-:root[data-theme=dark]{--grad:linear-gradient(180deg,#4a78f0 0%,#3561dc 100%);--acc-h:#5b85f5;--ink:#0f1d45}
+:root{--grad:linear-gradient(180deg,#2f63e6 0%,#2152d0 100%);--hero-bg:#0d1a3a}
+@media (prefers-color-scheme:dark){/*tema*/:root:not([data-theme=light]){--grad:linear-gradient(180deg,#4a78f0 0%,#3561dc 100%);--hero-bg:#0f1d45}}
+:root[data-theme=dark]{--grad:linear-gradient(180deg,#4a78f0 0%,#3561dc 100%);--hero-bg:#0f1d45}
 body{font-variant-numeric:tabular-nums}
 h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}
 h1{letter-spacing:-.02em}
@@ -351,7 +351,7 @@ h1{letter-spacing:-.02em}
 @media (hover:hover) and (pointer:fine){.btn.pri:hover{filter:brightness(1.08)}}
 .btn:active,.tab:active,.atabs a:active{transform:translateY(1px) scale(.985)}
 /* portada */
-html .hero{background:radial-gradient(760px 380px at 88% -8%,rgba(84,132,255,.55),transparent 62%),radial-gradient(620px 340px at -6% 115%,rgba(37,86,217,.5),transparent 60%),var(--ink);border:1px solid rgba(255,255,255,.08)}
+html .hero{background:radial-gradient(760px 380px at 88% -8%,rgba(84,132,255,.55),transparent 62%),radial-gradient(620px 340px at -6% 115%,rgba(37,86,217,.5),transparent 60%),var(--hero-bg);border:1px solid rgba(255,255,255,.08)}
 html .hero:before{background:rgba(255,255,255,.05)}html .hero:after{background:rgba(255,255,255,.04)}
 html .ha{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
 @media (hover:hover) and (pointer:fine){html .ha:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4)}}
