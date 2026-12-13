@@ -2645,6 +2645,7 @@ def test_actualizacion_58_diseno():
     css = (root / "css" / "layout.css").read_text(encoding="utf-8")
     blk = css[css.index("act. 58"):]
     assert "#7c3aed" not in blk and "--grad:linear-gradient(180deg" in blk
+    assert "--ink:" not in css   # rep.js usa var(--ink,inherit) para el texto de reputación: no hay que definirla
     assert "html .hero{" in blk and "font-variant-numeric:tabular-nums" in blk and "minmax(196px" in blk
     pr = (root / "productos.html").read_text(encoding="utf-8")
     assert 'const nf=' in pr and '${nf(t[k])}' in pr and 'class="c">${n}' not in pr
