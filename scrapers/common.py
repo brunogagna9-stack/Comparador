@@ -284,6 +284,27 @@ def canon_category(*texts):
     return "otros"
 
 
+# act. 57: algunas tiendas ponen en «src» un cartel común a todo el sitio (Compufan dejó «cyberdays.png» en los 656
+# productos del listado) y la foto real en un atributo de carga diferida («data-src»…), o en una segunda <img>.
+_IMG_ATTRS = ("data-src", "data-original", "data-lazy-src", "data-lazy", "data-zoom-image", "src", "srcset", "data-srcset")
+_PROMO_IMG = re.compile(r"cyberdays|hotsale|black.?friday|navidad|banner|no[-_]?image|no[-_]?photo|no[-_]?disponible|"
+                        r"sin[-_]?(foto|imagen)|placeholder|blank\.|loading|spinner|App_PictureFiles|^data:", re.I)
+
+
+def img_url(*imgs):
+    """Primera dirección de foto de producto entre las <img> dadas (en orden), salteando carteles y marcadores."""
+    for img in imgs:
+        if img is None:
+            continue
+        for attr in _IMG_ATTRS:
+            val = (img.get(attr) or "").strip()
+            if attr.endswith("srcset") and val:
+                val = val.split(",")[0].split()[0]
+            if val and not _PROMO_IMG.search(val):
+                return "https://" + val[len("http://"):] if val.startswith("http://") else val
+    return None
+
+
 def product(store, name, url, price_cash=None, price_list=None, stock=None,
             sku=None, pn=None, image=None, category=None, cuotas=None, rating=None, prev_cash=None):
     return {

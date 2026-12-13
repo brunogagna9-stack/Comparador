@@ -115,6 +115,10 @@ const prod = (id, k, url) => ({ id, name: "P " + id, category: "mouses", offers:
     S._set([["a", "Placa RTX", "placas-de-video", 1, 10, 1], ["b", "Viejo", "otros", "https://x/b.jpg", 5, 1]]);
     ok(S.imgUrl({ id: "b", img: "https://x/b.jpg" }) === "https://x/b.jpg", "buscar.json viejo (con la foto adentro) sigue andando");
     ok(S.imgUrl({ id: "a", img: 1 }) === "" && asked.length === 0, "la foto no se pide hasta que se muestra el resultado");
+    // act. 57: id vacío = nombre en minúsculas y guiones, igual que search_slug en build_data.py
+    ok(S.slug("  Placa RTX 5060 8GB / MSI Ventus 2X OC  ") === "placa-rtx-5060-8gb-msi-ventus-2x-oc" && S.slug("x".repeat(70)) === "x".repeat(60), "slug como Python");
+    S._set([["", "Mother ASUS B850-A", "motherboards", 1, 10, 1]]);
+    ok(S.find("b850").list[0].id === "mother-asus-b850-a", "el id vacío se rearma con el nombre");
   }
   console.log(`carga diferida: ${n} pruebas OK`);
 })().catch(e => { console.error(e); process.exit(1); });

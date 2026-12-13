@@ -5,6 +5,11 @@
   const CT = {};
 
   /* ---------- utilidades ---------- */
+  // act. 57: armar.json llega como {v, items} y sin «id» cuando es el nombre en minúsculas y guiones (search_slug en
+  // build_data.py). Devuelve la lista con los ids completos, o null si no sirve (la página usa products.json).
+  CT.slug = name => String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-+|-+$/g, "");
+  CT.unpack = d => { const a = Array.isArray(d) ? d : d && Array.isArray(d.items) ? d.items : null; if (!a || !a.length) return null;
+    for (const g of a) if (!g.id) g.id = CT.slug(g.name); return a; };
   CT.esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   /* Comparaciones guardadas en el navegador: una por tipo de producto («comparar»: {categoría: [ids]}), hasta 4 cada una.
      Así se pueden mandar procesadores y placas de video desde Productos sin mezclarlos: cada tipo es su propia comparación. */

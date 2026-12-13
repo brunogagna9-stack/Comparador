@@ -1119,8 +1119,8 @@ def test_actualizacion_36_buscador_y_armado():
           "offers": [{"store": "T1", "price_cash": 900, "stock": True}, {"store": "T2", "price_cash": 800, "stock": False}, {"store": "T3", "price_cash": 850, "stock": True}]},
          {"id": "b", "name": "Mouse", "category": "mouses", "image": "http://inseguro/b.jpg", "image_fb": "https://ok/b.jpg", "offers": [{"store": "T1", "price_cash": 10, "anom": True}]},
          {"id": "c", "name": "Teclado", "category": "teclados", "image": "http://x", "offers": [{"store": "T1", "price_list": 50}]}]
-    r = build_data.search_index(G)["items"]
-    assert r[0] == ["a", "Placa de Video RTX 5060", "placas-de-video", 1, 850, 3]   # el más barato CON stock
+    r = build_data.search_index(G)["rows"]
+    assert r[0] == ["a", "Placa de Video RTX 5060", "placas-de-video", 1, 850, 3]   # el más barato CON stock (id «a» ≠ nombre)
     assert [x[0] for x in r] == ["a", "c"] and r[1][3] == 0                         # sin precios raros ni fotos http
     # act. 56: las fotos van aparte, repartidas en partes chicas que el buscador baja solo para lo que muestra
     imgs = build_data.search_images(G)
@@ -1405,7 +1405,7 @@ def test_actualizacion_39_kyranohard():
     # 6) Productos en dos etapas, Armado con el catálogo de piezas, ficha con datos estructurados
     pr = (site / "productos.html").read_text(encoding="utf-8")
     assert "data/cat/${cat0}.json" in pr and "function loadFull()" in pr and "loadFull().then(openList)" in pr
-    assert 'j("data/armar.json",null).then(d=>d&&d.length?d:j("data/products.json",[]))' in (site / "armado.html").read_text(encoding="utf-8")
+    assert 'j("data/armar.json",null).then(d=>CT.unpack(d)||j("data/products.json",[]))' in (site / "armado.html").read_text(encoding="utf-8")
     po = (site / "producto.html").read_text(encoding="utf-8") + (site / "js" / "producto.js").read_text(encoding="utf-8")
     assert '"@type":"AggregateOffer",priceCurrency:"ARS"' in po and "seo(g)" in po
     # 7) portada: decide antes de dibujar si va el 3D (sin saltos y sin 3D por software)
@@ -2584,3 +2584,53 @@ def test_fichas_sin_404():
         if viejo is not None:
             os.environ["FICHAS_PREV"] = viejo
     print("fichas sin 404: OK")
+
+
+def test_actualizacion_57_versiones_y_fotos():
+    """Act. 57: la ROG Strix B850-A Gaming WiFi7 «Neo» no comparte ficha con la B850-A Gaming WiFi; las Palit Infinity 2
+    y 3 (2 y 3 ventiladores) van aparte, y «Infinity 2oc» es la misma que «Infinity 2 OC». Compufan: un cartel puesto en
+    «src» (cyberdays.png) no tapa la foto real de «data-src»."""
+    import build_data as bd
+    from scrapers import compufan
+    def it(store, name, price, cat):
+        return {"store": store, "name": name, "url": f"https://{store.lower().replace(' ', '')}.ar/{abs(hash(name)) % 10**8}",
+                "price_cash": price, "price_list": None, "stock": True, "sku": None, "pn": None, "image": None, "category": cat,
+                "cuotas": None, "rating": None, "prev_cash": None}
+    M, V = "motherboards", "placas-de-video"
+    items = [it("Try", "Mother Asus ROG Strix B850-A Gaming WIFI AM5", 500000, M),
+             it("Max Tecno", "Motherboard ASUS ROG STRIX B850-A GAMING WIFI", 510000, M),
+             it("SCP Hardstore", "Mother ASUS ROG STRIX B850-A Gaming WIFI 7 NEO DDR5 – AM5", 520000, M),
+             it("BitHard", "MOTHER ASUS (AM5) ROG STRIX B850-A GAMING WIFI7 NEO", 530000, M),
+             it("Gezatek", "Placa de Video Palit NVIDIA GeForce RTX 5070 INFINITY 3 OC 12GB GDDR7", 900000, V),
+             it("Logg", "Placa de Video Palit GeForce RTX 5070 Infinity 2 OC 12GB GDDR7", 880000, V),
+             it("Noxie Store", "Palit Vga Rtx 5060 Infinity 2oc 8gb Gddr7", 600000, V),
+             it("Gezatek", "Placa de Video Palit NVIDIA GeForce RTX 5060 INFINITY 2 OC 8GB GDDR7", 610000, V)]
+    gs = bd.build(items)
+    of = {o["url"]: g for g in gs for o in g["offers"]}
+    u = [i["url"] for i in items]
+    assert of[u[0]] is of[u[1]] and of[u[0]] is not of[u[2]], [(g["name"], len(g["offers"])) for g in gs]
+    assert of[u[2]] is of[u[3]] or "neo" in of[u[3]]["name"].lower()
+    assert of[u[4]] is not of[u[5]], "Infinity 3 e Infinity 2 son placas distintas"
+    assert of[u[6]] is of[u[7]], "«Infinity 2oc» = «Infinity 2 OC»"
+    promo = "https://www.compufanstore.com.ar/Temp/App_WebSite/App_PictureFiles/cyberdays.png"
+    h = ('<div class="product"><div class="image"><a href="/x"><img src="%s" data-src="http://http2.mlstatic.com/D_1-F.jpg">'
+         '</a></div><a class="titprod" href="/DETALLE/x">Mouse Logitech G203</a><div class="price">$ 20.000</div></div>') % promo
+    assert compufan.parse(h)[0]["image"] == "https://http2.mlstatic.com/D_1-F.jpg"
+    h2 = h.replace(' data-src="http://http2.mlstatic.com/D_1-F.jpg"', "").replace("</a></div>", '<img src="https://x.ar/real.jpg"></a></div>', 1)
+    assert compufan.parse(h2)[0]["image"] == "https://x.ar/real.jpg"
+    assert compufan.parse(h.replace(' data-src="http://http2.mlstatic.com/D_1-F.jpg"', ""))[0]["image"] is None
+    # achicar buscar.json y armar.json: el id que es el nombre en minúsculas y guiones no viaja; el navegador lo rearma
+    assert bd.search_slug("Mother ASUS B850-A Gaming WiFi") == "mother-asus-b850-a-gaming-wifi" and bd.search_slug("Ñandú") is None
+    G = [{"id": "procesador-amd-ryzen-5-7600", "name": "Procesador AMD Ryzen 5 7600", "category": "procesadores", "chg": 3, "low": 1,
+          "offers": [{"store": "T", "price_cash": 100, "stock": True, "url": "u", "cuotas": 6}]},
+         {"id": "ean123", "name": "Fuente 650W", "category": "fuentes", "offers": [{"store": "T", "price_cash": 50, "stock": True, "url": "v"}]}]
+    rows = bd.search_index(G)["rows"]
+    assert [r[0] for r in rows] == ["", "ean123"]
+    pk = bd.armar_pack(bd.armar_catalog(G))
+    assert pk["v"] == 2 and "id" not in pk["items"][0] and pk["items"][1]["id"] == "ean123"
+    assert not {"chg", "low"} & set(pk["items"][0]) and "cuotas" not in pk["items"][0]["offers"][0]
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "site"
+    for f in ("armar.html", "armado.html", "actualizar.html"):
+        assert 'CT.unpack(' in (root / f).read_text(encoding="utf-8"), f
+    print("act. 57 versiones y fotos: OK")

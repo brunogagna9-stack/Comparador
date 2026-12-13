@@ -470,6 +470,8 @@ def _marks(name, cat):
             out.add("wifi")
         if "csm" in toks:
             out.add("csm")
+        if "neo" in toks:   # act. 57: ROG Strix B850-A Gaming WiFi7 «Neo» es otra placa que la B850-A Gaming WiFi
+            out.add("neo")
     if cat == "almacenamiento" and re.search(r"disipad|heatsink|disipador", n):
         out.add("disipador")
     if cat == "pcs-armadas" and re.search(r"\bmonitor\b", n):
@@ -488,6 +490,9 @@ def _gpu_fans(name):
     m = re.search(r"\b([1-4])\s?x\b|\bx\s?([1-4])\b(?!\s?\d)", n)   # «Ventus 2X 8GB»: en placas de video no hay kits
     if m:
         return int(m.group(1) or m.group(2))
+    m = re.search(r"\binfinity\s?([23])(?:\s?oc)?\b", n)   # act. 57: Palit «Infinity 2» (2 ventiladores) ≠ «Infinity 3»
+    if m:
+        return int(m.group(1))
     if re.search(r"triple ?fan|\btrio\b", n):
         return 3
     if re.search(r"dual ?fan|twin ?fan", n):
@@ -649,7 +654,8 @@ def gpu_key(name):
     # clave: si no, esta unión volvía a juntar lo que split_conflicts acababa de separar (Windforce OC y Windforce OC V2)
     line = line | {f"fans{_gpu_fans(name)}"} | _marks(name, "placas-de-video")
     color = frozenset(_SYN_COLOR.get(_SYN55.get(t, t), _SYN55.get(t, t)) for t in toks & (GPU_COLOR | {"ice", "snow"}))   # act. 55: White = Blanca = Ice
-    return (brand, chip, int(vram.group(1)), line, "oc" in toks, color, is_used(name))
+    oc = "oc" in toks or any(re.fullmatch(r"\d+oc", t) for t in toks)   # act. 57: «Infinity 2oc» = «Infinity 2 OC»
+    return (brand, chip, int(vram.group(1)), line, oc, color, is_used(name))
 
 
 _CPU_CHIPS = None
@@ -1229,9 +1235,24 @@ def search_index(groups):
         if not offs:
             continue
         live = [o for o in offs if o.get("stock") is True] or [o for o in offs if o.get("stock") is not False] or offs   # act. 50
-        rows.append([g["id"], g.get("name") or "", g.get("category") or "otros", 1 if search_image(g) else 0,
+        name = g.get("name") or ""
+        rows.append([search_short_id(g["id"], name), name, g.get("category") or "otros", 1 if search_image(g) else 0,
                      round(min(price(o) for o in live)), len({o.get("store") for o in offs})])
-    return {"v": 2, "items": rows}
+    # act. 57: las filas van en «rows» (antes «items»): una página vieja guardada en el navegador lee «items», no encuentra
+    # nada y muestra el buscador vacío unos minutos, en vez de armar enlaces sin id con el formato nuevo.
+    return {"v": 3, "rows": rows}
+
+
+def search_slug(name):
+    """act. 57: el id que search.js rearma con el nombre (misma cuenta que SRCH.slug). Solo para nombres ASCII, así
+    Python y JavaScript dan lo mismo letra por letra."""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower())[:60].strip("-") if name.isascii() else None
+
+
+def search_short_id(pid, name):
+    """act. 57: en 9 de cada 10 productos el id es el nombre pasado a minúsculas y guiones; ahí va "" y el navegador lo
+    rearma (eran ~390 KB de 1 MB comprimido en buscar.json)."""
+    return "" if pid and search_slug(name) == pid else pid
 
 
 def search_image(g):
@@ -1440,7 +1461,7 @@ def write_sitemap(groups, updated=None, site_dir=None):
 ARMAR_PER_CATS = ("mouses", "teclados", "auriculares")
 ENCONTRA_CATS = ("procesadores", "refrigeracion", "motherboards", "memorias-ram", "almacenamiento", "placas-de-video", "gabinetes",
                  "fuentes", "notebooks", "pcs-armadas")   # act. 50: Encontrá ya no baja el catálogo entero (3,3 MB comprimido)   # actualización 35: se descargan aparte, solo al elegir un periférico
-ARMAR_OFFER = ("store", "url", "price_cash", "price_list", "stock", "cuotas", "anom")
+ARMAR_OFFER = ("store", "url", "price_cash", "price_list", "stock", "anom")   # act. 57: sin «cuotas» (el armador no las usa)
 
 
 def armar_catalog(groups, cats=ARMAR_CATS, only_stock=False):
@@ -1460,10 +1481,23 @@ def armar_catalog(groups, cats=ARMAR_CATS, only_stock=False):
         offs = con or offs
         if not offs:
             continue
-        e = {k: g[k] for k in ("id", "name", "category", "brand", "image", "image_fb", "chg", "low", "dif", "spec") if g.get(k) is not None}
+        # act. 57: sin «chg» ni «low» (variación y mínimo de precio: el armador y Encontrá no los muestran)
+        e = {k: g[k] for k in ("id", "name", "category", "brand", "image", "image_fb", "dif", "spec") if g.get(k) is not None}
         e["offers"] = offs
         out.append(e)
     return out
+
+
+def armar_pack(items):
+    """act. 57: armar.json va como {"v": 2, "items": [...]} y sin «id» cuando el id es el nombre en minúsculas y guiones
+    (8 de cada 10 piezas; el navegador lo rearma con CT.unpack). Una página vieja guardada en el navegador ve que no es una
+    lista y usa products.json, como siempre que falta armar.json."""
+    out = []
+    for g in items:
+        if search_slug(g.get("name") or "") == g.get("id"):
+            g = {k: v for k, v in g.items() if k != "id"}
+        out.append(g)
+    return {"v": 2, "items": out}
 
 
 def hidden_stores(path=None):
@@ -1735,7 +1769,7 @@ def main(only):
     (DATA / "products.json").write_text(json.dumps(groups, ensure_ascii=False, separators=(",", ":")))
     (DATA / "alias.json").write_text(json.dumps(ALIASES, separators=(",", ":")))   # act. 50
     (DATA / "history.json").write_text(json.dumps(hist, separators=(",", ":")))
-    (DATA / "armar.json").write_text(json.dumps(armar_catalog(groups), ensure_ascii=False, separators=(",", ":")))
+    (DATA / "armar.json").write_text(json.dumps(armar_pack(armar_catalog(groups)), ensure_ascii=False, separators=(",", ":")))
     (DATA / "armar_per.json").write_text(json.dumps(armar_catalog(groups, ARMAR_PER_CATS), ensure_ascii=False, separators=(",", ":")))
     (DATA / "encontra.json").write_text(json.dumps(armar_catalog(groups, ENCONTRA_CATS, only_stock=True), ensure_ascii=False, separators=(",", ":")))
     (DATA / "home.json").write_text(json.dumps(home_summary(groups), ensure_ascii=False, separators=(",", ":")))

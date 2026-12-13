@@ -9,7 +9,7 @@ aclara que ese precio es el «Precio especial… únicamente para efectivo y tra
 import re
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
-from .common import get, parse_ars, product, canon_category
+from .common import get, parse_ars, product, canon_category, img_url
 
 STORE = "Compufan Store"
 BASE = "https://www.compufanstore.com.ar"
@@ -28,10 +28,7 @@ def parse(html, hint=""):
         if not price or price < 100:
             continue
         name = re.sub(r"\s+", " ", a.get_text(" ", strip=True))
-        img = box.select_one(".image img")
-        src = img.get("src") if img else None
-        if src and src.startswith("http://"):
-            src = "https://" + src[len("http://"):]
+        src = img_url(*box.select(".image img"))
         ean = box.select_one(".codigoEAN")
         p = product(STORE, name, urljoin(BASE + "/", a["href"]), price, None, stock=None, image=src,
                     category=canon_category(name, hint))

@@ -23,10 +23,13 @@
   const imgPart = n => IMG_LOAD[n] || (IMG_LOAD[n] = fetch("data/bi" + IMG_PARTS + "/" + String(n).padStart(3, "0") + ".json")
     .then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => (IMGS[n] = j || {})).catch(() => { delete IMG_LOAD[n]; return null; }));
   const imgUrl = it => typeof it.img === "string" ? it.img : it.img && IMGS[part(it.id)] ? IMGS[part(it.id)][it.id] || "" : "";
+  // act. 57: si el id viene vacío es el nombre en minúsculas y guiones (misma cuenta que search_slug en build_data.py)
+  const slug = name => String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-+|-+$/g, "");
+  const row = r => ({ id: r[0] || slug(r[1]), name: r[1], cat: r[2], img: r[3], p: r[4], n: r[5], k: norm(r[1]) });
   function load() {
     if (DATA) return Promise.resolve(DATA);
     if (!LOADING) LOADING = fetch("data/buscar.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); })
-      .then(j => { DATA = (j.items || []).map(r => ({ id: r[0], name: r[1], cat: r[2], img: r[3], p: r[4], n: r[5], k: norm(r[1]) })); return DATA; })
+      .then(j => { DATA = (j.rows || j.items || []).map(row); return DATA; })
       .catch(() => { LOADING = null; return null; });
     return LOADING;
   }
@@ -120,6 +123,6 @@
     dd.addEventListener("click", e => { if (e.target.closest(".sr-all")) { e.preventDefault(); go(inp.value.trim()); } });
     document.addEventListener("click", e => { if (!host.contains(e.target) && !dd.contains(e.target)) close(); });
   }
-  root.SRCH = { mount, find, load, part, imgUrl, _set: d => { DATA = d.map(r => ({ id: r[0], name: r[1], cat: r[2], img: r[3], p: r[4], n: r[5], k: norm(r[1]) })); } };
+  root.SRCH = { mount, find, load, part, imgUrl, slug, _set: d => { DATA = d.map(row); } };
   if (typeof module !== "undefined" && module.exports) module.exports = root.SRCH;
 })(typeof window !== "undefined" ? window : globalThis);

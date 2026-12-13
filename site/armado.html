@@ -194,7 +194,7 @@ function setMode(){
 (async()=>{
   const j=async(u,d)=>{try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}};
   // actualización 39: catálogo de piezas (armar.json, ~40 % del completo); si falta, el catálogo entero
-  let m,ver;[HW,PR,m,ver]=await Promise.all([j("data/hardware.json",null),j("data/armar.json",null).then(d=>d&&d.length?d:j("data/products.json",[])),j("data/meta.json",{}),j("data/verified.json",null),REP.load()]);META=m;
+  let m,ver;[HW,PR,m,ver]=await Promise.all([j("data/hardware.json",null),j("data/armar.json",null).then(d=>CT.unpack(d)||j("data/products.json",[])),j("data/meta.json",{}),j("data/verified.json",null),REP.load()]);META=m;
   if(!HW){$("#out").textContent="No se pudieron cargar los datos de hardware.";return}
   C=CT.create(HW,PR,META,null,ver);S.id="rtx-5070";QV.setData(PR);
   {const uc=$("#usedc");uc.checked=CT.allowUsed();uc.onchange=()=>{CT.setAllowUsed(uc.checked);C=CT.create(HW,PR,META,null,ver);render()}}
