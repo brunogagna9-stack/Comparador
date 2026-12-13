@@ -246,6 +246,7 @@ aside details>*:not(summary){margin-top:6px}
 <!-- act. 50: las librerías van ANTES del script de la página (antes, si los datos llegaban rápido, «REP is not defined» dejaba Productos vacía) -->
 <script src="js/lib.js"></script><script src="js/facets.js"></script><script src="js/icons.js"></script><script src="js/rep.js"></script><script src="js/detail.js"></script><script src="js/asistente-carga.js" defer></script>
 <script>
+const nf=n=>(+n||0).toLocaleString("es-AR");   // act. 58: 29.011 en vez de 29011 (más fácil de leer)
 const $=s=>document.querySelector(s),ARS=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-AR");
 const CATS={procesadores:"Procesadores",motherboards:"Motherboards (placas madre)","placas-de-video":"Placas de video","memorias-ram":"Memorias RAM",almacenamiento:"Almacenamiento",refrigeracion:"Refrigeración",fuentes:"Fuentes",gabinetes:"Gabinetes",monitores:"Monitores",notebooks:"Notebooks","pcs-armadas":"PCs armadas",mouses:"Mouse",teclados:"Teclados",auriculares:"Auriculares",perifericos:"Otros periféricos",redes:"Redes",accesorios:"Cables y accesorios",otros:"Otros"};
 const FB={};   // id -> imagen de respaldo (miniatura) si la de alta resolución falla
@@ -363,7 +364,7 @@ function renderSide(){
   const ico=k=>window.ICONS?ICONS.svg(k,16):"";
   $("#catbox").innerHTML=S.cat&&!S.catOpen
     ?`<h4>Categoría</h4><div class="catsel">${ico(S.cat)}<b>${esc(CATS[S.cat]||S.cat)}</b><button type="button" class="catchg" id="catchg">Cambiar</button></div>`
-    :`<h4>Categoría</h4><div class="catlist" role="group" aria-label="Categorías">${S.cat?`<button type="button" data-cat="">Todas<span class="c">${base.length}</span></button>`:""}${Object.keys(CATS).filter(k=>cc[k]||S.cat===k).map(k=>`<button type="button" data-cat="${k}" class="${S.cat===k?"on":""}" aria-pressed="${S.cat===k}">${ico(k)}<span>${esc(CATS[k])}</span><span class="c">${cc[k]||0}</span></button>`).join("")}</div>`;
+    :`<h4>Categoría</h4><div class="catlist" role="group" aria-label="Categorías">${S.cat?`<button type="button" data-cat="">Todas<span class="c">${nf(base.length)}</span></button>`:""}${Object.keys(CATS).filter(k=>cc[k]||S.cat===k).map(k=>`<button type="button" data-cat="${k}" class="${S.cat===k?"on":""}" aria-pressed="${S.cat===k}">${ico(k)}<span>${esc(CATS[k])}</span><span class="c">${nf(cc[k]||0)}</span></button>`).join("")}</div>`;
   // Marca: solo con una categoría elegida (muchas marcas fabrican un solo tipo de producto)
   $("#brandbox").hidden=!S.cat;
   const bb=filtered("brand"),bc={};bb.forEach(g=>{if(g.brand)bc[g.brand]=(bc[g.brand]||0)+1});
@@ -374,7 +375,7 @@ function renderSide(){
   const total=bl.length;
   if(!S.allBrands&&!S.bq&&total>10){const top=new Set(bl.slice().sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]));bl=bl.filter(([b])=>top.has(b)||S.brands.has(b))}
   bl.sort(az);
-  $("#brands").innerHTML=bl.map(([b,n])=>`<label><input type="checkbox" data-b="${esc(b)}" ${S.brands.has(b)?"checked":""}> ${esc(b)}<span class="c">${n}</span></label>`).join("");
+  $("#brands").innerHTML=bl.map(([b,n])=>`<label><input type="checkbox" data-b="${esc(b)}" ${S.brands.has(b)?"checked":""}> ${esc(b)}<span class="c">${nf(n)}</span></label>`).join("");
   $("#bmore").textContent=total>10&&!S.bq?(S.allBrands?"Ver menos":`Ver todas (${total})`):"";
   renderFx();
 }
@@ -408,7 +409,7 @@ function renderFx(){
     if(opts.length>10&&!FXMORE.has(S.cat+":"+d.k)){const top=new Set(opts.slice().sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]));show=opts.filter(([v])=>top.has(v)||sel.has(v));rest=opts.length-show.length}
     const more=opts.length>10?`<button type="button" class="more" data-fxmore="${esc(d.k)}" aria-expanded="${rest?"false":"true"}">${rest?`Ver las ${rest} restantes`:"Ver menos"}</button>`:"";
     const help=FXHELP[S.cat+":"+d.k]||"";
-    return `<details data-k="${esc(d.k)}" ${isOpen?"open":""}><summary>${esc(d.l)}${sel.size?` (${sel.size})`:""}</summary>${help?`<p class="fxn fxq">${esc(help)}</p>`:""}<div class="fl">${show.map(([v,n])=>`<label class="${n?"":"zero"}${v===FX.NONE?" none":""}"><input type="checkbox" data-fx="${esc(d.k)}" value="${esc(v)}" ${sel.has(v)?"checked":""}> ${esc(v)}<span class="c">${n}</span></label>`).join("")}</div>${more}${d.note?`<p class="fxn">${esc(d.note)}</p>`:""}</details>`}).join("")+
+    return `<details data-k="${esc(d.k)}" ${isOpen?"open":""}><summary>${esc(d.l)}${sel.size?` (${sel.size})`:""}</summary>${help?`<p class="fxn fxq">${esc(help)}</p>`:""}<div class="fl">${show.map(([v,n])=>`<label class="${n?"":"zero"}${v===FX.NONE?" none":""}"><input type="checkbox" data-fx="${esc(d.k)}" value="${esc(v)}" ${sel.has(v)?"checked":""}> ${esc(v)}<span class="c">${nf(n)}</span></label>`).join("")}</div>${more}${d.note?`<p class="fxn">${esc(d.note)}</p>`:""}</details>`}).join("")+
     `<p class="fxn">«${FX.NONE}»: la tienda no lo indica y no figura en las fichas que tenemos.</p>`;
 }
 /* act. 50 (juez 1): en el celular no se veía qué filtros estaban activos. Ahora TODOS los filtros activos aparecen como
@@ -442,7 +443,7 @@ function render(){
     if(onlyCat()){location.assign("productos.html?cat="+encodeURIComponent(S.cat));return}
     $("#grid").setAttribute("aria-busy","true");$("#sum").textContent="Cargando el catálogo completo…";loadFull();return}
   const t=counts(),names={todos:"Todos",bajaron:"▼ Bajaron de precio",subieron:"▲ Subieron de precio",seguidos:"★ Seguidos"};
-  $("#tabs").innerHTML=Object.keys(names).map(k=>`<button class="tab ${S.tab===k?"on":""}" data-t="${k}">${names[k]}<span class="n">${t[k]}</span></button>`).join("")+`<button class="tab" id="fbtn" aria-expanded="${$("#side").classList.contains("show")}">☰ Filtros${(()=>{const n=activeFilters().length+(S.cat?Object.values(S.fx).reduce((a,x)=>a+x.size,0):0);return n?` <span class="n">${n}</span>`:""})()}</button>`+
+  $("#tabs").innerHTML=Object.keys(names).map(k=>`<button class="tab ${S.tab===k?"on":""}" data-t="${k}">${names[k]}<span class="n">${nf(t[k])}</span></button>`).join("")+`<button class="tab" id="fbtn" aria-expanded="${$("#side").classList.contains("show")}">☰ Filtros${(()=>{const n=activeFilters().length+(S.cat?Object.values(S.fx).reduce((a,x)=>a+x.size,0):0);return n?` <span class="n">${n}</span>`:""})()}</button>`+
    `<div class="sortw"><details class="vmenu" id="vmenu"><summary class="vbtn" aria-label="Cambiar la vista (ahora: ${VISTAS[S.vista].t})"><span aria-hidden="true">${VISTAS[S.vista].i}</span> Vista ▾</summary><div class="vopts" role="group" aria-label="Vista de los productos">${Object.entries(VISTAS).map(([k,v])=>`<button type="button" data-vista="${k}" class="${S.vista===k?"on":""}" aria-pressed="${S.vista===k}"><span class="vi" aria-hidden="true">${v.i}</span><span>${v.t}<small>${v.d}</small></span>${S.vista===k?'<b aria-hidden="true">•</b>':""}</button>`).join("")}</div></details><span class="sub">Ordenar</span><select id="sort" aria-label="Ordenar productos">${[["rel","Más relevante"],["price","Menor precio"],["priceDesc","Mayor precio"],["down","Mayor baja %"],["up","Mayor suba %"],["stores","Más tiendas"],["spread","Mayor diferencia entre tiendas"]].map(([v,l])=>`<option value="${v}" ${S.sort===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
   $("#sort").onchange=e=>{S.sort=e.target.value;S.page=1;render()};
   fuzzyQ();const rows=filtered().sort(sorter());
@@ -654,7 +655,7 @@ function setupData(){
   // productos u ocultadas en config.json) quedan ocultas, no borradas: vuelven solas cuando se lean bien.
   const showStore=s=>{const m=(META.stores||{})[s];return (sc[s]||0)>0&&!(m&&(m.hidden||!m.ok))&&!((CFG.stores||{})[s]||{}).ocultar};
   // actualización 41: tiendas en orden alfabético (sin importar mayúsculas ni acentos)
-  $("#stores").innerHTML=Object.keys(META.stores||sc).filter(showStore).sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base",numeric:true})).map(s=>{const m=(META.stores||{})[s];return `<label title="${esc(m&&m.error||"")}"><input type="checkbox" data-s="${esc(s)}"${S.stores.has(s)?" checked":""}> ${esc(s)}${m&&!m.ok?" ⚠️":""}<span class="c">${sc[s]||0}</span></label>`}).join("");
+  $("#stores").innerHTML=Object.keys(META.stores||sc).filter(showStore).sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base",numeric:true})).map(s=>{const m=(META.stores||{})[s];return `<label title="${esc(m&&m.error||"")}"><input type="checkbox" data-s="${esc(s)}"${S.stores.has(s)?" checked":""}> ${esc(s)}${m&&!m.ok?" ⚠️":""}<span class="c">${nf(sc[s]||0)}</span></label>`}).join("");
   // base de hardware y fichas: completan los filtros por categoría (si no cargan, los filtros usan solo el título).
   // act. 44: con la primera página sola (sin categoría) todavía no hacen falta: se bajan junto con el catálogo entero.
   if(INI&&!FULL)return;

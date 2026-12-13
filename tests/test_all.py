@@ -2634,3 +2634,20 @@ def test_actualizacion_57_versiones_y_fotos():
     for f in ("armar.html", "armado.html", "actualizar.html"):
         assert 'CT.unpack(' in (root / f).read_text(encoding="utf-8"), f
     print("act. 57 versiones y fotos: OK")
+
+
+def test_actualizacion_58_diseno():
+    """Act. 58 (jueces de diseño): un solo acento en botones y pestañas (sin violeta fuera del logo), portada azul noche
+    que le gana al estilo propio del inicio, números de ancho fijo, categorías más anchas, contadores con separador de
+    miles y botón «Comparar» corto en la ficha."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "site"
+    css = (root / "css" / "layout.css").read_text(encoding="utf-8")
+    blk = css[css.index("act. 58"):]
+    assert "#7c3aed" not in blk and "--grad:linear-gradient(180deg" in blk
+    assert "html .hero{" in blk and "font-variant-numeric:tabular-nums" in blk and "minmax(196px" in blk
+    pr = (root / "productos.html").read_text(encoding="utf-8")
+    assert 'const nf=' in pr and '${nf(t[k])}' in pr and 'class="c">${n}' not in pr
+    assert pr.index("const nf=") < pr.index("function render(")
+    assert "⚖ Comparar" in (root / "js" / "producto.js").read_text(encoding="utf-8")
+    print("act. 58 diseño: OK")
