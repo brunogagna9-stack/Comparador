@@ -66,14 +66,17 @@
     const pct = Math.round(Math.abs(u.diff) * 100), drop = !!(g.chg && g.chg.pct < 0 && !(g.offers[0] && g.offers[0].anom));
     const base = `su precio habitual de los últimos ${u.days} días (${ARS(u.med)})`;
     let cls = "", txt = "";
-    /* act. 55: si antes de bajar estaba más caro que cualquier otra tienda (o que todos los productos parecidos), la baja
+    /* act. 56 (ideas de otros comparadores): el cartel siempre dice en una palabra si conviene, para cualquier producto
+       con historial: «Buen precio», «Precio normal», «Más caro que lo habitual» u «Oferta inflada» (subió antes de bajar).
+       act. 55: si antes de bajar estaba más caro que cualquier otra tienda (o que todos los productos parecidos), la baja
        no es una oferta: no se dice «Baja real» aunque esté por debajo de su propio historial */
-    if (drop && g.chg.hi) { cls = "sub"; txt = "Bajó, pero antes estaba más caro que en las demás tiendas o que casi todos los productos parecidos: no es una oferta especial."; }
+    if (drop && g.chg.hi) { cls = "sub"; txt = "⚠ Oferta dudosa: bajó, pero antes estaba más caro que en las demás tiendas o que casi todos los productos parecidos: no es una oferta especial."; }
     else if (u.diff <= -0.05) { cls = "dn"; txt = `✓ ${drop ? "Baja real" : "Buen precio"}: está ${pct}% por debajo de ${base}.`; }
-    else if (u.diff >= 0.05) { cls = "up"; txt = `▲ Hoy está ${pct}% más caro que ${base}.${drop ? " Bajó hace poco, pero antes había subido más." : ""}`; }
-    else if (drop && g.chg.pct <= -5) { cls = "sub"; /* solo si la «baja» fue grande: una de 1 o 2% no merece el aviso */ txt = `La baja reciente lo dejó en ${base.replace(/ \(.*\)$/, "")}: no es una oferta especial.`; }
-    else return "";
-    return `<div class="vd ${cls}" title="Se compara el mejor precio de hoy con la mediana del mejor precio de cada día, con el historial que guardamos.">${esc(txt)}</div>`;
+    else if (u.diff >= 0.05) { cls = "up"; txt = `▲ Más caro que lo habitual: hoy está ${pct}% por encima de ${base}.${drop ? " Bajó hace poco, pero antes había subido más." : ""}`; }
+    else if (drop && g.chg.pct <= -5) { cls = "sub"; /* solo si la «baja» fue grande: una de 1 o 2% no merece el aviso */ txt = `⚠ Oferta inflada: antes había subido, y la baja solo lo dejó en ${base.replace(/ \(.*\)$/, "")}: no es una oferta especial.`; }
+    else { cls = "sub"; txt = `= Precio normal: está en ${base}.`; }
+    const k = txt.indexOf(":") + 1;   // la palabra clave («Buen precio:», «Precio normal:»…) en negrita
+    return `<div class="vd ${cls}" title="Se compara el mejor precio de hoy con la mediana del mejor precio de cada día, con el historial que guardamos."><b>${esc(txt.slice(0, k))}</b>${esc(txt.slice(k))}</div>`;
   };
   /* act. 45: cuánto hace que la tienda no responde («precio de hace 3 días»); "" si está al día */
   DET.staleTxt = function (META, s, now) {
@@ -84,6 +87,60 @@
     const n = Math.floor(d);
     return `precio de hace ${n} ${n === 1 ? "día" : "días"}`;
   };
+  /* act. 56: cuándo se leyó por última vez el precio de cada tienda (meta.json → stores[s].last_ok):
+     { t: "hace 3 h" | "hace 2 días", h: horas } o null si no se sabe */
+  DET.age = function (META, s, now) {
+    const m = ((META && META.stores) || {})[s], t = m && Date.parse(m.last_ok || "");
+    if (!(t > 0)) return null;
+    const h = Math.max(0, ((now || Date.now()) - t) / 36e5);
+    if (h < 1) return { t: "hace menos de 1 h", h };
+    if (h < 48) { const n = Math.floor(h); return { t: `hace ${n} h`, h }; }
+    const d = Math.floor(h / 24);
+    return { t: `hace ${d} días`, h };
+  };
+  /* act. 56: botón «¿Precio mal?» de cada tienda. Abre un formulario corto y manda el aviso a la planilla de Google de
+     Bruno (el mismo Apps Script que recibe las sugerencias de SuperBarato: config.json → reportes_url). Llega como
+     sugerencia sin aprobar, así que nunca se publica. Sin dirección configurada, lleva a la página de contacto. */
+  DET.REP_MOT = ["En la tienda el precio es otro", "La tienda no lo tiene en stock", "Es otro producto (no es el de la ficha)", "Otro problema"];
+  DET.repText = function (g, store, price, mot, com, url) {
+    return ["[Precio mal · KyraNoHard]", "Producto: " + g.name, "Tienda: " + store, "Precio que mostramos: " + (price ? ARS(+price) : "—"),
+      "Motivo: " + mot, com ? "Comentario: " + com : "", "Ficha: " + url].filter(Boolean).join(" | ").replace(/[\u0000-\u001f]/g, " ").slice(0, 1000);
+  };
+  DET.repInit = function (getG, getCfg) {
+    if (typeof document === "undefined" || DET._repOn) return;
+    DET._repOn = true;
+    document.addEventListener("click", e => {
+      const b = e.target.closest && e.target.closest("[data-rep-s]"); if (!b) return;
+      const g = getG(), cfg = getCfg() || {}, url0 = cfg.reportes_url;
+      if (!g) return;
+      if (!(typeof url0 === "string" && /^https:\/\/script\.google\.com\//.test(url0))) { location.href = "contacto.html"; return; }
+      const store = b.dataset.repS, price = b.dataset.repP;
+      let d = document.getElementById("repd");
+      if (!d) { d = document.createElement("dialog"); d.id = "repd"; d.className = "repd"; document.body.appendChild(d); }
+      d.innerHTML = `<form method="dialog" id="repf"><h3>¿El precio de ${esc(store)} está mal?</h3>
+        <p class="sub">Contanos qué viste. Lo revisamos a mano y lo corregimos. No hace falta dejar tus datos.</p>
+        <fieldset><legend>¿Qué pasa?</legend>${DET.REP_MOT.map((m, i) => `<label><input type="radio" name="mot" value="${i}"${i ? "" : " checked"}> ${esc(m)}</label>`).join("")}</fieldset>
+        <label for="repc">Comentario (opcional): por ejemplo, el precio que viste en la tienda</label>
+        <textarea id="repc" maxlength="300" rows="3"></textarea>
+        <p class="sub" id="repm" role="status"></p>
+        <div class="repa"><button type="button" class="btn" id="repx">Cancelar</button><button type="submit" class="btn pri" id="repok">Enviar aviso</button></div></form>`;
+      d.querySelector("#repx").onclick = () => d.close();
+      d.querySelector("#repf").onsubmit = async ev => {
+        ev.preventDefault();
+        const ok = d.querySelector("#repok"), msg = d.querySelector("#repm"), mot = DET.REP_MOT[+(d.querySelector("input[name=mot]:checked") || {}).value || 0];
+        ok.disabled = true; msg.textContent = "Enviando…";
+        try {
+          await fetch(url0, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ tipo: "sugerencia", nombre: "Aviso de precio", texto: DET.repText(g, store, price, mot, d.querySelector("#repc").value.trim(), location.href.split("#")[0]) }) });
+          msg.textContent = "¡Gracias! Recibimos el aviso.";
+          b.disabled = true; b.textContent = "✓ Aviso enviado";
+          setTimeout(() => d.open && d.close(), 1600);
+        } catch (er) { ok.disabled = false; msg.textContent = "No se pudo enviar. Revisá tu conexión y probá de nuevo."; }
+      };
+      if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+      const r = d.querySelector("input[name=mot]"); if (r) r.focus();
+    });
+  };
   DET.offerRows = function (g, ctx) {
     const { CFG, REP, stale } = ctx;
   const list = g.offers.concat((g.old_offers || []).map(o => Object.assign({}, o, { _old: true })));
@@ -92,8 +149,8 @@
     const rt=o.rating?` ⭐${o.rating.score}${o.rating.count?` (${o.rating.count})`:""}`:"";
     const ch=o.chg?` <span class="${o.chg.pct<0?"dn":"up"}">${o.chg.pct<0?"▼":"▲"} ${Math.abs(o.chg.pct).toLocaleString("es-AR")}%</span>`:"";
     const cu=o.cuotas?esc(o.cuotas):(CFG.stores[o.store]?.cuotas&&o.price_list?`${CFG.stores[o.store].cuotas.n} cuotas${CFG.stores[o.store].cuotas.sin_interes?" sin interés":""} de ${ARS(o.price_list/CFG.stores[o.store].cuotas.n)}`:'<span class="sub">consultar</span>');
-    const sv=stale(o.store),stx=typeof sv==="string"&&sv?sv:sv?"dato viejo":"";
-    return `<tr class="${k===0&&o.stock!==false?"best":""}${o._old?" old":""}"><td><b>${esc(o.store)}</b>${k===0&&o.stock!==false&&!o._old?'<span class="bestpill">Más barata</span>':""}${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Lista / tarjeta">${ARS(o.price_list)}</td><td data-l="Cuotas">${cu}</td><td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a></td></tr>`}).join("");
+    const sv=stale(o.store),stx=typeof sv==="string"&&sv?sv:sv?"dato viejo":"",ag=o._old?null:DET.age(ctx.META,o.store);
+    return `<tr class="${k===0&&o.stock!==false?"best":""}${o._old?" old":""}${ag&&ag.h>48?" aged":""}"><td><b>${esc(o.store)}</b>${k===0&&o.stock!==false&&!o._old?'<span class="bestpill">Más barata</span>':""}${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}${ag?`<span class="sub age" title="Cuándo leímos este precio en la tienda por última vez">Precio leído ${esc(ag.t)}</span>`:""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Lista / tarjeta">${ARS(o.price_list)}</td><td data-l="Cuotas">${cu}</td><td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a><button type="button" class="repb" data-rep-s="${esc(o.store)}" data-rep-p="${esc(o.price_cash??o.price_list??"")}">¿Precio mal?</button></td></tr>`}).join("");
   };
   DET.offersTable = (g, ctx) => `<div class="tw2 offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${DET.offerRows(g, ctx)}</table></div>`;
   DET.url = id => "producto.html?id=" + encodeURIComponent(id);

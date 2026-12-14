@@ -487,6 +487,7 @@ function alertBox(){
   $("#alert").innerHTML=h;
 }
 const CTX=()=>({HIST,META,CFG,REP,stale});
+DET.repInit(()=>MID&&(FULLG[MID]||DATA.find(x=>x.id===MID)),()=>CFG);   // act. 56: botón «¿Precio mal?» de cada tienda
 const chart=g=>DET.chart(g,CTX());
 /* act. 55 (juez de rendimiento): la vista rápida se abre al instante con lo que ya está y pide a la parte del catálogo
    del producto (DET.shardUrl: data/p512/NN.json, ~15 KB) lo que falta: el historial de precios y, si el producto vino del
@@ -511,7 +512,7 @@ function openModal(id){
   const c=g.chg,f=!!FOLLOW[g.id];
   $("#box").innerHTML=`<button class="x" id="cx">×</button><div class="mh"><div class="im">${imgTag(g,false)}</div><div><span class="tag">${esc(CATS[g.category]||g.category)}</span>${g.img_src?`<span class="tag" title="Ninguna tienda publica foto de este producto">Foto: ${esc(g.img_src)}</span>`:""}${g.brand?`<span class="tag">${esc(g.brand)}</span>`:""}<h2 style="margin:6px 0">${esc(g.name)}</h2>
   <div class="big">${ARS(best(g))} <span class="sub">en ${esc(g.offers[0].store)}</span></div>
-  ${c?`<div class="${c.pct<0?"dn":"up"}">${c.pct<0?"▼ Bajó":"▲ Subió"} ${Math.abs(c.pct).toLocaleString("es-AR")}% (antes ${ARS(c.prev)})</div>`:""}
+  ${DET.verdict(g,CTX())||(c?`<div class="${c.pct<0?"dn":"up"}">${c.pct<0?"▼ Bajó":"▲ Subió"} ${Math.abs(c.pct).toLocaleString("es-AR")}% (antes ${ARS(c.prev)})</div>`:"")}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="tab ${f?"on":""}" id="fb">${f?"★ Siguiendo":"☆ Seguir precio"}</button><button class="pri" id="fl">${LIST.includes(g.id)?"✓ En mi lista (quitar)":"+ Agregar a mi lista"}</button><button class="sec" id="fcmp">${CT.cmp.has(g.id,g.category)?"✓ En la comparación (quitar)":"⚖ Agregar a la comparación"}</button><a class="sec" href="${DET.url(g.id)}" target="_blank" rel="noopener">↗ Abrir en otra pestaña</a></div>${cmpNote(g)}</div></div>
   ${links?`<div class="qtw offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${rows}</table></div>`:wait?`<p class="sub" aria-busy="true" style="margin:12px 0 0">Cargando los precios de cada tienda…</p>`:`<p class="sub" style="margin:12px 0 0">No pudimos cargar los precios de cada tienda. <a href="${DET.url(g.id)}">Abrir la ficha del producto</a></p>`}<p class="sub" style="margin:8px 0 0">${(()=>{const rs=g.offers.map(o=>o.store).filter(x=>rep1(x));return rs.length?"La reputación es el puntaje público de cada tienda en una sola plataforma (fecha en el detalle al pasar el mouse); no se promedian fuentes. ":""})()}Los precios no incluyen envío: se calcula en cada tienda.</p>${g.offers.some(o=>o.anom)?'<div class="alert" style="margin-top:10px;border-left-color:var(--warn)">Alguna oferta cambió de precio de forma muy brusca. Puede ser un error de la tienda: confirmalo antes de comprar.</div>':""}${wait?'<div class="chart" aria-busy="true"><b>Historial de precio</b> <span class="sub">Cargando…</span></div>':chart(g)}`;
   $("#modal").classList.add("on");

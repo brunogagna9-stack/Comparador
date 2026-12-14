@@ -606,17 +606,29 @@ console.log(n + " pruebas de JavaScript OK");
   let H = { a: [[day(40), 1000], [day(0), 900]], b: [[day(40), 1500]] };
   let u = DET43.usual(G(900), H, "2026-11-15");
   assert(u && u.med === 1000 && u.days === 30 && Math.abs(u.diff + 0.1) < 1e-9);
-  assert(/Baja real: está 10% por debajo/.test(DET43.verdict(G(900, { pct: -10 }), { HIST: H, META: { updated: "2026-11-15T10:00:00Z" } })));
+  assert(/Baja real:<\/b> está 10% por debajo/.test(DET43.verdict(G(900, { pct: -10 }), { HIST: H, META: { updated: "2026-11-15T10:00:00Z" } })));
   // subió a 1300 hace 5 días y «bajó» a 1000: volvió a lo habitual, no es oferta
   H = { a: [[day(40), 1000], [day(5), 1300], [day(0), 1000]], b: [[day(40), 1500]] };
   assert(/no es una oferta especial/.test(DET43.verdict(G(1000, { pct: -23 }), { HIST: H, META: { updated: "2026-11-15" } })));
   // hoy más caro que lo habitual
   H = { a: [[day(40), 1000], [day(0), 1200]], b: [[day(40), 1500]] };
-  assert(/20% más caro/.test(DET43.verdict(G(1200), { HIST: H, META: { updated: "2026-11-15" } })));
+  assert(/Más caro que lo habitual:<\/b> hoy está 20% por encima/.test(DET43.verdict(G(1200), { HIST: H, META: { updated: "2026-11-15" } })));
   // poco historial (menos de 14 días): no se opina
   H = { a: [[day(6), 1000], [day(0), 800]] };
   assert.strictEqual(DET43.verdict(G(800, { pct: -20 }), { HIST: H, META: { updated: "2026-11-15" } }), "");
-  assert.strictEqual(DET43.verdict(G(1000), { HIST: { a: [[day(40), 1000]], b: [[day(40), 1500]] }, META: { updated: "2026-11-15" } }), "", "sin cambios: no se muestra nada");
+  // act. 56: sin cambios, el cartel dice «Precio normal» (antes no se mostraba nada)
+  assert(/Precio normal:<\/b> está en su precio habitual/.test(DET43.verdict(G(1000), { HIST: { a: [[day(40), 1000]], b: [[day(40), 1500]] }, META: { updated: "2026-11-15" } })), "sin cambios: precio normal");
+  // act. 56: subió antes de bajar → «Oferta inflada»
+  assert(/Oferta inflada/.test(DET43.verdict(G(1000, { pct: -23 }), { HIST: { a: [[day(40), 1000], [day(5), 1300], [day(0), 1000]], b: [[day(40), 1500]] }, META: { updated: "2026-11-15" } })));
+  // act. 56: cuándo se leyó cada precio
+  const now56 = Date.parse("2026-11-15T12:00:00Z"), M56 = { stores: { A: { ok: true, last_ok: "2026-11-15T09:00:00Z" }, B: { ok: false, last_ok: "2026-11-12T12:00:00Z" } } };
+  assert.strictEqual(DET43.age(M56, "A", now56).t, "hace 3 h");
+  assert.strictEqual(DET43.age(M56, "B", now56).t, "hace 3 días");
+  assert(DET43.age(M56, "B", now56).h > 48 && DET43.age(M56, "Z", now56) === null);
+  // act. 56: texto del aviso «¿Precio mal?» (una línea, con producto, tienda, precio y motivo; máximo 1000 letras)
+  const t56 = DET43.repText({ name: "RTX 4060\nASUS" }, "A", "900000", DET43.REP_MOT[0], "vi $850.000", "https://kyranohard.com.ar/producto.html?id=x");
+  assert(/^\[Precio mal · KyraNoHard\] \| Producto: RTX 4060 ASUS \| Tienda: A \| Precio que mostramos: \$900\.000 \| Motivo: En la tienda el precio es otro \| Comentario: vi \$850\.000 \| Ficha: https/.test(t56), t56);
+  assert(DET43.repText({ name: "x".repeat(2000) }, "A", "", "Otro", "", "u").length <= 1000);
   // act. 55: si antes de bajar estaba fuera de mercado (chg.hi), no se dice «Baja real»
   H = { a: [[day(40), 1000], [day(0), 900]], b: [[day(40), 1500]] };
   const v55 = DET43.verdict(G(900, { pct: -10, hi: true }), { HIST: H, META: { updated: "2026-11-15" } });

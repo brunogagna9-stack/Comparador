@@ -38,7 +38,7 @@ function reportLink(g,CFG){
   const body=["Hola, encontré un error en esta ficha de KyraNoHard.","","Producto: "+g.name,"Dirección: "+location.href.split("#")[0],"Tiendas: "+g.offers.map(o=>o.store).join(", "),"",
     "¿Qué está mal? (borrá lo que no corresponda)","- El precio no coincide con el de la tienda","- Se juntaron productos distintos","- La foto o el nombre no son de este producto","- Una especificación es incorrecta","- Otro:","","Detalle:",""].join("\n");
   const href=ok?`mailto:${encodeURIComponent(em).replace(/%40/g,"@")}?subject=${encodeURIComponent("Error en una ficha: "+g.name.slice(0,80))}&body=${encodeURIComponent(body)}`:"contacto.html";
-  return `<p class="sub" style="margin-top:22px">¿Viste algo mal en esta ficha (un precio, productos distintos juntos, la foto)? <a href="${esc(href)}" id="rep">Reportar un error</a>${ok?" — se abre un mail ya armado; lo revisamos a mano.":"."}</p>`;
+  return `<p class="sub" style="margin-top:22px">¿Un precio está mal? Tocá «¿Precio mal?» al lado de esa tienda. ¿Otro error en la ficha (productos distintos juntos, la foto)? <a href="${esc(href)}" id="rep">Reportar un error</a>${ok?" — se abre un mail ya armado; lo revisamos a mano.":"."}</p>`;
 }
 /* actualización 42: precio aproximado en dólares (cotización de DolarApi.com que se guarda en cada actualización).
    Solo se muestra si la cotización tiene menos de 7 días; siempre con la fuente y la fecha. */
@@ -107,7 +107,8 @@ function specs(g,HW,PR,META,SP){
   const dropLine=()=>{
     const vd=DET.verdict(g,ctx),lowTxt="es el precio más bajo que registramos";
     if(vd)return g.low&&/class="vd dn"/.test(vd)?vd.replace(/<\/div>$/,` Hoy ${lowTxt}.</div>`):vd;
-    if(c)return `<div class="vd ${c.pct<0?"dn":"up"}">${c.pct<0?"▼ Bajó":"▲ Subió"} ${pctTxt(c.pct)}% (antes ${ARS(c.prev)})${c.pct<0&&g.low?`: hoy ${lowTxt}`:""}.</div>`;
+    // act. 56: sin dos semanas de historial no se puede saber si la baja es una oferta real: se dice, en vez de festejarla
+    if(c)return `<div class="vd ${c.pct<0?"dn":"up"}">${c.pct<0?"▼ Bajó":"▲ Subió"} ${pctTxt(c.pct)}% (antes ${ARS(c.prev)})${c.pct<0&&g.low?`: hoy ${lowTxt}`:""}.${c.pct<0?' <span class="sub">Todavía no tenemos dos semanas de historial para saber si es una oferta real.</span>':""}</div>`;
     return g.low?`<div class="vd dn">Hoy ${lowTxt}.</div>`:"";
   };
   const head=()=>`<div class="ph1"><div class="im">${img}</div><div class="pd"><div><span class="tag2">${esc(CATS[g.category]||g.category)}</span>${g.brand?`<span class="tag2">${esc(g.brand)}</span>`:""}${g.img_src?`<span class="tag2" title="Ninguna tienda publica foto de este producto">Foto: ${esc(g.img_src)}</span>`:""}</div>
@@ -124,6 +125,7 @@ function specs(g,HW,PR,META,SP){
    <h2>Historial de precio</h2>${DET.chart(g,ctx)||'<p class="sub">Todavía no hay historial: se va armando con cada actualización.</p>'}
    <h2>Especificaciones</h2><div id="specs" aria-busy="true"><p class="sub">Cargando especificaciones…</p></div>
    ${reportLink(g,CFG)}`;
+  DET.repInit(()=>g,()=>CFG);   // act. 56: botón «¿Precio mal?» de cada tienda
   Promise.all([HWP,g.spec?j("data/specs.json",null):null]).then(([HW,SP])=>{const el=$("#specs");if(!el)return;el.innerHTML=specs(g,HW,PR,META,SP);el.removeAttribute("aria-busy")});
   /* act. 55: con muchas tiendas se ven las 5 más baratas y «Ver las N tiendas restantes» (antes 20+ filas antes de las especificaciones) */
   {const tw=$("#pd .offt"),rows=tw?[...tw.querySelectorAll("tr")].slice(1):[];
