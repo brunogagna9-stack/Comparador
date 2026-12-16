@@ -41,7 +41,13 @@
     if (p.one) li.push(`<li>Todo en una sola tienda: <b>${ars(p.one.t)}</b> en ${esc(p.one.s)}</li>`);
     if (p.pair && p.stores > 2 && (!p.one || p.pair.t < p.one.t)) li.push(`<li>Repartido en dos tiendas: <b>${ars(p.pair.t)}</b> en ${esc(p.pair.a)} + ${esc(p.pair.b)}</li>`);
     if (!p.one && !(p.pair && p.stores > 2)) li.push(`<li class="note">Ninguna tienda tiene todas las piezas con stock.</li>`);
-    return `<details class="bt-plan"><summary>🛒 Dónde comprar todo</summary><ul>${li.join("")}</ul><p class="note">Con el precio de contado de hoy de las mismas piezas; sin envío. Comprar en menos tiendas suele ahorrar envíos.</p></details>`;
+    return `<details class="bt-plan"><summary>🛒 Dónde comprar todo</summary><ul>${li.join("")}</ul><p class="note">Con el precio de contado de hoy de las mismas piezas; sin envío. Comprar en menos tiendas suele ahorrar envíos.</p>${BT.aporteH(p.one && p.one.t > p.sum ? p.one.t - p.sum : 0)}</details>`;
+  };
+
+  /* revisión 16/12, punto 12: pedido de aporte al lado del ahorro. Solo si config.json tiene "aporte" (lo carga layout.js) */
+  BT.aporteH = ahorro => {
+    const u = typeof window !== "undefined" && window.KN_APORTE;
+    return `<p class="note kn-aporte"${u ? "" : " hidden"}>💚 ${ahorro >= 1000 ? `Repartiendo bien, ahorrás hasta <b>${ars(ahorro)}</b> frente a comprar todo en una tienda. ` : ""}KyraNoHard es gratis y se sostiene con aportes voluntarios. <a class="kn-aporte-a" href="${u ? esc(u) : "#"}" target="_blank" rel="noopener">☕ Invitanos un café</a></p>`;
   };
 
   /* revisión 16/12, tanda 3: el texto de un armado para mandar por WhatsApp (piezas, precio de cada una y total) */

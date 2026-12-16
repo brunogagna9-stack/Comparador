@@ -99,10 +99,12 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       <li><a href="#guia" data-guia="inicio">Guía rápida</a></li>
       <li><a href="preguntas.html#instalar" id="kn-inst">Instalar la app</a></li>
       <li><a href="preguntas.html">Preguntas frecuentes</a></li>
+      <li><a href="como-calculamos.html">Cómo calculamos</a></li>
       <li><a href="index.html#confianza">Datos y confiabilidad</a></li>
       <li><a href="historial.html">Mi historial</a></li>
       <li id="facct" hidden><a href="cuenta.html">Mi cuenta</a></li>
-      <li><a href="https://github.com/brunogagna9-stack/Comparador" target="_blank" rel="noopener">Proyecto en GitHub ↗</a></li></ul></div>
+      <li><a href="https://github.com/brunogagna9-stack/Comparador" target="_blank" rel="noopener">Proyecto en GitHub ↗</a></li>
+      <li id="faporte" hidden><a class="kn-aporte-a" href="#" target="_blank" rel="noopener">☕ Invitanos un café</a></li></ul></div>
     <div><h4>Legal y contacto</h4><ul>
       <li><a href="privacidad.html">Política de privacidad</a></li>
       <li><a href="terminos.html">Términos y condiciones</a></li>
@@ -111,6 +113,7 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       <p>Los precios y el stock se leen automáticamente de cada tienda y pueden cambiar: <b>verificá en la tienda antes de comprar</b>.</p>
       <p id="fupd" class="sub"></p></div>
   </div>
+  <div class="ffam"><span>De la misma familia:</span> <a href="https://superbarato.com.ar/" target="_blank" rel="noopener"><b>SuperBarato ↗</b></a> <span>compará el súper antes de salir, con los descuentos de tu banco por día. Gratis.</span></div>
   <div class="fbot"><span>© ${new Date().getFullYear()} KyraNoHard · Proyecto independiente: no está afiliado, asociado ni respaldado por las tiendas ni por los fabricantes que se muestran. Marcas, logos y nombres comerciales: propiedad de sus dueños.</span>
     <button class="up" type="button" id="fup">↑ Volver arriba</button></div></footer>
   <button id="totop" type="button" aria-label="Volver arriba">↑ Volver arriba</button>`;
@@ -225,6 +228,8 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       const c = cfg.contact_email;
       if (typeof c === "string" && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(c)) { const li = document.getElementById("fcontact"); li.hidden = false; li.innerHTML = `<a href="mailto:${esc(c)}">${esc(c)}</a>`; }
       const A = cfg.alerts || {}, ok = u => typeof u === "string" && /^https:\/\//.test(u);
+      /* revisión 16/12, punto 12: aporte voluntario (config.json → "aporte"); vacío = no se muestra en ningún lado */
+      if (ok(cfg.aporte)) { window.KN_APORTE = cfg.aporte.trim(); document.getElementById("faporte").hidden = false; document.querySelectorAll(".kn-aporte").forEach(el => { el.hidden = false; }); document.querySelectorAll(".kn-aporte-a").forEach(a => { a.href = window.KN_APORTE; }); }
       setupAds(cfg.ads || {});
       setupStats(cfg.stats || {});
       // Cuentas (actualización 32): solo si config.json tiene los datos de Supabase; si no, no se carga nada.

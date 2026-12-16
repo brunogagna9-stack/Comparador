@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Cómo calculamos · KyraNoHard</title>
+<meta name="description" content="Cómo calcula KyraNoHard cada precio: de dónde sale, cuándo dice «Buen precio», cómo cuenta las cuotas, qué es «Más barata con stock» y cuándo avisa de un precio raro.">
+<!-- head:kyranohard -->
+<link rel="canonical" href="https://kyranohard.com.ar/como-calculamos.html">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KyraNoHard"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
+<script>try{var z=localStorage.getItem("letra");if(z==="1"||z==="2")document.documentElement.classList.add("fs"+z)}catch(e){}</script>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:site_name" content="KyraNoHard">
+<meta property="og:locale" content="es_AR">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kyranohard.com.ar/como-calculamos.html">
+<meta property="og:title" content="Cómo calculamos · KyraNoHard">
+<meta property="og:description" content="Cómo calcula KyraNoHard cada precio: de dónde sale, cuándo dice «Buen precio», cómo cuenta las cuotas, qué es «Más barata con stock» y cuándo avisa de un precio raro.">
+<meta property="og:image" content="https://kyranohard.com.ar/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de KyraNoHard: comparador de precios de hardware en Argentina">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /head:kyranohard -->
+<link rel="stylesheet" href="css/shared.css">
+<link rel="stylesheet" href="css/layout.css">
+<style>
+.doc{max-width:860px}.doc h2{margin:28px 0 6px;font-size:20px}.doc p,.doc li{line-height:1.6}.doc li{margin:4px 0}
+.doc a:not(.btn){text-decoration:underline;text-underline-offset:2px}
+.vds{display:grid;gap:8px;margin:10px 0}.vds div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.fam{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);margin-top:26px}
+</style>
+</head>
+<body data-page="como">
+<script src="js/layout.js"></script>
+<main class="doc">
+<h1>Cómo calculamos</h1>
+<p class="lead">Todo lo que ves en KyraNoHard sale de cuentas simples sobre los precios públicos de cada tienda. Acá están las reglas, para que sepas qué significa cada cartel. Las mismas reglas valen en la lista, la ficha, las ofertas, el Armado de PC, Encontrá tu equipo y el asistente.</p>
+
+<h2>De dónde sale cada precio</h2>
+<ul>
+<li>Leemos la página pública de cada tienda varias veces por día. Al lado de cada precio dice cuándo se leyó («leído hace 2 h»).</li>
+<li>El precio principal es el de contado (transferencia o efectivo) que informa la tienda. No sumamos el envío.</li>
+<li>No vendemos nada ni cobramos a las tiendas: el orden es siempre por precio.</li>
+<li>Si una tienda no responde, su precio queda marcado como viejo y no compite por «el más barato».</li>
+</ul>
+
+<h2>«Más barata con stock»</h2>
+<p>Es la tienda con el menor precio de contado entre las que dicen tener stock. Si ninguna confirma stock, mostramos «Más barata» a secas, para que lo confirmes en la tienda.</p>
+
+<h2>«Buen precio», «Precio normal» y «Más caro que lo habitual»</h2>
+<p>Comparamos el mejor precio de hoy con su <b>precio habitual</b>: la mediana del mejor precio de cada día, con el historial que guardamos. Hacen falta al menos 14 días de datos; si no, no opinamos.</p>
+<div class="vds">
+<div><b>✓ Buen precio:</b> hoy está 5% o más por debajo del habitual. Si además bajó hace poco, dice «Baja real».</div>
+<div><b>= Precio normal:</b> está entre 5% por debajo y 5% por encima del habitual.</div>
+<div><b>▲ Más caro que lo habitual:</b> hoy está 5% o más por encima del habitual.</div>
+<div><b>⚠ Oferta inflada u oferta dudosa:</b> bajó, pero antes había subido, o antes estaba más caro que en las demás tiendas. No es una oferta especial.</div>
+</div>
+
+<h2>Cuotas: el costo real</h2>
+<p>Cuando una tienda ofrece cuotas, mostramos cuántas son, de cuánto, el <b>total</b> que pagás y cuánto más que en efectivo («12 cuotas de $2.162, total $25.944, 33% más que en efectivo»). Si el total en cuotas es más caro que el contado, no lo llamamos «sin interés», aunque la tienda lo diga.</p>
+
+<h2>Precio raro</h2>
+<p>Si la tienda más barata está más de 40% por debajo de la siguiente, avisamos: puede ser una oferta o un error de la tienda. Confirmalo antes de comprar.</p>
+
+<h2>Recomendaciones y armados</h2>
+<p>El Armado de PC, Encontrá tu equipo, las guías «PC gamer con $X» y el asistente usan el mismo cálculo: rendimiento en juegos según pruebas publicadas (no según las tiendas), compatibilidad entre piezas y el precio de contado con stock. Los productos usados u outlet no se recomiendan.</p>
+
+<h2>Controles antes de publicar</h2>
+<p>Después de cada lectura, un control automático compara lo que dicen la portada, la lista y la ficha de los mismos productos. Si algo no coincide, o una sección queda vacía, esa actualización no se publica y queda la anterior.</p>
+
+<p>¿Viste un precio mal? Usá el botón «¿Precio mal?» de la ficha o escribinos desde <a href="contacto.html">Contacto</a>.</p>
+
+<div class="fam"><b>De la misma familia: <a href="https://superbarato.com.ar/" target="_blank" rel="noopener">SuperBarato ↗</a></b><br>Compará el súper antes de salir: precios de los supermercados y los descuentos de tu banco por día, gratis.</div>
+</main>
+<script src="js/asistente-carga.js" defer></script>
+<script>addEventListener("DOMContentLoaded",()=>{CT.CTAssistant.mount({section:"como"})});</script>
+</body>
+</html>

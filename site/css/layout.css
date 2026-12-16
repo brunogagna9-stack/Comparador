@@ -78,6 +78,7 @@ footer.site a{color:var(--mut)}@media (hover:hover) and (pointer:fine){footer.si
 footer.site ul{list-style:none;margin:0;padding:0}footer.site li{margin:5px 0}
 footer.site .flogo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.3px;color:var(--tx);margin-bottom:6px}footer.site .flogo span{color:var(--acc)}
 footer.site p{margin:0 0 8px;line-height:1.5}
+footer.site .ffam{max-width:1248px;width:calc(100% - 32px);margin:0 auto;padding:12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut);line-height:1.5}footer.site .ffam a{color:var(--tx);text-decoration:underline;text-underline-offset:2px}
 footer.site .fbot{border-top:1px solid var(--line);max-width:1248px;width:calc(100% - 32px);margin:auto;padding:14px 0 90px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px}
 footer.site .up{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);color:var(--tx);font:inherit;font-weight:700;cursor:pointer}
 @media (hover:hover) and (pointer:fine){footer.site .up:hover{background:var(--soft)}}

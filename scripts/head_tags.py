@@ -18,6 +18,7 @@ DESC = {
     "actualizar.html": "Contanos qué PC tenés y te decimos qué conviene actualizar primero, con piezas compatibles y precios reales de tiendas argentinas.",
     "encontra.html": "Respondé unas preguntas simples y te mostramos la notebook, PC o monitor que te conviene, con precios reales de tiendas argentinas.",
     "comparar.html": "Compará procesadores, placas de video, memorias y más, lado a lado: especificaciones de fábrica, ventajas de cada uno y precios.",
+    "como-calculamos.html": "Cómo calcula KyraNoHard cada precio: de dónde sale, cuándo dice «Buen precio», cómo cuenta las cuotas, qué es «Más barata con stock» y cuándo avisa de un precio raro.",
     "tiendas.html": "Las tiendas de hardware que compara KyraNoHard: cómo leemos sus precios, reputación verificada, contacto y estado de cada una.",
 }
 NOINDEX = {"cuenta.html", "historial.html"}   # páginas personales: no tienen sentido en buscadores

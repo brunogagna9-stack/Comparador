@@ -46,6 +46,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: python scripts/guias.py
+      - name: Guías «PC gamer con $X» y página de temporada (mismo motor que Encontrá; si falla, no frena la publicación)
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node scripts/guias_pc.js
       - name: Cotización del dólar (DolarApi.com; si falla queda la anterior, nunca frena la publicación)
         continue-on-error: true
         timeout-minutes: 2

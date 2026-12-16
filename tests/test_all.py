@@ -2856,3 +2856,35 @@ def test_revision_16_12_tanda3_compartir_por_whatsapp():
     assert "link[rel=\"canonical\"]" in pr and "const url=shareUrl()" in pr
     ar = (root / "site/armar.html").read_text(encoding="utf-8")
     assert 'id="wa"' in ar and "function waHref(S)" in ar and "Mi armado de PC en KyraNoHard" in ar
+
+
+def test_revision_16_12_tanda3_guias_pc_gamer_y_temporada():
+    """Revisión 16/12, punto 11: «PC gamer con $X hoy» sale del mismo motor que Encontrá y el asistente, y la página de
+    temporada existe solo durante su temporada. Se agregan al mapa de guías sin borrar las de categorías."""
+    import tempfile, pathlib, shutil, subprocess
+    if not shutil.which("node"):
+        print("guías de PC: sin node, se saltea"); return
+    with tempfile.TemporaryDirectory() as d:
+        site = pathlib.Path(d)
+        shutil.copytree("site/js", site / "js"); (site / "data").mkdir()
+        for f in ["hardware.json"]: shutil.copy(f"site/data/{f}", site / "data" / f)
+        shutil.copy("tests/fixtures/catalog.json", site / "data/products.json")
+        shutil.copy("tests/fixtures/specs_out.json", site / "data/specs.json") if pathlib.Path("tests/fixtures/specs_out.json").exists() else None
+        (site / "sitemap-guias.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://kyranohard.com.ar/precios-fuentes.html</loc></url>\n</urlset>\n')
+        def correr(fecha):
+            (site / "data/meta.json").write_text(json.dumps({"updated": fecha}))
+            return subprocess.run(["node", "scripts/guias_pc.js", str(site)], capture_output=True, text=True, timeout=120).stdout
+        out = correr("2026-12-16T15:00:00Z")
+        assert "Guías de PC y temporada" in out and "no se pudieron" not in out, out
+        pcs = sorted(p.name for p in site.glob("pc-gamer-*.html"))
+        assert pcs, out
+        h = (site / pcs[0]).read_text(encoding="utf-8")
+        assert 'rel="canonical" href="https://kyranohard.com.ar/' + pcs[0] + '"' in h and "encontra.html?uso=gaming_pesado" in h and "<li>" in h
+        assert "Encontrá tu equipo" in h and "16 de diciembre de 2026" in h
+        assert (site / "regalos-reyes.html").exists() or "regalos-reyes" not in out
+        sm = (site / "sitemap-guias.xml").read_text()
+        assert "precios-fuentes.html" in sm and pcs[0] in sm and sm.count("</urlset>") == 1
+        correr("2026-07-10T15:00:00Z")   # julio: sin temporada
+        assert not any((site / f).exists() for f in ["regalos-reyes.html", "vuelta-al-cole.html", "hot-sale.html"])
+        assert "regalos-reyes" not in (site / "sitemap-guias.xml").read_text()
+    assert "node scripts/guias_pc.js" in open(".github/workflows/actualizar.yml").read() and "site/pc-gamer-*.html" in open(".gitignore").read()

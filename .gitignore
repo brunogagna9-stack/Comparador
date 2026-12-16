@@ -8,4 +8,8 @@ node_modules/
 
 # actualización 43: páginas de precios por categoría (se generan en cada actualización; solo se publican)
 site/precios-*.html
+site/pc-gamer-*.html
+site/regalos-reyes.html
+site/vuelta-al-cole.html
+site/hot-sale.html
 site/sitemap-guias.xml
