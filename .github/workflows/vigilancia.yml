@@ -42,11 +42,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TITULO: "Vigilancia diaria: hay algo para revisar en la web"
+        # Si GitHub tiene un corte momentáneo (por ejemplo «502 Bad Gateway», como el 16/12/2026), cada pedido se
+        # reintenta hasta 3 veces con 30 segundos de espera antes de dar la vigilancia por fallida.
         run: |
-          n=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number // empty')
+          intentar() {
+            for i in 1 2 3; do
+              "$@" && return 0
+              if [ "$i" -lt 3 ]; then echo "GitHub no respondió (intento $i de 3). Se reintenta en 30 segundos." >&2; sleep 30; fi
+            done
+            echo "GitHub no respondió después de 3 intentos." >&2
+            return 1
+          }
+          n=$(intentar gh issue list --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number // empty')
           if [ -f problemas.txt ]; then
-            if [ -n "$n" ]; then gh issue comment "$n" --body-file problemas.txt
-            else gh issue create --title "$TITULO" --body-file problemas.txt; fi
+            if [ -n "$n" ]; then intentar gh issue comment "$n" --body-file problemas.txt
+            else intentar gh issue create --title "$TITULO" --body-file problemas.txt; fi
           elif [ -n "$n" ]; then
-            gh issue close "$n" --comment "La vigilancia de hoy no encontró problemas: se cierra solo."
+            intentar gh issue close "$n" --comment "La vigilancia de hoy no encontró problemas: se cierra solo."
           fi
