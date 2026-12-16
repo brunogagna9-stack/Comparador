@@ -256,5 +256,20 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     const first = (ok.blocks.find(b => b.items) || { items: [""] }).items[0], lk = ok.links.find(l => /tienda más barata/.test(l.label));
     if (lk) assert(first.includes(lk.href.split("/")[3]) || /Compragamer/.test(first), first + " / " + lk.href);
   });
+  await t("revisión 16/12 (jueces): «600 mil placa para jugar» rankea placas por rendimiento, no arma una PC; el equipo coincide con Encontrá", async () => {
+    const r = await mk().ask("600 mil placa para jugar", {}), s = txt(r);
+    assert(/placas de video más rápidas en 1080p que entran en \$600\.000/.test(s) && !/no encontré un equipo/i.test(s), s);
+    const precios = (r.blocks.find(b => b.items) || { items: [] }).items.map(i => Number((i.match(/\$([\d.]+)/) || [0, "0"])[1].replace(/\./g, "")));
+    assert(precios.length && precios.every(v => v > 0 && v <= 600000), JSON.stringify(precios));
+    assert(!/usad|outlet/i.test(s), "no recomienda usadas: " + s);
+    const pm = txt(await mk().ask("placa madre para jugar con 200 mil", {})); assert(!/placas de video más rápidas/.test(pm), pm);
+    const B = mk(); const q1 = txt(await B.ask("quiero una pc para jugar con 1.500.000", {})); assert(/qué juegos/.test(q1), q1);
+    const r2 = await B.ask("exigentes", {}), s2 = txt(r2);
+    const C = CT.create(HW, PR, META, SPECS); CT.makeFinder(C);
+    const R = C.recommend({ usos: ["gaming_pesado"], tipo: null, budget: 1500000, res: "1080", portable: null, enfoque: null });
+    const top = [].concat(...R.sections.map(x => x.picks || []))[0];
+    if (top && top.c) { const nm = (top.c.g && top.c.g.name) || (top.c.parts && top.c.parts.gpu && top.c.parts.gpu.name) || ""; if (nm) assert(s2.includes(nm.slice(0, 25)) || r2.links.some(l => l.href.includes("b=1500000")), "asistente y Encontrá no coinciden: " + nm + " / " + s2); }
+    assert(r2.links.some(l => /encontra\.html\?.*b=1500000/.test(l.href)), JSON.stringify(r2.links));
+  });
   console.log(n + " pruebas del asistente OK");
 })();

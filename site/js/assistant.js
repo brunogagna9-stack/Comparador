@@ -675,7 +675,9 @@
 
     // «qué placa de video me conviene para 1080p con 800 mil»: la pieza, no una PC entera
     function pieceAdvice(q, raw) {
-      const cat = A.catOf(q); if (!PIECE.includes(cat) || wholePc(q)) return null;
+      // revisión 16/12 (juez): «600 mil placa para jugar» = placa de video, aunque no diga «de video»
+      const bareGpu = /\bplacas?\b(?! (madre|de red|de sonido|base|wi-?fi|de captura))/.test(q) && /\b(jug\w*|gam\w*|juegos?|fps|1080p?|1440p?|4k)\b/.test(q);
+      const cat = A.catOf(q) || (bareGpu ? "placas-de-video" : null); if (!PIECE.includes(cat) || wholePc(q)) return null;
       const budget = parseBudget(raw); if (!budget) return null;
       const res = resOf(q), RN = ["1080p", "1440p", "4K"][res];
       let list = C.inCat(cat).filter(okPiece).map(g => ({ g, o: C.bestOffer(g) })).filter(x => x.o && CT.price(x.o) <= budget);
