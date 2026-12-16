@@ -1,0 +1,52 @@
+name: Prueba de rama revisión 16/12 (temporal)
+on:
+  push:
+    branches: [prueba-revision-2026-12-16]
+permissions:
+  contents: write
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Pruebas (las mismas que corren antes de publicar)
+        run: python tests/run_tests.py
+      - name: Robot de coherencia con los datos actuales
+        run: python scripts/check_data.py || echo "::warning::el robot marca casos con los datos viejos (se arreglan al rearmar)"
+      - name: Capturas para revisar a ojo (temporal)
+        if: always()
+        run: |
+          pip install playwright >/dev/null && python -m playwright install --with-deps chromium >/dev/null
+          (cd site && python -m http.server 8123 >/dev/null 2>&1 &) ; sleep 2
+          mkdir -p capturas-prueba
+          cat > /tmp/cap.py <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              b = pw.chromium.launch()
+              for n, w, h, m in [("cel", 390, 844, True), ("pc1280", 1280, 800, False), ("pc1440", 1440, 900, False)]:
+                  for letra in ("0", "2"):
+                      c = b.new_context(viewport={"width": w, "height": h}, is_mobile=m, has_touch=m)
+                      c.add_init_script(f"localStorage.setItem('letra','{letra}')")
+                      p = c.new_page()
+                      for pg in ("index", "productos"):
+                          p.goto(f"http://localhost:8123/{pg}.html"); p.wait_for_timeout(5000)
+                          p.screenshot(path=f"capturas-prueba/{n}-letra{letra}-{pg}.png")
+                      for i in range(5):
+                          p.mouse.wheel(0, 400); p.wait_for_timeout(150)
+                      p.wait_for_timeout(600); p.screenshot(path=f"capturas-prueba/{n}-letra{letra}-bajando.png")
+                      c.close()
+              b.close()
+          PY
+          python /tmp/cap.py
+      - name: Subir las capturas a una rama aparte (temporal)
+        if: always()
+        run: |
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan capturas-tmp && git rm -rq --cached . && git add -f capturas-prueba
+          git commit -qm "Capturas de prueba [skip ci]" && git push -f origin HEAD:refs/heads/capturas-prueba-revision
