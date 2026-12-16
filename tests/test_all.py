@@ -2666,13 +2666,16 @@ def test_actualizacion_58_minimo_historico():
         "oferta inflada": ([[day(40), 1000], [day(5), 1300], [day(0), 1000]], [[day(40), 1500]], 1000, False),
         "precio normal": ([[day(40), 1010], [day(20), 1005], [day(0), 1000]], [[day(40), 1500]], 1000, False),
         "otra tienda más barata antes": ([[day(40), 1200], [day(20), 1150], [day(0), 1100]], [[day(40), 1000], [day(0), 1500]], 1100, False),
-        "poco historial y bajó": ([[day(9), 1000], [day(4), 950], [day(0), 800]], [], 800, True),
-        "poco historial sin bajar": ([[day(9), 800], [day(4), 800], [day(0), 800]], [], 800, False),
+        "poco historial y bajó": ([[day(9), 1000], [day(4), 950], [day(0), 800]], [[day(9), 1500]], 800, True),
+        "poco historial sin bajar": ([[day(9), 800], [day(4), 800], [day(0), 800]], [[day(9), 1500]], 800, False),
+        # revisión 16/12/2026: con una sola tienda o sin stock no se muestra
+        "una sola tienda": ([[day(9), 1000], [day(4), 950], [day(0), 800]], [], 800, False),
+        "sin stock": ([[day(40), 1000], [day(20), 980], [day(0), 900]], [[day(40), 1500]], 900, False),
         "mismo día: vale el último": ([[day(40), 1000], [day(20), 1200], [day(20), 980], [day(0), 900]], [[day(40), 1500]], 900, True),
     }
     out = {}
     for n, (ha, hb, cur, want) in casos.items():
-        offs = [{"k": "a", "store": "A", "price_cash": cur, "stock": True}]
+        offs = [{"k": "a", "store": "A", "price_cash": cur, "stock": n != "sin stock"}]
         hist = {"a": ha}
         if hb:
             offs.append({"k": "b", "store": "B", "price_cash": hb[-1][1], "stock": True})
@@ -2770,3 +2773,42 @@ def test_telegram_bajas():
             assert tg.main(args, env=dict(env, TELEGRAM_ENVIAR="1")) == 0 and len(enviados) == 1  # una vez por día
         finally:
             tg.enviar = viejo
+
+
+def test_revision_16_12_tanda2_costo_real_y_catalogo():
+    """Revisión 16/12/2026, tanda 2: cuotas con su total (nunca «sin interés» si salen más que el efectivo), «Más barata con
+    stock», aviso de precio raro, combos con cooler aparte, bajas repetidas una sola vez y el robot de coherencia."""
+    import subprocess, tempfile
+    from pathlib import Path
+    js = r"""
+    const CT=require('./site/js/lib.js'),DET=require('./site/js/detail.js');
+    const a=CT.cuotas({cuotas:'6 cuotas sin interés de $ 49.900',price_cash:251500});
+    const b=CT.cuotas({cuotas:'6 cuotas sin interés de $ 41.900',price_cash:251400});
+    const c=CT.cuotas({price_cash:100000,price_list:133000},{cuotas:{n:12,sin_interes:true}});
+    const g={offers:[{store:'Max',price_cash:948125,stock:true},{store:'XT',price_cash:796998},{store:'Dino',price_cash:754800,stock:false}]};
+    const rows=DET.offerRows(g,{CFG:{stores:{}},REP:{badge:()=>''},stale:()=>'',META:{}});
+    console.log(JSON.stringify({a,b,c,rows,raro:DET.raro({offers:[{store:'A',price_cash:803272},{store:'B',price_cash:1663935}]}),
+      normal:DET.raro({offers:[{store:'A',price_cash:900},{store:'B',price_cash:1000}]})}));"""
+    r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert r["a"]["txt"] == "6 cuotas de $49.900" and "19% más que en efectivo" in r["a"]["extra"], r["a"]
+    assert r["b"]["txt"].startswith("6 cuotas sin interés") and not r["b"]["extra"], r["b"]
+    assert "sin interés" not in r["c"]["txt"] and r["c"]["rec"] == 33, r["c"]
+    assert r["rows"].count("Más barata con stock") == 1 and r["rows"].count(" nost") == 2, r["rows"]
+    assert "más barato que en las demás tiendas" in r["raro"] and r["normal"] == ""
+    assert bd.CPU_COMBO.search("Micro Intel Core I5 14400F 4.7Ghz LGA1700 + Cooler Raptor Cryo")
+    assert not bd.CPU_COMBO.search("Procesador Intel Core i5-10400T + Cooler BXTS10A")
+    # robot de coherencia: la portada y la ficha cuentan lo mismo; si no, no se publica
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import check_data as cd
+    with tempfile.TemporaryDirectory() as t:
+        sd = Path(t) / "site/data"; sd.mkdir(parents=True)
+        prods = [{"id": f"p{k}", "name": f"P {k}", "category": k, "offers": [{"store": "A", "price_cash": 100, "stock": True}], "chg": None, "low": False}
+                 for k in cd.PRINCIPALES]
+        prods[0]["low"] = True   # una sola tienda: no puede decir mínimo histórico
+        (sd / "products.json").write_text(json.dumps(prods))
+        (sd / "home.json").write_text(json.dumps({"cats": {"teclados": 5}, "drops": []}))
+        (sd / "meta.json").write_text(json.dumps({"updated": "2026-12-16T12:00"}))
+        e = cd.coherencia(Path(t))
+        assert any("mínimo histórico" in x for x in e) and any("la portada dice 5" in x for x in e), e
+        (sd / "products.json").write_text(json.dumps([g for g in prods[1:]]))
+        assert any("quedó con 0 productos" in x for x in cd.coherencia(Path(t)))

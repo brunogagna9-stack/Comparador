@@ -35,6 +35,19 @@
   const NF = typeof Intl !== "undefined" ? new Intl.NumberFormat("es-AR") : null;
   CT.ARS = n => "$" + (NF ? NF.format(Math.round(n)) : Math.round(n).toLocaleString("es-AR"));
   CT.price = o => o.price_cash ?? o.price_list;
+  /* Revisión 16/12/2026 · costo real de las cuotas: cuántas, de cuánto, el total y cuánto más que el efectivo.
+     Nunca dice «sin interés» si el total pasa el precio de contado (las tiendas lo calculan sobre el de lista).
+     o.cuotas es el texto de la tienda («6 cuotas sin interés de $ 49.900»); si no hay, se usa la regla de la tienda (config). */
+  CT.cuotas = (o, cfgStore) => {
+    let n = 0, v = 0;
+    const m = o.cuotas && String(o.cuotas).match(/(\d+)\s*cuotas?\b.*?\$\s*([\d.]+(?:,\d+)?)/i);
+    if (m) { n = +m[1]; v = +m[2].replace(/\./g, "").replace(",", "."); }
+    else if (!o.cuotas && cfgStore && cfgStore.cuotas && cfgStore.cuotas.n && o.price_list) { n = cfgStore.cuotas.n; v = o.price_list / n; }
+    if (!n || !v) return o.cuotas ? { txt: String(o.cuotas) } : null;
+    const total = n * v, cash = o.price_cash || o.price_list, rec = cash ? Math.round((total / cash - 1) * 100) : 0;
+    const sin = rec <= 0 && (/sin inter/i.test(o.cuotas || "") || (!o.cuotas && cfgStore.cuotas.sin_interes));
+    return { n, v, total, rec, txt: `${n} cuotas${sin ? " sin interés" : ""} de ${CT.ARS(v)}`, extra: rec > 0 ? `total ${CT.ARS(total)}, ${rec}% más que en efectivo` : rec < 0 ? `total ${CT.ARS(total)}` : "" };
+  };
   /* Números de página para el paginador: siempre la primera y la última, la actual con sus vecinas, y "…" en los saltos. */
   CT.pageList = (cur, total) => {
     if (total <= 1) return [1];

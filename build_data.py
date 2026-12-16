@@ -373,7 +373,10 @@ def mobo_variant(name):
 CPU_COMBO = re.compile(r"\+ ?(?:cooler ?(?:cpu)? ?|water ?cooler ?|memoria ?|ram ?)?(corsair|nzxt|deepcool|cooler ?master|lian ?li|arctic|thermaltake|id-?cooling|noctua|be ?quiet|asus|msi|gigabyte|"
                        r"thermalright|aorus|kingston|fury|adata|xpg|patriot|team|crucial)\b|"   # act. 55: kit con cooler o memoria de otra marca
                        r"\b(mother(board)?|placa madre|\b[abhxz]\d{3}m?(-[a-z]+)?\b(?=.*\b(prime|tuf|asus|msi|gigabyte|asrock|biostar|pro|plus|ds3h|k|e)\b)|"
-                       r"\d{1,3} ?gb\b(?! ?(l[23]|cach[eé]))|\bddr[45]\b.*\b\d+ ?gb|\+ ?(mother|placa|memoria|ram))", re.I)
+                       r"\d{1,3} ?gb\b(?! ?(l[23]|cach[eé]))|\bddr[45]\b.*\b\d+ ?gb|\+ ?(mother|placa|memoria|ram))|"
+                       # revisión 16/12/2026 (juez 4): «i5 14400F + Cooler Raptor Cryo» se agrupaba con el procesador solo; el cooler
+                       # de la caja (box, BXTS…, Wraith) no lo hace combo
+                       r"\+ ?(?:water ?)?cooler\b(?!.*\b(box|bxts\w*|wraith|stealth|original|incluido|stock)\b)", re.I)
 
 
 # ---- act. 55 (juez de datos): más datos que separan productos dentro de un grupo ----
@@ -1195,6 +1198,10 @@ def annotate_changes(groups, hist, today):
     for g in groups:
         if not g.get("low"):
             continue
+        # revisión del 16/12/2026 (juez 5): sin stock o con una sola tienda, «mínimo histórico» confunde más que ayuda
+        if g["offers"][0].get("stock") is False or len({o["store"] for o in g["offers"]}) < 2:
+            g["low"] = g["offers"][0]["low"] = False
+            continue
         v = price_verdict(g, hist, today)
         if v is None:
             vals = [x[1] for x in hist.get(g["offers"][0].get("k"), []) if x[1]]
@@ -1300,7 +1307,12 @@ def home_summary(groups, recent_days=14):
     ok = lambda g: (cambio_ok(g) and g["offers"] and g["offers"][0].get("stock") is not False
                     and g["chg"]["pct"] < 0 and not g.get("dif")   # act. 55 y revisión 16/12: sin bajas que la ficha no llama oferta
                     and g.get("category") not in ("otros", "accesorios", "redes"))
-    drops = sorted((g for g in groups if ok(g)), key=lambda g: g["chg"]["pct"])
+    drops, vistos = [], set()
+    for g in sorted((g for g in groups if ok(g)), key=lambda g: g["chg"]["pct"]):
+        # revisión 16/12/2026: el mismo teclado en tres colores (misma tienda, precio y baja) ocupaba tres lugares
+        k = (g["offers"][0].get("store"), g["offers"][0].get("price_cash"), g["chg"]["pct"])
+        if k not in vistos:
+            vistos.add(k); drops.append(g)
     slim = lambda g: {"id": g["id"], "name": g["name"], "category": g.get("category"), "image": g.get("image"), "chg": g["chg"],
                       "offers": [{k: g["offers"][0].get(k) for k in ("store", "price_cash", "price_list")}]}
     return {"v": 1, "products": len(groups), "stores": len([s for s in stores if s]), "dropped": sum(1 for g in groups if cambio_ok(g) and g["chg"]["pct"] < 0),

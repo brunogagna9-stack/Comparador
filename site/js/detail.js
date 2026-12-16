@@ -2,6 +2,7 @@
 (function (root) {
   "use strict";
   const DET = {};
+  const CT = root.CT || (typeof require !== "undefined" ? require("./lib.js") : null);
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ARS = n => n == null ? "—" : "$" + Math.round(n).toLocaleString("es-AR");
   const price = o => o.price_cash ?? o.price_list;
@@ -78,6 +79,12 @@
     const k = txt.indexOf(":") + 1;   // la palabra clave («Buen precio:», «Precio normal:»…) en negrita
     return `<div class="vd ${cls}" title="Se compara el mejor precio de hoy con la mediana del mejor precio de cada día, con el historial que guardamos."><b>${esc(txt.slice(0, k))}</b>${esc(txt.slice(k))}</div>`;
   };
+  /* revisión 16/12/2026 (juez 4: monitor 52% más barato en una tienda y el cartel solo decía «Buen precio»): si la más
+     barata está más de 40% por debajo de la siguiente tienda, se avisa (puede ser un error de la tienda o una oferta) */
+  DET.raro = function (g) {
+    const o = g.offers || [], a = o[0], sig = a && o.filter(x => x.store !== a.store && !x.anom && price(x) != null).map(price).sort((x, y) => x - y)[0];
+    return a && !a.anom && sig && price(a) < sig * 0.6 ? `<div class="vd sub raro"><b>⚠ Mucho más barato que en las demás tiendas:</b> la siguiente lo tiene a ${ARS(sig)}. Puede ser una oferta o un error de la tienda: confirmalo antes de comprar.</div>` : "";
+  };
   /* act. 45: cuánto hace que la tienda no responde («precio de hace 3 días»); "" si está al día */
   DET.staleTxt = function (META, s, now) {
     const m = ((META && META.stores) || {})[s];
@@ -144,13 +151,16 @@
   DET.offerRows = function (g, ctx) {
     const { CFG, REP, stale } = ctx;
   const list = g.offers.concat((g.old_offers || []).map(o => Object.assign({}, o, { _old: true })));
-  return list.map((o,k)=>{
+  // revisión 16/12/2026: «Más barata con stock» va en la más barata que tiene stock confirmado (antes, la primera fila,
+  // aunque debajo hubiera precios menores sin stock o a confirmar); las filas sin stock confirmado se ven en gris
+  const conStock = list.filter(o => o.stock === true && !o._old && price(o) != null), mb = conStock.length ? conStock.reduce((a, b) => price(b) < price(a) ? b : a) : null;
+  return list.map(o=>{
     const st=o.stock===true?'<span class="in">● Con stock</span>':o.stock===false?'<span class="out">● Sin stock</span>':'<span class="sub">a confirmar</span>';
     const rt=o.rating?` ⭐${o.rating.score}${o.rating.count?` (${o.rating.count})`:""}`:"";
     const ch=o.chg?` <span class="${o.chg.pct<0?"dn":"up"}">${o.chg.pct<0?"▼":"▲"} ${Math.abs(o.chg.pct).toLocaleString("es-AR")}%</span>`:"";
-    const cu=o.cuotas?esc(o.cuotas):(CFG.stores[o.store]?.cuotas&&o.price_list?`${CFG.stores[o.store].cuotas.n} cuotas${CFG.stores[o.store].cuotas.sin_interes?" sin interés":""} de ${ARS(o.price_list/CFG.stores[o.store].cuotas.n)}`:'<span class="sub">consultar</span>');
+    const cq=CT.cuotas(o,CFG.stores[o.store]),cu=cq?`${esc(cq.txt)}${cq.extra?`<div class="sub cuotot${cq.rec>0?" rec":""}">${esc(cq.extra)}</div>`:""}`:'<span class="sub">consultar</span>';
     const sv=stale(o.store),stx=typeof sv==="string"&&sv?sv:sv?"dato viejo":"",ag=o._old?null:DET.age(ctx.META,o.store);
-    return `<tr class="${k===0&&o.stock!==false?"best":""}${o._old?" old":""}${ag&&ag.h>48?" aged":""}"><td><b>${esc(o.store)}</b>${k===0&&o.stock!==false&&!o._old?'<span class="bestpill">Más barata</span>':""}${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}${ag?`<span class="sub age" title="Cuándo leímos este precio en la tienda por última vez">Precio leído ${esc(ag.t)}</span>`:""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Lista / tarjeta">${ARS(o.price_list)}</td><td data-l="Cuotas">${cu}</td><td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a><button type="button" class="repb" data-rep-s="${esc(o.store)}" data-rep-p="${esc(o.price_cash??o.price_list??"")}">¿Precio mal?</button></td></tr>`}).join("");
+    return `<tr class="${o===mb?"best":""}${o.stock!==true?" nost":""}${o._old?" old":""}${ag&&ag.h>48?" aged":""}"><td><b>${esc(o.store)}</b>${o===mb?'<span class="bestpill">Más barata con stock</span>':""}${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}${ag?`<span class="sub age" title="Cuándo leímos este precio en la tienda por última vez">Precio leído ${esc(ag.t)}</span>`:""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Lista / tarjeta">${ARS(o.price_list)}</td><td data-l="Cuotas">${cu}</td><td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a><button type="button" class="repb" data-rep-s="${esc(o.store)}" data-rep-p="${esc(o.price_cash??o.price_list??"")}">¿Precio mal?</button></td></tr>`}).join("");
   };
   DET.offersTable = (g, ctx) => `<div class="tw2 offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${DET.offerRows(g, ctx)}</table></div>`;
   DET.url = id => "producto.html?id=" + encodeURIComponent(id);

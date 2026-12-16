@@ -70,8 +70,56 @@ def check(root=ROOT):
     return errs
 
 
+
+# las categorías del menú: si alguna queda en 0 (una tienda que no se pudo leer, un cambio de nombres), no se publica
+PRINCIPALES = ("placas-de-video", "procesadores", "motherboards", "memorias-ram", "almacenamiento", "fuentes", "gabinetes",
+               "refrigeracion", "monitores", "notebooks", "pcs-armadas", "mouses", "teclados", "auriculares")
+
+
+def coherencia(root=ROOT):
+    """Revisión 16/12/2026 · robot de coherencia y regla «nunca 0»: la portada, la lista y la ficha tienen que decir lo
+    mismo con los mismos datos. Si algo no cierra, no se publica y la web sigue con los datos anteriores."""
+    errs = []
+    sd = root / "site/data"
+    if not (sd / "products.json").exists() or not (sd / "home.json").exists():
+        return errs
+    sys.path.insert(0, str(root))
+    import build_data as bd
+    prods = json.loads((sd / "products.json").read_text(encoding="utf-8"))
+    home = json.loads((sd / "home.json").read_text(encoding="utf-8"))
+    hp = sd / "history.json"
+    hist = json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}
+    hoy = str((json.loads((sd / "meta.json").read_text(encoding="utf-8")) if (sd / "meta.json").exists() else {}).get("updated", ""))[:10]
+    by = {g["id"]: g for g in prods}
+    cnt = {}
+    for g in prods:
+        cnt[g.get("category")] = cnt.get(g.get("category"), 0) + 1
+    for k in PRINCIPALES:
+        if not cnt.get(k):
+            errs.append(f"la categoría {k} quedó con 0 productos")
+    for k, n in (home.get("cats") or {}).items():
+        if n != cnt.get(k, 0):
+            errs.append(f"la portada dice {n} productos en {k} y el catálogo tiene {cnt.get(k, 0)}")
+    for d in home.get("drops") or []:
+        g = by.get(d["id"])
+        if not g or not bd.cambio_ok(g) or (g.get("chg") or {}).get("pct") != d["chg"]["pct"]:
+            errs.append(f"la baja de la portada «{d['name']}» no coincide con su ficha")
+    malos = 0
+    for g in prods:
+        if g.get("low"):
+            o = g.get("offers") or []
+            v = bd.price_verdict(g, hist, hoy) if hoy else None
+            if not o or o[0].get("stock") is False or len({x["store"] for x in o}) < 2 or v not in ("buen", "baja", None):
+                malos += 1
+                if malos <= 5:
+                    errs.append(f"«{g['name']}» dice mínimo histórico en la lista pero la ficha no (o no tiene stock)")
+    return errs
+
+
 if __name__ == "__main__":
     e = check()
+    if not e:
+        e = coherencia()
     for x in e:
         print("ERROR:", x)
     if e:
