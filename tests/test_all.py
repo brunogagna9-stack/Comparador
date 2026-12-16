@@ -2652,3 +2652,46 @@ def test_actualizacion_58_diseno():
     assert pr.index("const nf=") < pr.index("function render(")
     assert "⚖ Comparar" in (root / "js" / "producto.js").read_text(encoding="utf-8")
     print("act. 58 diseño: OK")
+
+
+def test_actualizacion_58_minimo_historico():
+    """act. 58: la etiqueta «mínimo histórico» del listado dice lo mismo que el cartel de la ficha. El Ryzen 7 7700X
+    salía «mínimo histórico» en la lista y «Oferta inflada» en su ficha."""
+    import datetime as dt, shutil, subprocess, tempfile
+    from pathlib import Path
+    today = "2026-11-15"
+    day = lambda n: (dt.date(2026, 11, 15) - dt.timedelta(days=n)).isoformat()
+    casos = {   # nombre: (historial de A, historial de B, precio de hoy de A, ¿mínimo histórico?)
+        "baja real": ([[day(40), 1000], [day(20), 980], [day(0), 900]], [[day(40), 1500]], 900, True),
+        "oferta inflada": ([[day(40), 1000], [day(5), 1300], [day(0), 1000]], [[day(40), 1500]], 1000, False),
+        "precio normal": ([[day(40), 1010], [day(20), 1005], [day(0), 1000]], [[day(40), 1500]], 1000, False),
+        "otra tienda más barata antes": ([[day(40), 1200], [day(20), 1150], [day(0), 1100]], [[day(40), 1000], [day(0), 1500]], 1100, False),
+        "poco historial y bajó": ([[day(9), 1000], [day(4), 950], [day(0), 800]], [], 800, True),
+        "poco historial sin bajar": ([[day(9), 800], [day(4), 800], [day(0), 800]], [], 800, False),
+        "mismo día: vale el último": ([[day(40), 1000], [day(20), 1200], [day(20), 980], [day(0), 900]], [[day(40), 1500]], 900, True),
+    }
+    out = {}
+    for n, (ha, hb, cur, want) in casos.items():
+        offs = [{"k": "a", "store": "A", "price_cash": cur, "stock": True}]
+        hist = {"a": ha}
+        if hb:
+            offs.append({"k": "b", "store": "B", "price_cash": hb[-1][1], "stock": True})
+            hist["b"] = hb
+        g = {"id": n, "category": "procesadores", "name": "Procesador " + n, "offers": offs}
+        bd.annotate_changes([g], hist, today)
+        assert bool(g["low"]) is want, (n, g["low"], bd.price_verdict(g, hist, today))
+        out[n] = {"g": g, "h": hist, "v": bd.price_verdict(g, hist, today)}
+    # la ficha (site/js/detail.js) tiene que llegar al mismo cartel con los mismos datos
+    if shutil.which("node"):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "casos.json"
+            f.write_text(json.dumps(out))
+            js = ("const DET=require(process.argv[1]+'/site/js/detail.js'),C=require(process.argv[2]);"
+                  "const W={'Oferta dudosa':'dudosa','Baja real':'baja','Buen precio':'buen','Más caro que lo habitual':'caro',"
+                  "'Oferta inflada':'inflada','Precio normal':'normal'};const r={};"
+                  "for(const[n,c]of Object.entries(C)){const t=DET.verdict(c.g,{HIST:c.h,META:{updated:'" + today + "T12:00:00Z'}});"
+                  "const m=t.match(/<b>\\W*\\s*([^:]+):/);r[n]=m?W[m[1]]:null}console.log(JSON.stringify(r))")
+            res = json.loads(subprocess.run(["node", "-e", js, str(Path.cwd()), str(f)], check=True,
+                                            capture_output=True, text=True).stdout)
+        for n, c in out.items():
+            assert res[n] == c["v"], (n, "ficha:", res[n], "datos:", c["v"])

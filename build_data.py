@@ -1081,6 +1081,63 @@ def usual_price(s, day, window=30, min_days=7):
     return vals[m // 2] if m % 2 else (vals[m // 2 - 1] + vals[m // 2]) / 2
 
 
+def product_usual_diff(g, hist, today, window=30, min_days=14):
+    """act. 58: lo mismo que DET.usual de la ficha (site/js/detail.js), del lado de los datos. Precio habitual = mediana
+    del mejor precio de cada día en los `window` días anteriores a `today` (sin contar hoy), con el historial de las
+    ofertas actuales sin salto sospechoso ni «sin stock». Devuelve cuánto se aleja el mejor precio de hoy (fracción) o
+    None si hay menos de `min_days` días con dato (la ficha entonces no muestra el cartel)."""
+    d1 = _d(today)
+    if not d1:
+        return None
+    ok = [o for o in g.get("offers") or [] if not o.get("anom") and o.get("stock") is not False]
+    # orden estable por fecha, como en la ficha: con dos precios el mismo día vale el último que se guardó
+    series = [sorted(((d, x[1]) for x in hist.get(o.get("k"), []) if x[1] and x[1] > 0 and (d := _d(x[0]))),
+                     key=lambda t: t[0]) for o in ok]
+    series = [x for x in series if x]
+    vals = []
+    for k in range(1, window + 1):
+        t = d1 - dt.timedelta(days=k)
+        best = None
+        for ser in series:
+            v = None
+            for d, p in ser:
+                if d <= t:
+                    v = p
+                else:
+                    break
+            if v is not None and (best is None or v < best):
+                best = v
+        if best is not None:
+            vals.append(best)
+    cur = price_of(ok[0]) if ok else None
+    if len(vals) < min_days or not cur or cur <= 0:
+        return None
+    vals.sort()
+    m = len(vals)
+    med = vals[m // 2] if m % 2 else (vals[m // 2 - 1] + vals[m // 2]) / 2
+    return (cur - med) / med
+
+
+def price_verdict(g, hist, today):
+    """act. 58: qué dice el cartel «¿Es buen momento para comprar?» de la ficha (DET.verdict en site/js/detail.js):
+    "dudosa", "baja", "buen", "caro", "inflada", "normal", o None si no hay historial suficiente para opinar."""
+    u = product_usual_diff(g, hist, today)
+    if u is None:
+        return None
+    c = g.get("chg")
+    offs = g.get("offers") or [{}]
+    drop = bool(c and c["pct"] < 0 and not offs[0].get("anom"))
+    if drop and c.get("hi"):
+        return "dudosa"
+    if u <= -0.05:
+        return "baja" if drop else "buen"
+    if u >= 0.05:
+        return "caro"
+    if drop and c["pct"] <= -5:
+        return "inflada"
+    return "normal"
+
+
 def drop_base(s, price_list=None):
     """act. 55 (juez de datos): contra qué precio se mide una baja. Devuelve None si no es una baja que anunciar.
     - Si el precio «anterior» es el precio de lista de hoy, no bajó: la tienda pasó de mostrar lista a mostrar contado.
@@ -1131,6 +1188,20 @@ def annotate_changes(groups, hist, today):
         g["chg"] = top.get("chg")
         g["low"] = top.get("low", False)
     mark_overpriced_drops(groups)
+    # act. 58: la etiqueta verde «mínimo histórico» del listado tiene que decir lo mismo que el cartel de la ficha. Antes
+    # bastaba con que la primera tienda estuviera en su propio precio más bajo (aunque nunca hubiera bajado, o aunque la
+    # ficha dijera «Oferta inflada» o «Más caro que lo habitual» al mirar todas las tiendas). Ahora se muestra solo si la
+    # ficha dice «Buen precio» o «Baja real»; si la ficha no opina (poco historial), solo si el precio de verdad bajó.
+    for g in groups:
+        if not g.get("low"):
+            continue
+        v = price_verdict(g, hist, today)
+        if v is None:
+            vals = [x[1] for x in hist.get(g["offers"][0].get("k"), []) if x[1]]
+            g["low"] = len(vals) >= 3 and max(vals[:-1]) > vals[-1]
+        else:
+            g["low"] = v in ("buen", "baja")
+        g["offers"][0]["low"] = g["low"]
 
 
 SERVER_RE = re.compile(r"\becc\b|rdimm|registered|\bhpe\b|smart kit|thinksystem|server|servidor|workstation|quadro|"
