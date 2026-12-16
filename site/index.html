@@ -248,6 +248,8 @@ async function j(u,d){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)thr
   const hoy=new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"}),hb=drops.filter(g=>g.offers&&g.offers[0]&&price(g.offers[0])).slice(0,3);
   if(hb.length){$("#hbajas-t").textContent=hb.every(g=>g.chg&&g.chg.date===hoy)?"Bajas de hoy":"Bajas de precio recientes";
     $("#hbl").innerHTML=hb.map(g=>{const o=g.offers[0];return `<a class="hb" href="${g.id?"producto.html?id="+encodeURIComponent(g.id):"productos.html?q="+encodeURIComponent(g.name.split(/\s+/).slice(0,6).join(" "))}"><span class="im">${g.image?`<img loading="lazy" src="${esc(g.image)}" alt="" onerror="this.outerHTML=ICONS.svg('${esc(g.category||"otros")}',28,'big')">`:ICONS.svg(g.category||"otros",28,"big")}</span><span><span class="nm">${esc(g.name)}</span><span class="pr">${ARS(price(o))}<span class="bd">▼ ${Math.abs(g.chg.pct).toLocaleString("es-AR")}%</span></span></span></a>`}).join("");
+    // si una foto de tienda no llega en 4 s, se corta la descarga y queda el dibujo de la categoría (no deja la portada «cargando»)
+    $("#hbl").querySelectorAll("img").forEach(im=>setTimeout(()=>{if(im.isConnected&&!im.complete){im.removeAttribute("src");im.onerror()}},4000));
     $("#hbajas").hidden=false;$(".hero").classList.add("hb-on")}
   const sk=(window.__pc3dOk&&matchMedia("(min-width:1001px)").matches)?0:hb.length,top=drops.slice(sk,sk+4);   // sin repetir las del cartel
   if(top.length){$("#dropsec").hidden=false;
