@@ -2695,3 +2695,52 @@ def test_actualizacion_58_minimo_historico():
                                             capture_output=True, text=True).stdout)
         for n, c in out.items():
             assert res[n] == c["v"], (n, "ficha:", res[n], "datos:", c["v"])
+
+
+def test_telegram_bajas():
+    """Canal de Telegram (16/12/2026): solo «bajas reales» con el mismo criterio de la ficha (DET.usual), sin ofertas
+    dudosas ni tiendas caídas, primero lo que se vende en varias tiendas, sin repetir, y sin mandar nada si falta el bot,
+    el canal o la variable TELEGRAM_ENVIAR=1."""
+    import importlib.util, tempfile as _tf
+    from pathlib import Path as _P
+    spec = importlib.util.spec_from_file_location("telegram_bajas", "scripts/telegram_bajas.py")
+    tg = importlib.util.module_from_spec(spec); spec.loader.exec_module(tg)
+    hoy = "2026-12-15"
+    dias = [(_dt.date(2026, 12, 15) - _dt.timedelta(days=k)).isoformat() for k in range(25, 0, -1)]
+    def g(gid, name, precios, chg, **x):   # precios: [(tienda, k, precio de hoy, precio de antes)]
+        offers = [{"store": s, "k": k, "price_cash": hoy_p, "stock": True, "url": "https://t/" + k} for s, k, hoy_p, _ in precios]
+        offers.sort(key=lambda o: o["price_cash"])
+        return dict({"id": gid, "name": name, "offers": offers, "chg": chg}, **x)
+    hist = {}
+    for k, antes, ahora in (("a1", 1000, 800), ("a2", 1000, 1000), ("b1", 1000, 800), ("c1", 1000, 300), ("d1", 1000, 900), ("e1", 1000, 800)):
+        hist[k] = [[d, antes] for d in dias] + [[hoy, ahora]]
+    chg = {"prev": 1000, "pct": -20, "date": hoy}
+    groups = [g("a", "Placa A", [("Compragamer", "a1", 800, 1000), ("MEXX", "a2", 1000, 1000)], chg),
+              g("b", "Placa B dudosa", [("MEXX", "b1", 800, 1000)], dict(chg, hi=True)),        # oferta dudosa: no
+              g("c", "Error de tienda", [("Maximus", "c1", 300, 1000)], dict(chg, pct=-70)),   # una tienda y −70 %: no
+              g("d", "Una tienda", [("Gezatek", "d1", 900, 1000)], dict(chg, pct=-10)),        # entra, después de las de varias tiendas
+              g("e", "Tienda caída", [("Fullh4rd", "e1", 800, 1000)], chg)]                    # la tienda no se pudo leer: no
+    meta = {"updated": hoy + "T14:26+00:00", "stores": {"Fullh4rd": {"ok": False}, "Compragamer": {"ok": True}}}
+    rows = tg.candidatos(groups, hist, meta, hoy)
+    assert [r["id"] for r in rows] == ["a", "d"], rows
+    assert rows[0]["tiendas"] == 2 and round(rows[0]["bajo"], 2) == -0.2 and rows[0]["dias"] == 25
+    m = tg.mensaje(rows, hoy)
+    assert "$800 en efectivo en Compragamer (antes $1.000)" in m and "20% menos" in m and "comparado en 2 tiendas" in m
+    assert "https://kyranohard.com.ar/producto-a.html" in m and "15/12" in m
+    assert tg.filtrar_repetidos(rows, {"enviados": {"a": ["2026-12-13", 800]}}, hoy)[0]["id"] == "d"
+    with _tf.TemporaryDirectory() as tmp:
+        dd = _P(tmp)
+        ahora = _dt.datetime.now(tg.ZoneInfo("America/Argentina/Buenos_Aires")).date().isoformat()
+        (dd / "meta.json").write_text(json.dumps(dict(meta, updated=ahora)))
+        (dd / "products.json").write_text(json.dumps(groups)); (dd / "history.json").write_text(json.dumps(hist))
+        enviados = []
+        viejo, tg.enviar = tg.enviar, lambda *a, **k: enviados.append(a)
+        try:
+            env = {"TELEGRAM_BOT_TOKEN": "x", "TELEGRAM_CHAT_ID": "@c"}
+            args = ["--enviar", "--datos", tmp, "--estado", str(dd / "e.json")]
+            assert tg.main(args, env=env) == 0 and not enviados                                   # sin TELEGRAM_ENVIAR=1: nada
+            assert tg.main(["--datos", tmp, "--estado", str(dd / "e.json")], env=dict(env, TELEGRAM_ENVIAR="1")) == 0 and not enviados   # vista previa
+            assert tg.main(args, env=dict(env, TELEGRAM_ENVIAR="1")) == 0 and len(enviados) == 1
+            assert tg.main(args, env=dict(env, TELEGRAM_ENVIAR="1")) == 0 and len(enviados) == 1  # una vez por día
+        finally:
+            tg.enviar = viejo
