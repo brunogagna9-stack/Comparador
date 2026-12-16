@@ -17,6 +17,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
+<script>try{var z=localStorage.getItem("letra");if(z==="1"||z==="2")document.documentElement.classList.add("fs"+z)}catch(e){}</script>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:site_name" content="KyraNoHard">
 <meta property="og:locale" content="es_AR">
@@ -81,6 +82,21 @@
 .ha b{display:block;font-size:15px;letter-spacing:-.2px}.ha small{display:block;font-size:14px;line-height:1.35;margin-top:2px}/* act. 55: sin transparencia y sobre fondo más oscuro (contraste ≥ 5,7:1) */
 .ha.guia{background:rgba(15,23,42,.28);border-style:dashed}@media (hover:hover) and (pointer:fine){.ha.guia:hover{background:rgba(15,23,42,.4)}}
 .ha.guia .ic{background:var(--grad);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+/* revisión 16/12, tanda 3: «Bajas de hoy» en el cartel (al lado de los accesos en PC; debajo en pantallas chicas) */
+.hbajas{background:rgba(15,23,42,.30);border:1px solid rgba(255,255,255,.38);border-radius:16px;padding:14px;color:#fff}
+.hbajas h2{margin:0 0 10px;font-size:17px;letter-spacing:-.2px}
+.hbl{display:grid;gap:8px}
+.hb{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);color:var(--tx);border-radius:12px;padding:8px;transition:transform .15s}
+@media (hover:hover) and (pointer:fine){.hb:hover{transform:translateY(-2px)}}.hb:focus-visible,.hbv:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hb .im{width:52px;height:52px;border-radius:9px;background:var(--imbg,#fff);display:flex;align-items:center;justify-content:center;overflow:hidden}.hb .im img{max-width:100%;max-height:100%;object-fit:contain}.hb .im svg{width:28px;height:28px;color:#94a3b8}
+.hb .nm{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hb .pr{font-size:17px;font-weight:800;margin-top:2px}.hb .bd{font-size:13px;font-weight:700;color:#0b6b4a;background:#cdf5df;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.hbv{display:inline-block;margin-top:10px;color:#fff;font-weight:700;text-decoration:underline}
+@media(min-width:1101px){.hero.hb-on:not(.has3d){display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);column-gap:24px;align-items:start}
+  .hero.hb-on:not(.has3d)>:not(.hbajas){grid-column:1}.hero.hb-on:not(.has3d)>.hbajas{grid-column:2;grid-row:1/span 3}}
+@media(max-width:1100px){.hbajas{margin-top:16px}.hbl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.hbl{grid-template-columns:1fr}}
+.hero.has3d .hbajas{display:none}@media(max-width:1000px){.hero.has3d .hbajas:not([hidden]){display:block}}
 @media(max-width:560px){.hacts{grid-template-columns:1fr!important;gap:8px}.ha{padding:10px 12px}.ha small{font-size:14px}}
 /* animación 3D del armado (js/hero3d.js) */
 .hero>.pc3d{position:absolute;z-index:1;right:16px;top:16px;bottom:16px;width:45%;min-height:360px;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .9s;border-radius:18px;overflow:hidden;background:#0b0a1f;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 18px 50px rgba(8,4,40,.45)}
@@ -125,6 +141,8 @@
       <a class="ha" href="comparar.html"><span class="ic" data-ico="_comparar"></span><span><b>Comparar hardware</b><small>Hasta 4 piezas lado a lado</small></span></a>
       <a class="ha guia" href="#guia" data-guia="inicio"><span class="ic" aria-hidden="true">?</span><span><b>¿Primera vez?</b><small>Ver la guía rápida</small></span></a>
     </nav>
+    <!-- revisión 16/12, tanda 3: precios reales en la primera pantalla (el lado derecho del cartel quedaba vacío) -->
+    <aside class="hbajas" id="hbajas" hidden aria-labelledby="hbajas-t"><h2 id="hbajas-t">Bajas de hoy</h2><div class="hbl" id="hbl"></div><a class="hbv" href="productos.html?tab=bajaron">Ver todas las bajas →</a></aside>
     <div class="pc3d" id="pc3d" role="group" aria-label="Animación: se arma una PC pieza por pieza (placa madre, procesador, memorias, disco, refrigeración líquida, placa de video, fuente, ventiladores y cables) y se enciende">
       <div class="hint">Arrastrá para girar</div>
       <div class="cap"><div class="step" id="pc3d-step" aria-live="off"></div><div class="dots" id="pc3d-dots"></div></div>
@@ -226,7 +244,12 @@ async function j(u,d){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)thr
   const cc=H.cats||{},PH=H.photo||{};
   $("#cats").innerHTML=Object.keys(CATS).filter(k=>cc[k]).map(k=>{const p=PH[k];
     return `<a class="cat" href="productos.html?cat=${k}"><div class="ph" data-c="${k}">${p&&p.image?`<img loading="lazy" decoding="async" src="${esc(p.image)}" ${p.image_fb?`data-fb="${esc(p.image_fb)}"`:""} alt="" title="${esc(p.name)}" onerror="catPhotoFail(this)">`:ICONS.svg(k,42,"big")}</div><div class="row"><span class="bi">${ICONS.svg(k,17)}</span><span>${CATS[k]}<small>${cc[k].toLocaleString("es-AR")} productos</small></span></div></a>`}).join("")||`<div class="empty">Los productos aparecen apenas se lean las tiendas.</div>`;
-  const top=drops.slice(0,4);
+  // revisión 16/12, tanda 3: las 3 primeras bajas, arriba de todo, con foto y precio
+  const hoy=new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"}),hb=drops.filter(g=>g.offers&&g.offers[0]&&price(g.offers[0])).slice(0,3);
+  if(hb.length){$("#hbajas-t").textContent=hb.every(g=>g.chg&&g.chg.date===hoy)?"Bajas de hoy":"Bajas de precio recientes";
+    $("#hbl").innerHTML=hb.map(g=>{const o=g.offers[0];return `<a class="hb" href="${g.id?"producto.html?id="+encodeURIComponent(g.id):"productos.html?q="+encodeURIComponent(g.name.split(/\s+/).slice(0,6).join(" "))}"><span class="im">${g.image?`<img loading="lazy" src="${esc(g.image)}" alt="" onerror="this.outerHTML=ICONS.svg('${esc(g.category||"otros")}',28,'big')">`:ICONS.svg(g.category||"otros",28,"big")}</span><span><span class="nm">${esc(g.name)}</span><span class="pr">${ARS(price(o))}<span class="bd">▼ ${Math.abs(g.chg.pct).toLocaleString("es-AR")}%</span></span></span></a>`}).join("");
+    $("#hbajas").hidden=false;$(".hero").classList.add("hb-on")}
+  const sk=(window.__pc3dOk&&matchMedia("(min-width:1001px)").matches)?0:hb.length,top=drops.slice(sk,sk+4);   // sin repetir las del cartel
   if(top.length){$("#dropsec").hidden=false;
     $("#drops").innerHTML=top.map(g=>{const o=g.offers[0];return `<a class="dp" href="${g.id?"producto.html?id="+encodeURIComponent(g.id):"productos.html?q="+encodeURIComponent(g.name.split(/\s+/).slice(0,6).join(" "))}"><div class="im">${g.image?`<img loading="lazy" src="${esc(g.image)}" alt="" onerror="this.outerHTML=ICONS.svg('${esc(g.category||"otros")}',36,'big')">`:ICONS.svg(g.category||"otros",36,"big")}<span class="bd">▼ ${Math.abs(g.chg.pct).toLocaleString("es-AR")}%</span></div><div class="st">${esc(o.store)}</div><div class="nm">${esc(g.name)}</div><div class="pr">${ARS(price(o))}<span class="old">${ARS(g.chg.prev)}</span></div></a>`}).join("")}
 })();

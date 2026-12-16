@@ -2812,3 +2812,35 @@ def test_revision_16_12_tanda2_costo_real_y_catalogo():
         assert any("mínimo histórico" in x for x in e) and any("la portada dice 5" in x for x in e), e
         (sd / "products.json").write_text(json.dumps([g for g in prods[1:]]))
         assert any("quedó con 0 productos" in x for x in cd.coherencia(Path(t)))
+
+
+def test_revision_16_12_tanda3_letra_y_flotantes():
+    """Revisión 16/12/2026, tanda 3: botón «Aa» de tamaño de letra en todas las páginas (se aplica antes de dibujar),
+    una palabra debajo de cada ícono del encabezado y un solo botón flotante que se corre al bajar."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    lay = (root / "site/js/layout.js").read_text(encoding="utf-8")
+    assert 'id="fszbtn"' in lay and 'localStorage.setItem("letra"' in lay
+    for w in ("Letra", "Oscuro", "Historial", "Cuenta", "Lista"):
+        assert f'<span class="hlb" aria-hidden="true">{w}</span>' in lay, w
+    assert 'H.classList.add("baja")' in lay
+    for p in sorted((root / "site").glob("*.html")):
+        if p.name.startswith("precios-"):
+            continue
+        assert 'localStorage.getItem("letra")' in p.read_text(encoding="utf-8"), p.name
+    css = (root / "site/css/layout.css").read_text(encoding="utf-8")
+    assert "html.fs2 :is(main,footer.site){zoom:1.25}" in css
+    assert "body:has(#ctas-btn) #totop{display:none!important}" in css and "html.baja #ctas-btn" in css
+    assert 'getItem("letra")' in (root / "scripts/guias.py").read_text(encoding="utf-8")
+
+
+def test_revision_16_12_tanda3_portada_con_bajas():
+    """Revisión 16/12/2026, tanda 3: la primera pantalla de la portada muestra hasta 3 bajas con foto y precio
+    (en el lado del cartel que quedaba vacío) y la sección de abajo no las repite."""
+    from pathlib import Path
+    s = (Path(__file__).resolve().parent.parent / "site/index.html").read_text(encoding="utf-8")
+    assert 'id="hbajas"' in s and 'id="hbl"' in s and "Bajas de hoy" in s
+    assert "drops.filter(g=>g.offers&&g.offers[0]&&price(g.offers[0])).slice(0,3)" in s
+    assert "top=drops.slice(sk,sk+4)" in s
+    # se arma con las bajas ya filtradas por chgOk (las mismas que la ficha llama oferta)
+    assert "chgOk(g)&&g.chg.pct<0" in s

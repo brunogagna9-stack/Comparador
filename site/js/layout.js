@@ -46,7 +46,7 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
   function themeBtn() {
     const bs = ["thbtn", "thbtn2"].map(id => document.getElementById(id)).filter(Boolean); if (!bs.length) return;
     const paint = () => { const d = isDark(), l = d ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
-      bs.forEach(b => { if (b.id === "thbtn") { b.setAttribute("aria-label", l); b.title = l; b.dataset.dark = d ? "1" : "0"; } else b.textContent = l; }); };
+      bs.forEach(b => { if (b.id === "thbtn") { b.setAttribute("aria-label", l); b.title = l; b.dataset.dark = d ? "1" : "0"; const w = b.querySelector(".hlb"); if (w) w.textContent = d ? "Claro" : "Oscuro"; } else b.textContent = l; }); };
     const flip = () => { const t = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = t;
       try { localStorage.setItem("tema", t); } catch (e) { }
       document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = t === "dark" ? "#0a0f1e" : "#ffffff"; });
@@ -54,6 +54,20 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     bs.forEach(b => { b.onclick = flip; });
     if (window.matchMedia) { const mq = matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", paint); }
     paint();
+  }
+  /* revisión 16/12, tanda 3: tamaño de letra en tres pasos (normal, grande y muy grande), como en SuperBarato. Queda en
+     este navegador («letra») y cada página lo aplica antes de dibujarse (script del <head>); css/layout.css agranda el
+     contenido y el pie con «zoom», así no se desarman el encabezado ni la barra de abajo del celular. */
+  const FSN = ["normal", "grande", "muy grande"];
+  const fsGet = () => { try { const v = +localStorage.getItem("letra"); return v === 1 || v === 2 ? v : 0; } catch (e) { return 0; } };
+  const fsApply = i => { const h = document.documentElement; h.classList.toggle("fs1", i === 1); h.classList.toggle("fs2", i === 2); };
+  fsApply(fsGet());
+  function fszBtn() {
+    const b = document.getElementById("fszbtn"); if (!b) return;
+    const paint = i => { b.querySelector(".hic").textContent = ["Aa", "Aa+", "Aa++"][i]; b.setAttribute("aria-label", `Tamaño de letra: ${FSN[i]}. Tocá para cambiar`); b.classList.toggle("on", i > 0); };
+    b.onclick = () => { const i = (fsGet() + 1) % 3; try { localStorage.setItem("letra", String(i)); } catch (e) { } fsApply(i); paint(i);
+ };
+    paint(fsGet());
   }
   // act. 55: ¿hay una sesión de Supabase guardada en este navegador? (clave «sb-<proyecto>-auth-token», también la de
   // un ingreso a medio hacer: «…-auth-token-code-verifier»)
@@ -64,11 +78,12 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     <a class="logo" href="index.html" style="min-height:44px" aria-label="KyraNoHard, ir al inicio"><img src="img/logo.svg" width="30" height="30" alt=""><b>Kyra<i>No</i><span>Hard</span></b></a>
     <nav aria-label="Secciones">${NAV.map(([h, t, id]) => `<a href="${h}"${id === page ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
     <div class="hsearch">${LENS}<input id="qh" type="search" placeholder="Buscar productos: ryzen 5 5500, rtx 4060…" aria-label="Buscar productos" autocomplete="off"></div>
-    <button class="bell" id="abtn" hidden aria-haspopup="dialog" aria-label="Avisos de bajas de precio" title="Avisos de bajas de precio">🔔</button>
-    <button class="thm" id="thbtn" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">${THEME_ICO}</button>
-    <a class="hist" href="historial.html" aria-label="Mi historial de armados y comparaciones" title="Mi historial de armados y comparaciones"${page === "historial" ? ' aria-current="page"' : ""}>${HIST_ICO}</a>
-    <a class="acct" id="accbtn" href="cuenta.html" hidden aria-label="Ingresar o crear cuenta" title="Ingresar o crear cuenta"${page === "cuenta" ? ' aria-current="page"' : ""}>${USER_ICO}</a>
-    <button class="cart" id="lbtn" aria-haspopup="dialog" aria-label="Mi lista de compra" title="Mi lista de compra">${CART}<span class="cn" id="lcount" data-n="0">0</span></button>
+    <button class="bell" id="abtn" hidden aria-haspopup="dialog" aria-label="Avisos de bajas de precio" title="Avisos de bajas de precio"><i class="hic">🔔</i><span class="hlb" aria-hidden="true">Avisos</span></button>
+    <button class="fsz" id="fszbtn" type="button" aria-label="Tamaño de letra: normal. Tocá para cambiar" title="Tamaño de letra"><i class="hic">Aa</i><span class="hlb" aria-hidden="true">Letra</span></button>
+    <button class="thm" id="thbtn" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"><i class="hic">${THEME_ICO}</i><span class="hlb" aria-hidden="true">Oscuro</span></button>
+    <a class="hist" href="historial.html" aria-label="Mi historial de armados y comparaciones" title="Mi historial de armados y comparaciones"${page === "historial" ? ' aria-current="page"' : ""}><i class="hic">${HIST_ICO}</i><span class="hlb" aria-hidden="true">Historial</span></a>
+    <a class="acct" id="accbtn" href="cuenta.html" hidden aria-label="Ingresar o crear cuenta" title="Ingresar o crear cuenta"${page === "cuenta" ? ' aria-current="page"' : ""}><i class="hic">${USER_ICO}</i><span class="hlb" aria-hidden="true">Cuenta</span></a>
+    <button class="cart" id="lbtn" aria-haspopup="dialog" aria-label="Mi lista de compra" title="Mi lista de compra"><i class="hic">${CART}<span class="cn" id="lcount" data-n="0">0</span></i><span class="hlb" aria-hidden="true">Lista</span></button>
   </div></header>`;
 
   const footer = `<footer class="site"><div class="fin">
@@ -115,7 +130,7 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     if (document.querySelector("header.site")) return;
     const old = document.querySelector("body > header"); if (old) old.remove();
     document.body.insertAdjacentHTML("afterbegin", header);
-    themeBtn();
+    themeBtn(); fszBtn();
     CTL.count(listCount());
     navHint();
     // Fuera de «Productos», el buscador y el carrito llevan a Productos.
@@ -191,13 +206,18 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
   function mountFooter() {
     if (document.querySelector("footer.site")) return;
     document.body.insertAdjacentHTML("beforeend", footer);
-    themeBtn();
+    themeBtn(); fszBtn();
     const top = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
     document.getElementById("fup").onclick = top; document.getElementById("totop").onclick = top;
     // actualización 41: guía rápida (botón ❓ abajo a la izquierda; Driver.js se baja recién al abrirla)
     if (!document.querySelector('script[src$="js/guia.js"]')) { const g = document.createElement("script"); g.src = "js/guia.js"; g.async = true; document.head.appendChild(g); }
     // act. 55: «Volver arriba» aparece recién después de bajar bastante (antes, a los 700 px ya se sumaba a los otros flotantes)
-    const tt = document.getElementById("totop"), onScroll = () => tt.classList.toggle("on", window.scrollY > 1500);
+    /* revisión 16/12, tanda 3: «baja» marca que se está bajando la página; el Asistente flotante se corre a un costado
+       para no tapar «Ir a la tienda» y vuelve apenas se sube un poco o se llega arriba (css/layout.css) */
+    const tt = document.getElementById("totop"), H = document.documentElement; let lastY = window.scrollY;
+    const onScroll = () => { const y = window.scrollY; tt.classList.toggle("on", y > 1500);
+      if (y < 120 || y < lastY - 8) H.classList.remove("baja"); else if (y > lastY + 8) H.classList.add("baja");
+      if (Math.abs(y - lastY) > 8 || y < 120) lastY = y; };
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
     // Datos opcionales del sitio (aviso de actualización, mail de contacto, avisos de bajas).
     knData("data/config.json").catch(() => null).then(cfg => {

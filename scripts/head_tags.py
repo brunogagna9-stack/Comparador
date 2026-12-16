@@ -41,6 +41,8 @@ def block(name, title, desc):
         # act. 45: el tema elegido con el botón (claro / oscuro) se aplica antes de dibujar la página, sin parpadeo
         '<script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;'
         'document.querySelectorAll(\'meta[name="theme-color"]\').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>',
+        # revisión 16/12, tanda 3: el tamaño de letra elegido con el botón «Aa» también se aplica antes de dibujar
+        '<script>try{var z=localStorage.getItem("letra");if(z==="1"||z==="2")document.documentElement.classList.add("fs"+z)}catch(e){}</script>',
         '<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>',
         '<meta property="og:site_name" content="KyraNoHard">',
         '<meta property="og:locale" content="es_AR">',

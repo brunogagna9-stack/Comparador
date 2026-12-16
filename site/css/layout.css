@@ -362,3 +362,50 @@ html .cats{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}
 html .cat .row>span:last-child{min-width:0;hyphens:auto;overflow-wrap:break-word}
 html .cat .ph:has(.big){background:color-mix(in srgb,var(--acc) 9%,var(--card))}html .cat .ph .big{color:var(--acc);opacity:.75}
 @media(max-width:560px){html .cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===================== revisión 16/12, tanda 3 · letra y botones para todas las edades =====================
+   1) Botón «Aa» de tamaño de letra (normal, grande y muy grande), a la vista arriba en PC y en el celular. Agranda el
+      contenido de la página y el pie; el encabezado y la barra de abajo crecen un poco sus letras. Queda en este navegador.
+   2) Una palabra debajo de cada ícono del encabezado («Letra», «Oscuro», «Historial», «Cuenta», «Lista»). El círculo
+      pasa al dibujo y el botón entero se puede tocar.
+   3) El menú de secciones ya no se desliza de costado (se cortaba en «Encontrá…»): hasta 1400 px va en su propio
+      renglón y, si no entra, en dos renglones. Así se ven siempre las cinco secciones.
+   4) Un solo botón flotante: donde está el Asistente no aparece «Volver arriba» flotante (queda en el pie), y el
+      Asistente se corre al bajar la página (no tapa «Ir a la tienda» ni «Agregar») y vuelve al subir. */
+header.site :is(.cart,.bell,.hist,.acct,.thm,.fsz){position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:auto;height:auto;min-width:46px;padding:2px 1px 1px;border:0;border-radius:12px;background:none;color:var(--tx);cursor:pointer;flex:none;font-size:16px}
+header.site .hic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--card);flex:none}
+header.site .hlb{font:600 11.5px/1.1 var(--font);color:var(--mut);white-space:nowrap}
+@media (hover:hover) and (pointer:fine){header.site :is(.cart,.bell,.hist,.acct,.thm,.fsz):hover{background:none}header.site :is(.cart,.bell,.hist,.acct,.thm,.fsz):hover .hic{background:var(--soft)}header.site :is(.cart,.bell,.hist,.acct,.thm,.fsz):hover .hlb{color:var(--tx)}}
+header.site :is(.hist,.acct)[aria-current]{background:none}header.site :is(.hist,.acct)[aria-current] .hic{background:var(--soft)}header.site :is(.hist,.acct)[aria-current] .hlb{color:var(--tx)}
+header.site .acct.in::after{display:none}header.site .acct.in .hic{border-color:var(--acc)}
+header.site .acct.in .hic::after{content:"";position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:#16a34a;border:2px solid var(--card)}
+header.site .fsz .hic{font:800 15px/1 var(--font);letter-spacing:-.3px}
+header.site .fsz.on .hic{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+html.fs1 :is(main,footer.site){zoom:1.12}html.fs2 :is(main,footer.site){zoom:1.25}
+@media (min-width:801px){html.fs1 #side{zoom:1.12}html.fs2 #side{zoom:1.25}}
+html.fs1 header.site nav a{font-size:15.5px}html.fs2 header.site nav a{font-size:17px}
+html.fs1 header.site .hlb{font-size:12.5px}html.fs2 header.site .hlb{font-size:13.5px}
+html.fs1 #kn-tab :is(a,button){font-size:13.5px}html.fs2 #kn-tab :is(a,button){font-size:14.5px}
+@media (max-width:1400px){
+  :root{--hh:0px}
+  header.site{position:static}
+  header.site .hin{flex-wrap:wrap;height:auto;padding:7px 12px;gap:6px 10px}
+  header.site .logo{order:1}
+  header.site .hsearch{order:2;flex:1 1 160px;margin-left:auto}
+  header.site :is(.cart,.bell,.hist,.acct,.thm,.fsz){order:3}
+  header.site nav{order:6;flex:1 1 100%;flex-wrap:wrap;justify-content:center;gap:4px;overflow:visible;margin:0;-webkit-mask-image:none;mask-image:none}
+  header.site nav a{padding:7px 12px}
+}
+@media (max-width:760px){
+  header.site :is(.cart,.bell,.hist,.acct,.thm,.fsz){min-width:44px}
+  header.site .hic{width:36px;height:36px}
+  header.site .hlb{font-size:11px}
+  header.site nav a{padding:7px 10px;font-size:14px}
+}
+@media (max-width:560px){header.site .hsearch{order:5}header.site nav{order:6}}
+@media (max-width:400px){header.site .hin{gap:6px 4px}header.site :is(.cart,.bell,.hist,.acct,.thm,.fsz){min-width:42px}header.site .thm{display:none}}
+header.site :is(.cart,.bell,.hist,.acct,.thm,.fsz)[hidden]{display:none}
+body:has(#ctas-btn) #totop{display:none!important}
+#ctas-btn{transition:transform .2s ease}
+html.baja #ctas-btn:not(:focus-visible):not([aria-expanded=true]){transform:translateX(calc(100% + 24px))}
+@media (prefers-reduced-motion:reduce){#ctas-btn{transition:none}}
