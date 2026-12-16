@@ -264,7 +264,7 @@ S.vista="m";try{const v=localStorage.getItem("kn_vista");if(VISTAS[v])S.vista=v}
 const perPage=()=>VISTAS[S.vista].per;
 function setVista(v){if(!VISTAS[v]||v===S.vista){closeVmenu();return}const first=(S.page-1)*perPage();S.vista=v;try{localStorage.setItem("kn_vista",v)}catch{}S.page=Math.floor(first/perPage())+1;render();const b=$("#vmenu summary");if(b)b.focus()}
 function closeVmenu(){const d=$("#vmenu");if(d)d.open=false}
-const chgOk=g=>!!(g.chg&&!(g.offers[0]&&g.offers[0].anom));   // un salto sospechoso no cuenta como "bajó/subió"
+const chgOk=g=>!!(g.chg&&!(g.offers[0]&&g.offers[0].anom)&&!(g.chg.pct<0&&(g.chg.hi||g.chg.nof)));   // revisión 16/12: sin bajas que la ficha no llama oferta (build_data.cambio_ok)   // un salto sospechoso no cuenta como "bajó/subió"
 const price=o=>o.price_cash??o.price_list,best=g=>price(g.offers[0]);
 // actualización 43: la oferta tiene cuotas sin interés (lo dice la tienda en el texto de cuotas o está anotado en
 // config.json para esa tienda). Mismo criterio que la ficha y que los avisos por mail.

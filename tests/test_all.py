@@ -2697,6 +2697,32 @@ def test_actualizacion_58_minimo_historico():
             assert res[n] == c["v"], (n, "ficha:", res[n], "datos:", c["v"])
 
 
+def test_revision_16_12_bajas_que_la_ficha_no_llama_oferta():
+    """Revisión del 16/12/2026: la flecha verde del listado y «Bajaron» no muestran una baja que la ficha llama
+    «Oferta dudosa», «Oferta inflada» o «Más caro que lo habitual» (Fury 8 GB, RTX 3050 LP)."""
+    import datetime as dt
+    today = "2026-11-15"
+    dias = [(dt.date(2026, 11, 15) - dt.timedelta(days=n)).isoformat() for n in range(30, 0, -1)]
+    serie = lambda antes, hoy: [[d, antes] for d in dias] + [[today, hoy]]
+    casos = {   # nombre: (historial de A, historial de B, ¿se anuncia la baja?, cartel de la ficha)
+        "baja real": (serie(1500, 1300), serie(1600, 1600), True, "baja"),
+        "oferta inflada": (serie(1100, 1000), serie(1000, 1050), False, "inflada"),   # B siempre costó eso
+        "oferta dudosa": (serie(1500, 1000), serie(1000, 1050), False, "dudosa"),     # A estaba fuera de mercado
+        "más caro que lo habitual": (serie(1450, 1300), serie(1000, 1400), False, "caro"),
+    }
+    for n, (ha, hb, want, cartel) in casos.items():
+        g = {"id": n, "category": "procesadores", "name": "Procesador " + n,
+             "offers": [{"k": "a", "store": "A", "price_cash": ha[-1][1], "stock": True},
+                        {"k": "b", "store": "B", "price_cash": hb[-1][1], "stock": True}]}
+        hist = {"a": ha, "b": hb}
+        bd.annotate_changes([g], hist, today)
+        assert g.get("chg") and g["chg"]["pct"] < 0, (n, g.get("chg"))
+        assert bd.price_verdict(g, hist, today) == cartel, (n, bd.price_verdict(g, hist, today))
+        assert bd.cambio_ok(g) is want, (n, g["chg"])
+        assert bool(g["chg"].get("nof") or g["chg"].get("hi")) is (not want), n
+    for f in ("site/index.html", "site/productos.html"):
+        assert "g.chg.nof" in open(f, encoding="utf-8").read(), f
+
 def test_telegram_bajas():
     """Canal de Telegram (16/12/2026): solo «bajas reales» con el mismo criterio de la ficha (DET.usual), sin ofertas
     dudosas ni tiendas caídas, primero lo que se vende en varias tiendas, sin repetir, y sin mandar nada si falta el bot,

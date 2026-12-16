@@ -1202,6 +1202,20 @@ def annotate_changes(groups, hist, today):
         else:
             g["low"] = v in ("buen", "baja")
         g["offers"][0]["low"] = g["low"]
+    # revisión del 16/12/2026 (jueces): la flecha verde «▼ 49,7 %» del listado y la pestaña «Bajaron» mostraban bajas que
+    # la ficha llamaba «Oferta dudosa», «Oferta inflada» o «Más caro que lo habitual» (Fury 8 GB, RTX 3050 LP). Esas bajas
+    # se marcan con chg["nof"] y no se anuncian en ningún lado (cambio_ok, y chgOk en la web).
+    for g in groups:
+        c = g.get("chg")
+        if c and c["pct"] < 0 and not c.get("hi") and price_verdict(g, hist, today) in ("dudosa", "inflada", "caro"):
+            c["nof"] = True   # es el mismo diccionario que el de la primera oferta
+
+
+def cambio_ok(g):
+    """¿Se muestra el cambio de precio del producto? No si el precio es sospechoso, ni si es una baja que la ficha no
+    llama oferta (fuera de mercado, «dudosa», «inflada» o «más caro que lo habitual»). Igual que chgOk en la web."""
+    c, offs = g.get("chg"), g.get("offers") or []
+    return bool(c) and not (offs and offs[0].get("anom")) and not ((c.get("pct") or 0) < 0 and (c.get("hi") or c.get("nof")))
 
 
 SERVER_RE = re.compile(r"\becc\b|rdimm|registered|\bhpe\b|smart kit|thinksystem|server|servidor|workstation|quadro|"
@@ -1283,13 +1297,13 @@ def home_summary(groups, recent_days=14):
         if c not in best or score > best[c][0]:
             best[c] = (score, {"id": g["id"], "name": g["name"], "image": g["image"], "image_fb": g.get("image_fb")})
     # en la portada solo bajas de hardware (no cables, accesorios ni «otros») y sin saltos raros de precio
-    ok = lambda g: (g.get("chg") and g["offers"] and not g["offers"][0].get("anom") and g["offers"][0].get("stock") is not False
-                    and g["chg"]["pct"] < 0 and not g["chg"].get("hi") and not g.get("dif")   # act. 55: sin bajas desde precios fuera de mercado
+    ok = lambda g: (cambio_ok(g) and g["offers"] and g["offers"][0].get("stock") is not False
+                    and g["chg"]["pct"] < 0 and not g.get("dif")   # act. 55 y revisión 16/12: sin bajas que la ficha no llama oferta
                     and g.get("category") not in ("otros", "accesorios", "redes"))
     drops = sorted((g for g in groups if ok(g)), key=lambda g: g["chg"]["pct"])
     slim = lambda g: {"id": g["id"], "name": g["name"], "category": g.get("category"), "image": g.get("image"), "chg": g["chg"],
                       "offers": [{k: g["offers"][0].get(k) for k in ("store", "price_cash", "price_list")}]}
-    return {"v": 1, "products": len(groups), "stores": len([s for s in stores if s]), "dropped": sum(1 for g in groups if g.get("chg") and g.get("offers") and not g["offers"][0].get("anom") and g["chg"]["pct"] < 0),
+    return {"v": 1, "products": len(groups), "stores": len([s for s in stores if s]), "dropped": sum(1 for g in groups if cambio_ok(g) and g["chg"]["pct"] < 0),
             "cats": cats, "photo": {k: v[1] for k, v in best.items()}, "drops": [slim(g) for g in drops[:8]]}
 
 
@@ -1423,7 +1437,7 @@ def category_files(groups, hist=None):
     tot = {"todos": len(groups), "bajaron": 0, "subieron": 0}
     for g in groups:
         offs = g.get("offers") or []
-        if g.get("chg") and not (offs and offs[0].get("anom")):
+        if cambio_ok(g):
             tot["bajaron" if (g["chg"].get("pct") or 0) < 0 else "subieron"] += 1
     # ofertas por tienda en todo el catálogo (los números del menú «Tiendas»)
     tot["sc"] = {}
@@ -1456,7 +1470,7 @@ def _price(o):
 
 def inicio_file(groups, hist, tot):   # `hist` no se usa desde la act. 55
     offs = lambda g: g.get("offers") or []
-    chg_ok = lambda g: bool(g.get("chg")) and not (offs(g) and offs(g)[0].get("anom"))
+    chg_ok = cambio_ok
     def rel(g):
         o = offs(g)
         return (REL_W.get(g.get("category"), 0) + min(len(o), 4) * 25 + (20 if any(x.get("stock") is True for x in o) else 0)

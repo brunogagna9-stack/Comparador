@@ -213,7 +213,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>(
 const CATS={procesadores:"Procesadores",motherboards:"Motherboards (placas madre)","placas-de-video":"Placas de video","memorias-ram":"Memorias RAM",almacenamiento:"Almacenamiento",refrigeracion:"Refrigeración",fuentes:"Fuentes",gabinetes:"Gabinetes",monitores:"Monitores",notebooks:"Notebooks","pcs-armadas":"PCs armadas",mouses:"Mouse",teclados:"Teclados",auriculares:"Auriculares",perifericos:"Otros periféricos",redes:"Redes",accesorios:"Cables y accesorios",otros:"Otros"};
 document.querySelectorAll("[data-ico]").forEach(el=>el.innerHTML=ICONS.svg(el.dataset.ico,24));
 function catPhotoFail(img){const ph=img.parentNode,fb=img.dataset.fb;if(fb&&img.src!==fb){img.src=fb;img.removeAttribute("data-fb");return}ph.innerHTML=ICONS.svg(ph.dataset.c,42,"big")}
-const chgOk=g=>!!(g.chg&&!(g.offers[0]&&g.offers[0].anom));
+const chgOk=g=>!!(g.chg&&!(g.offers[0]&&g.offers[0].anom)&&!(g.chg.pct<0&&(g.chg.hi||g.chg.nof)));   // revisión 16/12: sin bajas que la ficha no llama oferta (build_data.cambio_ok)
 const price=o=>o.price_cash??o.price_list;
 async function j(u,d){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}}
 (async()=>{
