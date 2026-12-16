@@ -204,6 +204,13 @@ function remember(S){
   const st=S.issues.length?" · ⚠ con incompatibilidades":S.unk.length?" · con piezas sin verificar":"";
   HIST.save("armados",{title:"Armalo vos · "+head,sub:`${nReq} de ${req.length} piezas${nX?` + ${nX} extra${nX>1?"s":""}`:""} · total ${ARS(S.totalAll)}${st}`,url:"armar.html?b="+encodeURIComponent(E.encode(BUILD)),kind:"vos",total:S.totalAll},"armar");
 }
+/* revisión 16/12, tanda 3: el armado por WhatsApp, con cada pieza, su precio y el total */
+function waHref(S){
+  const ln=BLD.SLOTS.filter(s=>BUILD[s.k]&&BUILD[s.k].id&&!BUILD[s.k].own).map(s=>{const g=byId(BUILD[s.k].id);if(!g)return null;
+    const ps=(g.offers||[]).filter(o=>o.stock!==false&&!o.anom).map(o=>o.price_cash??o.price_list).filter(p=>p>0);
+    return `• ${s.l}: ${g.name}${ps.length?` (${ARS(Math.min(...ps))})`:""}`}).filter(Boolean);
+  return "https://wa.me/?text="+encodeURIComponent(`Mi armado de PC en KyraNoHard:\n${ln.join("\n")}\nTotal: ${ARS(S.totalAll)} (contado, hoy, sin envío)\n${location.href}`);
+}
 function renderSum(S){
   const left=S.missing.filter(k=>!BUILD[k]).map(k=>BLD.slot(k).l.toLowerCase());
   const ids=BLD.SLOTS.map(s=>BUILD[s.k]).filter(e=>e&&e.id&&!e.own).map(e=>e.id);
@@ -217,8 +224,9 @@ function renderSum(S){
    ${oneStoreBox(S)}
    ${S.watts?`<div style="margin-top:8px">Consumo estimado: <b>~${S.watts} W</b>${S.need?` · fuente recomendada: <b>${S.need.w} W</b>`:""}</div>`:""}
    <ul>${okN?`<li class="ok-t"><b>✓ ${okN} ${okN===1?"control comprobado":"controles comprobados"}</b></li>`:""}${li.join("")}${left.length?`<li><b>Falta elegir:</b> ${esc(left.join(", "))}</li>`:""}${!S.issues.length&&!S.unk.length&&!left.length&&okN?`<li class="ok-t"><b>Todo compatible y comprobado.</b></li>`:""}</ul>
-   <div class="btns">${ids.length?`<button class="btn pri qv-all" data-qall="${ids.join(",")}"></button>`:""}<button class="btn" id="share">🔗 Copiar enlace del armado</button><button class="btn" id="reset">Empezar de nuevo</button></div>`;
+   <div class="btns">${ids.length?`<button class="btn pri qv-all" data-qall="${ids.join(",")}"></button>`:""}<button class="btn" id="share">🔗 Copiar enlace del armado</button><a class="btn" id="wa" target="_blank" rel="noopener" href="#">💬 Mandar por WhatsApp</a><button class="btn" id="reset">Empezar de nuevo</button></div>`;
   $("#share").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$("#share").textContent="¡Enlace copiado!"}catch(e){$("#share").textContent="No se pudo copiar"}};
+  {const w=$("#wa"),set=()=>{w.href=waHref(S)};set();w.onclick=set}
   $("#reset").onclick=()=>{BUILD={};try{sessionStorage.removeItem("hist:armar")}catch(e){}render()};   // «Empezar de nuevo» arranca otra entrada del historial
 }
 

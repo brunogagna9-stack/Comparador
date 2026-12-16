@@ -717,6 +717,10 @@ console.log(n + " pruebas de JavaScript OK");
   assert.strictEqual(BT.cmpHref(parts[0]), "", "sin alternativas no hay nada que comparar");
   assert(/Cambiar piezas en «Armalo vos»/.test(BT.actionsH(parts)) && /data-bshare="armar\.html\?b=/.test(BT.actionsH(parts)));
   assert.strictEqual(BT.actionsH([{ slot: "cpu", shop: [] }]), "");
+  // revisión 16/12, tanda 3: el armado se manda por WhatsApp con cada pieza, su precio y el total
+  { const w = BT.waText(parts, "https://kyranohard.com.ar/armar.html?b=x", "PC gamer");
+    assert(/^PC gamer:\n• /.test(w) && /\nTotal: /.test(w) && w.endsWith("https://kyranohard.com.ar/armar.html?b=x"), w);
+    assert(/href="https:\/\/wa\.me\/\?text=/.test(BT.actionsH(parts))); }
   console.log("act. 46 (armados conectados con Armalo vos, Comparar y dónde comprar): OK");
 }
 

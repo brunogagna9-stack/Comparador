@@ -93,6 +93,9 @@ function specs(g,HW,PR,META,SP){
   // actualización 43: precio objetivo («avisarme cuando baje de $X»), solo para productos seguidos
   const tgt=()=>{const t=FOLLOW[g.id]&&+FOLLOW[g.id].target;return isFinite(t)&&t>0?Math.round(t):null};
   let TGMSG="",SHMSG="";
+  // revisión 16/12, tanda 3: «Mandar por WhatsApp» con el texto ya armado (nombre, precio, tienda y la página fija de la ficha)
+  const shareUrl=()=>{const c=document.head.querySelector('link[rel="canonical"]');return (c&&c.href)||location.href.split("#")[0]};
+  const waHref=()=>{const o=g.offers[0],n=g.offers.length;return "https://wa.me/?text="+encodeURIComponent(`Mirá: ${g.name} hoy está a ${ARS(best)} en ${o.store}${n>1?`, la más barata de ${n} tiendas`:""}. Lo vi en KyraNoHard: ${shareUrl()}`)};
   // el mail solo se promete si hay sesión iniciada y la cuenta ya guarda precios objetivo (lo informa js/account.js)
   const ACCON=()=>{try{return !!(window.ACC&&ACC.user&&ACC.user()&&ACC.targets===true)}catch{return false}};
   const targetBox=()=>{
@@ -116,7 +119,7 @@ function specs(g,HW,PR,META,SP){
     <div class="big">${ARS(best)} <span class="sub">en ${esc(g.offers[0].store)}${g.offers.length>1?` · comparado en ${g.offers.length} tiendas`:" · 1 tienda"}</span></div>
     ${usdLine(best,DOL)}
     ${dropLine()}${DET.raro(g)}
-    <div class="acts"><a class="btn pri" href="${esc(g.offers[0].url)}" target="_blank" rel="noopener nofollow">Ir a la tienda más barata ↗</a><button class="btn" id="fl">${inList()?"✓ En mi lista (quitar)":"+ Agregar a mi lista"}</button><button class="btn" id="fb">${fol()?"★ Siguiendo":"☆ Seguir precio"}</button><button class="btn" id="fcmp">${CT.cmp.has(g.id,g.category)?"✓ En la comparación (quitar)":"⚖ Comparar"}</button><button class="btn" id="fs">${SHMSG||"↗ Compartir"}</button></div>
+    <div class="acts"><a class="btn pri" href="${esc(g.offers[0].url)}" target="_blank" rel="noopener nofollow">Ir a la tienda más barata ↗</a><button class="btn" id="fl">${inList()?"✓ En mi lista (quitar)":"+ Agregar a mi lista"}</button><button class="btn" id="fb">${fol()?"★ Siguiendo":"☆ Seguir precio"}</button><button class="btn" id="fcmp">${CT.cmp.has(g.id,g.category)?"✓ En la comparación (quitar)":"⚖ Comparar"}</button><button class="btn" id="fs">${SHMSG||"↗ Compartir"}</button><a class="btn" id="fwa" href="${esc(waHref())}" target="_blank" rel="noopener">💬 WhatsApp</a></div>
     ${targetBox()}
     ${CT.cmp.list(g.category).length?`<div class="sub cmpst" style="margin-top:8px" role="status">${CMPMSG?`<b>${esc(CMPMSG)}</b><br>`:""}Comparación de ${esc((CT.CATS[g.category]||g.category).toLowerCase())}: <b>${CT.cmp.list(g.category).length} de ${CT.CMP_MAX}</b> · <a href="comparar.html#cat=${encodeURIComponent(g.category)}">Ver comparación →</a></div>`:CMPMSG?`<div class="sub cmpst" style="margin-top:8px" role="status"><b>${esc(CMPMSG)}</b></div>`:""}
     ${g.offers.some(o=>o.anom)?'<div class="alert">Alguna oferta cambió de precio de forma muy brusca. Puede ser un error de la tienda: confirmalo antes de comprar.</div>':""}</div></div>`;
@@ -139,11 +142,12 @@ function specs(g,HW,PR,META,SP){
     $("#fb").onclick=()=>{if(FOLLOW[g.id])delete FOLLOW[g.id];else FOLLOW[g.id]={price:best,name:g.name};save("seg",FOLLOW);$("#hd").innerHTML=head();bind()};
     // actualización 43: compartir la ficha (menú del teléfono si existe; si no, copia el texto con el enlace)
     $("#fs").onclick=async()=>{
-      const url=location.href.split("#")[0],text=`${g.name}: ${ARS(best)} en ${g.offers[0].store}${g.offers.length>1?` (comparado en ${g.offers.length} tiendas)`:""} · KyraNoHard`;
+      const url=shareUrl(),text=`${g.name}: ${ARS(best)} en ${g.offers[0].store}${g.offers.length>1?` (comparado en ${g.offers.length} tiendas)`:""} · KyraNoHard`;
       try{if(navigator.share){await navigator.share({title:g.name,text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
       let ok=false;try{await navigator.clipboard.writeText(text+"\n"+url);ok=true}catch(e){}
       SHMSG=ok?"✓ Enlace copiado":"No se pudo copiar";$("#hd").innerHTML=head();SHMSG="";bind();
     };
+    {const w=$("#fwa");if(w)w.onclick=()=>{w.href=waHref();try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"ficha-whatsapp",title:"Ficha por WhatsApp",event:true})}catch(e){}}}
     const tg=$("#tg");
     if(tg){
       const redo=(m,focus)=>{TGMSG=m;$("#hd").innerHTML=head();TGMSG="";bind();if(focus){const i=$("#tgv");if(i)i.focus()}};

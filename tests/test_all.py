@@ -2844,3 +2844,15 @@ def test_revision_16_12_tanda3_portada_con_bajas():
     assert "top=drops.slice(sk,sk+4)" in s
     # se arma con las bajas ya filtradas por chgOk (las mismas que la ficha llama oferta)
     assert "chgOk(g)&&g.chg.pct<0" in s
+
+
+def test_revision_16_12_tanda3_compartir_por_whatsapp():
+    """Revisión 16/12/2026, tanda 3: la ficha y «Armalo vos» se mandan por WhatsApp con el texto armado
+    (nombre, precio y tienda; en el armado, cada pieza y el total) y con la dirección fija de la ficha."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    pr = (root / "site/js/producto.js").read_text(encoding="utf-8")
+    assert 'id="fwa"' in pr and "https://wa.me/?text=" in pr and "Lo vi en KyraNoHard" in pr
+    assert "link[rel=\"canonical\"]" in pr and "const url=shareUrl()" in pr
+    ar = (root / "site/armar.html").read_text(encoding="utf-8")
+    assert 'id="wa"' in ar and "function waHref(S)" in ar and "Mi armado de PC en KyraNoHard" in ar

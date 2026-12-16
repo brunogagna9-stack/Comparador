@@ -44,11 +44,18 @@
     return `<details class="bt-plan"><summary>🛒 Dónde comprar todo</summary><ul>${li.join("")}</ul><p class="note">Con el precio de contado de hoy de las mismas piezas; sin envío. Comprar en menos tiendas suele ahorrar envíos.</p></details>`;
   };
 
+  /* revisión 16/12, tanda 3: el texto de un armado para mandar por WhatsApp (piezas, precio de cada una y total) */
+  BT.waText = (parts, url, title) => {
+    const its = parts.filter(first), tot = its.reduce((a, pt) => a + first(pt).p, 0);
+    return `${title || "Mi armado de PC en KyraNoHard"}:\n` + its.map(pt => `• ${pt.label ? pt.label + ": " : ""}${first(pt).g.name} (${ars(first(pt).p)} en ${first(pt).o.store})`).join("\n")
+      + `\nTotal: ${ars(tot)} (contado, hoy, sin envío)\n${url}`;
+  };
   BT.actionsH = (parts, opts) => {
     if (!parts || !parts.some(first)) return "";
     const url = BT.armarUrl(parts), o = opts || {};
     return `<div class="bt-act"><a class="btn" href="${esc(url)}">🔧 Cambiar piezas en «Armalo vos»</a>`
-      + `<button type="button" class="btn" data-bshare="${esc(url)}" data-btitle="${esc(o.title || "Armado de PC en KyraNoHard")}">🔗 Compartir este armado</button></div>`
+      + `<button type="button" class="btn" data-bshare="${esc(url)}" data-btitle="${esc(o.title || "Armado de PC en KyraNoHard")}">🔗 Compartir este armado</button>`
+      + `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(BT.waText(parts, typeof location !== "undefined" ? new URL(url, location.href).href : url, o.title))}">💬 Mandar por WhatsApp</a></div>`
       + BT.planH(parts);
   };
 
