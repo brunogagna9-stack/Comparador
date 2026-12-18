@@ -47,7 +47,10 @@
     const perPrice = (v, p, k) => v != null && p ? v / p * k : null;
     const priceRow = {
       id: "price", label: "Precio (efectivo/transferencia)", help: "Precio más bajo con stock entre las tiendas del comparador, en pesos argentinos. Se actualiza varias veces por día.", dir: "min", chart: "$",
-      get: it => it.p ? mk(it.p, ARS(it.p), "tienda") : ND
+      // auditoría 18/12 (KY-A3-07): si hay una oferta más barata que no cuenta (stock sin confirmar o tienda que no responde), se aclara
+      get: it => { if (!it.p) return ND; const c = mk(it.p, ARS(it.p), "tienda");
+        const lo = Math.min(...it.g.offers.filter(o => o.stock !== false && price(o)).map(price));
+        return lo < it.p ? Object.assign({}, c, { low: lo, note: `Hay una oferta a ${ARS(lo)}, pero con stock sin confirmar o de una tienda que no responde hace días: mostramos la más barata confiable` }) : c; }
     };
     const storeRow = {
       id: "store", label: "Tienda", help: "Tienda de la oferta más barata.", get: it => it.o ? { v: null, text: it.o.store, disp: it.o.store, tag: "tienda", url: it.o.url } : ND

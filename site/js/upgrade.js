@@ -6,17 +6,24 @@
   const CT = root.CT || require("./lib.js");
 
   CT.UPG_FPS = [[60, "Fluido (60 FPS)"], [100, "Muy fluido (100 FPS)"], [144, "Competitivo (144 FPS)"]];
-  const SOCKET_MEM = { AM4: "DDR4", AM5: "DDR5", LGA1851: "DDR5" };
+  /* auditoría 18/12 · K6: faltaban los sockets Intel anteriores (un i5-9400F, LGA1151, terminaba sin tipo de memoria y la
+     página podía mostrar DDR5). LGA1151 (6.ª a 9.ª gen.) y LGA1200 (10.ª y 11.ª) usan solo DDR4; LGA1150/1155 (2.ª a 5.ª)
+     y AM3+ usan DDR3. LGA1700 acepta DDR4 o DDR5 según la placa: ahí no adivinamos (null). */
+  const SOCKET_MEM = { AM4: "DDR4", AM5: "DDR5", LGA1851: "DDR5", LGA1200: "DDR4", LGA1151: "DDR4", LGA1150: "DDR3", LGA1155: "DDR3", "AM3+": "DDR3", LGA1700: null };
+  CT.SOCKET_MEM = SOCKET_MEM;
 
   /* socket deducido SOLO por el número del modelo, para procesadores que no están en la base (se avisa que es deducido) */
   function guessSocket(txt) {
     const t = txt.toLowerCase();
     let m = t.match(/ryzen\s?(?:[3579])\s?(\d)\d{3}/);
     if (m) return +m[1] <= 5 ? "AM4" : "AM5";
-    m = t.match(/(?:i[3579][- ]?|core\s?i[3579][- ]?)(\d{4,5})/);
+    // auditoría 18/12 · K6: Core Ultra de escritorio (serie 200: 245K, 265F…) → LGA1851; los de notebook (U, H, serie 100) no
+    if (/ultra\s?[3579]\s?2\d{2}(?:kf|k|f|t)?\b(?![a-z])/.test(t) && !/\d{3}(?:u|h|hx|v)\b/.test(t)) return "LGA1851";
+    m = t.match(/(?:i[3579][- ]?|core\s?i[3579][- ]?)(\d{4,5})([a-z]*)/);
     if (m) {
       const n = m[1];
-      if (n.length === 4) return +n[0] >= 6 && +n[0] <= 9 ? "LGA1151" : null;
+      if (/^(?:u|h|hq|hk|hx|m|y|g\d)$/.test(m[2])) return null;   // auditoría 18/12 · K6: procesadores de notebook (sin socket que cambiar)
+      if (n.length === 4) return +n[0] >= 6 && +n[0] <= 9 ? "LGA1151" : n[0] === "4" || n[0] === "5" ? "LGA1150" : n[0] === "2" || n[0] === "3" ? "LGA1155" : null;
       const g = +n.slice(0, 2);
       return g === 10 || g === 11 ? "LGA1200" : g >= 12 && g <= 14 ? "LGA1700" : null;
     }
@@ -120,7 +127,14 @@
       const gF = gpu ? gpu.p[res] : null, cF = cpu && cpu.s ? C.cpuFps(cpu) : null;
       const out = { o, res, target, budget, steps: [], notes: [], cur: { gF, cF, eff: null, limiter: null, meets: null }, unknown: [], head: "" };
       const socket = cpu ? cpu.socket : (o.mobo && o.mobo.socket) || o.socketGuess || null;
-      const mem = o.ram && o.ram.ddr || (o.mobo && o.mobo.ddr) || (socket && SOCKET_MEM[socket]) || null;
+      /* auditoría 18/12 · K6: la memoria de la plataforma sale del procesador conocido (su ficha), de la placa madre o del
+         socket; la que anotó la persona se usa solo si no la sabemos. Si lo que anotó no coincide con la plataforma, se avisa
+         (antes un i5-9400F con «16 GB DDR5» elegido en la lista quedaba como DDR5 sin ningún aviso). */
+      const platMem = (cpu && /^DDR\d$/.test(cpu.mem || "") ? cpu.mem : null) || (o.mobo && o.mobo.ddr) || (socket && SOCKET_MEM[socket]) || null;
+      const mem = platMem || (o.ram && o.ram.ddr) || null;
+      if (o.ram && o.ram.ddr && platMem && o.ram.ddr !== platMem) out.memConflict = { have: o.ram.ddr, plat: platMem };
+      if (out.memConflict) out.notes.push(`Anotaste memoria ${o.ram.ddr}, pero ${cpu ? `tu ${cpu.name}` : "tu procesador"} (socket ${socket}) usa ${platMem}: revisá cuál tenés (lo dice la etiqueta del módulo, o programas como CPU-Z). Si comprás memoria, tiene que ser ${platMem}.`);
+      out.memAmbig = !mem && socket === "LGA1700";   // LGA1700: DDR4 o DDR5 según la placa madre
 
       if (!gpu && !cpu) { out.head = "Todavía no pudimos identificar ni tu procesador ni tu placa de video."; }
       if (o.cpuText && !cpu) out.unknown.push({ slot: "Procesador", text: o.cpuText, why: "No está en nuestra base de rendimiento" + (o.socketGuess ? ` (por el número del modelo parece ser socket ${o.socketGuess})` : "") + ". No inventamos un puntaje: por eso no podemos decir si limita a tu placa." });
@@ -146,7 +160,7 @@
       const gpuStep = () => {
         const min = gF != null ? gF * 1.25 : target;
         let cands = HW.gpus.filter(g => !g.se && g.p[res] >= min); // no se recomienda comprar una placa de rendimiento estimado
-        const items = [];
+        const items = [], over = [];
         let sinStock = 0, fueraPresup = 0;
         cands.forEach(g => {
           const shop = C.findGpu(g), pr = priceOf(shop);
@@ -157,8 +171,9 @@
           const psuOk = o.psu ? o.psu.w >= need : null;
           const psuShop = psuOk === false ? best(C.findPsu(CT.up50(need * 1.15), true)) : null;
           const extra = psuShop ? psuShop.p : 0;
-          if (budget && pr + extra > budget) { fueraPresup++; return; }
-          items.push({ kind: "gpu", g, shop, price: pr, reach, capped, need, psuOk, psuShop, total: pr + extra, meets: reach >= target });
+          const it = { kind: "gpu", g, shop, price: pr, reach, capped, need, psuOk, psuShop, total: pr + extra, meets: reach >= target };
+          if (budget && pr + extra > budget) { fueraPresup++; over.push(Object.assign(it, { exceso: pr + extra - budget })); return; }
+          items.push(it);
         });
         items.sort((a, b) => a.price - b.price);
         const ok = items.filter(x => x.meets);
@@ -171,7 +186,12 @@
         const more = ok.slice(1).filter(cap);
         add(ok[0]); add(more.find(x => x.reach >= target * 1.2)); add(more.find(x => x.reach >= target * 1.45)); add(more[more.length - 1]);
         if (!ok.length) items.slice().sort((a, b) => b.reach - a.reach || a.price - b.price).slice(0, 2).forEach(add); // nada llega al objetivo: lo mejor disponible
-        return { options: pick, sinStock, fueraPresup, hayOk: ok.length > 0 };
+        /* auditoría 18/12 · K6: si nada entra en el presupuesto, ya no termina en «Hay 20 que se pasan» sin mostrarlas: se dan
+           las 3 más baratas que se pasan (con cuánto) para que haya por dónde seguir. */
+        over.sort((a, b) => a.total - b.total);
+        const okOver = over.find(x => x.meets);   // una que no llega al objetivo y cuesta más que otra que sí llega, no suma
+        const cerca = pick.length ? [] : over.filter(x => x.meets || !okOver || x.total < okOver.total).slice(0, 3);
+        return { options: pick, sinStock, fueraPresup, hayOk: ok.length > 0, cerca };
       };
 
       /* ----- procesador ----- */
@@ -233,7 +253,9 @@
 
       /* memoria */
       if (o.ram) {
-        if (o.ram.gb < 16) out.steps.push({ kind: "ram", need: true, title: `Memoria: ${o.ram.gb} GB es poco para jugar hoy`, why: "Los juegos exigentes piden 16 GB; con 32 GB tenés margen.", shop: C.findRam({ mem: o.ram.ddr || mem || "DDR4" }, 16) });
+        // auditoría 18/12 · K6: se compra la memoria de la plataforma (no la que se anotó si no coincide); en LGA1700 sin placa, DDR4 o DDR5
+        if (o.ram.gb < 16) { const rm = mem || (out.memAmbig ? "DDR4/DDR5" : "DDR4");
+          out.steps.push({ kind: "ram", need: true, title: `Memoria: ${o.ram.gb} GB es poco para jugar hoy`, why: "Los juegos exigentes piden 16 GB; con 32 GB tenés margen." + (rm === "DDR4/DDR5" ? " Tu placa madre define si es DDR4 o DDR5: fijate cuál usa antes de comprar." : ` Tiene que ser ${rm}.`), shop: C.findRam({ mem: rm }, 16), mem: rm }); }
         else if (o.ram.gb === 16 && target >= 100) out.notes.push("Tus 16 GB de RAM alcanzan; 32 GB solo se justifica si hacés muchas cosas a la vez.");
       } else out.notes.push("No dijiste cuánta memoria RAM tenés: no podemos evaluarla.");
       if (o.psu == null && (gpuTooSlow || cpuTooSlow)) out.notes.push("No dijiste qué fuente tenés: en cada placa te mostramos los watts que hacen falta para que la verifiques.");

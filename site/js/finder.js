@@ -85,8 +85,15 @@
       if (known.length) perfPool = known;
       const perf = perfPool.slice().sort((a, b) => b.score - a.score || a.total - b.total)[0];
       // la equilibrada queda en el medio: más cara que la económica y más barata que la de mayor rendimiento
-      const mid = under.filter(c => c !== eco && c !== perf && c.total >= eco.total && c.total <= perf.total);
-      const rest = mid.length ? mid : under.filter(c => c !== eco && c !== perf && c.total <= perf.total);
+      /* auditoría 18/12 (KY-A9-01): la «equilibrada» tampoco puede ser una con el procesador desconocido (título cortado: «Ryzen 5 40…»)
+         ni una que, costando más, trae menos memoria o menos disco que la económica sin un procesador de nivel superior: se
+         ofrecía una Lenovo de $965.620 con 256 GB frente a la económica de 480 GB y «Procesador: Sin datos». */
+      const tierOf = c => c.s ? CT.nbCpuTier(c.s.cpu || "") : null;
+      const worse = c => c.s && eco.s && ((c.s.ram || 0) < (eco.s.ram || 0) || (c.s.ssd || 0) < (eco.s.ssd || 0)) && !(tierOf(c) > tierOf(eco));
+      const okBal = c => c.cpuKnown !== false && !worse(c);
+      const mid0 = under.filter(c => c !== eco && c !== perf && c.total >= eco.total && c.total <= perf.total);
+      const rest0 = mid0.length ? mid0 : under.filter(c => c !== eco && c !== perf && c.total <= perf.total);
+      const rest = rest0.filter(okBal);
       // act. 55 (juez 2): en 1440p o 4K, para la equilibrada, las placas de 8 GB de VRAM cuentan un 15 % menos
       const vramOf = c => ((c.kind === "build" ? c.g : c.hg) || {}).vram, bsc = c => c.score * (res >= 1 && vramOf(c) && vramOf(c) <= 8 ? 0.85 : 1);
       const bal = rest.slice().sort((a, b) => bsc(b) / b.total - bsc(a) / a.total)[0];
@@ -334,6 +341,14 @@
       if (want.includes("notebook")) { const r = C.recNotebooks(a, n); out.sections.push(mk("notebook", "Notebook", r.cands, r.excl)); }
       out.sections.forEach(s => s.picks.forEach(p => { Object.assign(p, C.explain(a, n, p.c)); }));
       const any = out.sections.some(s => s.picks.length);
+      /* auditoría 18/12 (KY-A3-02): con 1,5 millones salía una sola PC armada y la sección «PC por componentes» desaparecía
+         (la más barata por partes costaba $1.529.435). Ahora esa sección muestra la más barata que cumple y cuánto te pasás
+         («Si estirás a…»), para comparar los dos caminos. */
+      if (any && a.budget) out.sections.forEach(s => {
+        if (s.picks.length || !s.cands.length) return;
+        const c = s.cands.slice().sort((x, y) => x.total - y.total || y.score - x.score)[0];
+        s.stretch = Object.assign({ k: "over", label: `Si estirás a ${ARS(c.total)} (te pasás ${ARS(c.total - a.budget)})`, c, over: c.total - a.budget }, C.explain(a, n, c));
+      });
       if (!any) { /* presupuesto insuficiente: decir qué falta y qué alternativas reales hay */
         const noBud = { ...a, budget: null }, all = [];
         out.sections.forEach(s => { s.cands.forEach(c => all.push(c)); });

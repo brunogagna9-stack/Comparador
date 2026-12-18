@@ -384,7 +384,7 @@
       return list.slice(0, 3);
     };
     C.findMobo = c => C.cheapest(inCat("motherboards").filter(p => moboSpec(p.name).socket === c.socket));
-    C.findRam = (c, gb) => { const ddr = c.mem === "DDR5" ? /ddr5/i : c.mem === "DDR4" ? /ddr4/i : /ddr[45]/i;
+    C.findRam = (c, gb) => { const ddr = c.mem === "DDR5" ? /ddr5/i : c.mem === "DDR4" ? /ddr4/i : c.mem === "DDR3" ? /ddr3/i : /ddr[45]/i;   // auditoría 18/12 · K6: DDR3 (LGA1150/1155)
       const all = inCat("memorias-ram").filter(p => { const s = ramSpec(p.name); return ddr.test(p.name) && !s.laptop && s.gb && s.gb >= gb && s.gb <= gb * 2; });
       // act. 54 (juez 3): el armado dice «en dos módulos (dual channel)»: se eligen kits de 2 módulos; si no hay ninguno, los sueltos
       const kits = all.filter(p => ramSpec(p.name).mods >= 2);
@@ -613,8 +613,58 @@
       const sp = C.split(min, sug);
       return { cMin, cSug, min, sug, ...sp, totalMin: C.total(min), totalSug: C.total(sug) };
     };
+    /* auditoría 18/12 · «Armado de PC» sin presupuesto: con un monto, la placa de video que más rinde cuyo armado COMPLETO
+       (configuración mínima, con todas las piezas con precio) entra; hasta 3 que entran, de la que más rinde a la que menos, y
+       «si estirás»: la más barata que rinde al menos un 10 % más. Si ninguna entra, la más barata completa y cuánto falta.
+       Usa el mismo armado de la página (C.armado), no calcula nada aparte. */
+    C.byBudget = (budget, res, vendor) => {
+      const all = [];
+      HW.gpus.filter(g => !g.se && C.findGpu(g).length).forEach(g => {
+        const A = C.armado(g, res, vendor), t = A.totalMin, ts = A.totalSug;
+        if (t.missing.length) return;   // «precio incompleto»: no se puede saber si entra
+        all.push({ g, fps: g.p[res], total: t.total, sug: ts.missing.length ? null : ts.total, cpu: A.cMin.c });
+      });
+      const fit = all.filter(x => x.total <= budget).sort((a, b) => b.fps - a.fps || a.total - b.total);
+      const best = fit[0] || null;
+      const cheapest = all.slice().sort((a, b) => a.total - b.total)[0] || null;
+      const next = best ? all.filter(x => x.total > budget && x.fps >= best.fps * 1.1).sort((a, b) => a.total - b.total)[0] || null : null;
+      return { budget, fit: fit.slice(0, 3), best, next, cheapest: best ? null : cheapest };
+    };
     C.bucket = fps => fps >= 100 ? ["c-ok", "Excelente"] : fps >= 60 ? ["c-ok", "Muy bueno"] : fps >= 45 ? ["c-warn", "Jugable"] : ["c-bad", "Justo"];
     return C;
+  };
+
+  /* auditoría 18/12 · links de Google Maps: 32 de 33 tiendas enlazaban una búsqueda genérica por dominio
+     (google.com/maps/search/compragamer.com). Cuando stores.json tiene la dirección del local, el enlace busca el nombre de la
+     ficha + esa dirección (formato oficial de Google: maps/search/?api=1&query=…). Sin dirección se deja el enlace que había:
+     no se inventan direcciones. CT.cleanAddr deja una sola dirección (sin aclaraciones entre paréntesis ni la segunda sucursal). */
+  CT.cleanAddr = a => {
+    a = String(a || "").replace(/\s*\([^)]*\)/g, "").replace(/\s*«[^»]*»/g, "").replace(/\s+/g, " ").trim();
+    const y = a.match(/^(.*?\d+[^,]*?)\s+y\s+[A-ZÁÉÍÓÚÑ]/);
+    if (y) { const city = a.split(",").slice(-1)[0].trim(); a = y[1].replace(/,\s*$/, "") + (city && !y[1].includes(city) ? ", " + city : ""); }
+    return a.replace(/\s+,/g, ",").replace(/,\s*$/, "");
+  };
+  CT.mapsQuery = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  CT.genericMaps = u => /google\.[a-z.]+\/maps\/search\/[a-z0-9-]+(?:\.[a-z0-9-]+)+\/?$/i.test(String(u || ""));
+  /* enlace de la reputación (r) de una tienda (s, nombre name): el mismo si ya apunta a un local; si es genérico y hay dirección, el local */
+  CT.repMapsUrl = (name, s, r) => {
+    const a = s && s.contact && s.contact.address;
+    if (!r || !r.url) return null;
+    if (!CT.genericMaps(r.url) || !a) return r.url;
+    return CT.mapsQuery(String(r.listing || name).replace(/[.\s]+$/, "") + ", " + CT.cleanAddr(a));
+  };
+  CT.addrMapsUrl = (name, a) => a ? CT.mapsQuery(name + ", " + CT.cleanAddr(a)) : null;
+
+  /* auditoría 18/12: monto escrito como en el inicio («1.500.000», «1,5 millones», «800 mil», «1 palo y medio») → pesos */
+  CT.parseMoney = t => {
+    t = String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const m = t.match(/(\d+(?:[.,]\d+)*)\s*(millones|millon|palos?|mil|lucas?|k|m)?\b/);
+    if (!m) return /\b(un|1) (palo|millon)\b/.test(t) ? (/y medio/.test(t) ? 1500000 : 1000000) : 0;
+    const u = m[2] || "", x = m[1]; let n;
+    if (/^(millones|millon|palos?|m)$/.test(u)) { n = parseFloat(x.replace(/\./g, "").replace(",", ".")); if (/y medio/.test(t)) n += 0.5; n *= 1e6; }
+    else if (/^(mil|lucas?|k)$/.test(u)) n = parseFloat(x.replace(/\./g, "").replace(",", ".")) * 1e3;
+    else n = +x.replace(/[.,]/g, "");
+    return Math.round(n) || 0;
   };
 
   root.CT = CT;

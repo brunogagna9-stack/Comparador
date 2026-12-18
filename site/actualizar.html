@@ -34,6 +34,7 @@
 <style>
 textarea{width:100%;min-height:70px;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;resize:vertical}
 .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.ex button{padding:5px 11px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--tx);cursor:pointer;font:inherit;font-size:14px}
+.lnk{border:0;background:none;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}.seen small{font-size:13px;color:var(--mut)}
 .seen{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.seen span{padding:3px 10px;border-radius:99px;background:var(--soft);font-size:14px}.seen span.bad{background:var(--warnbg);color:var(--warn)}
 .bars{display:grid;gap:10px;margin:10px 0 4px}.bar{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:13px}
 .bar .tr{position:relative;height:12px;border-radius:99px;background:var(--soft);overflow:visible}.bar .tr i{display:block;height:100%;border-radius:99px;background:var(--acc)}
@@ -107,8 +108,8 @@ function bars(r){
   const g=r.o.gpu,c=r.o.cpu;
   return `<div class="bars">${row("Tu placa de video"+(g?`<div class="note">${esc(g.name)}</div>`:""),r.cur.gF,g&&g.se?"est":"bench",r.cur.limiter==="gpu")}${row("Lo que mueve tu procesador"+(c?`<div class="note">${esc(c.name)}</div>`:""),r.cur.cF,c&&c.se?"est":"bench",r.cur.limiter==="cpu")}</div><p class="note">La línea vertical es tu objetivo (${r.target} FPS). Promedio de 11 juegos exigentes a ${RES[r.res]} en Ultra, sin DLSS/FSR.</p>`;
 }
-function gpuOpt(x,r){
-  const e=[];
+function gpuOpt(x,r,pre){
+  const e=pre?[pre]:[];
   if(x.capped)e.push(`Con tu procesador llegarías a ~${Math.round(x.reach)} FPS (la placa podría dar ~${Math.round(x.g.p[r.res])}).`);
   if(x.psuOk===false)e.push(`<b>Necesita fuente nueva:</b> pide ${x.need} W o más y tenés ${r.o.psu.w} W${x.psuShop?`; la opción más barata cuesta ${ARS(x.psuShop.p)}, total ${ARS(x.total)}`:""}.`);
   else if(x.psuOk===true)e.push(`Tu fuente de ${r.o.psu.w} W alcanza (pide ${x.need} W).`);
@@ -177,7 +178,9 @@ function render(){
   if(!text){$("#out").innerHTML='<div class="warn">Elegí o escribí al menos tu procesador o tu placa de video.</div>';return}
   const r=C.advise({text,res:S.res,fps:S.fps,budget:+$("#bud").value||null});
   let h="";
-  h+=`<h2>Entendimos esto</h2><div class="seen">${r.o.seen.map(s=>`<span><b>${esc(s[0])}:</b> ${esc(s[1])}</span>`).join("")}${r.unknown.map(u=>`<span class="bad"><b>${esc(u.slot)}:</b> ${esc(u.text)} (sin datos)</span>`).join("")}${r.o.unknown.map(u=>`<span class="bad">No entendimos: ${esc(u)}</span>`).join("")}</div>`;
+  // auditoría 18/12 · K6: la memoria se marca si no coincide con la plataforma, y si no dijiste el tipo se aclara el de tu socket
+  const memTxt=s=>s[0]!=="Memoria"?esc(s[1]):r.memConflict?`${esc(s[1])} · tu plataforma usa ${esc(r.memConflict.plat)}`:!r.o.ram.ddr&&r.mem?`${esc(s[1])} ${esc(r.mem)} <small>(por tu ${r.o.cpu?"procesador":"socket "+esc(r.socket)})</small>`:!r.o.ram.ddr&&r.memAmbig?`${esc(s[1])} <small>(DDR4 o DDR5 según tu placa madre)</small>`:esc(s[1]);
+  h+=`<h2>Entendimos esto</h2><div class="seen">${r.o.seen.map(s=>`<span${s[0]==="Memoria"&&r.memConflict?' class="bad"':""}><b>${esc(s[0])}:</b> ${memTxt(s)}</span>`).join("")}${r.unknown.map(u=>`<span class="bad"><b>${esc(u.slot)}:</b> ${esc(u.text)} (sin datos)</span>`).join("")}${r.o.unknown.map(u=>`<span class="bad">No entendimos: ${esc(u)}</span>`).join("")}</div>`;
   r.unknown.forEach(u=>{h+=`<p class="note"><b>${esc(u.slot)} «${esc(u.text)}»:</b> ${esc(u.why)}</p>`});
   if(r.head)h+=`<div class="panel"><b>${esc(r.head)}</b>${(r.cur.gF!=null||r.cur.cF!=null)?bars(r):""}${r.o.gpu&&r.o.gpu.se?`<p class="note"><b>Sobre el rendimiento de tu placa (estimado, confianza ${esc(r.o.gpu.se.conf)}):</b> ${esc(r.o.gpu.se.n)}</p>`:""}${r.o.cpu&&r.o.cpu.se?`<p class="note"><b>Sobre el puntaje de tu procesador (estimado, confianza ${esc(r.o.cpu.se.conf)}):</b> ${esc(r.o.cpu.se.n)}</p>`:""}</div>`;
   let n=0;
@@ -187,7 +190,11 @@ function render(){
       h+=`<div class="panel step"><h3>${num}${s.unknownGpu?"Qué placa de video aprovecharía tu procesador":"Cambiar la placa de video"}</h3>`;
       if(s.options.length){
         h+=`<p class="note">${s.hayOk?`Placas con stock que llegan a ${r.target} FPS a ${RES[r.res]}${r.cur.cF!=null?" con tu procesador":""}, de la más barata a la más potente:`:`Ninguna placa con stock llega a ${r.target} FPS con tu procesador; esto es lo mejor disponible:`}</p>`+s.options.map(x=>gpuOpt(x,r)).join("");
-      }else h+=`<p class="note">No encontramos placas con stock que mejoren al menos un 25 % lo que tenés${r.budget?" dentro de tu presupuesto":""}. ${s.fueraPresup?`Hay ${s.fueraPresup} que se pasan del presupuesto.`:""} ${s.sinStock?`Otras ${s.sinStock} no tienen stock en el comparador.`:""}</p>`;
+      }else if(s.cerca&&s.cerca.length){
+        // auditoría 18/12 · K6: antes terminaba en «Hay 20 que se pasan» sin mostrar ninguna: ahora las más cercanas y qué hacer
+        h+=`<p class="note"><b>Ninguna placa que mejore al menos un 25 % lo que tenés entra en tu presupuesto de ${ARS(r.budget)}.</b> Estas son las más cercanas (de las ${s.fueraPresup} que se pasan):</p>`+s.cerca.map(x=>gpuOpt(x,r,`<b>Se pasa ${ARS(x.exceso)}</b> de tu presupuesto${x.psuShop?" (sumando la fuente nueva)":""}.`)).join("");
+        h+=`<p class="note"><b>Qué podés hacer:</b> subir el presupuesto a ${ARS(Math.ceil(s.cerca[0].total/1000)*1000)} (<button type="button" class="lnk" data-bud="${Math.ceil(s.cerca[0].total/1000)*1000}">ver con ese presupuesto</button>); bajar el objetivo de FPS o la resolución; o esperar una baja de precio (en la ficha de cada placa podés tocar «Seguir precio»).</p>`;
+      }else h+=`<p class="note">No encontramos placas con stock que mejoren al menos un 25 % lo que tenés${r.budget?" dentro de tu presupuesto":""}. ${s.fueraPresup?`Hay ${s.fueraPresup} que se pasan del presupuesto.`:""} ${s.sinStock?`Otras ${s.sinStock} no tienen stock en el comparador: volvé a mirar en unos días o bajá el objetivo de FPS.`:""}</p>`;
       h+="</div>";
     }else if(s.kind==="cpu"){
       h+=`<div class="panel step"><h3>${num}Cambiar el procesador</h3>`;
@@ -206,6 +213,7 @@ function render(){
   if(r.notes.length)h+=`<div class="panel"><b>Para tener en cuenta</b><ul class="chk">${r.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
   if(META.updated)h+=`<p class="note">Precios del comparador, actualizados el ${esc(fdate(META.updated))} h. Pueden cambiar en la tienda.</p>`;
   $("#out").innerHTML=h;
+  document.querySelectorAll("#out [data-bud]").forEach(b=>b.onclick=()=>{$("#bud").value=b.dataset.bud;render()});   // auditoría 18/12 · K6
 }
 (async()=>{
   const j=async(u,d)=>{try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}};
