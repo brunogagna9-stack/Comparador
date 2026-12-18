@@ -1659,8 +1659,35 @@ def store_lanes(stores):
     return lanes
 
 
-def read_one(store, fn, t0):
-    """Lee una tienda. Devuelve (productos, estado). Si falla, usa la lectura anterior marcada como desactualizada."""
+# auditoría 18/12 · K1: lecturas incompletas. Algunos lectores (Fullh4rd, Venex…) atrapan el error de cada página y siguen
+# con la próxima; si la tienda empieza a bloquear a mitad de camino, llegaba una lista corta que se guardaba como buena y
+# pisaba raw/ (The Gamer Shop pasó de 2.618 a 838 productos el 18/11). Ahora, si una lectura trae menos del
+# PARCIAL_RATIO de la anterior, se descarta: se mantiene la lista anterior con su fecha (como cuando la tienda no responde)
+# y la tienda figura en meta.json → sin_leer. Si una tienda de verdad achica su catálogo, la lectura chica se acepta recién
+# cuando se repite PARCIAL_ACEPTAR_VECES corridas seguidas con una cantidad parecida y sin pedidos bloqueados.
+PARCIAL_RATIO = 0.6
+PARCIAL_MIN_PREV = 20           # con menos productos en la lectura anterior no se compara (tiendas muy chicas)
+PARCIAL_ACEPTAR_VECES = 3
+_BLOQUEO = re.compile(r"HTTP (403|429)\b")
+
+
+def partial_read(n, prev_n, bloqueos, prev_parcial=None):
+    """¿La lectura de `n` productos (con `bloqueos` pedidos rechazados con 403/429) está incompleta respecto de la anterior
+    (`prev_n`)? Devuelve None si se acepta, o los datos de la lectura descartada (se guardan en meta.json → parcial)."""
+    if prev_n < PARCIAL_MIN_PREV or n >= PARCIAL_RATIO * prev_n:
+        return None
+    veces, p = 1, prev_parcial if isinstance(prev_parcial, dict) else None
+    if p and not bloqueos and not p.get("bloqueos") and p.get("anterior") == prev_n and \
+            abs(n - (p.get("leidos") or 0)) <= 0.2 * max(n, p.get("leidos") or 0):
+        veces = (p.get("veces") or 1) + 1
+    if veces >= PARCIAL_ACEPTAR_VECES:
+        return None   # la misma cantidad varias corridas seguidas y sin bloqueos: la tienda achicó su catálogo
+    return {"leidos": n, "anterior": prev_n, "veces": veces, "bloqueos": bloqueos}
+
+
+def read_one(store, fn, t0, prev_st=None):
+    """Lee una tienda. Devuelve (productos, estado). Si falla, usa la lectura anterior marcada como desactualizada.
+    `prev_st`: estado de la tienda en la corrida anterior (meta.json), para reconocer lecturas incompletas repetidas."""
     from scrapers import common
     raw = RAW / f"{store}.json"
     if (time.monotonic() - t0) / 60 > BUDGET_MIN:
@@ -1675,8 +1702,21 @@ def read_one(store, fn, t0):
         items = fn()
         if not items:
             raise RuntimeError("0 productos")
-        raw.write_text(json.dumps(items, ensure_ascii=False))
-        st = {"ok": True, "count": len(items)}
+        prev_items = read_raw(raw) if raw.exists() else []
+        bloq = sum(1 for x in common.LOG if _BLOQUEO.search(str(x)))
+        par = partial_read(len(items), len(prev_items), bloq, (prev_st or {}).get("parcial"))
+        if par:   # auditoría 18/12 · K1: lectura incompleta → se mantiene la lista anterior (raw/ no se pisa)
+            why = (f"Lectura incompleta: llegaron {len(items)} productos contra {len(prev_items)} de la lectura anterior"
+                   + (f" (la tienda rechazó {bloq} pedidos)" if bloq else "")
+                   + ". Se mantienen los precios de la lectura anterior.")
+            print(f"[{store}] AVISO: {why}", flush=True)
+            items = prev_items
+            st = {"ok": False, "count": len(items), "stale": True, "parcial": par, "error": why}
+        else:
+            raw.write_text(json.dumps(items, ensure_ascii=False))
+            st = {"ok": True, "count": len(items)}
+            if bloq:   # se aceptó, pero que quede a la vista que la tienda rechazó algunos pedidos
+                st["pedidos_rechazados"] = bloq
     except Exception as e:
         why = " | ".join(common.LOG[:3]) or str(e)
         print(f"[{store}] ERROR: {why}", flush=True)
@@ -1758,15 +1798,43 @@ def demote_stale(groups, old_stores):
     return n
 
 
-def read_stores(stores, scrapers, t0, workers=None):
-    """Lee las tiendas en paralelo (de a STORE_WORKERS carriles a la vez) y devuelve {tienda: (productos, estado)}."""
+def stores_sin_leer(status, old_stores=()):
+    """auditoría 18/12 · K1: «Tiendas que hoy no pudimos leer», para que la web pueda mostrarlas (meta.json → sin_leer).
+    Una entrada por tienda cuya última lectura falló o se descartó, ordenadas por nombre:
+      tienda                nombre (el mismo de meta.json → stores)
+      motivo                "bloqueo" (respondió 403/429: rechaza al lector), "lectura_incompleta" (llegaron muchos menos
+                            productos que en la lectura anterior), "sin_tiempo" (no alcanzó el tiempo de la corrida) o "error"
+      ultima_lectura_buena  fecha ISO de la última lectura buena (null si nunca la tuvimos)
+      dias                  días desde esa lectura (null si no hay fecha)
+      estado                qué se publica de ella: "oculta" (más de STALE_HIDE_DAYS días: sus precios no se muestran),
+                            "sin_datos" (nunca la pudimos leer), "no_compite" (se muestran sus precios anteriores pero no
+                            cuentan como mejor precio) o "precios_anteriores" (se muestran sus precios de la última lectura buena)
+    Las tiendas ocultas a mano (config.json «ocultar») no se listan."""
+    out = []
+    for name in sorted(status):
+        st = status[name]
+        if not isinstance(st, dict) or st.get("ok") or st.get("hidden"):
+            continue
+        err = str(st.get("error") or "")
+        motivo = ("lectura_incompleta" if st.get("parcial") else "sin_tiempo" if st.get("skipped")
+                  else "bloqueo" if _BLOQUEO.search(err) else "error")
+        estado = ("oculta" if st.get("oculta_por_antiguedad") else "sin_datos" if not st.get("count")
+                  else "no_compite" if name in old_stores else "precios_anteriores")
+        out.append({"tienda": name, "motivo": motivo, "ultima_lectura_buena": st.get("last_ok"), "dias": st.get("dias"),
+                    "estado": estado})
+    return out
+
+
+def read_stores(stores, scrapers, t0, workers=None, prev=None):
+    """Lee las tiendas en paralelo (de a STORE_WORKERS carriles a la vez) y devuelve {tienda: (productos, estado)}.
+    `prev`: estado de cada tienda en la corrida anterior (meta.json → stores)."""
     from concurrent.futures import ThreadPoolExecutor
     workers = max(1, workers or STORE_WORKERS)
     out = {}
 
     def lane(names):
         for s in names:
-            out[s] = read_one(s, scrapers[s], t0)
+            out[s] = read_one(s, scrapers[s], t0, (prev or {}).get(s))
 
     lanes = store_lanes(stores)
     if workers == 1:
@@ -1792,7 +1860,11 @@ def main(only):
     hidden = hidden_stores()   # se siguen leyendo para saber su estado, pero no se publican
     order = store_order(SCRAPERS, DATA / "meta.json")
     todo = [s for s in order if not only or s in only]
-    res = read_stores(todo, SCRAPERS, t0)   # actualización 42: varias tiendas a la vez (ver read_stores)
+    try:
+        prev_status = json.loads((DATA / "meta.json").read_text()).get("stores") or {}
+    except Exception:
+        prev_status = {}
+    res = read_stores(todo, SCRAPERS, t0, prev=prev_status)   # actualización 42: varias tiendas a la vez (ver read_stores)
     now = dt.datetime.now(dt.timezone.utc)
     last_ok = load_last_ok()
     old_stores = set()
@@ -1891,7 +1963,8 @@ def main(only):
             st["en_catalogo"] = pub.get(name, 0)
     (DATA / "meta.json").write_text(json.dumps({
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
-        "stores": status, "specs": spec_status, "groups": len(groups), "demo": False}, ensure_ascii=False))
+        "stores": status, "sin_leer": stores_sin_leer(status, old_stores), "specs": spec_status, "groups": len(groups),
+        "demo": False}, ensure_ascii=False))
     print(json.dumps(status, ensure_ascii=False, indent=1))
 
 

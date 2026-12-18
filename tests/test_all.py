@@ -2925,3 +2925,74 @@ def test_auditoria_18_12_k9_subida_de_datos_visible():
     assert "steps.guardar.outcome == 'failure'" in fin and "exit 1" in fin
     # la publicación sigue después de guardar: una falla de la subida no deja la web sin actualizar
     assert txt.index("id: guardar") < txt.index("id: deploy") < txt.rindex("steps.guardar.outcome")
+
+
+def test_auditoria_18_12_k1_lecturas_incompletas_y_tiendas_sin_leer():
+    """K1: una lectura que cae fuerte respecto de la anterior (The Gamer Shop 2.618 → 838 el 18/11) no pisa la lista
+    buena; se mantiene la anterior con su fecha y la tienda queda en meta.json → sin_leer."""
+    import tempfile, pathlib, time
+    import build_data as B
+    from scrapers import common
+    def lector(n, bloqueos=0):
+        def fn():
+            for i in range(bloqueos):
+                common.LOG.append(f"https://t/p{i} -> HTTP 403")
+            return [{"store": "T", "name": f"prod {i}", "price_cash": 1000 + i, "url": f"https://t/{i}"} for i in range(n)]
+        return fn
+    old = B.RAW
+    with tempfile.TemporaryDirectory() as d:
+        B.RAW = pathlib.Path(d)
+        try:
+            items, st = B.read_one("T", lector(2618), time.monotonic())
+            assert st == {"ok": True, "count": 2618}
+            items, st = B.read_one("T", lector(838, bloqueos=5), time.monotonic())
+            assert st["ok"] is False and st["parcial"] == {"leidos": 838, "anterior": 2618, "veces": 1, "bloqueos": 5}
+            assert len(items) == 2618 and len(B.read_raw(pathlib.Path(d) / "T.json")) == 2618, "raw/ conserva la lista buena"
+            assert "838" in st["error"] and "rechazó 5" in st["error"] and st["stale"] is True
+            # una baja chica (o una suba) se acepta como siempre, y si hubo rechazos queda anotado
+            items, st = B.read_one("T", lector(2500, bloqueos=2), time.monotonic())
+            assert st == {"ok": True, "count": 2500, "pedidos_rechazados": 2}
+            # la tienda achicó su catálogo de verdad: la misma cantidad tres corridas seguidas, sin bloqueos → se acepta
+            prev = None
+            for vez in (1, 2):
+                items, st = B.read_one("T", lector(1200), time.monotonic(), prev)
+                assert st["ok"] is False and st["parcial"]["veces"] == vez and len(items) == 2500
+                prev = st
+            items, st = B.read_one("T", lector(1180), time.monotonic(), prev)
+            assert st == {"ok": True, "count": 1180}
+            # con bloqueos nunca se acepta una lectura chica, por más que se repita
+            B.read_one("T", lector(5000), time.monotonic())
+            prev = None
+            for _ in range(4):
+                items, st = B.read_one("T", lector(900, bloqueos=1), time.monotonic(), prev)
+                assert st["ok"] is False and st["parcial"]["veces"] == 1 and len(items) == 5000
+                prev = st
+            # tiendas muy chicas: no se compara
+            B.read_one("C", lector(10), time.monotonic())
+            assert B.read_one("C", lector(2), time.monotonic())[1]["ok"] is True
+        finally:
+            B.RAW = old
+    import datetime as dt
+    now = dt.datetime(2026, 12, 18, 13, tzinfo=dt.timezone.utc)
+    status = {
+        "Venex": {"ok": False, "count": 1467, "error": "https://www.venex.com.ar/ -> HTTP 403", "stale": True},
+        "Katech": {"ok": False, "count": 0, "error": "https://katech.com.ar/x -> HTTP 403", "stale": False},
+        "Try": {"ok": False, "count": 3068, "error": "https://try.com.ar/x -> HTTP 403", "stale": True, "hidden": True},
+        "The Gamer Shop": {"ok": False, "count": 2618, "stale": True, "error": "Lectura incompleta…",
+                           "parcial": {"leidos": 838, "anterior": 2618, "veces": 1, "bloqueos": 0}},
+        "Backup Computación": {"ok": False, "count": 1228, "error": "https://b/x -> HTTPSConnectionPool timeout", "stale": True},
+        "Logg": {"ok": True, "count": 226},
+    }
+    last = {"Venex": "2026-11-18T19:36+00:00", "The Gamer Shop": "2026-12-14T10:00+00:00", "Backup Computación": "2026-12-18T05:48+00:00"}
+    old_stores = {s for s, st in status.items() if bd.staleness(st, last.get(s), now) == "vieja"}
+    sl = bd.stores_sin_leer(status, old_stores)
+    assert [x["tienda"] for x in sl] == ["Backup Computación", "Katech", "The Gamer Shop", "Venex"], sl
+    by = {x["tienda"]: x for x in sl}
+    assert by["Venex"] == {"tienda": "Venex", "motivo": "bloqueo", "ultima_lectura_buena": "2026-11-18T19:36+00:00",
+                           "dias": 29.7, "estado": "oculta"}
+    assert by["Katech"]["motivo"] == "bloqueo" and by["Katech"]["estado"] == "sin_datos" and by["Katech"]["ultima_lectura_buena"] is None
+    assert by["The Gamer Shop"]["motivo"] == "lectura_incompleta" and by["The Gamer Shop"]["estado"] == "no_compite"
+    assert by["Backup Computación"]["motivo"] == "error" and by["Backup Computación"]["estado"] == "precios_anteriores"
+    assert all(set(x) == {"tienda", "motivo", "ultima_lectura_buena", "dias", "estado"} for x in sl)
+    src = open("build_data.py", encoding="utf-8").read()
+    assert '"sin_leer": stores_sin_leer(status, old_stores)' in src and "prev=prev_status" in src
