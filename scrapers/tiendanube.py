@@ -128,6 +128,38 @@ def parse(html, store):
     return out
 
 
+# auditoría 18/12 · K3: en algunas fichas el listado no trae el precio con descuento por transferencia y el «contado» quedaba
+# con el precio de lista (Nickhard: 79 de 4.668 ofertas el 18/12, un 54 % más caras; en la tienda, el Logitech G305 blanco
+# y la ASUS PRIME A620M-K tenían el 35 % por transferencia como todas las demás). Si en la MISMA lectura casi todas las
+# ofertas de la tienda (TRANSFER_MIN_SHARE, y al menos TRANSFER_MIN_N) tienen el mismo descuento, a las que no lo traen se
+# les aplica ese descuento: el precio leído pasa a «lista / tarjeta» y la oferta queda marcada con cash_calc=True para
+# que la web pueda decir que el precio por transferencia es calculado. Si la tienda no tiene un descuento parejo, no se toca.
+TRANSFER_MIN_SHARE = 0.95
+TRANSFER_MIN_N = 50
+
+
+def fill_transfer(items):
+    """Completa el precio por transferencia que falta con el descuento parejo de la tienda. Devuelve cuántas completó."""
+    con = [i for i in items if i.get("price_cash") and i.get("price_list")]
+    if len(con) < TRANSFER_MIN_N:
+        return 0
+    cnt = {}
+    for i in con:
+        d = round(1 - i["price_cash"] / i["price_list"], 3)
+        cnt[d] = cnt.get(d, 0) + 1
+    d, n = max(cnt.items(), key=lambda kv: kv[1])
+    if n < TRANSFER_MIN_SHARE * len(con) or not 0.01 <= d <= 0.5:
+        return 0
+    done = 0
+    for i in items:
+        if i.get("price_cash") and not i.get("price_list"):
+            i["price_list"] = i["price_cash"]
+            i["price_cash"] = round(i["price_cash"] * (1 - d), 2)
+            i["cash_calc"] = True
+            done += 1
+    return done
+
+
 def scrape_store(store, base, path, max_pages=150):
     """path: un listado o varios (tupla). Un producto que aparece en dos categorías se cuenta una sola vez."""
     out, seen = [], set()
@@ -141,6 +173,9 @@ def scrape_store(store, base, path, max_pages=150):
             here.update(i["url"] for i in fresh)
             out += [i for i in fresh if i["url"] not in seen]
             seen.update(i["url"] for i in fresh)
+    n = fill_transfer(out)
+    if n:
+        print(f"[{store}] {n} ofertas sin precio por transferencia: se calculó con el descuento de la tienda")
     return out
 
 

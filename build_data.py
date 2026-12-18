@@ -936,8 +936,10 @@ def build(all_items, extra_images=None, prev=None, prev_alias=None):
             "_pns": sorted(set().union(*[pn_tokens(o) for o in offers_all])),
             "id": gid(offers), "name": clean_name(main["name"]), "category": main["category"], "brand": brand,
             "image": image, **({"image_fb": image_fb} if image_fb else {}),
+            # auditoría 18/12 · K3: cash_calc solo cuando el precio por transferencia fue calculado (scrapers/tiendanube.py)
             "offers": [dict({k: o.get(k) for k in ("store", "url", "price_cash", "price_list", "stock",
-                                                    "cuotas", "rating", "prev_cash")}, k=okey(o)) for o in offers],
+                                                    "cuotas", "rating", "prev_cash")}, k=okey(o),
+                            **({"cash_calc": True} if o.get("cash_calc") else {})) for o in offers],
             "_titles": {okey(o): o["name"] for o in offers},   # act. 55: para elegir el título después de ordenar (se borra)
         })
     used = {}
@@ -1223,6 +1225,46 @@ def annotate_changes(groups, hist, today):
         c = g.get("chg")
         if c and c["pct"] < 0 and not c.get("hi") and price_verdict(g, hist, today) in ("dudosa", "inflada", "caro"):
             c["nof"] = True   # es el mismo diccionario que el de la primera oferta
+
+
+# auditoría 18/12 · K3: control de «precio raro». Si una oferta cuesta menos del RARO_RATIO de la mediana de las DEMÁS
+# tiendas del mismo producto (más de 40 % más barata), puede ser un error de la tienda o un producto distinto mezclado
+# (el procesador con la placa madre, un precio de lista leído como contado…). No se borra: queda en la ficha con su
+# aviso, pero se marca anom (como un salto sospechoso), así no cuenta como mejor precio en ningún lado (listado, ficha,
+# Armado, asistente, avisos y Telegram ya excluyen anom), y raro = mediana de las otras tiendas. Las que cuestan más de
+# 40 % por encima solo se registran (no cambian el mejor precio). Todo queda en raw/_precios_raros.json.
+RARO_RATIO = 0.6
+RARO_MIN_OFFERS = 3   # con dos tiendas no se sabe cuál de las dos es la rara
+RARO_NEAR = 0.25      # si otra tienda cobra parecido (±25 %), no es un precio aislado: no se marca
+
+
+def _median(vals):
+    v = sorted(vals)
+    m = len(v)
+    return v[m // 2] if m % 2 else (v[m // 2 - 1] + v[m // 2]) / 2
+
+
+def mark_rare_prices(groups):
+    """Marca los precios raros (ver RARO_RATIO) y devuelve el registro: una fila por oferta rara."""
+    log = []
+    for g in groups:
+        offs = [o for o in g.get("offers") or [] if price_of(o)]
+        if len(offs) < RARO_MIN_OFFERS:
+            continue
+        for o in offs:
+            p, med = price_of(o), _median(price_of(x) for x in offs if x is not o)
+            near = any(abs(price_of(x) - p) <= RARO_NEAR * p for x in offs if x is not o)
+            if p < RARO_RATIO * med and not near:
+                o["anom"] = True
+                o["raro"] = round(med)
+                tipo = "barato"
+            elif p > (2 - RARO_RATIO) * med:
+                tipo = "caro"
+            else:
+                continue
+            log.append({"tipo": tipo, "id": g.get("id"), "producto": g.get("name"), "tienda": o.get("store"),
+                        "precio": p, "mediana_otras": round(med), "dif_pct": round((p / med - 1) * 100, 1), "url": o.get("url")})
+    return log
 
 
 def cambio_ok(g):
@@ -1940,6 +1982,14 @@ def main(only):
                     "Icecat": "Specs Icecat — Open Icecat (https://icecat.biz), datos «tal cual» (AS IS) bajo la licencia Open Icecat"},
         "items": {k: v for k, v in spec_items.items() if k in {g.get("spec") for g in groups}}},
         ensure_ascii=False, separators=(",", ":")))
+    raros = mark_rare_prices(groups)   # auditoría 18/12 · K3 (antes de ordenar las ofertas en annotate_changes)
+    try:
+        (RAW / "_precios_raros.json").write_text(json.dumps({"fecha": today, "items": raros}, ensure_ascii=False, indent=0))
+    except Exception as e:
+        print(f"[aviso] no se pudo guardar el registro de precios raros: {e}", flush=True)
+    n_bar = sum(1 for r in raros if r["tipo"] == "barato")
+    print(f"[aviso] precios raros: {n_bar} más de 40 % por debajo de las otras tiendas (no cuentan como mejor precio), "
+          f"{len(raros) - n_bar} más de 40 % por encima (solo se registran)", flush=True)
     update_history(groups, hist, today)
     annotate_changes(groups, hist, today)
     (DATA / "products.json").write_text(json.dumps(groups, ensure_ascii=False, separators=(",", ":")))
@@ -1964,7 +2014,7 @@ def main(only):
     (DATA / "meta.json").write_text(json.dumps({
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "stores": status, "sin_leer": stores_sin_leer(status, old_stores), "specs": spec_status, "groups": len(groups),
-        "demo": False}, ensure_ascii=False))
+        "precios_raros": {"baratos": n_bar, "caros": len(raros) - n_bar}, "demo": False}, ensure_ascii=False))
     print(json.dumps(status, ensure_ascii=False, indent=1))
 
 

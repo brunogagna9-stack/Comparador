@@ -27,9 +27,18 @@ WOO_STORES = {
 # 2026-12-06 en dos fichas: mouse Genius DX-110 y Ryzen 5 8500G); antes su «contado» quedaba 11 % más caro.
 TRANSFER_DISCOUNT = {"Backup Computación": 0.10}
 
+# auditoría 18/12 · K3: en Click Gaming el «regular_price» de la API es el precio anterior tachado, no el precio con
+# tarjeta. Se mostraba como «Lista / tarjeta» hasta 6 veces el contado (auricular Xtech XTS-220: $12.000 contra $2.222
+# reales con tarjeta; silla Aureox G200: $404.000 contra $224.462). La API no trae el precio con tarjeta, así que se deja
+# vacío, como en las otras 1.852 de sus 1.983 ofertas (18/12).
+NO_LIST_FROM_REGULAR = {"Click Gaming"}
+
 
 def parse(items, store):
     out = _parse(items, store)
+    if store in NO_LIST_FROM_REGULAR:
+        for p in out:
+            p["price_list"] = None
     d = TRANSFER_DISCOUNT.get(store)
     if d:
         for p in out:

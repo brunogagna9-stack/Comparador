@@ -2996,3 +2996,49 @@ def test_auditoria_18_12_k1_lecturas_incompletas_y_tiendas_sin_leer():
     assert all(set(x) == {"tienda", "motivo", "ultima_lectura_buena", "dias", "estado"} for x in sl)
     src = open("build_data.py", encoding="utf-8").read()
     assert '"sin_leer": stores_sin_leer(status, old_stores)' in src and "prev=prev_status" in src
+
+
+def test_auditoria_18_12_k3_precios_de_lista_transferencia_y_raros():
+    """K3: (a) en Click Gaming el precio tachado no es el precio con tarjeta; (b) a las ofertas de Nickhard sin precio por
+    transferencia se les aplica el descuento parejo de la tienda (marcadas cash_calc); (c) un precio aislado más de 40 %
+    por debajo de las demás tiendas no cuenta como mejor precio y queda registrado."""
+    from scrapers import woo, tiendanube
+    it = {"type": "simple", "name": "Auricular Xtech XTS-220", "permalink": "https://clickgaming.com.ar/p",
+          "prices": {"currency_code": "ARS", "price": "2000", "regular_price": "12000", "currency_minor_unit": 0},
+          "is_in_stock": True, "categories": [{"name": "Auriculares"}]}
+    p = woo.parse([it], "Click Gaming")[0]
+    assert p["price_cash"] == 2000 and p["price_list"] is None, p
+    assert woo.parse([it], "SCP Hardstore")[0]["price_list"] == 12000, "las demás tiendas WooCommerce no cambian"
+    # (b) Nickhard: 35 % por transferencia en todas sus ofertas menos algunas que el listado trae sin ese precio
+    mk = lambda i, cash, lst: {"store": "Nickhard", "name": f"p{i}", "url": f"u{i}", "price_cash": cash, "price_list": lst}
+    items = [mk(i, 65000.0, 100000.0) for i in range(120)] + [mk(500, 181262.55, None), mk(501, 220890.60, None)]
+    assert tiendanube.fill_transfer(items) == 2
+    g305, a620 = items[-2:]
+    assert (g305["price_cash"], g305["price_list"], g305["cash_calc"]) == (117820.66, 181262.55, True)   # lo que cobra la tienda
+    assert a620["price_cash"] == 143578.89
+    assert "cash_calc" not in items[0] and items[0]["price_cash"] == 65000.0
+    # sin un descuento parejo (o con pocas ofertas) no se inventa nada
+    mixto = [mk(i, 65000.0 if i % 2 else 80000.0, 100000.0) for i in range(120)] + [mk(9, 5000.0, None)]
+    assert tiendanube.fill_transfer(mixto) == 0 and mixto[-1]["price_cash"] == 5000.0
+    assert tiendanube.fill_transfer([mk(1, 65.0, 100.0), mk(2, 50.0, None)]) == 0
+    # pasa a la oferta publicada para que la web pueda decirlo
+    off = dict(_it("Nickhard", "Mouse Logitech G305 Lightspeed Blanco 910-005289", "mouses", price=117820.66), price_list=181262.55, cash_calc=True)
+    assert bd.build([off])[0]["offers"][0]["cash_calc"] is True
+    assert "cash_calc" not in bd.build([_it("X", "Mouse Logitech G305 Lightspeed Blanco 910-005289", "mouses")])[0]["offers"][0]
+    # (c) precio raro: Compragamer a $82.373 con las otras tiendas cerca de $110.000 (más de 40 % abajo y aislado)
+    G = [{"id": "a", "name": "A", "offers": [{"store": s, "price_cash": p, "stock": True, "url": s}
+                                           for s, p in [("Compragamer", 52373), ("B", 110000), ("C", 115000), ("D", 120000)]]}]
+    log = bd.mark_rare_prices(G)
+    o = G[0]["offers"][0]
+    assert o["anom"] is True and o["raro"] == 115000 and [r["tienda"] for r in log] == ["Compragamer"] and log[0]["tipo"] == "barato"
+    assert bd.offer_rank(o) > bd.offer_rank(G[0]["offers"][1]), "deja de ser el mejor precio"
+    # dos tiendas con el mismo precio bajo no son un error aislado; con dos ofertas no se sabe cuál es la rara
+    G2 = [{"id": "b", "offers": [{"store": s, "price_cash": p} for s, p in [("A", 50000), ("B", 52000), ("C", 110000), ("D", 115000), ("E", 120000)]]},
+          {"id": "c", "offers": [{"store": s, "price_cash": p} for s, p in [("A", 10000), ("B", 50000)]]}]
+    assert not [r for r in bd.mark_rare_prices(G2) if r["tipo"] == "barato"] and not any(o.get("anom") for g in G2 for o in g["offers"])
+    # uno muy caro solo se registra (no cambia el mejor precio)
+    G3 = [{"id": "d", "offers": [{"store": s, "price_cash": p} for s, p in [("A", 100000), ("B", 105000), ("C", 181262)]]}]
+    log = bd.mark_rare_prices(G3)
+    assert [r["tipo"] for r in log] == ["caro"] and not any(o.get("anom") for o in G3[0]["offers"])
+    src = open("build_data.py", encoding="utf-8").read()
+    assert src.index("raros = mark_rare_prices(groups)") < src.index("    annotate_changes(groups, hist, today)\n    (DATA")
