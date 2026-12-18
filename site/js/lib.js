@@ -634,6 +634,27 @@
     return C;
   };
 
+  /* auditoría 18/12 · links de Google Maps: 32 de 33 tiendas enlazaban una búsqueda genérica por dominio
+     (google.com/maps/search/compragamer.com). Cuando stores.json tiene la dirección del local, el enlace busca el nombre de la
+     ficha + esa dirección (formato oficial de Google: maps/search/?api=1&query=…). Sin dirección se deja el enlace que había:
+     no se inventan direcciones. CT.cleanAddr deja una sola dirección (sin aclaraciones entre paréntesis ni la segunda sucursal). */
+  CT.cleanAddr = a => {
+    a = String(a || "").replace(/\s*\([^)]*\)/g, "").replace(/\s*«[^»]*»/g, "").replace(/\s+/g, " ").trim();
+    const y = a.match(/^(.*?\d+[^,]*?)\s+y\s+[A-ZÁÉÍÓÚÑ]/);
+    if (y) { const city = a.split(",").slice(-1)[0].trim(); a = y[1].replace(/,\s*$/, "") + (city && !y[1].includes(city) ? ", " + city : ""); }
+    return a.replace(/\s+,/g, ",").replace(/,\s*$/, "");
+  };
+  CT.mapsQuery = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  CT.genericMaps = u => /google\.[a-z.]+\/maps\/search\/[a-z0-9-]+(?:\.[a-z0-9-]+)+\/?$/i.test(String(u || ""));
+  /* enlace de la reputación (r) de una tienda (s, nombre name): el mismo si ya apunta a un local; si es genérico y hay dirección, el local */
+  CT.repMapsUrl = (name, s, r) => {
+    const a = s && s.contact && s.contact.address;
+    if (!r || !r.url) return null;
+    if (!CT.genericMaps(r.url) || !a) return r.url;
+    return CT.mapsQuery(String(r.listing || name).replace(/[.\s]+$/, "") + ", " + CT.cleanAddr(a));
+  };
+  CT.addrMapsUrl = (name, a) => a ? CT.mapsQuery(name + ", " + CT.cleanAddr(a)) : null;
+
   /* auditoría 18/12: monto escrito como en el inicio («1.500.000», «1,5 millones», «800 mil», «1 palo y medio») → pesos */
   CT.parseMoney = t => {
     t = String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
