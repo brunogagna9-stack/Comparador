@@ -151,10 +151,13 @@ function search(){
   if(t.length<2){dd.hidden=true;$("#q").setAttribute("aria-expanded","false");return}
   const words=t.split(/\s+/);
   const all=PR.filter(g=>(S.all||g.category===S.cat)&&!S.ids.includes(g.id)&&words.every(w=>g.name.toLowerCase().includes(w))&&g.offers.some(o=>CT.price(o)))
-   .map(g=>({g,p:Math.min(...g.offers.filter(o=>o.stock!==false).map(CT.price).concat([Infinity]))})).sort((a,b)=>a.p-b.p);
+   /* auditoría 18/12 (KY-A3-07): el buscador mostraba el precio más bajo de cualquier tienda (aunque no confirmara stock o no
+      respondiera hace días) y la tabla, el de C.bestOffer (primero stock confirmado y tienda al día): el i5-12400F decía
+      $259.080 arriba y $325.178 en la tabla. Ahora los dos usan la misma oferta. */
+   .map(g=>{const o=C.bestOffer(g);return {g,o,p:o?CT.price(o):Infinity}}).sort((a,b)=>a.p-b.p);
   const res=all.slice(0,10);
   dd.hidden=false;$("#q").setAttribute("aria-expanded","true");
-  dd.innerHTML=res.length?`<div class="ddh">${all.length>10?`Mostrando 10 de ${all.length} · seguí escribiendo para afinar`:`${all.length} ${all.length===1?"resultado":"resultados"}`} · ↑ ↓ y Enter para elegir</div>`+res.map(({g,p},i)=>`<button type="button" role="option" id="dd${i}" data-a="${esc(g.id)}"><span class="dn">${ICONS.thumb(g,40)}<span>${hl(g.name,words)}${S.all?` <span class="note">· ${esc(CT.CATS[g.category]||g.category)}</span>`:""}</span></span><span class="p">${isFinite(p)?ARS(p):"sin stock"}</span></button>`).join(""):`<div class="ddm">No encontramos «${esc(t)}» en ${S.all?"ninguna categoría":esc(CT.CATS[S.cat]||"esta categoría")}. Probá con otra parte del nombre (por ejemplo solo el modelo).${S.all?"":" También podés tildar «Buscar en todas las categorías»."}</div>`;
+  dd.innerHTML=res.length?`<div class="ddh">${all.length>10?`Mostrando 10 de ${all.length} · seguí escribiendo para afinar`:`${all.length} ${all.length===1?"resultado":"resultados"}`} · ↑ ↓ y Enter para elegir</div>`+res.map(({g,o,p},i)=>`<button type="button" role="option" id="dd${i}" data-a="${esc(g.id)}"><span class="dn">${ICONS.thumb(g,40)}<span>${hl(g.name,words)}${S.all?` <span class="note">· ${esc(CT.CATS[g.category]||g.category)}</span>`:""}</span></span><span class="p">${isFinite(p)?ARS(p):"sin stock"}${o&&o.stock!==true?'<small class="note" style="display:block;font-weight:400">stock sin confirmar</small>':""}</span></button>`).join(""):`<div class="ddm">No encontramos «${esc(t)}» en ${S.all?"ninguna categoría":esc(CT.CATS[S.cat]||"esta categoría")}. Probá con otra parte del nombre (por ejemplo solo el modelo).${S.all?"":" También podés tildar «Buscar en todas las categorías»."}</div>`;
   dd.querySelectorAll("[data-a]").forEach(b=>b.onmousedown=e=>{e.preventDefault();ddAdd(b.dataset.a)});
 }
 
@@ -204,7 +207,7 @@ function verdict(cmp){
 }
 
 /* ---------- tabla ---------- */
-function cellH(r,c){return `${(r.id==="store"||r.id==="official")&&c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener nofollow">${esc(c.disp)}</a>${r.id==="store"?REP.badge(c.disp):""}`:c.tag==="nd"?`<span class="nd">Sin datos</span>`:c.win?`<b>${esc(c.disp)}</b>`:esc(c.disp)}${c.tag&&c.tag!=="nd"&&r.id!=="name"?tagH(c.tag,c.note):""}`}
+function cellH(r,c){return `${(r.id==="store"||r.id==="official")&&c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener nofollow">${esc(c.disp)}</a>${r.id==="store"?REP.badge(c.disp):""}`:c.tag==="nd"?`<span class="nd">Sin datos</span>`:c.win?`<b>${esc(c.disp)}</b>`:esc(c.disp)}${c.tag&&c.tag!=="nd"&&r.id!=="name"?tagH(c.tag,c.note):""}${r.id==="price"&&c.low?`<small class="note" style="display:block">Hay una a ${ARS(c.low)} con stock sin confirmar</small>`:""}`}
 /* act. 46 · celular: la misma comparación en tarjetas, una por característica, con los productos uno debajo del otro
    (mismos datos y mismo orden que la tabla; la tabla se sigue usando en pantallas anchas) */
 function cards(cmp,rows){
