@@ -31,6 +31,7 @@ if shutil.which("node"):
     subprocess.run(["node", "tests/test_account.js"], check=True)    # cuentas: sincronización y claves
     subprocess.run(["node", "--check", "site/js/account.js"], check=True)
     subprocess.run(["node", "tests/test_carga.js"], check=True)      # act. 55: qué baja Productos y el cargador del asistente
+    subprocess.run(["node", "tests/test_busqueda.js"], check=True)   # auditoría 18/12: búsqueda, tiendas y Atrás en Productos
     subprocess.run(["node", "--check", "site/js/layout.js"], check=True)
 else:
     print("AVISO: node no está instalado; se omiten las pruebas de JavaScript")

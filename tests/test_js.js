@@ -594,6 +594,9 @@ t("autocompletado (act. 36): todas las palabras, sin acentos y lo más relevante
   assert.strictEqual(r.list[r.list.length - 1].id, "g3");                                         // sin precio, al final
   assert.strictEqual(SR.find("nucleos ryzen").list[0].id, "c");                                   // sin acentos y en cualquier orden
   assert.strictEqual(SR.find("zzz").total, 0); assert.deepStrictEqual(SR.find(" ").list || [], []);
+  // auditoría 18/12 · K5: el modelo escrito junto encuentra lo mismo, con la 4060 común primero
+  r = SR.find("RTX4060"); assert.strictEqual(r.total, 3); assert.strictEqual(r.list[0].id, "g1");
+  assert.strictEqual(SR.find("ventus4060").total, 0);   // solo se pega dentro de una palabra, no entre palabras lejanas
 });
 console.log(n + " pruebas de JavaScript OK");
 

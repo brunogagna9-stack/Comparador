@@ -50,6 +50,7 @@ select,input[type=number]{width:100%;padding:8px;border:1px solid var(--line);bo
 .sortw{margin-left:auto;display:flex;gap:8px;align-items:center}.sortw select{width:auto}
 .summary{color:var(--mut);margin:4px 0 10px;font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .qact{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 6px 4px 12px;border-radius:999px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--tx)}
+.qact b{min-width:0;overflow-wrap:anywhere}/* auditoría 18/12: una búsqueda larga sin espacios desbordaba la página */
 .qact button{border:0;border-radius:999px;background:var(--acc);color:var(--card,#fff);font:600 14px var(--font);padding:6px 12px;cursor:pointer}@media (hover:hover) and (pointer:fine){.qact button:hover{filter:brightness(1.1)}}
 .alert{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--up);border-radius:10px;padding:10px 14px;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -169,7 +170,7 @@ aside details>*:not(summary){margin-top:6px}
 /* ---- filtros por categoría (actualización 27) ---- */
 #fxbox details{border-top:1px solid var(--line);padding:8px 0}
 /* act. 55: sin desplazamiento propio; las listas largas muestran las 8 opciones con más productos y «Ver las N restantes» */
-#fxbox label.zero{opacity:.7}#fxbox .fxn{font-size:13.5px;color:var(--mut);margin:6px 0 0;line-height:1.4}
+#fxbox label.zero,#stores label.zero{opacity:.7}#fxbox .fxn{font-size:13.5px;color:var(--mut);margin:6px 0 0;line-height:1.4}
 #fxbox .fxq{margin:0 0 6px}#fxbox .fxh{font-size:14px;color:var(--mut);margin:12px 0 0;padding-top:8px;border-top:2px solid var(--line)}
 .zl{display:block;font-size:14px;color:var(--mut);margin:2px 0 3px}.zs{width:100%;min-width:0;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);margin-bottom:6px;font:inherit}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}.chip{border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--tx);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}@media (hover:hover) and (pointer:fine){.chip:hover{text-decoration:line-through}}
@@ -292,29 +293,52 @@ function openAlerts(){
 // act. 55: config.json y meta.json salen del pedido compartido de js/layout.js (window.knData); si falla, se piden acá como antes
 async function j(u,d){try{if(window.knData&&/^data\/(config|meta)\.json$/.test(u))return await knData(u)}catch{}try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}}
 
-function visible(g){ // oferta(s) que pasan los filtros de tienda/stock
-  return g.offers.filter(o=>(!S.stores.size||S.stores.has(o.store))&&(!S.stock||o.stock!==false)&&(!S.zone||REP.zone(o.store)===S.zone));
+function visible(g,noStore){ // oferta(s) que pasan los filtros de tienda/stock (noStore: sin el de tienda, para contar tiendas)
+  return g.offers.filter(o=>(noStore||!S.stores.size||S.stores.has(o.store))&&(!S.stock||o.stock!==false)&&(!S.zone||REP.zone(o.store)===S.zone));
+}
+/* auditoría 18/12 · K5: la búsqueda no distingue tildes («inalambrico» encuentra «Inalámbrico») y tolera modelos
+   escritos juntos o separados («RTX4060» encuentra «RTX 4060» y al revés). El nombre normalizado de cada producto se
+   calcula una sola vez (WeakMap: no se toca el objeto del producto). */
+const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const NK=new WeakMap();
+function nkey(g){let k=NK.get(g);if(!k){const l=String(g.name||"").toLowerCase(),n=/[^\x00-\x7f]/.test(l)?nrm(l):l;k=[n,n.replace(/[\s\-_/.]+/g,"")];NK.set(g,k)}return k}
+const qToks=q=>nrm(q).split(/\s+/).filter(Boolean);
+const tokHit=(k,t)=>k[0].includes(t)||k[1].includes(t.replace(/[\-_/.]+/g,""));
+/* K5: con un modelo en la búsqueda («rtx 4060», «RTX4060»), primero las coincidencias exactas: el mismo modelo, no sus
+   variantes (Ti, Super, XT…) salvo que se las pida, y el outlet después. Devuelve null si la búsqueda no tiene números. */
+let QX=null,QXK=null;
+function qExact(){
+  const q=nrm(S.q).trim();if(q===QXK)return QX;QXK=q;QX=null;
+  if(!/\d/.test(q)||q.length>60)return null;
+  // cada palabra se parte en tramos de letras y de números («rtx4060ti» → rtx·4060·ti); entre letras y números el
+  // espacio es opcional; entre dos números (o dos palabras) hace falta un separador («4060 8gb» no es «40608gb»)
+  const runs=[];for(const w of q.split(/[\s\-_/.]+/).filter(Boolean))(w.match(/[a-z]+|\d+/g)||[]).forEach(r=>runs.push({r}));
+  if(!runs.length)return null;
+  let pat="";runs.forEach((x,i)=>{if(i){const p=runs[i-1].r,d=/\d/.test(p[0])===/\d/.test(x.r[0]);pat+=d?"[\\s\\-_/.]+":"[\\s\\-]*"}pat+=x.r});
+  const vars=["ti","super","xt","xtx","gre"].filter(v=>!runs.some(x=>x.r===v));
+  QX={re:new RegExp("(^|[^a-z0-9])"+pat+"(?![a-z0-9])"+(vars.length?"(?![\\s\\-]*("+vars.join("|")+")(?![a-z]))":"")),out:!/outlet/.test(q)};
+  return QX;
 }
 /* actualización 40: si la búsqueda no coincide exactamente con ningún producto, se muestran los parecidos (errores de
    tipeo, «rtx4060ti» pegado…) con uFuzzy (js/fuzzy.js). Con alguna coincidencia exacta todo sigue igual que antes. */
 let QF=null,QK="",FZL=null;
 function fuzzyQ(){
   const q=S.q.trim(),k=q+"\u0001"+DATA.length;if(k===QK)return;QK=k;QF=null;
-  if(!q)return;const ts=q.toLowerCase().split(/\s+/).filter(Boolean);
-  if(DATA.some(g=>{const n=g.name.toLowerCase();return ts.every(t=>n.includes(t))}))return;
+  if(!q)return;const ts=qToks(q);
+  if(DATA.some(g=>{const k=nkey(g);return ts.every(t=>tokHit(k,t))}))return;   // auditoría 18/12 · K5: sin importar tildes
   if(window.FZY&&FZY.ready()){const r=FZY.search(DATA,g=>g.name,q);if(r&&r.length)QF=new Set(r.map(g=>g.id));return}
   if(!FULL)return;   // primero hace falta el catálogo entero (ya se está bajando)
   if(!FZL){FZL=new Promise(res=>{const sc=document.createElement("script");sc.src="js/fuzzy.js";sc.onload=()=>window.FZY?FZY.load().then(res):res(false);sc.onerror=()=>res(false);document.head.appendChild(sc)})}
   FZL.then(ok=>{if(ok){QK="";render()}});
 }
 function filtered(skip){
-  const q=S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const q=qToks(S.q);   // auditoría 18/12 · K5: sin importar tildes ni espacios dentro del modelo
   return DATA.filter(g=>{
     if(skip!=="cat"&&S.cat&&g.category!==S.cat)return false;
     if(skip!=="brand"&&S.brands.size&&!S.brands.has(g.brand))return false;
     if(S.cat&&window.FX){for(const d of FX.defs(S.cat)){const set=S.fx[d.k];if(!set||!set.size||skip==="fx:"+d.k)continue;if(!set.has(FX.val(g,d)??FX.NONE))return false}}
-    if(q.length){if(QF){if(!QF.has(g.id))return false}else{const n=g.name.toLowerCase();if(!q.every(t=>n.includes(t)))return false}}
-    const v=visible(g);if(!v.length)return false;
+    if(q.length){if(QF){if(!QF.has(g.id))return false}else{const k=nkey(g);if(!q.every(t=>tokHit(k,t)))return false}}
+    const v=visible(g,skip==="store");if(!v.length)return false;
     const p=price(v[0]);if(S.pmin!=null&&p<S.pmin)return false;if(S.pmax!=null&&p>S.pmax)return false;
     if(S.multi&&g.offers.length<2)return false;
     if(S.lowonly&&!g.low)return false;
@@ -332,11 +356,19 @@ function sorter(){
   const qn=(S.q||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),wantsPc=/\b(pc|computadora|armad|notebook|laptop|combo)\b/.test(qn);
   const qCat=/\b(rtx|gtx|rx|radeon|geforce|placa de video|arc)\b|\b(rtx|gtx|rx)\d/.test(qn)?"placas-de-video":/\b(ryzen|core|i[3579]|athlon|procesador|micro)\b/.test(qn)?"procesadores":/\b(monitor)\b/.test(qn)?"monitores":/\b(mother|placa madre|b[4-8]\d0m?|x[5-8]\d0|z[6-8]\d0)\b/.test(qn)?"motherboards":null;
   const qBoost=g=>!qCat||wantsPc?0:g.category===qCat?120:/pcs-armadas|notebooks/.test(g.category)?-60:0;
-  const rel=g=>qBoost(g)+(W[g.category]||0)+Math.min(g.offers.length,4)*25+(g.offers.some(o=>o.stock===true)?20:0)+(g.image?10:0)+(chgOk(g)&&g.chg.pct<0?8:0)+(g.offers.some(o=>o.anom)?-30:0);
+  // auditoría 18/12 · K5: con un modelo en la búsqueda, en «Más relevante» van primero las coincidencias exactas (con
+  // stock antes que sin stock, como siempre) y después las variantes; el outlet que no se pidió, más abajo
+  const qx=qExact(),XM=new Map(),ex=g=>{if(!qx)return 0;let v=XM.get(g);if(v==null){v=qx.re.test(nkey(g)[0])?1:0;XM.set(g,v)}return v};
+  const xBoost=g=>qx&&qx.out&&/outlet/.test(nkey(g)[0])?-40:0;
+  const rel0=g=>qBoost(g)+xBoost(g)+(W[g.category]||0)+Math.min(g.offers.length,4)*25+(g.offers.some(o=>o.stock===true)?20:0)+(g.image?10:0)+(chgOk(g)&&g.chg.pct<0?8:0)+(g.offers.some(o=>o.anom)?-30:0);
   // act. 54 (juez 1): al ordenar, lo que no tiene ninguna oferta con stock va al final (antes el primero «más barato» estaba sin stock)
-  const out=g=>visible(g).every(o=>o.stock===false)?1:0, base={rel:(a,b)=>rel(b)-rel(a)||best(a)-best(b),price:(a,b)=>best(a)-best(b),priceDesc:(a,b)=>best(b)-best(a),down:(a,b)=>pct(a)-pct(b),up:(a,b)=>pct(b)-pct(a),
+  // auditoría 18/12 · INP: relevancia y «sin stock» se calculan una vez por producto en cada orden (antes, en cada
+  // comparación: unas 15 por producto con el catálogo entero)
+  const memo=f=>{const m=new Map();return g=>{let v=m.get(g);if(v===undefined){v=f(g);m.set(g,v)}return v}};
+  const rel=memo(rel0);
+  const out=memo(g=>visible(g).every(o=>o.stock===false)?1:0), base={rel:(a,b)=>rel(b)-rel(a)||best(a)-best(b),price:(a,b)=>best(a)-best(b),priceDesc:(a,b)=>best(b)-best(a),down:(a,b)=>pct(a)-pct(b),up:(a,b)=>pct(b)-pct(a),
     stores:(a,b)=>b.offers.length-a.offers.length||best(a)-best(b),spread:(a,b)=>spread(b)-spread(a)}[S.sort];
-  return (a,b)=>out(a)-out(b)||base(a,b);
+  return (a,b)=>out(a)-out(b)||(S.sort==="rel"?ex(b)-ex(a):0)||base(a,b);
 }
 function card(g){
   const o=visible(g)[0]||g.offers[0],c=chgOk(g)?g.chg:null;
@@ -378,7 +410,17 @@ function renderSide(){
   bl.sort(az);
   $("#brands").innerHTML=bl.map(([b,n])=>`<label><input type="checkbox" data-b="${esc(b)}" ${S.brands.has(b)?"checked":""}> ${esc(b)}<span class="c">${nf(n)}</span></label>`).join("");
   $("#bmore").textContent=total>10&&!S.bq?(S.allBrands?"Ver menos":`Ver todas (${total})`):"";
-  renderFx();
+  renderFx();renderStores();
+}
+/* auditoría 18/12 · filtro de tiendas: los números de «Tienda» contaban las ofertas de TODO el catálogo (Compragamer
+   1.488 en Placas de video, y al marcarla quedaban 67). Ahora cuentan los productos del resultado actual (con los demás
+   filtros puestos, como Categoría y Marca). La lista de tiendas no cambia: solo los números, sin rearmarla (no se pierde
+   el foco). Con la primera página sola (sin catálogo entero) el resultado es todo el catálogo: se usan sus totales. */
+function renderStores(){
+  const box=$("#stores");if(!box)return;let sc=null;
+  if(INI&&!FULL&&TOT&&TOT.sc)sc=TOT.sc;
+  else{sc={};for(const g of filtered("store")){const seen=new Set();for(const o of visible(g,true))if(!seen.has(o.store)){seen.add(o.store);sc[o.store]=(sc[o.store]||0)+1}}}
+  box.querySelectorAll("input[data-s]").forEach(i=>{const n=sc[i.dataset.s]||0,l=i.parentNode,c=l.querySelector(".c");if(c)c.textContent=nf(n);l.classList.toggle("zero",!n&&!i.checked)});
 }
 /* act. 55: explicación corta de los filtros técnicos (para quien no conoce la jerga) */
 const FXHELP={"placas-de-video:vram":"Cuánta memoria propia tiene la placa. Para jugar hoy conviene 8 GB o más.",
@@ -451,7 +493,7 @@ function render(){
   const nAll=INI&&!FULL?INI.n:rows.length;   // con la primera página sola, el total es el del catálogo entero
   {const fd=$("#fdone");if(fd)fd.textContent=nAll?`Ver ${nAll.toLocaleString("es-AR")} resultado${nAll===1?"":"s"}`:"Sin resultados: probá con menos filtros"}
   $("#sum").innerHTML=esc(`${nAll.toLocaleString("es-AR")} resultados`+(S.tab==="bajaron"||S.tab==="subieron"?` · cambios de los últimos ${META.recent_days||14} días`:""))+
-    (S.q.trim()?` <span class="qact">${QF?"Sin coincidencias exactas; parecidos a":"Buscando:"} <b>«${esc(S.q.trim())}»</b> <button type="button" id="qclear">✕ Quitar búsqueda</button></span>`:"");   // act. 36: que se vea la búsqueda activa y se pueda quitar
+    (S.q.trim()?` <span class="qact">${QF?"Sin coincidencias exactas; parecidos a":"Buscando:"} <b>«${esc(S.q.trim().length>60?S.q.trim().slice(0,60)+"…":S.q.trim())}»</b> <button type="button" id="qclear">✕ Quitar búsqueda</button></span>`:"");   // act. 36: que se vea la búsqueda activa y se pueda quitar
   {const qc=$("#qclear");if(qc)qc.onclick=()=>{S.q="";$("#qh").value="";S.page=1;render()}}
   const PER=perPage(),pages=Math.max(1,Math.ceil(nAll/PER));if(S.page>pages)S.page=pages;if(S.page<1)S.page=1;
   const from=(S.page-1)*PER;
@@ -460,8 +502,14 @@ function render(){
   // act. 44: las fotos de la primera fila se piden enseguida (la primera, con prioridad): son lo primero que se ve
   [...$("#grid").querySelectorAll('img[loading="lazy"]')].slice(0,4).forEach((im,i)=>{im.loading="eager";if(!i)im.fetchPriority="high"});
   renderPager(pages,nAll,from);syncUrl();renderChips();
-  renderSide();
+  sideLater();
 }
+/* auditoría 18/12 · Filtros (INP): los números del panel de filtros (categorías, marcas, tiendas y filtros técnicos)
+   recorren el catálogo varias veces. Se calculan justo después de dibujar los productos, no antes: la tecla o el toque
+   se ven enseguida y los números llegan un instante después. Varios cambios seguidos redibujan el panel una sola vez. */
+let SIDEP=0;
+function sideLater(){if(SIDEP)return;SIDEP=1;const go=()=>{if(SIDEP){SIDEP=0;renderSide()}};
+  requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,250)}   // respaldo por si la pestaña no dibuja (oculta)
 function renderPager(pages,total,from){
   const pg=$("#pager"),info=$("#pinfo");
   if(pages<=1){pg.innerHTML="";info.textContent=total?`Mostrando los ${total} resultados`:"";return}
@@ -474,9 +522,13 @@ function syncUrl(){   // la página, la búsqueda y la categoría quedan en la d
     if(S.cat)Object.entries(S.fx).forEach(([k,set])=>{if(set.size)u.set("f_"+k,[...set].join("~"))});
     if(S.pmin!=null)u.set("pmin",S.pmin);if(S.pmax!=null)u.set("pmax",S.pmax);if(S.stock)u.set("stock","1");   // act. 50
     if(S.sort!=="rel"&&!(S.tab==="bajaron"&&S.sort==="down")&&!(S.tab==="subieron"&&S.sort==="up"))u.set("orden",S.sort);   // act. 54: el orden elegido sobrevive al «atrás»
-    history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:""))}catch{}
+    // auditoría 18/12 · Atrás: pasar de página o de pestaña agrega una entrada al historial (Atrás vuelve a la anterior);
+    // escribir, filtrar u ordenar solo actualizan la dirección, sin llenar el historial en cada tecla
+    const kn=S.tab+"|"+S.page,st=history.state,push=NAV&&st&&st.kn&&st.kn!==kn;NAV=false;
+    history[push?"pushState":"replaceState"]({kn},"",location.pathname+(u.toString()?"?"+u:""))}catch{}
 }
-function goPage(n){S.page=n;render();const t=$(".ptitle");if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(document.querySelector("header.site")?document.querySelector("header.site").offsetHeight:0)-10,behavior:"auto"})}
+let NAV=false;   // true: el próximo cambio de dirección es una navegación (página o pestaña)
+function goPage(n){NAV=true;S.page=n;render();const t=$(".ptitle");if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(document.querySelector("header.site")?document.querySelector("header.site").offsetHeight:0)-10,behavior:"auto"})}
 const byIdF=id=>DATA.find(x=>x.id===id)||FOLG[id];   // act. 55: también los seguidos que se trajeron de su parte del catálogo
 function alertBox(){
   const ch=Object.entries(FOLLOW).map(([id,f])=>{const g=byIdF(id);return g&&{g,f,d:best(g)-f.price}}).filter(x=>x&&Math.abs(x.d)>0);
@@ -592,7 +644,7 @@ document.addEventListener("click",e=>{
   if(bt&&bt.dataset.cmp){e.stopPropagation();e.preventDefault();toggleC(bt.dataset.cmp,false);return}
   const vb=t.closest("[data-vista]");if(vb){setVista(vb.dataset.vista);return}
   if(!t.closest("#vmenu"))closeVmenu();
-  const tb=t.closest("[data-t]");if(tb){e.preventDefault();S.tab=tb.dataset.t;if(!FULL&&S.tab==="seguidos")loadFull();S.page=1;if(S.tab==="bajaron")S.sort="down";else if(S.tab==="subieron")S.sort="up";else if(S.tab==="todos"&&(S.sort==="down"||S.sort==="up"))S.sort="rel";render();return}
+  const tb=t.closest("[data-t]");if(tb){e.preventDefault();NAV=true;S.tab=tb.dataset.t;if(!FULL&&S.tab==="seguidos")loadFull();S.page=1;if(S.tab==="bajaron")S.sort="down";else if(S.tab==="subieron")S.sort="up";else if(S.tab==="todos"&&(S.sort==="down"||S.sort==="up"))S.sort="rel";render();return}
   if(t.closest("#fbtn")){sheet(!$("#side").classList.contains("show"));return}
   if(t.closest("#fclose,#fdone,#fbg")){sheet(false,!!t.closest("#fdone"));return}
   const ch=t.closest("[data-chip]");if(ch){const set=S.fx[ch.dataset.chip];if(set)set.delete(ch.dataset.v);S.page=1;render();return}
@@ -643,9 +695,27 @@ function loadFollowed(){const ids=Object.keys(FOLLOW).filter(id=>!FOLG[id]&&!DAT
 function iniOk(){return S.tab==="todos"&&!S.cat&&!S.q.trim()&&!S.brands.size&&!S.stores.size&&S.pmin==null&&S.pmax==null&&!S.stock&&!S.multi&&!S.lowonly&&!S.csi&&!S.zone&&S.sort==="rel"&&S.page===1&&perPage()<=INI.k}
 function onlyCat(){return S.cat&&S.tab==="todos"&&!S.q.trim()&&!S.brands.size&&!S.stores.size&&S.pmin==null&&S.pmax==null&&!S.stock&&!S.multi&&!S.lowonly&&!S.csi&&!S.zone}
 let BOUND=false;
+/* lee la búsqueda, la categoría, los filtros de la dirección, la pestaña, el orden y la página. auditoría 18/12 · Atrás:
+   también al volver con Atrás/Adelante (reset: lo que no está en la dirección vuelve a su valor inicial) */
+function readUrl(u,reset){
+  if(reset){const c0=S.cat;Object.assign(S,{q:"",cat:"",fx:{},pmin:null,pmax:null,stock:false,tab:"todos",sort:"rel",page:1});
+    ["qh","pmin","pmax"].forEach(i=>{const e=$("#"+i);if(e)e.value=""});{const i=$("#stock");if(i)i.checked=false}
+    if(u.get("cat")!==c0){S.brands=new Set();S.allBrands=false}}
+  if(u.get("q")){S.q=u.get("q").slice(0,120);$("#qh").value=S.q}
+  if(u.get("cat")&&CATS[u.get("cat")])S.cat=u.get("cat");
+  if(S.cat)for(const [k,v] of u)if(k.startsWith("f_")&&v)S.fx[k.slice(2)]=new Set(v.split("~").slice(0,20));
+  {const n=k=>{const v=parseInt(u.get(k),10);return v>0?v:null};S.pmin=n("pmin");S.pmax=n("pmax");if(S.pmin!=null)$("#pmin").value=S.pmin;if(S.pmax!=null)$("#pmax").value=S.pmax;
+   if(u.get("stock")==="1"){S.stock=true;const i=$("#stock");if(i)i.checked=true}}
+  if(["bajaron","subieron","seguidos"].includes(u.get("tab"))){S.tab=u.get("tab");if(S.tab==="bajaron")S.sort="down";if(S.tab==="subieron")S.sort="up"}
+  if(["rel","price","priceDesc","down","up","stores","spread"].includes(u.get("orden")))S.sort=u.get("orden");
+  const p=parseInt(u.get("p"),10);if(p>0)S.page=p;
+}
+addEventListener("popstate",()=>{if(!BOUND)return;readUrl(new URLSearchParams(location.search),true);if(!FULL&&S.tab==="seguidos")loadFull();render()});
 /* actualización 44: abrir/cerrar los filtros (en el celular, panel desde abajo; en PC el panel siempre está a la izquierda) */
 function sheet(on,toResults){
-  const sd=$("#side");sd.classList.toggle("show",on);$("#fbg").hidden=!on;render();
+  // auditoría 18/12 · Filtros (INP): abrir o cerrar el panel ya no vuelve a dibujar toda la página (los productos y los
+  // filtros ya están al día: cada cambio de filtro los redibuja); solo se actualiza el estado del botón
+  const sd=$("#side");sd.classList.toggle("show",on);$("#fbg").hidden=!on;{const fb=$("#fbtn");if(fb)fb.setAttribute("aria-expanded",on)}
   const mob=matchMedia("(max-width:800px)").matches;
   if(on&&mob){sd.scrollTop=0;const x=$("#fclose");if(x)x.focus({preventScroll:true})}
   else if(!on){const b=$("#fbtn");if(toResults){const tb=$("#tabs");if(tb)tb.scrollIntoView({block:"start"})}if(b)b.focus({preventScroll:true})}
@@ -679,14 +749,7 @@ function setupData(){
    el.innerHTML=h==null?"<i></i>Sin fecha de actualización":`<i></i>Actualizado ${h<1?"hace menos de 1 h":h<48?"hace "+Math.round(h)+" h":"hace "+Math.round(h/24)+" días"}`;}
   if(META.demo)$("#demo").innerHTML='<div class="demo">Datos de ejemplo (inventados) para probar el diseño.</div>';
   {const u=new URLSearchParams(location.search);
-   if(u.get("q")){S.q=u.get("q").slice(0,120);$("#qh").value=S.q}
-   if(u.get("cat")&&CATS[u.get("cat")])S.cat=u.get("cat");
-   if(S.cat)for(const [k,v] of u)if(k.startsWith("f_")&&v)S.fx[k.slice(2)]=new Set(v.split("~").slice(0,20));
-   {const n=k=>{const v=parseInt(u.get(k),10);return v>0?v:null};S.pmin=n("pmin");S.pmax=n("pmax");if(S.pmin!=null)$("#pmin").value=S.pmin;if(S.pmax!=null)$("#pmax").value=S.pmax;
-    if(u.get("stock")==="1"){S.stock=true;const i=$("#stock");if(i)i.checked=true}}
-   if(["bajaron","subieron","seguidos"].includes(u.get("tab"))){S.tab=u.get("tab");if(S.tab==="bajaron")S.sort="down";if(S.tab==="subieron")S.sort="up"}
-   if(["rel","price","priceDesc","down","up","stores","spread"].includes(u.get("orden")))S.sort=u.get("orden");
-   const p=parseInt(u.get("p"),10);if(p>0)S.page=p;
+   readUrl(u);
    bind();BOUND=true;alertBox();render();
    if(u.get("lista"))openList();else if(u.get("compartida"))openList(u.get("compartida").split(",").map(x=>x.trim()).filter(Boolean).slice(0,40));else if(u.get("avisos")&&!$("#abtn").hidden)openAlerts();}
   /* act. 40: el catálogo entero (~20 MB sin comprimir) trababa el celular varios segundos aunque nadie lo usara. Con los
