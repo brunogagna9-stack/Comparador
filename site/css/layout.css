@@ -123,8 +123,13 @@ footer.fine{max-width:1280px}
   .tile .ic,.cat i{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
   @media (hover:hover) and (pointer:fine){.tile:hover .ic{transform:rotate(-8deg) scale(1.12)}}@media (hover:hover) and (pointer:fine){.cat:hover i{transform:scale(1.2)}}
   .tile em{transition:letter-spacing .2s}@media (hover:hover) and (pointer:fine){.tile:hover em{letter-spacing:.3px}}
-  .hero{background-size:180% 180%;animation:ct-hero 14s ease-in-out 2 alternate}/* act. 55: se mueve 28 s y se detiene (antes, en bucle infinito) */
-  @keyframes ct-hero{from{background-position:0% 40%}to{background-position:100% 60%}}
+  /* act. 55: se mueve 28 s y se detiene (antes, en bucle infinito).
+     auditoría 18/12 (KN-A4-04): antes se animaba background-position del cartel, que obliga a volver a pintarlo en cada
+     cuadro. Ahora las luces están en su propia capa (.hfx, 180 % del cartel, igual que el background-size de antes) y se
+     mueve con transform, que hace la placa de video. Los porcentajes dan el mismo recorrido: background-position 0% 40% →
+     100% 60% equivale a correr la capa 0 / -17,78 % → -44,44 % / -26,67 % de su tamaño. Se ve igual. */
+  .hero>.hfx{inset:auto;left:0;top:0;width:180%;height:180%;will-change:transform;animation:ct-hero 14s ease-in-out 2 alternate}
+  @keyframes ct-hero{from{transform:translate(0,-17.78%)}to{transform:translate(-44.44%,-26.67%)}}
   .hero:before{animation:ct-float 9s ease-in-out 4 alternate}.hero:after{animation:ct-float 12s ease-in-out 2 alternate-reverse}
   @keyframes ct-float{from{transform:translate(0,0)}to{transform:translate(-26px,18px)}}
   .br .t i,.bar i,.bar .fill{transform-origin:left center;animation:ct-grow .8s cubic-bezier(.2,.7,.2,1) both}
@@ -352,7 +357,9 @@ h1{letter-spacing:-.02em}
 @media (hover:hover) and (pointer:fine){.btn.pri:hover{filter:brightness(1.08)}}
 .btn:active,.tab:active,.atabs a:active{transform:translateY(1px) scale(.985)}
 /* portada */
-html .hero{background:radial-gradient(760px 380px at 88% -8%,rgba(84,132,255,.55),transparent 62%),radial-gradient(620px 340px at -6% 115%,rgba(37,86,217,.5),transparent 60%),var(--hero-bg);border:1px solid rgba(255,255,255,.08)}
+html .hero{background:var(--hero-bg);border:1px solid rgba(255,255,255,.08)}
+/* auditoría 18/12: las dos luces del cartel, en su capa propia (.hfx) para poder moverlas con transform */
+html .hero>.hfx{background:radial-gradient(760px 380px at 88% -8%,rgba(84,132,255,.55),transparent 62%),radial-gradient(620px 340px at -6% 115%,rgba(37,86,217,.5),transparent 60%)}
 html .hero:before{background:rgba(255,255,255,.05)}html .hero:after{background:rgba(255,255,255,.04)}
 html .ha{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
 @media (hover:hover) and (pointer:fine){html .ha:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4)}}
@@ -380,7 +387,7 @@ header.site .hlb{font:600 11.5px/1.1 var(--font);color:var(--mut);white-space:no
 header.site :is(.hist,.acct)[aria-current]{background:none}header.site :is(.hist,.acct)[aria-current] .hic{background:var(--soft)}header.site :is(.hist,.acct)[aria-current] .hlb{color:var(--tx)}
 header.site .acct.in::after{display:none}header.site .acct.in .hic{border-color:var(--acc)}
 header.site .acct.in .hic::after{content:"";position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:50%;background:#16a34a;border:2px solid var(--card)}
-header.site .fsz .hic{font:800 15px/1 var(--font);letter-spacing:-.3px}
+header.site .fsz .hic{font:800 15px/1 var(--font);letter-spacing:-.3px}header.site .fsz .hic::before{content:attr(data-t)}
 header.site .fsz.on .hic{background:var(--tx);border-color:var(--tx);color:var(--bg)}
 header.site .fsz.on .hic{font-size:12px;letter-spacing:-.6px}
 html.fs1 :is(main,footer.site){zoom:1.12}html.fs2 :is(main,footer.site){zoom:1.25}
@@ -411,6 +418,51 @@ body:has(#ctas-btn) #totop{display:none!important}
 #ctas-btn{transition:transform .2s ease}
 html.baja #ctas-btn:not(:focus-visible):not([aria-expanded=true]){transform:translateX(calc(100% + 24px))}
 @media (prefers-reduced-motion:reduce){#ctas-btn{transition:none}}
+
+/* ===================== auditoría 18/12/2026 · diseño, celular y accesibilidad (K10 y K12) =====================
+   Evidencia: agentes 02 (KY-A2-01, 04, 05, 06, 09), 04 (KN-A4-04) y 08 (KN-A8-06, 07, 08). Maquetas ky-m1-inicio y
+   ky-m2-categorias. */
+/* K12 (KN-A8-06): «Saltar al contenido». Fuera de la pantalla hasta que recibe el foco del teclado. */
+.kn-skip{position:absolute;left:12px;top:-80px;z-index:10002;padding:10px 18px;border-radius:999px;background:var(--tx);color:var(--bg);font:700 15px var(--font);text-decoration:none;box-shadow:var(--sh)}
+.kn-skip:focus{top:calc(10px + env(safe-area-inset-top,0px))}
+main[tabindex="-1"]:focus{outline:none}
+/* K10 (KY-A2-01): en el celular el encabezado ocupaba un tercio de la pantalla (logo e íconos, buscador y el menú de
+   secciones en 2 o 3 renglones). Desde 760 px está la barra de abajo, así que el menú de arriba se oculta: quedan dos
+   filas, logo e íconos arriba y el buscador a todo el ancho debajo. Las cinco secciones siguen en el pie («Secciones»). */
+@media (max-width:760px){
+  header.site nav{display:none}
+  header.site .hin{padding-top:6px;padding-bottom:8px;row-gap:4px}
+}
+/* a 380 px o menos no entran todos los íconos en la fila del logo: «Historial» queda en el pie («Mi historial»),
+   como el cambio de tema, que ya estaba ahí */
+@media (max-width:380px){header.site .hist{display:none}}
+/* entre 401 y 460 px vuelve «Oscuro» y los botones no entraban en una fila (a 412 px «Lista» bajaba a una segunda fila):
+   mismo espacio compacto que debajo de 400 px */
+@media (max-width:460px){header.site .hin{column-gap:4px}header.site :is(.cart,.bell,.hist,.acct,.thm,.fsz){min-width:42px}}
+/* K10 (KY-A2-05): un solo buscador en el inicio. Donde la página tiene el buscador grande (#hq), el del encabezado no se
+   repite: en celular y tablet el encabezado no queda fijo, así que se oculta; en PC ancha (encabezado fijo) vuelve a
+   aparecer cuando el buscador grande sale de la pantalla (index.html marca html.hq-vis mientras se ve). */
+@media (max-width:1400px){body:has(#hq) header.site .hsearch{display:none}body:has(#hq) header.site .logo{margin-right:auto}}
+@media (min-width:1401px){html.hq-vis header.site .hsearch{visibility:hidden}}
+/* K10 (KN-A8-07): a 320 px la barra de abajo se salía («Asister»). Columnas que pueden achicarse y letra un poco menor. */
+@media (max-width:760px){#kn-tab{grid-template-columns:repeat(5,minmax(0,1fr))}#kn-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (max-width:350px){#kn-tab a,#kn-tab button{font-size:11px;letter-spacing:-.2px}}
+/* K10 (KY-A2-04): el Asistente flotante en PC pasa a un botón redondo de 56 px (solo el dibujo; la palabra
+   «Asistente» aparece al pasar el mouse o con el foco y sigue siendo su nombre para lectores de pantalla). Además,
+   layout.js lo corre a un costado («tapa») cuando debajo de su lugar hay un enlace o un botón. */
+@media (min-width:761px){
+  html body #ctas-btn{width:56px;height:56px;padding:0;justify-content:center}
+  html body #ctas-btn svg{width:24px;height:24px}
+  html body #ctas-btn .lb{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);width:auto;height:auto;overflow:visible;clip:auto;padding:6px 12px;border-radius:999px;background:#16191f;color:#fff;font:600 14px var(--font);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+  html body #ctas-btn:focus-visible .lb{opacity:1}
+  @media (hover:hover) and (pointer:fine){html body #ctas-btn:hover .lb{opacity:1}}
+}
+html.tapa #ctas-btn:not(:focus-visible):not([aria-expanded=true]){transform:translateX(calc(100% + 24px))}
+/* K10 (KY-A2-06): mismo cuadro para todas las categorías (foto o dibujo sobre el mismo fondo) y sin cortar palabras */
+html .cat .ph:has(.big){background:var(--imbg,#fff)}html .cat .ph .big{color:#2556d9;opacity:1}
+html .cat .cn{hyphens:manual;overflow-wrap:break-word}
+/* K1: en la ficha, al lado de «precio de hace N días», un enlace a la lista de tiendas que hoy no pudimos leer */
+.nl-a{font-size:13px;margin-left:4px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 
 /* ===================== Nombre de la marca en tres colores (pedido de Bruno, 18/12/2026) =====================
    "Kyra" en azul, "No" en rosa y "Hard" en violeta, en el encabezado y en el pie. Los tres colores tienen contraste

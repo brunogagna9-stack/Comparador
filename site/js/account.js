@@ -121,7 +121,7 @@
   function header() {
     const b = document.getElementById("accbtn"); if (!b || !A.enabled) return;
     b.hidden = false; const t = user ? "Mi cuenta (" + (user.email || "") + ")" : "Ingresar o crear cuenta";
-    b.title = t; b.setAttribute("aria-label", t); b.classList.toggle("in", !!user);
+    b.title = t; b.setAttribute("aria-label", "Cuenta: " + t.charAt(0).toLowerCase() + t.slice(1)); b.classList.toggle("in", !!user);   // auditoría 18/12 · K12: empieza con «Cuenta», lo que se ve
   }
   document.addEventListener("DOMContentLoaded", header);
 

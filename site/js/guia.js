@@ -15,9 +15,9 @@
   const SEC = [
     { id: "index", u: "index.html", n: "Inicio", steps: [
       [null, "👋 Bienvenido a KyraNoHard", "En un minuto te mostramos cómo usar la web, sección por sección. Podés salir cuando quieras con la ✕."],
-      [".hacts", "⚡ ¿Qué querés hacer?", "Estos botones te llevan directo a cada herramienta: ver precios, armar una PC, saber qué actualizar, encontrar tu equipo o comparar piezas."],
-      ["header.site nav", "🧭 Menú de secciones", "Desde acá vas a cada sección en cualquier momento. Las vamos a recorrer en este orden."],
-      [".hsearch", "🔎 Buscador", "Escribí lo que buscás (por ejemplo «rtx 4060» o «ryzen 5 5600»). Aunque te equivoques al escribir, te mostramos los más parecidos."],
+      [".hbig", "🔎 Buscador", "Escribí lo que buscás (por ejemplo «rtx 4060» o «ryzen 5 5600»). Aunque te equivoques al escribir, te mostramos los más parecidos."],
+      [".hacts", "⚡ ¿Qué querés hacer?", "Estos botones te llevan directo a cada herramienta: armar una PC, saber qué actualizar o encontrar tu equipo. Debajo están todos los productos y Comparar."],
+      ["header.site nav", "🧭 Menú de secciones", "Desde acá vas a cada sección en cualquier momento. Las vamos a recorrer en este orden.", "desk"],
       ["#lbtn", "🛒 Mi lista", "Juntá acá los productos que te interesan: ves el total y en qué tienda conviene cada uno."],
       [".hist", "🕘 Mi historial", "Tus armados y comparaciones guardados, para volver a verlos cuando quieras."],
       ["#accbtn", "👤 Tu cuenta (opcional)", "No hace falta registrarse. Si creás una cuenta, guardás tu lista y tus productos seguidos en la nube y podés recibir avisos de bajas."],
@@ -153,7 +153,7 @@
   function invite() {   // primera visita a la portada: se ofrece la guía una sola vez (nunca arranca sola)
     if (seen.get() || file !== "index" || navigator.webdriver) return;
     // act. 55: si el banner ya muestra la tarjeta «¿Primera vez?», no se suma un cartel que tape contenido
-    if (document.querySelector(".ha.guia")) return;
+    if (document.querySelector('.hero [data-guia="inicio"]')) return;   // auditoría 18/12: el enlace «¿Primera vez?» del cartel
     setTimeout(() => {
       if (seen.get() || D || document.getElementById("kn-ginv")) return;
       seen.set();   // act. 55: se ofrece una sola vez aunque no se toque ningún botón
