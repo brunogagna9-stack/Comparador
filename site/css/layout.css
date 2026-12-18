@@ -411,3 +411,13 @@ body:has(#ctas-btn) #totop{display:none!important}
 #ctas-btn{transition:transform .2s ease}
 html.baja #ctas-btn:not(:focus-visible):not([aria-expanded=true]){transform:translateX(calc(100% + 24px))}
 @media (prefers-reduced-motion:reduce){#ctas-btn{transition:none}}
+
+/* ===================== Nombre de la marca en tres colores (pedido de Bruno, 18/12/2026) =====================
+   "Kyra" en azul, "No" en rosa y "Hard" en violeta, en el encabezado y en el pie. Los tres colores tienen contraste
+   de al menos 4,5:1 contra el fondo del encabezado, en modo claro y en modo oscuro. */
+:root{--logo-k:#2556d9;--logo-n:#c0267a;--logo-h:#7c3aed}
+@media (prefers-color-scheme:dark){/*tema*/:root:not([data-theme=light]){--logo-k:#8fb0ff;--logo-n:#f58ac4;--logo-h:#c3a4ff}}
+:root[data-theme=dark]{--logo-k:#8fb0ff;--logo-n:#f58ac4;--logo-h:#c3a4ff}
+header.site .logo b,footer.site .flogo b{color:var(--logo-k)}
+header.site .logo i,footer.site .flogo i{color:var(--logo-n);font-weight:700}
+header.site .logo span,footer.site .flogo span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--logo-h)}
