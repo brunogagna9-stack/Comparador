@@ -39,7 +39,11 @@
     for (const it of DATA) {
       let ok = true, score = 0, last = -1, inOrder = true;
       for (const w of words) {
-        const i = it.k.indexOf(w); if (i < 0) { ok = false; break; }
+        const i = it.k.indexOf(w);
+        if (i < 0) {   // auditoría 18/12 · K5: un modelo escrito junto («rtx4060») también encuentra «RTX 4060»
+          if (!/\d/.test(w) || (it.c || (it.c = it.k.replace(/\s+/g, ""))).indexOf(w) < 0) { ok = false; break; }
+          continue;
+        }
         if (i < last) inOrder = false; last = i;
         if (i === 0 || it.k[i - 1] === " ") score += 2;               // la palabra empieza ahí (no es parte de otra)
         if (it.k.length > i + w.length && /[a-z0-9]/.test(it.k[i + w.length])) score -= 1;   // «4060» dentro de «4060ti»

@@ -108,6 +108,24 @@ export function clean(out, q, convText = q) {
 
 const hits = new Map();            // limitador simple por IP (se reinicia cuando se recicla el Worker)
 const LIMIT = 40, WINDOW = 10 * 60 * 1000, MAX_BODY = 6000;
+/* auditoría 18/12 · K11: el Origin se puede falsificar fuera del navegador. Defensas puntuales que no cambian el uso
+   normal del sitio (el asistente manda una pregunta de hasta 300 letras y hasta 6 mensajes previos de hasta 200):
+   - ráfagas: hasta BURST consultas por minuto por IP (una persona pregunta cada varios segundos);
+   - tope total por instancia del Worker (GLOBAL_LIMIT cada 10 minutos, configurable en wrangler.toml) para que un
+     script desde muchas IP no gaste todo el cupo diario de la IA de golpe;
+   - el pedido tiene que ser JSON (Content-Type) y no más largo que MAX_BODY (se mira el encabezado antes de leerlo);
+   - se validan los campos: q texto de hasta 300 letras; history, lista de hasta 6 mensajes {r: user|assistant, c: texto}.
+   Estos límites viven en la memoria de cada instancia; el freno de fondo es una regla de límite de velocidad de
+   Cloudflare para /api/asistente* (se configura en el panel de Cloudflare, no en este código). */
+const BURST = 8, BURST_WINDOW = 60 * 1000, GLOBAL_LIMIT = 300, MAX_Q = 300, MAX_HIST = 6, MAX_HIST_C = 200;
+let global = [];
+function validBody(b) {
+  if (!b || typeof b !== "object" || Array.isArray(b)) return "formato inválido";
+  if (typeof b.q !== "string" || b.q.length > MAX_Q) return "pregunta inválida";
+  if (b.history !== undefined && (!Array.isArray(b.history) || b.history.length > MAX_HIST
+    || !b.history.every(h => h && typeof h === "object" && (h.r === "user" || h.r === "assistant") && typeof h.c === "string" && h.c.length <= MAX_HIST_C))) return "historial inválido";
+  return null;
+}
 
 export function cors(env, req) {
   const o = req.headers.get("Origin");
@@ -126,12 +144,18 @@ export async function handle(req, env, now = Date.now()) {
   if (!env.AI || typeof env.AI.run !== "function") return json({ error: "IA no configurada" }, 503, c.headers);
   const ip = req.headers.get("CF-Connecting-IP") || "anon";
   const rec = (hits.get(ip) || []).filter(t => now - t < WINDOW);
-  if (rec.length >= LIMIT) return json({ error: "límite de consultas alcanzado" }, 429, c.headers);
-  rec.push(now); hits.set(ip, rec);
+  if (rec.length >= LIMIT || rec.filter(t => now - t < BURST_WINDOW).length >= BURST) return json({ error: "límite de consultas alcanzado" }, 429, { ...c.headers, "Retry-After": "60" });
+  global = global.filter(t => t <= now && now - t < WINDOW);
+  if (global.length >= (+env.GLOBAL_LIMIT || GLOBAL_LIMIT)) return json({ error: "servicio ocupado" }, 429, { ...c.headers, "Retry-After": "60" });   // auditoría 18/12 · K11
+  rec.push(now); hits.set(ip, rec); global.push(now);
   if (hits.size > 5000) hits.clear();
+  // auditoría 18/12 · K11: solo JSON, y el tamaño se mira antes de leer el cuerpo
+  if (!/^application\/json\b/i.test(req.headers.get("Content-Type") || "")) return json({ error: "se espera JSON" }, 415, c.headers);
+  if (+(req.headers.get("Content-Length") || 0) > MAX_BODY) return json({ error: "consulta demasiado larga" }, 413, c.headers);
   const raw = await req.text();
   if (raw.length > MAX_BODY) return json({ error: "consulta demasiado larga" }, 413, c.headers);
   let b; try { b = JSON.parse(raw); } catch { return json({ error: "JSON inválido" }, 400, c.headers); }
+  { const bad = validBody(b); if (bad) return json({ error: bad }, 400, c.headers); }   // auditoría 18/12 · K11
   const q = String((b && b.q) || "").replace(/\s+/g, " ").slice(0, 300).trim();
   if (!q) return json({ error: "falta la pregunta" }, 400, c.headers);
   const history = (Array.isArray(b.history) ? b.history : []).slice(-6)

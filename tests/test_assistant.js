@@ -271,5 +271,31 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     if (top && top.c) { const nm = (top.c.g && top.c.g.name) || (top.c.parts && top.c.parts.gpu && top.c.parts.gpu.name) || ""; if (nm) assert(s2.includes(nm.slice(0, 25)) || r2.links.some(l => l.href.includes("b=1500000")), "asistente y Encontrá no coinciden: " + nm + " / " + s2); }
     assert(r2.links.some(l => /encontra\.html\?.*b=1500000/.test(l.href)), JSON.stringify(r2.links));
   });
+  // auditoría 18/12 · K7: el widget usa el catálogo liviano (data/cat/_lista.json) y no products.json; mismas respuestas
+  await t("catálogo liviano: mismas respuestas, enlaces desde la parte del producto e historial a pedido", async () => {
+    const AL = CT.assistLight;
+    // armar el liviano como build_data.lista_file: sin enlaces, sin claves de historial, sin campos vacíos
+    const lite = { v: 1, g: JSON.parse(JSON.stringify(PR)).map(g => { const e = {}; for (const k of ["id", "name", "category", "brand", "image", "image_fb", "chg", "low", "dif", "spec"]) if (g[k] != null && g[k] !== false && g[k] !== "") e[k] = g[k];
+      e.offers = g.offers.map(o => { const x = { store: o.store, price_cash: o.price_cash, price_list: o.price_list }; if (o.stock != null) x.stock = o.stock; for (const k of ["cuotas", "chg", "anom", "low"]) if (o[k]) x[k] = o[k]; return x; }); return e; }) };
+    const L = AL.mark(lite); assert(L && AL.isLight(L) && !AL.isLight(PR), "marca de enlace en cada oferta");
+    assert.strictEqual(AL.mark({ g: [] }), null); assert.strictEqual(AL.mark(null), null);
+    const DET = require("../site/js/detail.js"); ["a1", "rtx-4060", "x"].forEach(id => assert.strictEqual(AL.shardUrl(id), DET.shardUrl(id)));
+    const full = mk(), lig = CT.makeAssistant({ HW, PR: L, META, SPECS, STORES, CFG: {} }, { loadHistory: async () => { AL.fill(L, PR); return {}; } });
+    const parts = id => ({ v: 1, g: { [id]: PR.find(g => g.id === id) } });
+    for (const q of ["¿cuánto sale la RTX 5060 Ti 16GB?", "precio RTX 5090 ASTRAL", "qué es la VRAM", "mother para ryzen 5 7600", "fuente para una rtx 4070", "PC para jugar con 1.500.000"]) {
+      const a = await full.ask(q, {}), b = await lig.ask(q, {});
+      await AL.fixLinks(b, L, async id => parts(id));
+      assert.strictEqual(txt(b), txt(a), "mismo texto: " + q);
+      assert.deepStrictEqual((b.links || []).map(l => [l.label, l.href]), (a.links || []).map(l => [l.label, l.href]), "mismos botones: " + q);
+    }
+    // sin la parte del producto, el botón va a su ficha (nunca a la marca interna)
+    const r = { links: [{ label: "Ver en la tienda más barata", href: L[0].offers[0].url }] };
+    await AL.fixLinks(r, L, async () => null); assert.strictEqual(r.links[0].href, "producto.html?id=" + encodeURIComponent(L[0].id));
+    // historial: al pedirlo se completan las claves de las ofertas
+    await lig.ask("el ryzen 5 7600 bajó de precio?", {});
+    const g0 = L.find(g => g.offers.length), f0 = PR.find(g => g.id === g0.id);
+    assert.strictEqual(g0.offers[0].k, f0.offers[0].k, "clave de historial completada");
+    assert(/^https?:/.test(g0.offers[0].url), "enlace real completado");
+  });
   console.log(n + " pruebas del asistente OK");
 })();

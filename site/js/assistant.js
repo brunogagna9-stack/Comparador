@@ -1258,6 +1258,45 @@
     return A;
   };
 
+  /* ---------------- datos livianos del widget ---------------- */
+  /* auditoría 18/12 · K7: el asistente bajaba data/products.json entero (2,9 MB comprimido, 20 MB al abrirse) aunque las
+     páginas ya tienen un catálogo liviano. El widget usa data/cat/_lista.json (el mismo de «Productos»: los mismos
+     productos y ofertas, con precios, stock, cuotas y cambios, sin enlaces a las tiendas ni claves de historial; ~2,1 MB
+     y 12 MB). Las respuestas son las mismas (se probó pregunta por pregunta); lo que falta se completa solo si hace falta:
+     - enlaces: cada oferta lleva la marca «kn-oferta:<id>#<n>»; si una respuesta trae ese botón, antes de mostrarla se
+       busca el enlace real en la parte del catálogo del producto (data/p512/NN.json, ~15 KB). Si no está, va a la ficha.
+     - historial («¿bajó de precio?»): como antes, products.json + history.json, y se completan las ofertas.
+     Respaldo: si no está el liviano, products.json como antes. */
+  CT.assistLight = {
+    LK: "kn-oferta:",
+    mark(l) {   // devuelve la lista de productos del liviano con la marca de enlace en cada oferta, o null
+      if (!l || !Array.isArray(l.g) || !l.g.length) return null;
+      for (const g of l.g) (g.offers || []).forEach((o, i) => { if (!o.url) o.url = "kn-oferta:" + g.id + "#" + i; });
+      return l.g;
+    },
+    isLight: PR => Array.isArray(PR) && PR.some(g => (g.offers || []).some(o => String(o.url || "").startsWith("kn-oferta:"))),
+    // misma cuenta que DET.shardUrl (js/detail.js) y build_data.shard_of
+    shardUrl: id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return "data/p512/" + String(h % 512).padStart(2, "0") + ".json"; },
+    match: (lo, i, full) => full && Array.isArray(full.offers) ? (full.offers[i] && full.offers[i].store === lo.store ? full.offers[i] : full.offers.find(x => x.store === lo.store && CT.price(x) === CT.price(lo))) : null,
+    fill(PR, full) {   // completa enlaces y claves de historial de las ofertas livianas con las del catálogo completo
+      if (!Array.isArray(PR) || !Array.isArray(full)) return;
+      const by = new Map(full.map(g => [g.id, g]));
+      for (const g of PR) (g.offers || []).forEach((o, i) => { const f = CT.assistLight.match(o, i, by.get(g.id)); if (f) { if (f.url) o.url = f.url; if (f.k) o.k = f.k; } });
+    },
+    async fixLinks(a, PR, getPart) {   // cambia las marcas de los botones por el enlace real (o la ficha del producto)
+      const ls = (a && a.links || []).filter(l => l && typeof l.href === "string" && l.href.startsWith("kn-oferta:")); if (!ls.length) return;
+      await Promise.all(ls.map(async l => {
+        const m = /^kn-oferta:(.+)#(\d+)$/.exec(l.href), id = m ? m[1] : "", i = m ? +m[2] : -1;
+        const lg = PR && PR.find(x => x.id === id), lo = lg && lg.offers[i];
+        let part = null; try { part = id ? await getPart(id) : null; } catch { }
+        const f = lo ? CT.assistLight.match(lo, i, part && part.g && part.g[id]) : null;
+        const real = f && /^https?:\/\//.test(f.url || "") ? f.url : null;
+        if (real && lo) lo.url = real;
+        l.href = real || "producto.html?id=" + encodeURIComponent(id);
+      }));
+    },
+  };
+
   /* ---------------- widget (solo navegador) ---------------- */
   const CSS = `
 #ctas-btn{position:fixed;right:16px;bottom:16px;z-index:9998;display:flex;align-items:center;gap:8px;padding:13px 18px;border:0;border-radius:999px;background:#2a56d8;color:#fff;font:600 15px var(--font);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}
@@ -1292,13 +1331,19 @@
       const ensureScripts = async () => {
         for (const f of ["compare.js", "finder.js"]) if (!(f === "compare.js" ? CT.makeCompare : CT.makeFinder)) await new Promise(res => { const s = document.createElement("script"); s.src = "js/" + f; s.onload = s.onerror = res; document.head.appendChild(s); });
       };
+      /* auditoría 18/12 · K7: ver CT.assistLight (más arriba). Datos livianos, enlaces y claves de historial a pedido. */
+      const AL = CT.assistLight;
+      let PR0 = null, FULLP = null;
+      const fullHist = () => FULLP || (FULLP = Promise.all([j("data/products.json", []), j("data/history.json", null)]).then(([pr, h]) => { AL.fill(PR0, pr); return h; }));
+      const fixLinks = a => AL.fixLinks(a, PR0, id => j(AL.shardUrl(id), null));
       const load = () => loading || (loading = (async () => {
         await ensureScripts();
         const [HW, PR, META, SPECS, STORES, CFG] = cfg.data ? [cfg.data.HW, cfg.data.PR, cfg.data.META, cfg.data.SPECS, cfg.data.STORES, cfg.data.CFG]
-          : await Promise.all([j("data/hardware.json", null), j("data/products.json", []), j("data/meta.json", {}), j("data/specs.json", null), j("data/stores.json", null), j("data/config.json", {})]);
+          : await Promise.all([j("data/hardware.json", null), j("data/cat/_lista.json", null).then(l => AL.mark(l) || j("data/products.json", [])), j("data/meta.json", {}), j("data/specs.json", null), j("data/stores.json", null), j("data/config.json", {})]);
         if (!HW) throw new Error("no se pudo cargar la base de hardware");
+        PR0 = AL.isLight(PR) ? PR : null;
         let st = {}; try { st = JSON.parse(sessionStorage.getItem("ctas-state") || "{}"); } catch { }
-        eng = CT.makeAssistant({ HW, PR, META, SPECS, STORES, CFG }, { state: st, loadHistory: () => j("data/history.json", null) });   // act. 49: historial solo si se pregunta
+        eng = CT.makeAssistant({ HW, PR, META, SPECS, STORES, CFG }, { state: st, loadHistory: () => PR0 ? fullHist() : j("data/history.json", null) });   // act. 49: historial solo si se pregunta
         // etapa 11: en el dominio del sitio, el intérprete con IA vive en /api/asistente (Cloudflare). Solo se usa si responde.
         if (!eng.endpoint && /(^|\.)kyranohard\.com\.ar$/.test(location.hostname)) {
           const ok = await (async () => { try { const r = await fetch("/api/asistente", { cache: "no-store" }); return r.ok && (await r.json()).ok === true; } catch { return false; } })();
@@ -1332,7 +1377,7 @@
         const wait = document.createElement("div"); wait.className = "ctas-m ctas-b"; wait.textContent = "Pensando…"; body.appendChild(wait);
         try {
           const e = await load(), c = ctx();
-          const a = await e.ask(text, c, history); wait.remove(); render(a, "b"); setChips(a.follow && a.follow.length ? a.follow : e.suggestions(c));
+          const a = await e.ask(text, c, history); await fixLinks(a); wait.remove(); render(a, "b"); setChips(a.follow && a.follow.length ? a.follow : e.suggestions(c));
           history.push({ r: "assistant", c: a.blocks.map(b => b.text || (b.items || []).join("; ")).join(" ").slice(0, 300) });
           try { sessionStorage.setItem("ctas-state", JSON.stringify(e.state)); } catch { }
         } catch (err) { wait.remove(); render({ blocks: [P("No pude cargar los datos del catálogo (" + err.message + "). Probá recargar la página.")], links: [], basis: "none", src: "error" }, "b"); }
