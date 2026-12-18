@@ -106,4 +106,13 @@ ok(/S\.q\.trim\(\)\.length>60\?/.test(html), "la búsqueda mostrada se corta a 6
 // Atrás/Adelante vuelve a leer la dirección
 ok(/addEventListener\("popstate"/.test(html) && /function readUrl\(u,reset\)/.test(html), "escucha popstate y relee la dirección");
 
+// auditoría 18/12 (Encontrá pesado): el catálogo de Encontrá se pide recién con la primera interacción o al pedir resultados
+{
+  const enc = fs.readFileSync(path.join(__dirname, "..", "site", "encontra.html"), "utf8");
+  ok(!/const READY=Promise\.all/.test(enc), "Encontrá ya no baja el catálogo apenas se abre");
+  ok(/const ready=\(\)=>READY\|\|\(READY=Promise\.all\(\[HWP,[^\n]*data\/encontra\.json/.test(enc), "el catálogo se baja una sola vez, a pedido");
+  ok(/const HWP=j\("data\/hardware\.json"/.test(enc), "la base de hardware (pregunta «¿Qué tenés ahora?») sí se pide al abrir");
+  ok(/\["pointerdown","keydown","touchstart","wheel","scroll"\]/.test(enc) && /if\(!await ready\(\)\)/.test(enc), "se dispara con la primera interacción y al mostrar resultados (incluido ?ver=1)");
+}
+
 console.log(`búsqueda y listado de Productos: ${n} pruebas OK`);

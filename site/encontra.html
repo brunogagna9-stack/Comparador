@@ -274,14 +274,23 @@ let m,SP,VER;
   const j=async(u,d)=>{try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}};
   // act. 51 (jueces: 46/100 en celular): las preguntas aparecen enseguida; el catálogo (varios MB) se descarga mientras
   // respondés y las opciones se calculan recién cuando las pedís.
-  const READY=Promise.all([j("data/hardware.json",null),(async()=>{const r=await j("data/encontra.json",null);return Array.isArray(r)&&r.length?r:j("data/products.json",[])})(),j("data/meta.json",{}),j("data/specs.json",null),j("data/verified.json",null),REP.load()]).then(([h,p,mm,sp,ve])=>{
+  /* auditoría 18/12 (Encontrá pesado): el catálogo de Encontrá (encontra.json, ~1 MB comprimido y 7 MB al abrirse) más
+     fichas, verificados y reputación se bajaban y procesaban apenas se abría la página, aunque la persona solo mirara.
+     Ahora se piden con el primer toque, tecla o desplazamiento en la página (mientras se responden las preguntas, como
+     antes) o al pedir las recomendaciones. La base de hardware (12 KB) sí se pide enseguida: la usa la pregunta
+     «¿Qué tenés ahora?» (antes llegaba recién junto con el catálogo). */
+  const HWP=j("data/hardware.json",null).then(h=>{if(h)HW=h;return h});
+  let READY=null;
+  const ready=()=>READY||(READY=Promise.all([HWP,(async()=>{const r=await j("data/encontra.json",null);return Array.isArray(r)&&r.length?r:j("data/products.json",[])})(),j("data/meta.json",{}),j("data/specs.json",null),j("data/verified.json",null),REP.load()]).then(([h,p,mm,sp,ve])=>{
     HW=h;PR=p;m=mm;SP=sp;VER=ve;META=m;
     if(!HW||!PR.length)return false;
-    C=CT.makeFinder(CT.create(HW,PR,META,SP,VER));QV.setData(PR);return true});
+    C=CT.makeFinder(CT.create(HW,PR,META,SP,VER));QV.setData(PR);return true}));
+  {const EV=["pointerdown","keydown","touchstart","wheel","scroll"],kick=()=>{EV.forEach(e=>removeEventListener(e,kick,true));ready()};
+   EV.forEach(e=>addEventListener(e,kick,{capture:true,passive:true}))}
   const _show=showResults;
   showResults=async function(){
     if(!C){$("#out").innerHTML='<div class="panel" role="status">Buscando las mejores opciones en el catálogo…</div>';
-      if(!await READY){$("#out").innerHTML='<div class="panel">No se pudieron cargar los datos de productos. Probá recargar la página.</div>';return}}
+      if(!await ready()){$("#out").innerHTML='<div class="panel">No se pudieron cargar los datos de productos. Probá recargar la página.</div>';return}}
     return _show.apply(this,arguments)};
   $("#fine").textContent="Las recomendaciones usan solo productos y precios reales del comparador. Las especificaciones de PC armadas y notebooks se leen del título de la tienda y están pendientes de verificar. No es asesoramiento profesional: confirmá siempre con la tienda antes de comprar.";
   // act. 46: respuestas por enlace (pregunta rápida del inicio o recomendaciones compartidas):
