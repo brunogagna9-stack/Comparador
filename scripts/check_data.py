@@ -116,7 +116,38 @@ def coherencia(root=ROOT):
     return errs
 
 
+REPUTACION_MAX_DIAS = 30   # el auditor recomienda actualizarla cada mes
+
+
+def avisos(root=ROOT, hoy=None):
+    """auditoría 18/12 · «reputación del 14/11»: la reputación de las tiendas (stores.json) se carga a mano, con su fecha
+    de consulta (Google Maps no permite leerla con programas). Este aviso NO frena la publicación: solo deja a la vista,
+    en el registro de cada corrida, cuándo hace falta volver a consultarla."""
+    import datetime as dt
+    out = []
+    try:
+        st = json.loads((root / "site/data/stores.json").read_text(encoding="utf-8")).get("stores") or {}
+    except Exception:
+        return out
+    hoy = hoy or dt.date.today()
+    viejas = {}
+    for name, s in st.items():
+        for r in (s or {}).get("reputation") or []:
+            try:
+                d = dt.date.fromisoformat(str(r.get("date"))[:10])
+            except ValueError:
+                continue
+            if (hoy - d).days > REPUTACION_MAX_DIAS:
+                viejas.setdefault(d.isoformat(), []).append(name)
+    for d, names in sorted(viejas.items()):
+        out.append(f"la reputación de {len(names)} tiendas se consultó el {d} (más de {REPUTACION_MAX_DIAS} días): "
+                   f"conviene volver a consultarla y actualizar stores.json")
+    return out
+
+
 if __name__ == "__main__":
+    for x in avisos():
+        print(f"::warning::{x}")
     e = check()
     if not e:
         e = coherencia()

@@ -3070,3 +3070,20 @@ def test_auditoria_18_12_k8_cooler_y_fichas_duplicadas():
     assert sizes == [1, 1, 3], [(g["name"], [o["store"] for o in g["offers"]]) for g in gs]
     assert bd.name_pn_tokens("MICRO INTEL (1700) CORE I5-14400 (BX8071514400)") == {"bx8071514400"}
     assert bd.name_pn_tokens("Fuente 650W 80 Plus Bronze 120-mm") == set() and bd.name_pn_tokens("Kit placa + 910-005281") == set()
+
+
+def test_auditoria_18_12_reputacion_vieja_avisa_sin_frenar():
+    """Reputación del 14/11: se carga a mano con su fecha; check_data avisa (sin frenar la publicación) cuando pasó un mes."""
+    import importlib.util, datetime as dt, tempfile, pathlib
+    spec = importlib.util.spec_from_file_location("check_data", "scripts/check_data.py")
+    cd = importlib.util.module_from_spec(spec); spec.loader.exec_module(cd)
+    with tempfile.TemporaryDirectory() as d:
+        root = pathlib.Path(d); (root / "site/data").mkdir(parents=True)
+        (root / "site/data/stores.json").write_text(json.dumps({"stores": {
+            "A": {"reputation": [{"source": "Google Maps", "date": "2026-11-14"}]},
+            "B": {"reputation": [{"source": "Google Maps", "date": "2026-12-10"}]}, "C": {"reputation": []}}}))
+        av = cd.avisos(root, dt.date(2026, 12, 18))
+        assert len(av) == 1 and "1 tiendas" in av[0] and "2026-11-14" in av[0], av
+        assert cd.avisos(root, dt.date(2026, 12, 1)) == []
+    src = open("scripts/check_data.py", encoding="utf-8").read()
+    assert 'print(f"::warning::{x}")' in src and src.index("avisos()") < src.index("e = check()")
