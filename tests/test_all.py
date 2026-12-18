@@ -642,7 +642,7 @@ def test_estructura_del_sitio():
         assert "🛒 Mi lista" not in h and "Comparador de precios</a>" not in h and "<header" not in h, n
         assert f'data-page="{"productos" if n == "producto" else n}"' in h, n
     lay = (site / "js" / "layout.js").read_text(encoding="utf-8")
-    assert lay.count("Productos") >= 1 and "Mi lista de compra" in lay and 'id="lcount"' in lay and "Volver arriba" in lay
+    assert lay.count("Productos") >= 1 and "mi lista de compra" in lay and 'id="lcount"' in lay and "Volver arriba" in lay
     for h in ("productos.html", "armado.html", "actualizar.html", "encontra.html", "comparar.html"):
         assert h in lay
     p = (site / "productos.html").read_text(encoding="utf-8")
@@ -1269,9 +1269,14 @@ def test_actualizacion_41_vistas_y_guia():
     for k in ("lista", "seg"):
         assert f'localStorage.getItem("{k}")' in pr, "claves de siempre intactas"
     ix = (site / "index.html").read_text(encoding="utf-8")
-    assert 'id="hq"' not in ix and 'id="stats"' not in ix and 'id="quick"' not in ix and 'class="tiles"' not in ix
-    for h in ("productos.html", "armado.html", "actualizar.html", "encontra.html", "comparar.html"):
+    assert 'id="stats"' not in ix and 'id="quick"' not in ix and 'class="tiles"' not in ix
+    # auditoría 18/12 (KY-A2-05, maqueta ky-m1-inicio): la portada vuelve a tener UN buscador, grande, en el cartel (el del
+    # encabezado no se repite ahí) y 3 tareas; Productos y Comparar pasan a enlaces debajo de las tareas
+    assert ix.count('id="hq"') == 1 and '<form class="hbig" action="productos.html" method="get"' in ix
+    for h in ("armado.html", "actualizar.html", "encontra.html"):
         assert f'<a class="ha" href="{h}">' in ix
+    for h in ("productos.html", "comparar.html"):
+        assert f'<p class="hmore">' in ix and f'<a href="{h}">' in ix.split('<p class="hmore">')[1].split("</p>")[0]
     assert 'data-guia="inicio"' in ix and 'id="pc3d"' in ix
     lay = (site / "js" / "layout.js").read_text(encoding="utf-8")
     assert 'g.src = "js/guia.js"' in lay and 'href="#guia" data-guia="inicio"' in lay
@@ -2644,7 +2649,8 @@ def test_actualizacion_58_diseno():
     root = Path(__file__).resolve().parent.parent / "site"
     css = (root / "css" / "layout.css").read_text(encoding="utf-8")
     blk = css[css.index("act. 58"):]
-    assert "#7c3aed" not in blk and "--grad:linear-gradient(180deg" in blk
+    # el violeta queda solo en el logo: el bloque del nombre en tres colores (18/12) es justamente el logo
+    assert "#7c3aed" not in blk.split("Nombre de la marca en tres colores")[0] and "--grad:linear-gradient(180deg" in blk
     assert "--ink:" not in css   # rep.js usa var(--ink,inherit) para el texto de reputación: no hay que definirla
     assert "html .hero{" in blk and "font-variant-numeric:tabular-nums" in blk and "minmax(196px" in blk
     pr = (root / "productos.html").read_text(encoding="utf-8")
@@ -2841,7 +2847,11 @@ def test_revision_16_12_tanda3_portada_con_bajas():
     s = (Path(__file__).resolve().parent.parent / "site/index.html").read_text(encoding="utf-8")
     assert 'id="hbajas"' in s and 'id="hbl"' in s and "Bajas de hoy" in s
     assert "drops.filter(g=>g.offers&&g.offers[0]&&price(g.offers[0])).slice(0,3)" in s
-    assert "top=drops.slice(sk,sk+4)" in s
+    # auditoría 18/12 (KY-A2-05): «Bajas» se ve una sola vez. En PC sin 3D van en el cartel y la sección de abajo se oculta;
+    # en el celular, la tablet o con 3D el cartel no las lleva y la sección (justo debajo de las tareas) muestra las primeras.
+    assert "const top=drops.slice(0,4)" in s and ".hero.hb-on:not(.has3d)~#dropsec{display:none}" in s
+    assert "@media(max-width:1100px){.hbajas{display:none!important}}" in s and ".hero.has3d .hbajas{display:none!important}" in s
+    assert s.index('id="dropsec"') < s.index('class="qpc"'), "la sección de bajas va debajo de las tareas, no al final"
     # se arma con las bajas ya filtradas por chgOk (las mismas que la ficha llama oferta)
     assert "chgOk(g)&&g.chg.pct<0" in s
 
@@ -2888,3 +2898,55 @@ def test_revision_16_12_tanda3_guias_pc_gamer_y_temporada():
         assert not any((site / f).exists() for f in ["regalos-reyes.html", "vuelta-al-cole.html", "hot-sale.html"])
         assert "regalos-reyes" not in (site / "sitemap-guias.xml").read_text()
     assert "node scripts/guias_pc.js" in open(".github/workflows/actualizar.yml").read() and "site/pc-gamer-*.html" in open(".gitignore").read()
+
+
+def test_auditoria_18_12_diseno_celular_accesibilidad():
+    """Auditoría 18/12/2026 (K10, K12, K1 y fondo del inicio): encabezado del celular en dos filas, un solo buscador y
+    «Bajas» una sola vez en el inicio, categorías sin palabras cortadas, nada se sale a 320 px, el Asistente no tapa
+    enlaces, «Saltar al contenido», nombres accesibles que empiezan con el texto visible, fondo animado con transform y
+    lista de «Tiendas que hoy no pudimos leer» que tolera datos faltantes."""
+    import re as _re, subprocess as _sp, shutil as _sh
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parent.parent / "site"
+    lay = (root / "js/layout.js").read_text(encoding="utf-8")
+    css = (root / "css/layout.css").read_text(encoding="utf-8")
+    ix = (root / "index.html").read_text(encoding="utf-8")
+    # K12: «Saltar al contenido» primero en el orden del teclado, apuntando al <main>
+    assert '<a class="kn-skip" href="#main">Saltar al contenido</a>' in lay and 'm.id = "main"' in lay and 'm.setAttribute("tabindex", "-1")' in lay
+    assert ".kn-skip:focus{" in css
+    # K12 (WCAG 2.5.3): cada botón del encabezado se llama empezando por la palabra que se ve debajo del ícono
+    for lab, word in _re.findall(r'aria-label="([^"]+)"[^>]*>(?:<i class="hic"[^>]*>.*?</i>)<span class="hlb" aria-hidden="true">([^<]+)</span>', lay):
+        assert lab.startswith(word), (lab, word)
+    assert 'aria-label="Letra: tamaño normal' in lay and '<i class="hic" aria-hidden="true" data-t="Aa"></i>' in lay and 'content:attr(data-t)' in css
+    assert '<button type="button" id="kn-tab-ai">' in lay, "el texto «Asistente» ya es su nombre"
+    pr = (root / "productos.html").read_text(encoding="utf-8")
+    assert pr.count('"Comparar: agregar a la comparación"') == 2 and '"Agregar a la comparación"}">' not in pr
+    assert '"Cuenta: " + t.charAt(0)' in (root / "js/account.js").read_text(encoding="utf-8")
+    # K10: encabezado del celular sin el menú de secciones (está la barra de abajo) y un solo buscador en el inicio
+    assert "@media (max-width:760px){\n  header.site nav{display:none}" in css
+    assert "body:has(#hq) header.site .hsearch{display:none}" in css and "html.hq-vis header.site .hsearch{visibility:hidden}" in css
+    assert ix.count('id="hq"') == 1 and 'classList.toggle("hq-vis"' in ix
+    # K10: barra de abajo que entra a 320 px y precio anterior que baja de renglón
+    assert "#kn-tab{grid-template-columns:repeat(5,minmax(0,1fr))}" in css and "flex-wrap:wrap;align-items:baseline" in ix
+    # K10: categorías con un solo dibujo y el nombre a todo el ancho (sin la columna del ícono chico)
+    assert 'class="bi"' not in ix and '<span class="cn">${CATS[k]}</span>' in ix and "hyphens:manual" in ix
+    # K10: el Asistente se corre cuando debajo de su lugar hay un enlace o un botón
+    assert "document.elementsFromPoint(x, y)" in lay and 'H.classList.toggle("tapa", hit)' in lay
+    assert "html.tapa #ctas-btn:not(:focus-visible):not([aria-expanded=true]){transform:translateX(calc(100% + 24px))}" in css
+    # fondo del inicio: la animación mueve una capa con transform (nada de background-position)
+    kf = css[css.index("@keyframes ct-hero"):]
+    kf = kf[:kf.index("}}") + 2]
+    assert "transform:translate(" in kf and "background-position" not in kf
+    assert '<div class="hfx" aria-hidden="true"></div>' in ix and "isolation:isolate" in ix
+    # K1: lista de tiendas no leídas, tolerante a datos faltantes
+    ti = (root / "tiendas.html").read_text(encoding="utf-8")
+    assert 'id="no-leidas" hidden' in ti and "tiendas.html#no-leidas" in (root / "js/detail.js").read_text(encoding="utf-8")
+    if _sh.which("node"):
+        fn = ti[ti.index("function fechaLectura"):ti.index("function showNoLeidas")]
+        js = fn + """
+const r=[noLeidas({}),noLeidas({stores:{A:{ok:true},B:{ok:false,last_ok:"2026-11-18T19:36+00:00",stale:true},T:{ok:false,hidden:true}}}),
+  noLeidas({no_leidas:[{tienda:"Z",ultima_lectura_buena:"2026-12-01"},"Y",null,{}],stores:{Y:{ok:false,last_ok:"2026-12-10"}}}),noLeidas({no_leidas:"x",stores:null})];
+console.log(JSON.stringify(r.map(l=>l.map(x=>[x.n,x.last]))));"""
+        out = _sp.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip()
+        assert json.loads(out) == [[], [["B", "2026-11-18T19:36+00:00"]], [["Z", "2026-12-01"], ["Y", "2026-12-10"]], []], out
+    print("auditoría 18/12 diseño, celular y accesibilidad: OK")

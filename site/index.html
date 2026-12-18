@@ -40,32 +40,51 @@
 .qopts input{accent-color:var(--acc);width:18px;height:18px;margin:0}
 .qbud{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}.qbud label{flex-basis:100%}.qbud input{flex:1 1 200px;max-width:280px;min-height:44px;border:1px solid var(--line2,var(--line));border-radius:12px;background:var(--card);color:var(--tx);padding:10px 14px;font:16px var(--font)}.qbud input:focus{outline:2px solid var(--acc);outline-offset:1px}
 .qbud .btn{min-height:48px;padding:0 24px;border-radius:999px;border:0;font-size:16px;font-weight:700}/* act. 55: «Ver mi PC» en píldora, como las opciones */
-.hero{margin:18px auto 0;border-radius:22px;background:var(--grad);color:#fff;padding:44px 34px 34px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero{margin:18px auto 0;border-radius:22px;background:var(--grad);color:#fff;padding:44px 34px 34px;box-shadow:var(--sh);position:relative;overflow:hidden;isolation:isolate}
 .hero:before{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.10)}
 .hero:after{content:"";position:absolute;right:120px;bottom:-130px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07)}
 .hero>*{position:relative;z-index:1}
+/* auditoría 18/12 · fondo animado: las luces del cartel van en su propia capa (.hfx) que se mueve con transform (css/layout.css) */
+.hero>.hfx{position:absolute;inset:0;z-index:-1;pointer-events:none}
+/* auditoría 18/12 · K10 (KY-A2-05, maqueta ky-m1-inicio): un solo buscador grande, ejemplos y 3 tareas */
+.hbig{display:flex;align-items:center;gap:8px;height:56px;max-width:720px;margin:0 0 10px;padding:0 6px 0 16px;background:#fff;border-radius:14px;color:#46546b;box-shadow:0 2px 10px rgba(5,10,30,.25)}
+.hbig svg{flex:none}
+.hbig input{flex:1;min-width:0;height:100%;border:0;background:none;color:#0f172a;font:17px var(--font);outline:none}
+.hbig input::placeholder{color:#5b6b85;opacity:1}
+.hbig:focus-within{outline:3px solid #fff;outline-offset:2px}
+.hbig button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 18px;border:0;border-radius:10px;background:#2556d9;color:#fff;font:700 16px var(--font);cursor:pointer}
+.hbig button svg{display:none}
+@media (hover:hover) and (pointer:fine){.hbig button:hover{background:#1e47b8}}
+.hej{margin:0 0 20px;font-size:15px;color:#dbe3f8;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hero .hej a{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid rgba(255,255,255,.38);border-radius:999px;color:#fff;font-weight:600;text-decoration:none}
+@media (hover:hover) and (pointer:fine){.hej a:hover{background:rgba(255,255,255,.12)}}
+.hej a:focus-visible,.hmore a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hmore{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.hmore a{color:#c9d6ff;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
 .hero h1{margin:0 0 8px;font-size:38px;line-height:1.1;letter-spacing:-1px;max-width:26ch}
 .hero p.lead{margin:0 0 20px;font-size:17px;max-width:56ch}
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:34px 0 12px;flex-wrap:wrap}
 .sec-h h2{margin:0;font-size:22px;letter-spacing:-.5px}.sec-h a{font-weight:700}
 /* categorías: foto real de un producto del catálogo + ícono de línea (actualización 27) */
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
-.cat{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:var(--tx);font-weight:600;transition:border-color .15s,transform .15s}
+/* auditoría 18/12 · K10 (KY-A2-06, maqueta ky-m2-categorias): un solo dibujo por categoría, todos en el mismo cuadro, y el
+   nombre centrado a todo el ancho (antes el ícono chico al lado le quitaba lugar y cortaba «Procesadore/s») */
+.cat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 10px 14px;min-height:132px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:var(--tx);font-weight:600;transition:border-color .15s,transform .15s}
 @media (hover:hover) and (pointer:fine){.cat:hover{border-color:var(--acc);transform:translateY(-2px)}}
-.cat .ph{position:relative;aspect-ratio:16/10;background:var(--imbg,#fff);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cat .ph img{width:78%;height:82%;object-fit:contain;transition:transform .25s}@media (hover:hover) and (pointer:fine){.cat:hover .ph img{transform:scale(1.05)}}
-.cat .ph .big{width:42px;height:42px;color:#94a3b8}
-.cat .row{display:flex;align-items:center;gap:9px;padding:10px 12px}
-.cat .bi{flex:none;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc);display:flex;align-items:center;justify-content:center}.cat .bi svg{width:17px;height:17px}
+.cat .ph{position:relative;flex:none;width:64px;height:64px;border-radius:14px;background:var(--imbg,#fff);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cat .ph img{width:86%;height:86%;object-fit:contain;transition:transform .25s}@media (hover:hover) and (pointer:fine){.cat:hover .ph img{transform:scale(1.05)}}
+.cat .ph .big{width:32px;height:32px;color:#2556d9}
+.cat .cn{display:block;max-width:100%;font-size:15px;line-height:1.25;hyphens:manual;word-break:normal;overflow-wrap:break-word}
 .cat small{display:block;color:var(--mut);font-weight:400;font-size:14px}
 .cats.compact .cat .ph{display:none}
-@media(max-width:560px){.cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cat .row{padding:8px 10px}}
+@media(max-width:560px){.cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cat{padding:14px 8px 12px;min-height:122px}}
+@media(max-width:360px){.cat .cn{font-size:14px;letter-spacing:-.2px}.cat small{font-size:13.5px}}
 .drops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .dp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;color:var(--tx);box-shadow:var(--sh);display:flex;flex-direction:column;transition:transform .15s,border-color .15s}@media (hover:hover) and (pointer:fine){.dp:hover{transform:translateY(-3px);border-color:var(--acc)}}
 .dp .im{aspect-ratio:1;background:var(--imbg,#fff);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px;position:relative}.dp .im img{max-width:100%;max-height:100%;object-fit:contain}.dp .im .ph{font-size:34px;opacity:.6}.dp .im svg{width:40px;height:40px;color:#94a3b8}
 .dp .bd{position:absolute;left:6px;top:6px;background:#cdf5df;color:#0b6b4a;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px}
 .dp .st{font-size:14px;color:var(--mut)}.dp .nm{font-weight:600;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
-.dp .pr{font-size:19px;font-weight:700;margin-top:auto}.dp .old{font-size:14px;color:var(--mut);text-decoration:line-through;margin-left:6px;font-weight:400}
+.dp .pr{font-size:19px;font-weight:700;margin-top:auto;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}.dp .old{font-size:14px;color:var(--mut);text-decoration:line-through;font-weight:400}/* auditoría 18/12 · K10: el precio anterior baja de renglón en vez de salirse a 320–360 px */
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
 .how div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 18px 62px;position:relative;box-shadow:var(--sh)}
 .how div:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -75,14 +94,17 @@
 .empty{color:var(--mut);padding:10px 2px}
 /* accesos directos del banner (actualización 41) */
 .hacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:880px}
-.hero.has3d .hacts{grid-template-columns:repeat(2,minmax(0,1fr));--mw:640px}
+.hero.has3d .hacts{--mw:640px}
 .ha{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(15,23,42,.14);border:1px solid rgba(255,255,255,.38);color:#fff;transition:background .15s,transform .15s}
 @media (hover:hover) and (pointer:fine){.ha:hover{background:rgba(15,23,42,.26);transform:translateY(-2px)}}.ha:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ha .ic{flex:none;width:40px;height:40px;border-radius:12px;background:#fff;color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}.ha .ic svg{width:22px;height:22px}
 .ha b{display:block;font-size:15px;letter-spacing:-.2px}.ha small{display:block;font-size:14px;line-height:1.35;margin-top:2px}/* act. 55: sin transparencia y sobre fondo más oscuro (contraste ≥ 5,7:1) */
 .ha.guia{background:rgba(15,23,42,.28);border-style:dashed}@media (hover:hover) and (pointer:fine){.ha.guia:hover{background:rgba(15,23,42,.4)}}
 .ha.guia .ic{background:var(--grad);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
-/* revisión 16/12, tanda 3: «Bajas de hoy» en el cartel (al lado de los accesos en PC; debajo en pantallas chicas) */
+/* revisión 16/12, tanda 3: «Bajas de hoy» en el cartel, al lado de las tareas en PC.
+   auditoría 18/12 · K10 (KY-A2-05): las bajas se ven UNA sola vez. En PC sin animación 3D van en el cartel (precios en la
+   primera pantalla, como se pidió el 16/12) y la sección de abajo se oculta; en el celular, la tablet o con la animación
+   3D, el cartel no las lleva y aparecen en su sección, justo debajo de las tareas. */
 .hbajas{background:rgba(15,23,42,.30);border:1px solid rgba(255,255,255,.38);border-radius:16px;padding:14px;color:#fff}
 .hbajas h2{margin:0 0 10px;font-size:17px;letter-spacing:-.2px}
 .hbl{display:grid;gap:8px}
@@ -93,11 +115,14 @@
 .hb .pr{font-size:17px;font-weight:800;margin-top:2px}.hb .bd{font-size:13px;font-weight:700;color:#0b6b4a;background:#cdf5df;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .hbv{display:inline-block;margin-top:10px;color:#fff;font-weight:700;text-decoration:underline}
 @media(min-width:1101px){.hero.hb-on:not(.has3d){display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);column-gap:24px;align-items:start}
-  .hero.hb-on:not(.has3d)>:not(.hbajas){grid-column:1}.hero.hb-on:not(.has3d)>.hbajas{grid-column:2;grid-row:1/span 3}}
-@media(max-width:1100px){.hbajas{margin-top:16px}.hbl{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){.hbl{grid-template-columns:1fr}}
-.hero.has3d .hbajas{display:none}@media(max-width:1000px){.hero.has3d .hbajas:not([hidden]){display:block}}
-@media(max-width:560px){.hacts{grid-template-columns:1fr!important;gap:8px}.ha{padding:10px 12px}.ha small{font-size:14px}}
+  .hero.hb-on:not(.has3d)>:not(.hbajas):not(.hfx){grid-column:1}.hero.hb-on:not(.has3d)>.hbajas{grid-column:2;grid-row:1/span 6}
+  .hero.hb-on:not(.has3d)~#dropsec{display:none}}
+@media(max-width:1100px){.hbajas{display:none!important}}
+.hero.has3d .hbajas{display:none!important}
+@media(max-width:640px){.hacts{grid-template-columns:1fr!important;gap:8px}.ha{padding:10px 12px}.ha small{font-size:14px}
+  .hbig{height:52px;padding:0 5px 0 12px}.hbig input{font-size:16px}.hbig button{padding:0 12px;font-size:15px}.hej{margin-bottom:16px}}
+/* en el celular el botón queda solo con la lupa (su nombre sigue siendo «Buscar») y el campo gana lugar */
+@media(max-width:420px){.hbig>svg{display:none}.hbig button{padding:0}.hbig button svg{display:block}.hbig button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 /* animación 3D del armado (js/hero3d.js) */
 .hero>.pc3d{position:absolute;z-index:1;right:16px;top:16px;bottom:16px;width:45%;min-height:360px;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .9s;border-radius:18px;overflow:hidden;background:#0b0a1f;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 18px 50px rgba(8,4,40,.45)}
 .hero>.pc3d.ready{opacity:1}
@@ -115,32 +140,40 @@
 .pc3d .hint{position:absolute;right:16px;top:14px;font-size:11.5px;opacity:.7;pointer-events:none}
 .pc3d .pc3d-pause{position:absolute;left:12px;top:10px;z-index:2;border:1px solid rgba(255,255,255,.28);background:rgba(12,12,34,.6);color:#fff;border-radius:999px;padding:4px 11px;font:600 12px var(--font);cursor:pointer}@media (hover:hover) and (pointer:fine){.pc3d .pc3d-pause:hover{background:rgba(255,255,255,.18)}}.pc3d .pc3d-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hero.has3d{min-height:440px}
-.hero.has3d h1,.hero.has3d p.lead,.hero.has3d .hacts{max-width:min(var(--mw,640px),54%)}
+.hero.has3d :is(h1,p.lead,.hacts,.hbig,.hej,.hmore){max-width:min(var(--mw,640px),54%)}
 .hero.has3d h1{--mw:26ch}.hero.has3d p.lead{--mw:56ch}
 @media(max-width:1000px){.hero>.pc3d{position:relative;width:auto;height:340px;min-height:0;margin:20px 0 0;right:auto;top:auto;bottom:auto}
-  .hero.has3d h1,.hero.has3d p.lead,.hero.has3d .hacts{max-width:none}.hero.has3d{min-height:0}}
+  .hero.has3d :is(h1,p.lead,.hacts,.hbig,.hej,.hmore){max-width:none}.hero.has3d{min-height:0}}
 @media(max-width:800px){.hero>.pc3d{height:300px}.pc3d .hint{display:none}.pc3d .step{font-size:12.5px;gap:8px}.pc3d .step b{font-size:13.5px;white-space:nowrap}.pc3d .step .n{display:none}.pc3d .cap{bottom:12px}}
 
 @media(max-width:1100px){.drops{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.hero{padding:26px 18px 22px;border-radius:18px;margin-top:12px}.hero h1{font-size:27px}.hero p.lead{font-size:15px}
-  .hacts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ha{padding:10px;gap:9px}.ha .ic{width:34px;height:34px}.ha b{font-size:15px}.ha small{font-size:13.5px}.how,.trust{grid-template-columns:1fr}.sec-h{margin-top:26px}.sec-h h2{font-size:19px}}
+  .hacts{gap:8px}.ha{padding:10px;gap:9px}.ha .ic{width:34px;height:34px}.ha b{font-size:15px}.ha small{font-size:13.5px}.how,.trust{grid-template-columns:1fr}.sec-h{margin-top:26px}.sec-h h2{font-size:19px}}
 </style>
 </head>
 <body data-page="index">
 <script src="js/layout.js"></script>
 <main class="hm">
   <section class="hero" aria-label="Bienvenida">
+    <div class="hfx" aria-hidden="true"></div>
     <h1>Hardware al mejor precio, sin vueltas</h1>
-    <p class="lead">Compará precios de las tiendas argentinas y elegí mejor. ¿Qué querés hacer?</p>
-    <!-- actualización 41: accesos directos en lugar del buscador y los números (el buscador queda arriba, en el encabezado) -->
+    <p class="lead">Compará precio, stock y cuotas de las tiendas argentinas.</p>
+    <!-- auditoría 18/12 · K10 (KY-A2-05, maqueta ky-m1-inicio): un solo buscador en el inicio, grande y en el cartel (el
+         del encabezado se oculta en esta página mientras este se ve), ejemplos y las 3 tareas principales. Productos,
+         Comparar y la guía quedan como enlaces debajo (antes eran 6 mosaicos que repetían el menú). Sin JavaScript el
+         formulario igual lleva a Productos con la búsqueda. -->
+    <form class="hbig" action="productos.html" method="get" role="search" aria-label="Buscar productos">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="hq" name="q" type="search" placeholder="Ej.: rtx 4060, ssd 1tb" aria-label="¿Qué buscás?" autocomplete="off" enterkeyhint="search">
+      <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar</span></button>
+    </form>
+    <p class="hej"><span>Por ejemplo:</span> <a href="productos.html?q=rtx%205060">RTX 5060</a> <a href="productos.html?q=ryzen%205%207600">Ryzen 5 7600</a> <a href="productos.html?q=ssd%201tb">SSD 1 TB</a> <a href="productos.html?q=monitor%2024">Monitor 24"</a></p>
     <nav class="hacts" aria-label="¿Qué querés hacer?">
-      <a class="ha" href="productos.html"><span class="ic" data-ico="_productos"></span><span><b>Productos</b><small>Precios, stock y cuotas de todas las tiendas</small></span></a>
       <a class="ha" href="armado.html"><span class="ic" data-ico="_armado"></span><span><b>Armá tu PC</b><small>Elegí la placa de video o el procesador y te armamos el resto</small></span></a>
       <a class="ha" href="actualizar.html"><span class="ic" data-ico="_actualizar"></span><span><b>¿Qué actualizar?</b><small>La mejora que más rinde en tu PC</small></span></a>
       <a class="ha" href="encontra.html"><span class="ic" data-ico="_encontra"></span><span><b>Encontrá tu equipo</b><small>Unas preguntas y te sugerimos qué comprar</small></span></a>
-      <a class="ha" href="comparar.html"><span class="ic" data-ico="_comparar"></span><span><b>Comparar hardware</b><small>Hasta 4 piezas lado a lado</small></span></a>
-      <a class="ha guia" href="#guia" data-guia="inicio"><span class="ic" aria-hidden="true">?</span><span><b>¿Primera vez?</b><small>Ver la guía rápida</small></span></a>
     </nav>
+    <p class="hmore"><a href="productos.html">Ver todos los productos →</a><a href="comparar.html">Comparar hasta 4 piezas →</a><a class="guia" href="#guia" data-guia="inicio">¿Primera vez? Guía rápida →</a></p>
     <!-- revisión 16/12, tanda 3: precios reales en la primera pantalla (el lado derecho del cartel quedaba vacío) -->
     <aside class="hbajas" id="hbajas" hidden aria-labelledby="hbajas-t"><h2 id="hbajas-t">Bajas de hoy</h2><div class="hbl" id="hbl"></div><a class="hbv" href="productos.html?tab=bajaron">Ver todas las bajas →</a></aside>
     <div class="pc3d" id="pc3d" role="group" aria-label="Animación: se arma una PC pieza por pieza (placa madre, procesador, memorias, disco, refrigeración líquida, placa de video, fuente, ventiladores y cables) y se enciende">
@@ -161,6 +194,12 @@
       window.__pc3dOk=ok;if(ok)document.querySelector(".hero").classList.add("has3d");else{var h=document.getElementById("pc3d");if(h)h.remove();}})();
     </script>
   </section>
+
+  <!-- auditoría 18/12 · K10: «Bajas de precio» una sola vez, debajo de las tareas (en PC sin 3D ya están en el cartel) -->
+  <div id="dropsec" hidden>
+    <div class="sec-h"><h2>Bajas de precio recientes</h2><a href="productos.html?tab=bajaron">Ver todas →</a></div>
+    <div class="drops" id="drops"></div>
+  </div>
 
   <!-- actualización 46: «¿No sabés qué comprar?» — tres respuestas y vas directo a una PC completa con precios reales -->
   <section class="qpc" aria-labelledby="qpc-t">
@@ -204,11 +243,6 @@
   <div class="sec-h"><h2>Explorá por categoría</h2><a href="productos.html">Ver todos →</a></div>
   <div class="cats" id="cats"></div>
 
-  <div id="dropsec" hidden>
-    <div class="sec-h"><h2>Bajas de precio recientes</h2><a href="productos.html?tab=bajaron">Ver todas →</a></div>
-    <div class="drops" id="drops"></div>
-  </div>
-
   <div class="ad-slot" data-slot="inicio" hidden></div>
   <div class="sec-h" id="como"><h2>Cómo funciona</h2></div>
   <div class="how">
@@ -230,7 +264,9 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),ARS=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-AR");
 const CATS={procesadores:"Procesadores",motherboards:"Motherboards (placas madre)","placas-de-video":"Placas de video","memorias-ram":"Memorias RAM",almacenamiento:"Almacenamiento",refrigeracion:"Refrigeración",fuentes:"Fuentes",gabinetes:"Gabinetes",monitores:"Monitores",notebooks:"Notebooks","pcs-armadas":"PCs armadas",mouses:"Mouse",teclados:"Teclados",auriculares:"Auriculares",perifericos:"Otros periféricos",redes:"Redes",accesorios:"Cables y accesorios",otros:"Otros"};
 document.querySelectorAll("[data-ico]").forEach(el=>el.innerHTML=ICONS.svg(el.dataset.ico,24));
-function catPhotoFail(img){const ph=img.parentNode,fb=img.dataset.fb;if(fb&&img.src!==fb){img.src=fb;img.removeAttribute("data-fb");return}ph.innerHTML=ICONS.svg(ph.dataset.c,42,"big")}
+// auditoría 18/12 · K10: en PC ancha (encabezado fijo) el buscador de arriba vuelve recién cuando el grande sale de la pantalla
+if("IntersectionObserver"in window){const f=document.querySelector(".hbig");if(f)new IntersectionObserver(es=>document.documentElement.classList.toggle("hq-vis",es[0].isIntersecting)).observe(f)}
+function catPhotoFail(img){const ph=img.parentNode,fb=img.dataset.fb;if(fb&&img.src!==fb){img.src=fb;img.removeAttribute("data-fb");return}ph.innerHTML=ICONS.svg(ph.dataset.c,32,"big")}
 const chgOk=g=>!!(g.chg&&!(g.offers[0]&&g.offers[0].anom)&&!(g.chg.pct<0&&(g.chg.hi||g.chg.nof)));   // revisión 16/12: sin bajas que la ficha no llama oferta (build_data.cambio_ok)
 const price=o=>o.price_cash??o.price_list;
 async function j(u,d){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}}
@@ -243,7 +279,7 @@ async function j(u,d){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)thr
   const drops=H.drops||[];
   const cc=H.cats||{},PH=H.photo||{};
   $("#cats").innerHTML=Object.keys(CATS).filter(k=>cc[k]).map(k=>{const p=PH[k];
-    return `<a class="cat" href="productos.html?cat=${k}"><div class="ph" data-c="${k}">${p&&p.image?`<img loading="lazy" decoding="async" src="${esc(p.image)}" ${p.image_fb?`data-fb="${esc(p.image_fb)}"`:""} alt="" title="${esc(p.name)}" onerror="catPhotoFail(this)">`:ICONS.svg(k,42,"big")}</div><div class="row"><span class="bi">${ICONS.svg(k,17)}</span><span>${CATS[k]}<small>${cc[k].toLocaleString("es-AR")} productos</small></span></div></a>`}).join("")||`<div class="empty">Los productos aparecen apenas se lean las tiendas.</div>`;
+    return `<a class="cat" href="productos.html?cat=${k}"><span class="ph" data-c="${k}">${p&&p.image?`<img loading="lazy" decoding="async" src="${esc(p.image)}" ${p.image_fb?`data-fb="${esc(p.image_fb)}"`:""} alt="" title="${esc(p.name)}" onerror="catPhotoFail(this)">`:ICONS.svg(k,32,"big")}</span><span class="cn">${CATS[k]}</span><small>${cc[k].toLocaleString("es-AR")} productos</small></a>`}).join("")||`<div class="empty">Los productos aparecen apenas se lean las tiendas.</div>`;
   // revisión 16/12, tanda 3: las 3 primeras bajas, arriba de todo, con foto y precio
   const hoy=new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"}),hb=drops.filter(g=>g.offers&&g.offers[0]&&price(g.offers[0])).slice(0,3);
   if(hb.length){$("#hbajas-t").textContent=hb.every(g=>g.chg&&g.chg.date===hoy)?"Bajas de hoy":"Bajas de precio recientes";
@@ -251,7 +287,8 @@ async function j(u,d){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)thr
     // si una foto de tienda no llega en 4 s, se corta la descarga y queda el dibujo de la categoría (no deja la portada «cargando»)
     $("#hbl").querySelectorAll("img").forEach(im=>setTimeout(()=>{if(im.isConnected&&!im.complete){im.removeAttribute("src");im.onerror()}},4000));
     $("#hbajas").hidden=false;$(".hero").classList.add("hb-on")}
-  const sk=(window.__pc3dOk&&matchMedia("(min-width:1001px)").matches)?0:hb.length,top=drops.slice(sk,sk+4);   // sin repetir las del cartel
+  // auditoría 18/12 · K10: la sección muestra las primeras bajas; donde el cartel ya las muestra (PC sin 3D) la sección se oculta (CSS)
+  const top=drops.slice(0,4);
   if(top.length){$("#dropsec").hidden=false;
     $("#drops").innerHTML=top.map(g=>{const o=g.offers[0];return `<a class="dp" href="${g.id?"producto.html?id="+encodeURIComponent(g.id):"productos.html?q="+encodeURIComponent(g.name.split(/\s+/).slice(0,6).join(" "))}"><div class="im">${g.image?`<img loading="lazy" src="${esc(g.image)}" alt="" onerror="this.outerHTML=ICONS.svg('${esc(g.category||"otros")}',36,'big')">`:ICONS.svg(g.category||"otros",36,"big")}<span class="bd">▼ ${Math.abs(g.chg.pct).toLocaleString("es-AR")}%</span></div><div class="st">${esc(o.store)}</div><div class="nm">${esc(g.name)}</div><div class="pr">${ARS(price(o))}<span class="old">${ARS(g.chg.prev)}</span></div></a>`}).join("")}
 })();

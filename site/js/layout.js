@@ -46,7 +46,8 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
   function themeBtn() {
     const bs = ["thbtn", "thbtn2"].map(id => document.getElementById(id)).filter(Boolean); if (!bs.length) return;
     const paint = () => { const d = isDark(), l = d ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
-      bs.forEach(b => { if (b.id === "thbtn") { b.setAttribute("aria-label", l); b.title = l; b.dataset.dark = d ? "1" : "0"; const w = b.querySelector(".hlb"); if (w) w.textContent = d ? "Claro" : "Oscuro"; } else b.textContent = l; }); };
+      // auditoría 18/12 · K12 (WCAG 2.5.3): el nombre accesible empieza con la palabra que se ve («Oscuro» / «Claro»)
+      bs.forEach(b => { if (b.id === "thbtn") { b.setAttribute("aria-label", (d ? "Claro: " : "Oscuro: ") + l.toLowerCase()); b.title = l; b.dataset.dark = d ? "1" : "0"; const w = b.querySelector(".hlb"); if (w) w.textContent = d ? "Claro" : "Oscuro"; } else b.textContent = l; }); };
     const flip = () => { const t = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = t;
       try { localStorage.setItem("tema", t); } catch (e) { }
       document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = t === "dark" ? "#0a0f1e" : "#ffffff"; });
@@ -64,7 +65,9 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
   fsApply(fsGet());
   function fszBtn() {
     const b = document.getElementById("fszbtn"); if (!b) return;
-    const paint = i => { b.querySelector(".hic").textContent = ["Aa", "Aa+", "Aa++"][i]; b.setAttribute("aria-label", `Tamaño de letra: ${FSN[i]}. Tocá para cambiar`); b.classList.toggle("on", i > 0); };
+    // auditoría 18/12 · K12 (WCAG 2.5.3): el nombre accesible empieza con «Letra», la palabra que se ve debajo de «Aa»;
+    // «Aa» se dibuja como ícono (::before de .hic con data-t), así no cuenta como texto visible del botón
+    const paint = i => { b.querySelector(".hic").dataset.t = ["Aa", "Aa+", "Aa++"][i]; b.setAttribute("aria-label", `Letra: tamaño ${FSN[i]}. Tocá para cambiar`); b.classList.toggle("on", i > 0); };
     b.onclick = () => { const i = (fsGet() + 1) % 3; try { localStorage.setItem("letra", String(i)); } catch (e) { } fsApply(i); paint(i);
  };
     paint(fsGet());
@@ -79,11 +82,11 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     <nav aria-label="Secciones">${NAV.map(([h, t, id]) => `<a href="${h}"${id === page ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
     <div class="hsearch">${LENS}<input id="qh" type="search" placeholder="Buscar productos: ryzen 5 5500, rtx 4060…" aria-label="Buscar productos" autocomplete="off"></div>
     <button class="bell" id="abtn" hidden aria-haspopup="dialog" aria-label="Avisos de bajas de precio" title="Avisos de bajas de precio"><i class="hic">🔔</i><span class="hlb" aria-hidden="true">Avisos</span></button>
-    <button class="fsz" id="fszbtn" type="button" aria-label="Tamaño de letra: normal. Tocá para cambiar" title="Tamaño de letra"><i class="hic">Aa</i><span class="hlb" aria-hidden="true">Letra</span></button>
-    <button class="thm" id="thbtn" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"><i class="hic">${THEME_ICO}</i><span class="hlb" aria-hidden="true">Oscuro</span></button>
-    <a class="hist" href="historial.html" aria-label="Mi historial de armados y comparaciones" title="Mi historial de armados y comparaciones"${page === "historial" ? ' aria-current="page"' : ""}><i class="hic">${HIST_ICO}</i><span class="hlb" aria-hidden="true">Historial</span></a>
-    <a class="acct" id="accbtn" href="cuenta.html" hidden aria-label="Ingresar o crear cuenta" title="Ingresar o crear cuenta"${page === "cuenta" ? ' aria-current="page"' : ""}><i class="hic">${USER_ICO}</i><span class="hlb" aria-hidden="true">Cuenta</span></a>
-    <button class="cart" id="lbtn" aria-haspopup="dialog" aria-label="Mi lista de compra" title="Mi lista de compra"><i class="hic">${CART}<span class="cn" id="lcount" data-n="0">0</span></i><span class="hlb" aria-hidden="true">Lista</span></button>
+    <button class="fsz" id="fszbtn" type="button" aria-label="Letra: tamaño normal. Tocá para cambiar" title="Tamaño de letra"><i class="hic" aria-hidden="true" data-t="Aa"></i><span class="hlb" aria-hidden="true">Letra</span></button>
+    <button class="thm" id="thbtn" type="button" aria-label="Oscuro: cambiar a modo oscuro" title="Cambiar a modo oscuro"><i class="hic">${THEME_ICO}</i><span class="hlb" aria-hidden="true">Oscuro</span></button>
+    <a class="hist" href="historial.html" aria-label="Historial: mis armados y comparaciones" title="Mi historial de armados y comparaciones"${page === "historial" ? ' aria-current="page"' : ""}><i class="hic">${HIST_ICO}</i><span class="hlb" aria-hidden="true">Historial</span></a>
+    <a class="acct" id="accbtn" href="cuenta.html" hidden aria-label="Cuenta: ingresar o crear cuenta" title="Ingresar o crear cuenta"${page === "cuenta" ? ' aria-current="page"' : ""}><i class="hic">${USER_ICO}</i><span class="hlb" aria-hidden="true">Cuenta</span></a>
+    <button class="cart" id="lbtn" aria-haspopup="dialog" aria-label="Lista: mi lista de compra" title="Mi lista de compra"><i class="hic">${CART}<span class="cn" id="lcount" data-n="0">0</span></i><span class="hlb" aria-hidden="true">Lista</span></button>
   </div></header>`;
 
   const footer = `<footer class="site"><div class="fin">
@@ -133,6 +136,9 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     if (document.querySelector("header.site")) return;
     const old = document.querySelector("body > header"); if (old) old.remove();
     document.body.insertAdjacentHTML("afterbegin", header);
+    /* auditoría 18/12 · K12 (KN-A8-06): «Saltar al contenido», primero en el orden del teclado y visible solo al
+       recibir el foco. Lleva al <main> de la página (layout.js le pone id="main" y tabindex="-1" apenas existe). */
+    document.body.insertAdjacentHTML("afterbegin", '<a class="kn-skip" href="#main">Saltar al contenido</a>');
     themeBtn(); fszBtn();
     CTL.count(listCount());
     navHint();
@@ -158,7 +164,7 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
     if (document.getElementById("kn-tab")) return;
     const ico = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const cur = page === "armar" ? "armado" : page;
-    document.body.insertAdjacentHTML("beforeend", `<nav id="kn-tab" aria-label="Navegación principal">${TABS.map(([h, t, id, d]) => `<a href="${h}"${id === cur ? ' aria-current="page"' : ""}>${ico(d)}<span>${t}</span></a>`).join("")}<button type="button" id="kn-tab-ai" aria-label="Abrir el asistente">${ico('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}<span>Asistente</span></button></nav>`);
+    document.body.insertAdjacentHTML("beforeend", `<nav id="kn-tab" aria-label="Navegación principal">${TABS.map(([h, t, id, d]) => `<a href="${h}"${id === cur ? ' aria-current="page"' : ""}>${ico(d)}<span>${t}</span></a>`).join("")}<button type="button" id="kn-tab-ai">${ico('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}<span>Asistente</span></button></nav>`);
     document.body.classList.add("has-tab");
     const ai = document.getElementById("kn-tab-ai");
     addEventListener("load", () => { if (location.hash === "#asistente" && window.CT && CT.CTAssistant && CT.CTAssistant.open) CT.CTAssistant.open(); });
@@ -222,6 +228,25 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       if (y < 120 || y < lastY - 8) H.classList.remove("baja"); else if (y > lastY + 8) H.classList.add("baja");
       if (Math.abs(y - lastY) > 8 || y < 120) lastY = y; };
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    /* auditoría 18/12 · K10 (KY-A2-04): el Asistente flotante seguía tapando «Ir a la tienda», «¿Precio mal?» o
+       «Empezar de nuevo» al cargar la página y al volver a subir. Ahora, cada vez que la página se queda quieta, se
+       mira qué hay debajo de su lugar: si hay un enlace o un botón, el Asistente se corre a un costado («tapa», igual
+       que al bajar) y vuelve cuando su lugar queda libre. Con el teclado sigue a la vista (:focus-visible). */
+    const INT = "a[href]:not(.stretch),button,input,select,textarea,summary,[role=button]";
+    const dodge = () => { const f = document.getElementById("ctas-btn");
+      if (!f || getComputedStyle(f).display === "none" || f.getAttribute("aria-expanded") === "true") { H.classList.remove("tapa"); return; }
+      const r = f.getBoundingClientRect(); let dx = 0;
+      try { dx = new DOMMatrixReadOnly(getComputedStyle(f).transform).m41 || 0; } catch (e) { }
+      const L = r.left - dx, T = r.top, W = r.width, Hh = r.height; let hit = false;
+      for (const fx of [.15, .5, .85]) for (const fy of [.15, .5, .85]) { if (hit) break;
+        const x = L + W * fx, y = T + Hh * fy; if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+        hit = document.elementsFromPoint(x, y).some(el => !f.contains(el) && !el.closest("#ctas-p") && el.closest(INT) && !f.contains(el.closest(INT))); }
+      H.classList.toggle("tapa", hit); };
+    let dt = 0; const later = () => { clearTimeout(dt); dt = setTimeout(dodge, 140); };
+    addEventListener("scroll", later, { passive: true }); addEventListener("resize", later, { passive: true });
+    if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
+    [1500, 4000].forEach(ms => setTimeout(dodge, ms));   // el Asistente y las tablas se dibujan un poco después
+    window.KN_DODGE = dodge;
     // Datos opcionales del sitio (aviso de actualización, mail de contacto, avisos de bajas).
     knData("data/config.json").catch(() => null).then(cfg => {
       cfg = cfg || {};
@@ -350,6 +375,9 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
   } catch (e) { /* sin precarga */ }
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => null); });
   if (document.body) mountHeader(); else document.addEventListener("DOMContentLoaded", mountHeader);
-const after = () => { mountFooter(); mountTabs(); setupReveal(); try { backCloses(); } catch (e) { } try { netAndInstall(); } catch (e) { } };
+  // auditoría 18/12 · K12: destino de «Saltar al contenido» (si el <main> ya tiene otro id, el enlace apunta a ese)
+  function skipTarget() { const m = document.querySelector("main"), a = document.querySelector(".kn-skip"); if (!m || !a) return;
+    if (!m.id) m.id = "main"; if (!m.hasAttribute("tabindex")) m.setAttribute("tabindex", "-1"); a.setAttribute("href", "#" + m.id); }
+const after = () => { skipTarget(); mountFooter(); mountTabs(); setupReveal(); try { backCloses(); } catch (e) { } try { netAndInstall(); } catch (e) { } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", after); else after();
 })();
