@@ -109,6 +109,19 @@ _PACK55 = re.compile(r"\bpack\s?(?:x\s?)?([2-9])\b|\b(?:kit|combo)\s?x\s?([2-9])
                      r"\b([2-9])\s?(?:u|un|unid\w*)\b(?!\s?\d)|\b(?:(triple)\s?pack|pack\s?(triple))\b|\b(?:(dual)\s?pack|pack\s?(doble|dual))\b")
 
 
+# auditoría 18/12 · K8: el mismo producto en varias fichas. Muchas tiendas no publican el número de parte aparte pero sí lo
+# escriben en el título («Mouse LOGITECH G305 Black 910-005281»): el Logitech G305 negro estaba en 4 fichas. Se usan como
+# número de parte solo los formatos inconfundibles de fabricante: Logitech (910-005281, 920-…, 981-…), ASUS
+# (90-MXB9N0-A0UAYZ), AMD (100-100000065BOX) e Intel (BX8071512400F). Un título con «+» (kit o combo) no aporta el suyo.
+_NAME_PN = re.compile(r"(?<![\w-])(\d{3}-\d{6}|90-[a-z0-9]{5,6}-[a-z0-9]{5,6}|100-\d{9}[a-z]{0,6}|bx\d{8,10}[a-z0-9]{0,4})(?![\w-])", re.I)
+
+
+def name_pn_tokens(name):
+    if not name or "+" in name:
+        return set()
+    return {re.sub(r"[^a-z0-9]", "", m.lower()) for m in _NAME_PN.findall(name)}
+
+
 def pack_of(name):
     """«Pack x3», «Kit x3», «x3 unidades», «3 un», «Triple Pack», «3-Pack», «X3 Fan Pack» → 3; None si es una unidad."""
     n = (name or "").lower()
@@ -205,7 +218,7 @@ def group(items):
         # Las PC armadas y los kits (placa + procesador) no se cruzan por número de parte: el que traen es el de UNA de sus
         # piezas, y dos kits distintos de la misma placa quedaban en una sola ficha (y uno de los dos desaparecía).
         pn_ok = it["category"] != "pcs-armadas" and not re.match(r"\s*(kit|combo)\b", it["name"], re.I)
-        keys = [("pn", it["category"], p, used) for p in pn_tokens(it)] if pn_ok else []
+        keys = [("pn", it["category"], p, used) for p in pn_tokens(it) | name_pn_tokens(it["name"])] if pn_ok else []
         norm = re.sub(r"[^a-z0-9]", "", it["name"].lower())
         if len(norm) >= 12:
             keys.append(("name", it["category"], norm))   # mismo título exacto = mismo producto
@@ -511,6 +524,7 @@ def _gpu_fans(name):
 
 
 _COOLER_YES = re.compile(r"\bcooler\b|wraith|\bcoller\b", re.I)
+X_WITH_COOLER = {"2600x", "2700x", "3600x", "3700x", "3800x", "5600x"}   # auditoría 18/12 · K8
 _COOLER_NO = re.compile(r"s/ ?cooler|s/ ?coller|sin cooler|s-cooler|no incluye cooler|sin ?videocooler|\btray\b|\boem\b|\bmpk\b", re.I)
 
 
@@ -519,9 +533,14 @@ def _cpu_cooler(name):
     caja traen cooler (AMD sin «X», Intel i3/i5/Ultra 5 sin «K»): en los demás «sin cooler» es lo normal y no separa
     (si una tienda escribe «c/cooler» en un i9 es un error del título, no otro producto)."""
     n = (name or "").lower()
-    amd = re.search(r"\b\d{4}([a-z0-9]{0,3})\b", n) if re.search(r"\b(athlon|ryzen)\b", n) else None   # «AMD 3000G ATHLON»
+    # «AMD 3000G ATHLON»; auditoría 18/12 · K8: también «Procesador Amd 5600x…» (Noxie no escribe «Ryzen»)
+    amd = re.search(r"\b\d{4}([a-z0-9]{0,3})\b", n) if re.search(r"\b(athlon|ryzen|amd)\b", n) else None
     intel = re.search(r"\b(?:i[35]|ultra\s?5)[- ]?\d{3,5}([a-z]{0,2})\b", n)
-    if not ((amd and "x" not in amd.group(1)) or (intel and "k" not in intel.group(1))):
+    # auditoría 18/12 · K8: algunos AMD con «X» SÍ traen cooler en la caja (Ryzen 5 5600X: Wraith Stealth; 3600X y 2600X:
+    # Wraith Spire; 3700X, 3800X y 2700X: Wraith Prism). El 5600X «C/cooler» y el «en blister sin cooler» quedaban en la
+    # misma ficha, con el título de uno y el precio del otro.
+    amd_box_x = amd and amd.group(1) == "x" and amd.group(0) in X_WITH_COOLER
+    if not ((amd and ("x" not in amd.group(1) or amd_box_x)) or (intel and "k" not in intel.group(1))):
         return None
     if _COOLER_NO.search(n):
         return False
@@ -683,7 +702,8 @@ def cpu_key(name):
     n = (name or "").lower()
     chip = next((cid for cid, m in _CPU_CHIPS if m.search(n)), None)
     tok = re.search(r"\b(?:i[3579][ -]?)?(\d{4,5})([a-z]{0,2}\d?[a-z]?)\b", n)
-    if re.search(r"\btray\b|\boem\b|\bbulk\b|sin cooler|s/ ?cooler|\bmpk\b", n):
+    # auditoría 18/12 · K8: «S-cooler» (Noxie) quedaba como caja con cooler porque solo se reconocía «s/cooler»
+    if _COOLER_NO.search(n) or re.search(r"\bbulk\b", n):
         pack = "tray"
     elif re.search(r"\bbox\b|wraith|con cooler|c/ ?cooler|\bcooler\b", n):
         pack = "box"

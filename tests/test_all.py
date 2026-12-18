@@ -3042,3 +3042,31 @@ def test_auditoria_18_12_k3_precios_de_lista_transferencia_y_raros():
     assert [r["tipo"] for r in log] == ["caro"] and not any(o.get("anom") for o in G3[0]["offers"])
     src = open("build_data.py", encoding="utf-8").read()
     assert src.index("raros = mark_rare_prices(groups)") < src.index("    annotate_changes(groups, hist, today)\n    (DATA")
+
+
+def test_auditoria_18_12_k8_cooler_y_fichas_duplicadas():
+    """K8: el Ryzen 5 5600X «C/cooler» y el «en blister sin cooler» estaban en la misma ficha (el 5600X sí trae cooler en
+    caja), y el Logitech G305 negro 910-005281 estaba en varias fichas porque el código venía solo en el título."""
+    cpu = lambda st, n, p: _it(st, n, "procesadores", price=p)
+    gs = bd.build([cpu("GoldenTech", "PROCESADOR AMD RYZEN 5 5600X AM4 EN BLISTER SIN COOLER", 253251),
+                   cpu("Noxie Store", "Procesador Amd 5600x 6 Nucleos Am4 S-cooler Y S-video", 264999),
+                   cpu("Rocket Hard", "Procesador Amd Ryzen 5 5600x S/video Integrado C/cooler Am4", 372889),
+                   cpu("XT-PC", "MICRO AMD RYZEN 5 5600X S/VIDEO C/COOLER AM4", 379520)])
+    for g in gs:
+        tit = " ".join(o["url"] for o in g["offers"]).lower()
+        assert not ("sin-cooler" in tit or "s-cooler" in tit) or not ("c-cooler" in tit or "c/cooler" in tit), [(x["name"], [o["store"] for o in x["offers"]]) for x in gs]
+    by = {frozenset(o["store"] for o in g["offers"]) for g in gs}
+    assert frozenset({"GoldenTech", "Noxie Store"}) in by and frozenset({"Rocket Hard", "XT-PC"}) in by, by
+    assert bd.cpu_key("Procesador Amd 5600x 6 Nucleos Am4 S-cooler Y S-video")[2] == "tray"   # antes «box»
+    assert bd._cpu_cooler("Procesador AMD Ryzen 7 5800X C/cooler") is None, "el 5800X no trae cooler: no separa"
+    # código de fabricante escrito en el título
+    m = lambda st, n: _it(st, n, "mouses", price=45000)
+    gs = bd.build([m("SCP Hardstore", "Mouse LOGITECH G305 Black 910-005281"),
+                   m("Max Tecno", "Mouse Logitech G305 Lightspeed Wireless Black 910-005281"),
+                   m("MyM Computación", "Perifericos Mouse Inalambrico Logitech G305 Black Lightspeed Gamer 910-005281"),
+                   m("Backup Computación", "Mouse Logitech G305 Lightspeed Wireless White 910-005290"),
+                   _it("MEXX", "Kit Gamer Logitech G413 TKL SE + Mouse G305 910-005281", "perifericos", price=99000)])
+    sizes = sorted(len(g["offers"]) for g in gs)
+    assert sizes == [1, 1, 3], [(g["name"], [o["store"] for o in g["offers"]]) for g in gs]
+    assert bd.name_pn_tokens("MICRO INTEL (1700) CORE I5-14400 (BX8071514400)") == {"bx8071514400"}
+    assert bd.name_pn_tokens("Fuente 650W 80 Plus Bronze 120-mm") == set() and bd.name_pn_tokens("Kit placa + 910-005281") == set()
