@@ -790,3 +790,83 @@ console.log(n + " pruebas de JavaScript OK");
   });
   console.log("act. 55 (recomendador para quien no sabe de hardware): OK");
 }
+
+/* ---------- auditoría 18/12/2026 · herramientas de armado (k-armado) ---------- */
+{
+  const CA = (() => { const c = mkCtx(); CT.makeUpgrade(c); return c; })();
+  t("auditoría 18/12 · K6: i5-9400F (LGA1151) y 10.ª/11.ª gen. (LGA1200) usan DDR4, nunca DDR5", () => {
+    assert.strictEqual(CT.guessSocket("i5 9400F"), "LGA1151"); assert.strictEqual(CT.guessSocket("Core i7-10700K"), "LGA1200");
+    assert.strictEqual(CT.guessSocket("i5 4460"), "LGA1150"); assert.strictEqual(CT.guessSocket("i7 2600k"), "LGA1155");
+    assert.strictEqual(CT.guessSocket("Core Ultra 5 245K"), "LGA1851"); assert.strictEqual(CT.guessSocket("i5 1235U"), null, "notebook: sin socket");
+    assert.strictEqual(CT.SOCKET_MEM.LGA1151, "DDR4"); assert.strictEqual(CT.SOCKET_MEM.LGA1200, "DDR4"); assert.strictEqual(CT.SOCKET_MEM.LGA1700, null, "LGA1700: según la placa");
+    const r = CA.advise({ text: "i5 9400F, GTX 1060, 16 GB, 500 W", res: 0, fps: 60 });
+    assert.strictEqual(r.socket, "LGA1151"); assert.strictEqual(r.mem, "DDR4"); assert(!r.memConflict);
+    const r2 = CA.advise({ text: "Core i5-10400, GTX 1060, 8 GB, 500 W", res: 0, fps: 60 });
+    assert.strictEqual(r2.mem, "DDR4"); const ram = r2.steps.find(s => s.kind === "ram");
+    assert(ram && ram.mem === "DDR4" && ram.shop.length && ram.shop.every(x => /ddr4/i.test(x.g.name)), JSON.stringify(ram && ram.shop.map(x => x.g.name)));
+  });
+  t("auditoría 18/12 · K6: si anotó DDR5 en una plataforma DDR4 se avisa y la compra sugerida es DDR4", () => {
+    const r = CA.advise({ text: "i5 9400F, GTX 1060, 8 GB DDR5, 500 W", res: 0, fps: 60 });
+    assert.deepStrictEqual(r.memConflict, { have: "DDR5", plat: "DDR4" });
+    assert(r.notes.some(x => /Anotaste memoria DDR5/.test(x) && /tiene que ser DDR4/.test(x)), r.notes.join(" / "));
+    const ram = r.steps.find(s => s.kind === "ram"); assert(ram.shop.every(x => /ddr4/i.test(x.g.name)));
+    assert(!CA.advise({ text: "Ryzen 5 7600, RTX 3060, 16 GB DDR5", res: 0, fps: 60 }).memConflict, "AM5 con DDR5 no es conflicto");
+  });
+  t("auditoría 18/12 · K6: placa de video fuera de presupuesto: muestra las más cercanas con cuánto se pasan", () => {
+    const r = CA.advise({ text: "i5 9400F, GTX 1060, 16 GB, 500 W", res: 0, fps: 60, budget: 100000 }), s = r.steps.find(x => x.kind === "gpu");
+    assert(s && !s.options.length && s.fueraPresup > 0, "nada entra en $100.000");
+    assert(s.cerca.length >= 1 && s.cerca.length <= 3, "hasta 3 cercanas");
+    s.cerca.forEach((x, i) => { assert(x.exceso > 0 && x.exceso === x.total - 100000); if (i) assert(x.total >= s.cerca[i - 1].total, "de la más barata a la más cara"); });
+    const ok = CA.advise({ text: "i5 9400F, GTX 1060, 16 GB, 500 W", res: 0, fps: 60, budget: 5000000 }).steps.find(x => x.kind === "gpu");
+    assert(ok.options.length && !ok.cerca.length, "con presupuesto alcanza: no hace falta");
+  });
+  t("auditoría 18/12 · Armado con presupuesto: la placa que más rinde cuyo armado completo entra", () => {
+    const b = CA.byBudget(1500000, 0);
+    assert(b.best && b.best.total <= 1500000 && b.fit.every(x => x.total <= 1500000), JSON.stringify(b.best));
+    b.fit.forEach((x, i) => { if (i) assert(x.fps <= b.fit[i - 1].fps); });
+    HW.gpus.filter(g => !g.se && CA.findGpu(g).length && g.p[0] > b.best.fps).forEach(g => { const t2 = CA.armado(g, 0).totalMin; assert(t2.missing.length || t2.total > 1500000, g.name + " rinde más y entraba"); });
+    assert(b.next && b.next.total > 1500000 && b.next.fps >= b.best.fps * 1.1, "si estirás: rinde 10 % o más");
+    const A = CA.armado(b.best.g, 0); assert.strictEqual(A.totalMin.total, b.best.total, "mismo total que la página");
+    const poco = CA.byBudget(100000, 0); assert(!poco.best && poco.cheapest && poco.cheapest.total > 100000, "ninguno entra: el más barato y cuánto falta");
+    assert.strictEqual(CT.parseMoney("1,5 millones"), 1500000); assert.strictEqual(CT.parseMoney("1.500.000"), 1500000); assert.strictEqual(CT.parseMoney("800 mil"), 800000);
+  });
+  t("auditoría 18/12 · Te armamos la PC: si un camino no entra en el presupuesto, se muestra su más barata («si estirás»)", () => {
+    const r = mkCtx().recommend({ usos: ["gaming_pesado"], res: "1080", budget: 1400000, tipo: "nose" });
+    const pc = r.sections.find(s => s.key === "pc"), bd = r.sections.find(s => s.key === "build");
+    assert(bd.picks.length, "por componentes entra"); assert(!pc.picks.length && pc.stretch, "la PC armada no entra: se muestra igual");
+    assert(pc.stretch.c.total > 1400000 && /Si estirás a \$/.test(pc.stretch.label) && /te pasás \$/.test(pc.stretch.label), pc.stretch.label);
+    assert(Array.isArray(pc.stretch.specs) && pc.stretch.k === "over");
+    assert(!r.insufficient, "no es «no alcanza»: hay opciones");
+  });
+  t("auditoría 18/12 · Notebook equilibrada: nunca una con procesador desconocido o menos memoria/disco que la económica", () => {
+    const nb = (id, total, ram, ssd, cpu) => ({ kind: "notebook", g: { id, name: id }, total, s: { ram, ssd, cpu }, cpuKnown: !!cpu, score: ram / 16 + ssd / 512 + CT.nbCpuTier(cpu || id) * 0.9 });
+    const eco = nb("eco Ryzen 3 3200U", 720000, 8, 480, "Ryzen 3 3200U"), mal = nb("Lenovo Ryzen 5 40", 965000, 8, 256, null),
+      bien = nb("eco 16 GB Ryzen 3 3200U", 868000, 16, 480, "Ryzen 3 3200U"), perf = nb("Bangho Core i5 1235U", 999990, 8, 480, "Core i5 1235U");
+    const P = CA.pick3([eco, mal, bien, perf], 1000000, null, 0), bal = P.picks.find(p => p.k === "bal");
+    assert(bal && bal.c === bien, bal && bal.c.g.id);
+    const P2 = CA.pick3([eco, mal, perf], 1000000, null, 0);
+    assert(!P2.picks.some(p => p.c === mal), "la de procesador desconocido y menos disco no se ofrece");
+    const r5 = nb("Ryzen 5 5500U", 900000, 8, 256, "Ryzen 5 5500U");   // menos disco pero procesador de nivel superior: puede ser la equilibrada
+    assert(CA.pick3([eco, r5, perf], 1000000, null, 0).picks.some(p => p.c === r5));
+  });
+  t("auditoría 18/12 · Comparar: el precio del buscador y el de la tabla salen de la misma oferta", () => {
+    const g = { id: "cmpx", name: "Procesador Intel Core I5 12400F", category: "procesadores", offers: [
+      { store: "XT-PC", price_cash: 259080, stock: null, url: "https://ejemplo.invalid/a" }, { store: "Rocket Hard", price_cash: 325178, stock: true, url: "https://ejemplo.invalid/b" }] };
+    const K = CT.makeCompare(CT.create(HW, PR.concat([g]), META)), it = K.item(g);
+    assert.strictEqual(CT.price(K.bestOffer(g)), it.p, "buscador (bestOffer) = tabla");
+    const row = K.compare([it, K.item(PR.find(x => x.category === "procesadores"))], { res: 0 }).rows.find(r => r.id === "price");
+    assert.strictEqual(row.cells[0].v, 325178); assert.strictEqual(row.cells[0].low, 259080, "aclara que hay una más barata sin stock confirmado");
+  });
+  t("auditoría 18/12 · Maps: con dirección, el enlace busca el local; sin dirección no se inventa", () => {
+    const s = { contact: { address: "Av. Dr. Honorio Pueyrredón 1841, CABA (ficha de Google: «Compra Gamer, Centro de Servicio Postventa»)" } };
+    const r = { url: "https://www.google.com/maps/search/compragamer.com", listing: "Compra Gamer, Centro de Servicio Postventa." };
+    const u = CT.repMapsUrl("Compragamer", s, r);
+    assert(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/.test(u) && decodeURIComponent(u).includes("Honorio Pueyrredón 1841, CABA") && !/\(|«/.test(decodeURIComponent(u)), u);
+    assert.strictEqual(CT.repMapsUrl("Try", {}, { url: "https://www.google.com/maps/search/try.com.ar" }), "https://www.google.com/maps/search/try.com.ar", "sin dirección: el de antes");
+    const pl = "https://www.google.com/maps/place/GoldenTech+Store/@-34.6,-58.4,17z"; assert.strictEqual(CT.repMapsUrl("GoldenTech", s, { url: pl }), pl, "ficha exacta: no se toca");
+    assert.strictEqual(CT.cleanAddr("Av. Lisandro de la Torre 373 (Liniers) y Carhué 1409 (Mataderos), CABA"), "Av. Lisandro de la Torre 373, CABA");
+    const STO = require("../site/data/stores.json").stores;
+    Object.entries(STO).forEach(([k, st]) => { const rr = (st.reputation || [])[0]; if (rr && st.contact && st.contact.address) assert(!CT.genericMaps(CT.repMapsUrl(k, st, rr)), k + ": sigue genérico teniendo dirección"); });
+  });
+  console.log("auditoría 18/12 (herramientas de armado): OK");
+}
