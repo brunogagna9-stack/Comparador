@@ -43,6 +43,7 @@
 .grp{display:block;font-size:15px;color:var(--tx);font-weight:700;margin:16px 0 6px}
 .nav2{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{padding:6px 11px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--tx);cursor:pointer;font:inherit}.chips button.on{border-color:var(--acc);background:var(--soft);box-shadow:inset 0 0 0 1px var(--acc)}
+.t-nowin{background:var(--badbg);color:var(--bad);font-size:12px}
 .vs{border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;font-size:13px;background:var(--card2)}.vs b{font-size:13.5px}.vs .up{color:var(--ok);font-weight:700}.vs .meh{color:var(--warn);font-weight:700}
 .cols-h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:-4px 0 8px;font-size:13px;color:var(--mut)}
 @media(max-width:900px){.cols-h{display:none}}
@@ -150,7 +151,11 @@ function next(){const vs=visible();if(step<vs.length-1){step++;draw();toQ()}else
 /* ---------- resultados ---------- */
 const stockTxt=o=>o.stock===true?'<span class="okx">Con stock</span>':'<span class="ux">Stock sin confirmar</span>';
 const dateTxt=()=>META.updated?`Precio leído en la tienda · actualizado el ${esc(fdate(META.updated))}`:"Fecha de actualización no disponible";
-function specsH(sp){return `<dl class="kv">${sp.map(([k,v,t])=>`<dt>${esc(k)}</dt><dd>${esc(v)} ${tagH(t||"pend")}</dd>`).join("")}</dl>`}
+/* auditoría 18/12 («Te armamos la PC» con todo «Pendiente de verificar», KY-A9-04): en PC armadas y notebooks el procesador,
+   la placa, la RAM y el disco salen del TÍTULO de la tienda (no hay ficha del fabricante del equipo armado), así que cada
+   línea llevaba su cartel. Ahora es un solo aviso arriba y el cartel queda solo en los datos con otro origen. */
+function specsH(sp){const pend=sp.filter(([,,t])=>(t||"pend")==="pend");
+  return `${pend.length>1?`<div class="note">${tagH("pend")} ${pend.length===sp.length?"Todos estos datos salen":"Los datos sin cartel salen"} del título de la tienda: confirmalos en la publicación antes de comprar.</div>`:""}<dl class="kv">${sp.map(([k,v,t])=>`<dt>${esc(k)}</dt><dd>${esc(v)} ${pend.length>1&&(t||"pend")==="pend"?"":tagH(t||"pend")}</dd>`).join("")}</dl>`}
 function li(a){return a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
 function whyTxt(p,n){
   const total=p.c.total,names=A.usos.map(u=>CT.USOS.find(x=>x.id===u).label.toLowerCase());
@@ -170,7 +175,9 @@ function partsH(parts){return parts.map(pt=>{const [b,...rest]=pt.shop||[];
   return `<div class="rrow"><span class="pt">${ICONS.thumb(b?b.g:{category:SLOTCAT[pt.slot]||"otros"},44)}<span>${esc(pt.label)}: ${b?row(b):'<span class="ux">sin precio en el comparador</span>'}</span></span><span style="white-space:nowrap"><b>${b?ARS(b.p):"—"}</b>${b?QV.btns(b.g.id):""}</span></div>${rest.length?`<details style="margin:-2px 0 4px 8px"><summary>${rest.length} alternativa${rest.length>1?"s":""}</summary>${BT.cmpH(pt)}${rest.map(r=>`<div class="rrow"><span class="pt">${ICONS.thumb(r.g,36)}<span>${row(r)}</span></span><span style="white-space:nowrap"><b>${ARS(r.p)}</b>${QV.btns(r.g.id)}</span></div>`).join("")}</details>`:""}`}).join("")}
 /* cuánto más cuesta y cuánto más rinde frente a la opción económica de la misma sección */
 function vsH(p,eco,n){
-  if(!eco||p===eco)return p.k==="eco"?`<div class="vs"><b>Punto de partida</b> para comparar con las otras opciones.</div>`:"";
+  // auditoría 18/12 (KY-A3-02): «Punto de partida para comparar con las otras opciones» solo si hay otras (eco llega null si es la única)
+  if(!eco)return"";
+  if(p===eco)return `<div class="vs"><b>Punto de partida</b> para comparar con las otras opciones.</div>`;
   const a=eco.c,b=p.c,dp=b.total-a.total,pp=Math.round(dp/a.total*100);
   let h=`<div class="vs"><b>Frente a la económica:</b> ${dp>=0?"+":"−"}${ARS(Math.abs(dp))} (${dp>=0?"+":""}${pp} %)`;
   if(a.fps&&b.fps){const gf=Math.round((b.fps/a.fps-1)*100);
@@ -178,17 +185,26 @@ function vsH(p,eco,n){
     const verdict=pp<=0?"":gf<=pp/3?`<br><span class="meh">Pagás bastante más por poca mejora</span>: conviene la económica, salvo que quieras margen para juegos futuros.`:gf>=pp*.6?`<br><span class="up">La mejora acompaña al precio</span>: conviene si te entra en el bolsillo.`:`<br>Mejora moderada para lo que cuesta de más.`;
     h+=verdict;}
   else{const r=x=>x.kind==="build"?+((x.parts.find(y=>y.slot==="ram")||{title:""}).title.match(/(\d+) GB/)||[,0])[1]:(x.s&&x.s.ram)||0,d=x=>x.kind==="build"?null:(x.s&&x.s.ssd)||null;
-    const g=[];if(r(b)>r(a))g.push(`RAM ${r(a)} → ${r(b)} GB`);if(d(a)&&d(b)&&d(b)>d(a))g.push(`SSD ${d(a)>=1000?d(a)/1000+" TB":d(a)+" GB"} → ${d(b)>=1000?d(b)/1000+" TB":d(b)+" GB"}`);
-    h+=g.length?` · ganás: ${g.join(", ")}`:" · mismas prestaciones principales según el título: compará las especificaciones abajo";}
+    const g=[],l=[],gb=v=>v>=1000?v/1000+" TB":v+" GB";if(r(b)>r(a))g.push(`RAM ${r(a)} → ${r(b)} GB`);if(d(a)&&d(b)&&d(b)>d(a))g.push(`SSD ${gb(d(a))} → ${gb(d(b))}`);
+    // auditoría 18/12 (KY-A9-01): también el procesador (escala simple) y lo que se pierde; antes decía «mismas prestaciones
+    // principales» de una notebook con menos disco y procesador desconocido
+    if(r(b)<r(a))l.push(`RAM ${r(a)} → ${r(b)} GB`);if(d(a)&&d(b)&&d(b)<d(a))l.push(`SSD ${gb(d(a))} → ${gb(d(b))}`);
+    const cpu=x=>x.kind==="build"?null:x.s&&x.s.cpu?CT.nbCpuTier(x.s.cpu):null,TL=t=>t>=4?"muy alto":t>=3?"alto":t>=2?"medio":t>=1?"básico":"muy básico";
+    if(cpu(a)!=null&&cpu(b)!=null&&cpu(a)!==cpu(b))(cpu(b)>cpu(a)?g:l).push(`procesador de nivel ${TL(cpu(a))} → ${TL(cpu(b))}`);
+    else if(a.kind!=="build"&&b.kind!=="build"&&cpu(b)==null&&cpu(a)!=null)l.push("procesador desconocido (el título no lo dice)");
+    h+=g.length?` · ganás: ${g.join(", ")}`:"";
+    h+=l.length?`${g.length?"; ":" · "}<span class="meh">perdés: ${l.join(", ")}</span>`:"";
+    if(!g.length&&!l.length)h+=" · mismas prestaciones principales según el título: compará las especificaciones abajo";}
   return h+"</div>";
 }
+const NOWIN=/freedos|free dos|sin sistema|sin so\b|\bs\/so\b|sin windows/i;   // auditoría 18/12 (KY-A9-01): «Sin Windows» también junto al precio
 function cardH(p,n,eco){
   const c=p.c,isB=c.kind==="build";
   const head=isB?`PC por componentes · ${esc(buildName(c))}`:esc(c.g.name);
   const kindTxt={build:"Componentes individuales (armado por tu cuenta)",pc:"PC armada",notebook:"Notebook"}[c.kind];
   const strip=isB?c.parts.map(x=>x.shop&&x.shop[0]).filter(Boolean).slice(0,6).map(x=>ICONS.thumb(x.g,54)).join(""):"";
   let h=`<div class="rc"><div class="lab">${p.label}</div>${isB?(strip?`<div class="strip">${strip}</div>`:""):`<div class="hero">${ICONS.thumb(c.g,150)}</div>`}<h3>${isB?head:QV.link(c.g)}</h3>${isB?"":`<div>${QV.btns(c.g.id)} <a class="note" href="${esc(c.o.url)}" target="_blank" rel="noopener nofollow">Ir a ${esc(c.o.store)} ↗</a></div>`}
-   <div><span class="pr">${ARS(c.total)}${isB&&c.missing.length?"+":""}</span> ${tagH("tienda")}<div class="note">${kindTxt} · ${isB?"suma de las opciones más baratas con stock":esc(c.o.store)+REP.badge(c.o.store)+" · "+stockTxt(c.o)} · ARS</div><div class="note">${dateTxt()}</div></div>${vsH(p,eco,n)}`;
+   <div><span class="pr">${ARS(c.total)}${isB&&c.missing.length?"+":""}</span> ${tagH("tienda")}${!isB&&NOWIN.test(c.g.name)?' <span class="tag t-nowin" title="Viene sin sistema operativo: Windows se compra aparte">Sin Windows</span>':""}<div class="note">${kindTxt} · ${isB?"suma de las opciones más baratas con stock":esc(c.o.store)+REP.badge(c.o.store)+" · "+stockTxt(c.o)} · ARS</div><div class="note">${dateTxt()}</div></div>${vsH(p,eco,n)}`;
   if(isB){const all=c.parts.map(x=>x.shop&&x.shop[0]&&x.shop[0].g.id).filter(Boolean);
     h+=`<div class="sec">Piezas, especificaciones y precios</div>${partsH(c.parts)}${all.length?`<button type="button" class="qv-all" data-qall="${all.join(",")}"></button>`:""}${BT.actionsH(c.parts,{title:"PC "+buildName(c)+" · KyraNoHard"})}${c.missing.length?`<div class="stale">Sin precio en el comparador: ${c.missing.map(esc).join(", ")}. El total es parcial.</div>`:""}`;
     h+=`<div class="note">Incluye gabinete y, si el procesador no lo trae, disipador. No incluye periféricos ni sistema operativo. Placa madre y procesador: socket y memoria coinciden (los de la placa salen del título de la tienda); la BIOS, avisada cuando puede hacer falta actualizarla.</div>`}
@@ -198,7 +214,7 @@ function cardH(p,n,eco){
   if(p.does.length)h+=`<div class="sec">Qué puede hacer bien</div>${li(p.does)}`;
   if(p.limits.length)h+=`<div class="sec">Limitaciones para tu uso</div>${li(p.limits)}`;
   // act. 51 (jueces): una PC o notebook «FreeDOS / sin sistema» no trae Windows: se avisa antes de comprar
-  if(!isB&&/freedos|free dos|sin sistema|sin so\b|\bs\/so\b|sin windows/i.test(c.g.name))h+=`<div class="warn" style="margin-top:8px"><b>Viene sin Windows</b> (FreeDOS o sin sistema operativo). Para usarla tenés que instalar uno: Windows se compra aparte; Linux es gratis.</div>`;
+  if(!isB&&NOWIN.test(c.g.name))h+=`<div class="warn" style="margin-top:8px"><b>Viene sin Windows</b> (FreeDOS o sin sistema operativo). Para usarla tenés que instalar uno: Windows se compra aparte; Linux es gratis.</div>`;
   if(!isB&&c.kind==="notebook"&&c.cpuKnown===false)h+=`<div class="note" style="margin-top:6px">El título de la tienda no dice qué procesador tiene: confirmalo antes de comprar.</div>`;
   h+=`<div class="sec">Por qué te lo recomendamos</div><div>${esc(whyTxt(p,n))}</div>`;
   h+=simH(p);
@@ -246,8 +262,10 @@ function showResults(){
   if(R.upgrade)h+=upgradeH(R.upgrade,n);
   else{
     R.sections.forEach(s=>{
+      // auditoría 18/12 (KY-A3-02): si este camino no entra en el presupuesto pero otro sí, se muestra igual su opción más barata
+      if(!s.picks.length&&s.stretch){h+=`<h2>${s.title}</h2><p class="note">Ninguna ${s.key==="build"?"PC por componentes":s.key==="pc"?"PC armada":"notebook"} que cumpla lo que pediste entra en tu presupuesto. La más barata:</p><div class="grid3">${cardH(s.stretch,n,null)}</div>`;return}
       if(!s.picks.length)return;
-      const eco=s.picks.find(p=>p.k==="eco");
+      const eco=s.picks.length>1?s.picks.find(p=>p.k==="eco"):null;   // auditoría 18/12: con una sola opción no hay «punto de partida»
       h+=`<h2>${s.title}</h2>${s.picks.length===3?`<div class="cols-h"><span>💰 Gastar lo mínimo que cumple</span><span>⚖️ Mejor relación precio/rendimiento</span><span>🚀 Más rendimiento y vida útil</span></div>`:""}<div class="grid3">${s.picks.map(p=>cardH(p,n,eco)).join("")}</div>`;
       if(s.excl&&Object.values(s.excl).some(x=>x))h+=`<p class="note">Se descartaron productos sin stock, sin datos suficientes en el título, que no cumplen lo pedido${CT.allowUsed()?"":" o de outlet / reacondicionados"}; no completamos datos que faltan.</p>`;
     });
