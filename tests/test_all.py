@@ -2888,3 +2888,26 @@ def test_revision_16_12_tanda3_guias_pc_gamer_y_temporada():
         assert not any((site / f).exists() for f in ["regalos-reyes.html", "vuelta-al-cole.html", "hot-sale.html"])
         assert "regalos-reyes" not in (site / "sitemap-guias.xml").read_text()
     assert "node scripts/guias_pc.js" in open(".github/workflows/actualizar.yml").read() and "site/pc-gamer-*.html" in open(".gitignore").read()
+
+
+# ---------- auditoría 18/12/2026 (correcciones de datos) ----------
+
+def test_auditoria_18_12_k2_numero_de_parte_no_cruza_categorias():
+    """K2: Compragamer carga sus PC armadas con el número de parte de una pieza. La PC con el de la placa B450M-HDV y la
+    PC con el del Ryzen 3 3200G hacían de puente y el procesador terminaba en la misma ficha que la placa madre."""
+    cpu = _it("Compragamer", "Procesador AMD Ryzen 3 3200G 4.0GHz Turbo + Radeon Vega 8 AM4 + Wraith Stealth Cooler", "procesadores",
+              price=111859, pn="YD3200C5M4MFH")
+    cpu2 = _it("Megasoft", "Micro Procesador Cpu Amd Ryzen 3 3200g Socket Am4", "procesadores", price=88908, pn="YD3200C5M4MFH")
+    mobo = _it("Compragamer", "Mother Asrock B450M-HDV 4.0 AM4 HDMI M.2", "motherboards", price=82373, pn="90-MXB9N0-A0UAYZ")
+    pc1 = _it("Compragamer", "PC AMD Ryzen 3 3200G 8GB 256GB SSD WIFI + Mouse y Teclado de Regalo", "pcs-armadas", price=420000, pn="YD3200C5M4MFH")
+    pc2 = _it("Compragamer", "PC Con Monitor AMD Ryzen 3 3200G 16GB 512GB SSD Wifi + Mouse y Teclado de regalo", "pcs-armadas",
+              price=690000, pn="90-MXB9N0-A0UAYZ")
+    pc2["sku"] = pc1["sku"] = "YD3200C5M4MFH"   # mismo código en las dos PC: antes las unía a ellas también
+    gs = bd.group([cpu, cpu2, mobo, pc1, pc2])
+    assert all(len({o["category"] for o in g}) == 1 for g in gs), [[(o["store"], o["category"]) for o in g] for g in gs]
+    cpus = [g for g in gs if g[0]["category"] == "procesadores"]
+    assert len(cpus) == 1 and len(cpus[0]) == 2, "los dos procesadores con el mismo número de parte siguen juntos"
+    # dos kits de la misma placa con distinto procesador no se unen por el número de parte de la placa
+    k1 = _it("Compragamer", "Kit Mother Asrock Z890 PRO RS + Procesador Intel Core Ultra 5 225", "pcs-armadas", price=619605, pn="90-MXBPC0-A0UAYZ")
+    k2 = _it("Compragamer", "Kit Mother Asrock Z890 PRO RS + Procesador Intel Core Ultra 7 265K", "pcs-armadas", price=666206, pn="90-MXBPC0-A0UAYZ")
+    assert len(bd.build([k1, k2])) == 2

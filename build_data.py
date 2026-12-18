@@ -198,7 +198,14 @@ def group(items):
     infos = {}
     for i, it in enumerate(items):
         used = is_used(it["name"])
-        keys = [("pn", p, used) for p in pn_tokens(it)]
+        # auditoría 18/12 · K2: el número de parte se compara solo dentro de la misma categoría. Compragamer carga sus PC
+        # armadas con el número de parte de un componente (la «PC Con Monitor Ryzen 3 3200G» lleva el de la placa
+        # B450M-HDV y otras PC el del procesador); sin la categoría, la PC hacía de puente y el Ryzen 3 3200G terminaba en
+        # la misma ficha que una placa madre (40 grupos con categorías mezcladas en los datos del 18/12).
+        # Las PC armadas y los kits (placa + procesador) no se cruzan por número de parte: el que traen es el de UNA de sus
+        # piezas, y dos kits distintos de la misma placa quedaban en una sola ficha (y uno de los dos desaparecía).
+        pn_ok = it["category"] != "pcs-armadas" and not re.match(r"\s*(kit|combo)\b", it["name"], re.I)
+        keys = [("pn", it["category"], p, used) for p in pn_tokens(it)] if pn_ok else []
         norm = re.sub(r"[^a-z0-9]", "", it["name"].lower())
         if len(norm) >= 12:
             keys.append(("name", it["category"], norm))   # mismo título exacto = mismo producto
