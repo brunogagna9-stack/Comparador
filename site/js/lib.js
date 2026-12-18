@@ -613,8 +613,37 @@
       const sp = C.split(min, sug);
       return { cMin, cSug, min, sug, ...sp, totalMin: C.total(min), totalSug: C.total(sug) };
     };
+    /* auditoría 18/12 · «Armado de PC» sin presupuesto: con un monto, la placa de video que más rinde cuyo armado COMPLETO
+       (configuración mínima, con todas las piezas con precio) entra; hasta 3 que entran, de la que más rinde a la que menos, y
+       «si estirás»: la más barata que rinde al menos un 10 % más. Si ninguna entra, la más barata completa y cuánto falta.
+       Usa el mismo armado de la página (C.armado), no calcula nada aparte. */
+    C.byBudget = (budget, res, vendor) => {
+      const all = [];
+      HW.gpus.filter(g => !g.se && C.findGpu(g).length).forEach(g => {
+        const A = C.armado(g, res, vendor), t = A.totalMin, ts = A.totalSug;
+        if (t.missing.length) return;   // «precio incompleto»: no se puede saber si entra
+        all.push({ g, fps: g.p[res], total: t.total, sug: ts.missing.length ? null : ts.total, cpu: A.cMin.c });
+      });
+      const fit = all.filter(x => x.total <= budget).sort((a, b) => b.fps - a.fps || a.total - b.total);
+      const best = fit[0] || null;
+      const cheapest = all.slice().sort((a, b) => a.total - b.total)[0] || null;
+      const next = best ? all.filter(x => x.total > budget && x.fps >= best.fps * 1.1).sort((a, b) => a.total - b.total)[0] || null : null;
+      return { budget, fit: fit.slice(0, 3), best, next, cheapest: best ? null : cheapest };
+    };
     C.bucket = fps => fps >= 100 ? ["c-ok", "Excelente"] : fps >= 60 ? ["c-ok", "Muy bueno"] : fps >= 45 ? ["c-warn", "Jugable"] : ["c-bad", "Justo"];
     return C;
+  };
+
+  /* auditoría 18/12: monto escrito como en el inicio («1.500.000», «1,5 millones», «800 mil», «1 palo y medio») → pesos */
+  CT.parseMoney = t => {
+    t = String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const m = t.match(/(\d+(?:[.,]\d+)*)\s*(millones|millon|palos?|mil|lucas?|k|m)?\b/);
+    if (!m) return /\b(un|1) (palo|millon)\b/.test(t) ? (/y medio/.test(t) ? 1500000 : 1000000) : 0;
+    const u = m[2] || "", x = m[1]; let n;
+    if (/^(millones|millon|palos?|m)$/.test(u)) { n = parseFloat(x.replace(/\./g, "").replace(",", ".")); if (/y medio/.test(t)) n += 0.5; n *= 1e6; }
+    else if (/^(mil|lucas?|k)$/.test(u)) n = parseFloat(x.replace(/\./g, "").replace(",", ".")) * 1e3;
+    else n = +x.replace(/[.,]/g, "");
+    return Math.round(n) || 0;
   };
 
   root.CT = CT;
