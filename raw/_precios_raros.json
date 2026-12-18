@@ -106,9 +106,9 @@
 "id": "memoria-ram-kingston-16gb-ddr4-3200mhz-sodimm",
 "producto": "Memoria Ram SODIMM DDR4 - 16Gb 3200 Mhz Kingston",
 "tienda": "Quantum Hardstore",
-"precio": 578251.88,
+"precio": 580009.0,
 "mediana_otras": 394564,
-"dif_pct": 46.6,
+"dif_pct": 47.0,
 "url": "https://quantumhardstore.com/productos/memoria-ram-kingston-16-gb-3200mhz-ddr4-sodimm-b5y5u/"
 },
 {
@@ -227,8 +227,8 @@
 "producto": "Fuente LNZ SX550-TS (CABLES LARGOS COLOR METAL )",
 "tienda": "Nickhard",
 "precio": 33735.0,
-"mediana_otras": 21331,
-"dif_pct": 58.1,
+"mediana_otras": 21301,
+"dif_pct": 58.4,
 "url": "https://nickhard.com.ar/productos/fuente-lnz-550-sx550-ts-metal-cables-largos/"
 },
 {
@@ -237,8 +237,8 @@
 "producto": "Fuente LNZ SX550-TS (CABLES LARGOS COLOR METAL )",
 "tienda": "Integrados Argentinos",
 "precio": 42848.25,
-"mediana_otras": 21331,
-"dif_pct": 100.9,
+"mediana_otras": 21301,
+"dif_pct": 101.2,
 "url": "https://www.integradosargentinos.com/productos/fuente-lnz-sx550-ts-cables-largos-color-metal-sx550-ts/"
 },
 {
@@ -273,26 +273,6 @@
 },
 {
 "tipo": "caro",
-"id": "placa-de-video-asus-nvidia-geforce-dual-rtx5060ti",
-"producto": "Placa de Video ASUS NVIDIA GeForce DUAL RTX5060TI",
-"tienda": "Integrados Argentinos",
-"precio": 1771487.97,
-"mediana_otras": 1168457,
-"dif_pct": 51.6,
-"url": "https://www.integradosargentinos.com/productos/placa-de-video-asus-nvidia-geforce-dual-rtx5060ti-1uwed/"
-},
-{
-"tipo": "caro",
-"id": "placa-de-video-asus-nvidia-geforce-dual-rtx5060ti",
-"producto": "Placa de Video ASUS NVIDIA GeForce DUAL RTX5060TI",
-"tienda": "Click Gaming",
-"precio": 1953000.0,
-"mediana_otras": 1168457,
-"dif_pct": 67.1,
-"url": "https://clickgaming.com.ar/producto/placa-de-video-asus-nvidia-geforce-dual-rtx5060ti-2/"
-},
-{
-"tipo": "caro",
 "id": "auricular-c-microfono-logitech-h390-negro-981-000014",
 "producto": "Perifericos Auricular Logitech H390 Black USB 981-000014",
 "tienda": "Backup Computación",
@@ -317,8 +297,8 @@
 "producto": "Mouse Pad Trust GXT752 M",
 "tienda": "Dinobyte",
 "precio": 25500.0,
-"mediana_otras": 14549,
-"dif_pct": 75.3,
+"mediana_otras": 14590,
+"dif_pct": 74.8,
 "url": "https://dinobyte.ar/producto/mouse-pad-trust-gxt752-m/"
 },
 {
@@ -327,7 +307,7 @@
 "producto": "Mouse Pad Trust L GXT754",
 "tienda": "Dinobyte",
 "precio": 31500.0,
-"mediana_otras": 21495,
+"mediana_otras": 21500,
 "dif_pct": 46.5,
 "url": "https://dinobyte.ar/producto/mouse-pad-trust-gxt754-l/"
 },
@@ -337,7 +317,7 @@
 "producto": "Mouse Pad Trust L GXT754",
 "tienda": "Nickhard",
 "precio": 32175.0,
-"mediana_otras": 21495,
+"mediana_otras": 21500,
 "dif_pct": 49.7,
 "url": "https://nickhard.com.ar/productos/mouse-pad-trust-l-gxt754/"
 },
@@ -477,8 +457,8 @@
 "producto": "Auriculares Logitech H390 Usb-c Negro con Microfono 981-001575",
 "tienda": "Backup Computación",
 "precio": 85320.0,
-"mediana_otras": 57062,
-"dif_pct": 49.5,
+"mediana_otras": 57148,
+"dif_pct": 49.3,
 "url": "https://backupcomputacion.com.ar/producto/auricular-c-microfono-logitech-h390-usb-c-negro-981-001575/"
 },
 {
@@ -487,8 +467,8 @@
 "producto": "Fuente Sfx 500W 20+4 SATA",
 "tienda": "Nickhard",
 "precio": 32435.0,
-"mediana_otras": 21573,
-"dif_pct": 50.4,
+"mediana_otras": 21605,
+"dif_pct": 50.1,
 "url": "https://nickhard.com.ar/productos/fuente-sfx-500w-204-sata/"
 },
 {
@@ -847,8 +827,8 @@
 "producto": "Fuente Thermaltake Smart 500W 80Plus White",
 "tienda": "Backup Computación",
 "precio": 104490.0,
-"mediana_otras": 73011,
-"dif_pct": 43.1,
+"mediana_otras": 72961,
+"dif_pct": 43.2,
 "url": "https://backupcomputacion.com.ar/producto/fuente-thermaltake-smart-500w-80-plus-white-2424/"
 },
 {
@@ -927,8 +907,8 @@
 "producto": "Mouse Genius Nx-7125 Chocolate Wireless",
 "tienda": "Nickhard",
 "precio": 24765.0,
-"mediana_otras": 13434,
-"dif_pct": 84.3,
+"mediana_otras": 13454,
+"dif_pct": 84.1,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-genius-nx-7125-chocolate/"
 },
 {
@@ -940,6 +920,16 @@
 "mediana_otras": 16199,
 "dif_pct": 75.3,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m185-rojo/"
+},
+{
+"tipo": "caro",
+"id": "disco-ssd-m-2-hiksemi-512gb-wave-nvme-gen3",
+"producto": "Disco SSD M.2 NVMe 512GB Hiksemi Wave Gen3",
+"tienda": "NET Gaming",
+"precio": 210045.0,
+"mediana_otras": 149245,
+"dif_pct": 40.7,
+"url": "https://netgaming.ar/almacenamiento/todo-en-almacenamiento/disco-ssd-m.2-nvme-512gb-hiksemi-wave-gen3-240057.html"
 },
 {
 "tipo": "caro",
@@ -1077,8 +1067,8 @@
 "producto": "Cooler Fan 120Mm Argb Pmw Raidmax Infinita-Air Black",
 "tienda": "Nickhard",
 "precio": 27885.0,
-"mediana_otras": 16336,
-"dif_pct": 70.7,
+"mediana_otras": 16360,
+"dif_pct": 70.4,
 "url": "https://nickhard.com.ar/productos/cooler-fan-120mm-argb-pmw-raidmax-infinita-air-black/"
 },
 {
@@ -1197,8 +1187,8 @@
 "producto": "Auricular Trust Primo Touch Bt Mint",
 "tienda": "Nickhard",
 "precio": 30095.0,
-"mediana_otras": 18797,
-"dif_pct": 60.1,
+"mediana_otras": 18826,
+"dif_pct": 59.9,
 "url": "https://nickhard.com.ar/productos/auricular-trust-primo-touch-bt-mint/"
 },
 {
@@ -1217,8 +1207,8 @@
 "producto": "Mouse Gamer Trust Felox Blue Gxt109B",
 "tienda": "Nickhard",
 "precio": 28275.0,
-"mediana_otras": 17086,
-"dif_pct": 65.5,
+"mediana_otras": 17111,
+"dif_pct": 65.2,
 "url": "https://nickhard.com.ar/productos/mouse-gamer-trust-felox-blue-gxt109b/"
 },
 {
@@ -1277,8 +1267,8 @@
 "producto": "Mouse Trust Fyda Wireless Eco",
 "tienda": "Nickhard",
 "precio": 33085.0,
-"mediana_otras": 22430,
-"dif_pct": 47.5,
+"mediana_otras": 22464,
+"dif_pct": 47.3,
 "url": "https://nickhard.com.ar/productos/mouse-trust-fyda-wireless-eco/"
 },
 {
@@ -1287,8 +1277,8 @@
 "producto": "Mouse Trust Primo Bluethoot Black",
 "tienda": "Nickhard",
 "precio": 25285.0,
-"mediana_otras": 13671,
-"dif_pct": 84.9,
+"mediana_otras": 13692,
+"dif_pct": 84.7,
 "url": "https://nickhard.com.ar/productos/mouse-trust-primo-bluethoot-black/"
 },
 {
@@ -1307,8 +1297,8 @@
 "producto": "Mouse Trust Sketch Silent Wireless Blue",
 "tienda": "Nickhard",
 "precio": 26975.0,
-"mediana_otras": 15613,
-"dif_pct": 72.8,
+"mediana_otras": 15636,
+"dif_pct": 72.5,
 "url": "https://nickhard.com.ar/productos/mouse-trust-sketch-silent-wireless-blue/"
 },
 {
@@ -1317,8 +1307,8 @@
 "producto": "Mouse Trust Sketch Silent Wireless Red",
 "tienda": "Nickhard",
 "precio": 26975.0,
-"mediana_otras": 15613,
-"dif_pct": 72.8,
+"mediana_otras": 15636,
+"dif_pct": 72.5,
 "url": "https://nickhard.com.ar/productos/mouse-trust-sketch-silent-wireless-red/"
 },
 {
@@ -1387,8 +1377,8 @@
 "producto": "Mouse Trust Zaya Wireless Recargable Blue",
 "tienda": "Nickhard",
 "precio": 25285.0,
-"mediana_otras": 13656,
-"dif_pct": 85.2,
+"mediana_otras": 13676,
+"dif_pct": 84.9,
 "url": "https://nickhard.com.ar/productos/mouse-trust-zaya-wireless-recargable-blue/"
 },
 {
@@ -1397,8 +1387,8 @@
 "producto": "MOUSE WIRELESS GENIUS NX-7125 IRON/GRAY",
 "tienda": "Nickhard",
 "precio": 24765.0,
-"mediana_otras": 13434,
-"dif_pct": 84.3,
+"mediana_otras": 13454,
+"dif_pct": 84.1,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-genius-nx-7125-iron-gray/"
 },
 {
@@ -1407,8 +1397,8 @@
 "producto": "MOUSE WIRELESS GENIUS NX-7125 SILVER",
 "tienda": "Nickhard",
 "precio": 24765.0,
-"mediana_otras": 12912,
-"dif_pct": 91.8,
+"mediana_otras": 12951,
+"dif_pct": 91.2,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-genius-nx-7125-silver/"
 },
 {
@@ -1467,8 +1457,8 @@
 "producto": "Mouse Wireless Recargable Genius ECO-8015 Chocolate",
 "tienda": "Nickhard",
 "precio": 28405.0,
-"mediana_otras": 17520,
-"dif_pct": 62.1,
+"mediana_otras": 17546,
+"dif_pct": 61.9,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-recargable-genius-eco-8015-chocolate/"
 },
 {
@@ -1477,8 +1467,8 @@
 "producto": "Mouse Wireless Recargable Genius ECO-8015 Iron Gray",
 "tienda": "Nickhard",
 "precio": 28405.0,
-"mediana_otras": 17541,
-"dif_pct": 61.9,
+"mediana_otras": 17567,
+"dif_pct": 61.7,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-recargable-genius-eco-8015-iron-gray/"
 },
 {
@@ -2033,6 +2023,16 @@
 },
 {
 "tipo": "caro",
+"id": "teclado-mouse-logitech-wir-mk295-silent-blk-920-009792",
+"producto": "KIT LOGITECH Teclado + Mouse WIR MK295 Silent BLK 920-009792",
+"tienda": "Backup Computación",
+"precio": 72900.0,
+"mediana_otras": 47862,
+"dif_pct": 52.3,
+"url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk295-silent-blk-920-009792/"
+},
+{
+"tipo": "caro",
 "id": "web-cam-logitech-c270-black-960-000694",
 "producto": "Web Cam Logitech C270 black 960-000694",
 "tienda": "Backup Computación",
@@ -2100,6 +2100,16 @@
 "mediana_otras": 21448,
 "dif_pct": 55.7,
 "url": "https://backupcomputacion.com.ar/producto/soporte-raptor-arclaw-p-auricular-gamer-7398/"
+},
+{
+"tipo": "barato",
+"id": "placa-de-video-geforce-rtx-5070-ti-16gb-msi-ventus-3x-oc",
+"producto": "Placa de Video MSI GeForce RTX 5070 Ti Ventus 3X OC 16GB GDDR7",
+"tienda": "Nickhard",
+"precio": 2014658.1,
+"mediana_otras": 3388123,
+"dif_pct": -40.5,
+"url": "https://nickhard.com.ar/productos/placa-msi-nvidia-geforce-rtx-5070-ti-16g-ventus-3x-oc/"
 },
 {
 "tipo": "barato",
@@ -2317,8 +2327,8 @@
 "producto": "Disco Ssd Hiksemi Wave 240gb Sata",
 "tienda": "Rocket Hard",
 "precio": 108668.0,
-"mediana_otras": 73895,
-"dif_pct": 47.1,
+"mediana_otras": 75800,
+"dif_pct": 43.4,
 "url": "https://rockethard.com.ar/hardware/ssd/disco-ssd-hiksemi-wave-240gb-sata-161966.html"
 },
 {
@@ -2426,9 +2436,9 @@
 "id": "mouse-logitech-m280-inalambrico-gris",
 "producto": "Mouse Logitech M280 Inalámbrico Gris",
 "tienda": "Dinobyte",
-"precio": 29100.0,
+"precio": 29000.0,
 "mediana_otras": 18811,
-"dif_pct": 54.7,
+"dif_pct": 54.2,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m280-gris/"
 },
 {
@@ -2487,8 +2497,8 @@
 "producto": "Perifericos Mouse Bluetooth Logitech M850 L Signature Comfort Plus 910-007733",
 "tienda": "Backup Computación",
 "precio": 99270.0,
-"mediana_otras": 67160,
-"dif_pct": 47.8,
+"mediana_otras": 67055,
+"dif_pct": 48.0,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-m850-l-graphite-910-007733/"
 },
 {
@@ -2777,8 +2787,8 @@
 "producto": "Memoria HIKSEMI 8GB DDR3 1600MHZ HIKER",
 "tienda": "Compufan Store",
 "precio": 64850.0,
-"mediana_otras": 46175,
-"dif_pct": 40.4,
+"mediana_otras": 46125,
+"dif_pct": 40.6,
 "url": "https://www.compufanstore.com.ar/DETALLE/Memoria-Hiksemi-DDR3-8GB-1600mhz-Hiker/ITEM_ID=4615/compufanstore.aspx"
 },
 {
