@@ -384,7 +384,7 @@
       return list.slice(0, 3);
     };
     C.findMobo = c => C.cheapest(inCat("motherboards").filter(p => moboSpec(p.name).socket === c.socket));
-    C.findRam = (c, gb) => { const ddr = c.mem === "DDR5" ? /ddr5/i : c.mem === "DDR4" ? /ddr4/i : /ddr[45]/i;
+    C.findRam = (c, gb) => { const ddr = c.mem === "DDR5" ? /ddr5/i : c.mem === "DDR4" ? /ddr4/i : c.mem === "DDR3" ? /ddr3/i : /ddr[45]/i;   // auditoría 18/12 · K6: DDR3 (LGA1150/1155)
       const all = inCat("memorias-ram").filter(p => { const s = ramSpec(p.name); return ddr.test(p.name) && !s.laptop && s.gb && s.gb >= gb && s.gb <= gb * 2; });
       // act. 54 (juez 3): el armado dice «en dos módulos (dual channel)»: se eligen kits de 2 módulos; si no hay ninguno, los sueltos
       const kits = all.filter(p => ramSpec(p.name).mods >= 2);
