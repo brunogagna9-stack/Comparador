@@ -82,7 +82,13 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
         run: python scripts/pesos.py "$RUNNER_TEMP/site_publicar"
+      # auditoría 18/12 · K9: antes era «git push || true» y una subida fallida quedaba en verde: la web se publicaba,
+      # pero el repositorio no guardaba history.json, meta.json (last_ok) ni raw/, y la corrida siguiente arrancaba de
+      # datos viejos. Ahora se intenta 3 veces; si las 3 fallan, el paso queda marcado como fallido (la web se publica
+      # igual, como antes) y el último paso de la corrida la pone en rojo para que se vea.
       - name: Guardar datos en el repositorio
+        id: guardar
+        continue-on-error: true
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
@@ -90,9 +96,15 @@ jobs:
           git diff --staged --quiet || git commit -m "Actualización automática de precios"
           # Si el repositorio avanzó mientras corríamos, se une dejando SIEMPRE los datos recién generados.
           # Nunca se usa rebase: un conflicto dejaba marcas «<<<<<<<» dentro de products.json y la web quedaba vacía.
-          git fetch origin main || true
-          git merge -X ours --no-edit origin/main || git merge --abort || true
-          git push || true
+          for intento in 1 2 3; do
+            git fetch origin main || true
+            git merge -X ours --no-edit origin/main || git merge --abort || true
+            if git push; then exit 0; fi
+            echo "::warning::Intento $intento de 3: no se pudieron subir los datos al repositorio"
+            sleep $((intento * 20))
+          done
+          echo "::error::No se pudieron guardar los datos en el repositorio después de 3 intentos. La web se publica igual, pero la próxima corrida va a arrancar de los datos anteriores (historial y última lectura de cada tienda)."
+          exit 1
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -109,3 +121,10 @@ jobs:
       - id: deploy2
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
+      # auditoría 18/12 · K9: si los datos no se pudieron guardar (paso «Guardar datos en el repositorio»), la corrida
+      # termina en rojo aunque la web se haya publicado, para que la falla no pase desapercibida.
+      - name: Avisar si los datos no se guardaron en el repositorio
+        if: always() && steps.guardar.outcome == 'failure'
+        run: |
+          echo "::error::Los datos de esta corrida se publicaron en la web pero NO quedaron guardados en el repositorio (ver el paso «Guardar datos en el repositorio»)."
+          exit 1

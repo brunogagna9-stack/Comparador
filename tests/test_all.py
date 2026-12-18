@@ -2911,3 +2911,17 @@ def test_auditoria_18_12_k2_numero_de_parte_no_cruza_categorias():
     k1 = _it("Compragamer", "Kit Mother Asrock Z890 PRO RS + Procesador Intel Core Ultra 5 225", "pcs-armadas", price=619605, pn="90-MXBPC0-A0UAYZ")
     k2 = _it("Compragamer", "Kit Mother Asrock Z890 PRO RS + Procesador Intel Core Ultra 7 265K", "pcs-armadas", price=666206, pn="90-MXBPC0-A0UAYZ")
     assert len(bd.build([k1, k2])) == 2
+
+
+def test_auditoria_18_12_k9_subida_de_datos_visible():
+    """K9: «git push || true» dejaba en verde una corrida cuyos datos no quedaron guardados en el repositorio."""
+    txt = open(".github/workflows/actualizar.yml", encoding="utf-8").read()
+    cmds = [l.strip() for l in txt.splitlines() if not l.strip().startswith("#")]
+    assert "git push || true" not in cmds and "if git push; then exit 0; fi" in cmds
+    i = txt.index("id: guardar")
+    paso = txt[i:txt.index("- uses: actions/configure-pages", i)]
+    assert "continue-on-error: true" in paso and "for intento in 1 2 3; do" in paso and "exit 1" in paso and "-X ours" in paso
+    fin = txt[txt.rindex("- name:"):]
+    assert "steps.guardar.outcome == 'failure'" in fin and "exit 1" in fin
+    # la publicación sigue después de guardar: una falla de la subida no deja la web sin actualizar
+    assert txt.index("id: guardar") < txt.index("id: deploy") < txt.rindex("steps.guardar.outcome")
