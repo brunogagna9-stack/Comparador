@@ -473,3 +473,8 @@ html .cat .cn{hyphens:manual;overflow-wrap:break-word}
 header.site .logo b,footer.site .flogo b{color:var(--logo-k)}
 header.site .logo i,footer.site .flogo i{color:var(--logo-n);font-weight:700}
 header.site .logo span,footer.site .flogo span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--logo-h)}
+/* lectura cómoda (19/12/2026): en el celular, botones y enlaces sueltos de 44 px de alto, como pide docs/guia-de-estilo.md */
+@media (pointer:coarse){
+  .qv-b .qv-f,.qv-b .qv-l{min-width:44px;min-height:44px}
+  .bt-cmp,.repb,button.link{min-height:44px;padding-top:12px;padding-bottom:12px;font-size:14px}
+}
