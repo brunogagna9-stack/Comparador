@@ -153,6 +153,16 @@
 },
 {
 "tipo": "caro",
+"id": "teclado-logitech-k120",
+"producto": "Teclado Logitech K120",
+"tienda": "Dinobyte",
+"precio": 24400.0,
+"mediana_otras": 13624,
+"dif_pct": 79.1,
+"url": "https://dinobyte.ar/producto/teclado-logitech-k120/"
+},
+{
+"tipo": "caro",
 "id": "mouse-logitech-m170-inal-mbrico-blanco",
 "producto": "Mouse Logitech M170 Inalámbrico Blanco",
 "tienda": "Nickhard",
