@@ -2767,7 +2767,12 @@ def test_telegram_bajas():
         dd = _P(tmp)
         ahora = _dt.datetime.now(tg.ZoneInfo("America/Argentina/Buenos_Aires")).date().isoformat()
         (dd / "meta.json").write_text(json.dumps(dict(meta, updated=ahora)))
-        (dd / "products.json").write_text(json.dumps(groups)); (dd / "history.json").write_text(json.dumps(hist))
+        # 19/12/2026: las fechas de ejemplo se corren al día de hoy (con la fecha fija, la prueba vencía a los 3 días y frenaba la actualización)
+        corre = (_dt.date.fromisoformat(ahora) - _dt.date.fromisoformat(hoy)).days
+        f = lambda d: (_dt.date.fromisoformat(d) + _dt.timedelta(days=corre)).isoformat()
+        groups2 = [dict(x, chg=dict(x["chg"], date=f(x["chg"]["date"]))) for x in groups]
+        hist2 = {k: [[f(d), v] for d, v in h] for k, h in hist.items()}
+        (dd / "products.json").write_text(json.dumps(groups2)); (dd / "history.json").write_text(json.dumps(hist2))
         enviados = []
         viejo, tg.enviar = tg.enviar, lambda *a, **k: enviados.append(a)
         try:
