@@ -2732,6 +2732,28 @@ def test_revision_16_12_bajas_que_la_ficha_no_llama_oferta():
     for f in ("site/index.html", "site/productos.html"):
         assert "g.chg.nof" in open(f, encoding="utf-8").read(), f
 
+def test_aviso_precios_congelados():
+    """19/12/2026: correo cuando los precios publicados tienen más de 12 horas, sin repetirse y con aviso de resuelto."""
+    import datetime as _dt
+    from scripts import aviso_precios as ap
+    ya = _dt.datetime(2026, 12, 19, 15, 0, tzinfo=_dt.timezone.utc)
+    hace = lambda h: {"number": 1, "updated_at": (ya - _dt.timedelta(hours=h)).isoformat()}
+    assert ap.decidir(3, None, ya) == "nada" and ap.decidir(12, None, ya) == "nada"
+    assert ap.decidir(16.6, None, ya) == "avisar"          # el caso real del 19/12
+    assert ap.decidir(18, hace(2), ya) == "nada"           # ya avisado: no se repite
+    assert ap.decidir(40, hace(25), ya) == "recordar"
+    assert ap.decidir(1, hace(5), ya) == "resuelto"
+    assert ap.decidir(None, None, ya) == "nada" and ap.decidir(None, hace(5), ya) == "nada"   # la web no respondió
+    mal, bien, curso = ({"status": "completed", "conclusion": "failure"}, {"status": "completed", "conclusion": "success"}, {"status": "in_progress"})
+    assert "últimas 2 actualizaciones fallaron" in ap.causa([mal, mal, bien, mal], ["Probar lectores"]) and "«Probar lectores»" in ap.causa([mal], ["Probar lectores"])
+    assert "en curso" in ap.causa([curso, bien], []) and "demorando" in ap.causa([bien], [])
+    asunto, html = ap.correo("avisar", 16.6, "18/12 a las 19:23", "La última <b>falló</b>.", "https://x/1")
+    assert "17 horas" in asunto and "&lt;b&gt;" in html
+    wf = open(".github/workflows/aviso-precios.yml", encoding="utf-8").read()
+    assert "workflow_run" in wf and "actions: read" in wf and "gh workflow run" not in open("scripts/aviso_precios.py", encoding="utf-8").read()
+    print("aviso de precios congelados: OK")
+
+
 def test_telegram_bajas():
     """Canal de Telegram (16/12/2026): solo «bajas reales» con el mismo criterio de la ficha (DET.usual), sin ofertas
     dudosas ni tiendas caídas, primero lo que se vende en varias tiendas, sin repetir, y sin mandar nada si falta el bot,

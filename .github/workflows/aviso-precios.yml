@@ -1,0 +1,47 @@
+name: Aviso de precios congelados
+
+# 19/12/2026: manda un correo si los precios publicados tienen más de 12 horas (scripts/aviso_precios.py).
+# Corre cada hora (GitHub a veces saltea varias) y también cada vez que termina una actualización, así el aviso no depende
+# solo de la tarea programada. Nunca arranca actualizaciones (eso lo hace el despertador) ni cambia la web.
+
+on:
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: "Solo mostrar qué haría, sin mandar nada"
+        type: boolean
+        default: true
+  schedule:
+    - cron: "11 * * * *"
+  workflow_run:
+    workflows: ["Actualizar precios y publicar"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+concurrency:
+  group: aviso-precios
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          sparse-checkout: scripts
+      - name: ¿Los precios están al día?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          URL: https://kyranohard.com.ar/data/meta.json
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          NOTIFY_FROM: ${{ secrets.NOTIFY_FROM }}
+          AVISO_PARA: contacto@superbarato.com.ar
+          SIMULAR: ${{ inputs.simular && '1' || '' }}
+        run: python3 scripts/aviso_precios.py

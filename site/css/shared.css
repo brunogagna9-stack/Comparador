@@ -17,13 +17,13 @@ select{padding:10px;border:1px solid var(--line);border-radius:8px;background:va
 .col{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .col h3{margin:0 0 2px;font-size:16px}.col .tg{color:var(--mut);font-size:12px;margin-bottom:10px}
 .part{padding:10px 0;border-top:1px solid var(--line)}.part:first-of-type{border-top:0}
-.part b{display:block}.why{color:var(--mut);font-size:12.5px}
+.part b{display:block}.why{color:var(--mut);font-size:14px}
 .chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
 .c-ok{background:var(--okbg);color:var(--ok)}.c-warn{background:var(--warnbg);color:var(--warn)}.c-bad{background:var(--badbg);color:var(--bad)}.c-n{background:var(--soft);color:var(--mut)}
-.shop{margin-top:6px;font-size:13px}.shop div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.shop{margin-top:6px;font-size:14px}.shop div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 table{width:100%;border-collapse:collapse}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mut);font-weight:600}
 .warn{background:var(--warnbg);color:var(--tx);border-left:4px solid var(--warn);padding:10px 12px;border-radius:8px;margin:10px 0}
-.note{color:var(--mut);font-size:12.5px}
+.note{color:var(--mut);font-size:14px}
 ul.chk{margin:6px 0 0;padding-left:18px}ul.chk li{margin:3px 0}
 .pick{cursor:pointer;color:var(--acc);text-decoration:underline}
 @media(max-width:760px){.cols{grid-template-columns:1fr}}
@@ -43,9 +43,9 @@ input[type=text],input[type=number],input[type=search]{padding:10px;border:1px s
 .tot small{display:block;color:var(--mut);font-weight:400}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:900px){.grid3{grid-template-columns:1fr}}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.stale{background:var(--warnbg);border-left:4px solid var(--warn);padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13px}
-footer.fine{max-width:1100px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:12.5px}
-.legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);align-items:center}
+.stale{background:var(--warnbg);border-left:4px solid var(--warn);padding:8px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+footer.fine{max-width:1100px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:14px}
+.legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:14px;color:var(--mut);align-items:center}
 .legend .tag{margin-left:0}
 
 /* ---- rediseño (actualización 5) ---- */
@@ -79,7 +79,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .cb-dd{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:340px;overflow:auto;box-shadow:0 10px 28px rgba(0,0,0,.18)}
 .cb-dd button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line2,var(--line));background:none;color:var(--tx);padding:9px 10px;cursor:pointer;font:inherit;font-size:15px}
 .cb-dd button.act{background:var(--soft)}@media (hover:hover) and (pointer:fine){.cb-dd button:hover{background:var(--soft)}}.cb-dd button.act{box-shadow:inset 3px 0 0 var(--acc)}
-.cb-t{display:flex;flex-direction:column;min-width:0}.cb-t small{color:var(--mut);font-size:13.5px}.cb-m{padding:10px 12px;color:var(--mut);font-size:14px}
+.cb-t{display:flex;flex-direction:column;min-width:0}.cb-t small{color:var(--mut);font-size:14px}.cb-m{padding:10px 12px;color:var(--mut);font-size:14px}
 .shopc{display:grid;gap:8px;margin-top:8px}
 .shopc .it{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .shopc .it a{font-weight:600;color:var(--tx);text-decoration:none}@media (hover:hover) and (pointer:fine){.shopc .it a:hover{text-decoration:underline}}
