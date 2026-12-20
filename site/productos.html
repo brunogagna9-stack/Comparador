@@ -18,6 +18,9 @@
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#0a0f1e":"#ffffff"})}}catch(e){}</script>
 <script>try{var z=localStorage.getItem("letra");if(z==="1"||z==="2")document.documentElement.classList.add("fs"+z)}catch(e){}</script>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* 19/12/2026 (velocidad): los datos de lo que se va a mostrar se piden ya, sin esperar a que baje el resto del código */
+try{(function(){var u=new URLSearchParams(location.search),c=u.get("cat"),f="";if(c){if(/^[a-z0-9-]+$/.test(c)&&!u.get("q")&&!u.get("lista")&&u.get("tab")!=="seguidos")f=c}else if(!location.search)f="_inicio";
+window.knPre={};(f?["data/cat/"+f+".json","data/stores.json"]:["data/stores.json"]).forEach(function(x){knPre[x]=fetch(x,{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})})()}catch(e){}</script>
 <meta property="og:site_name" content="KyraNoHard">
 <meta property="og:locale" content="es_AR">
 <meta property="og:type" content="website">
@@ -292,7 +295,7 @@ function openAlerts(){
   $("#modal").classList.add("on");$("#cx").onclick=()=>$("#modal").classList.remove("on");
 }
 // act. 55: config.json y meta.json salen del pedido compartido de js/layout.js (window.knData); si falla, se piden acá como antes
-async function j(u,d){try{if(window.knData&&/^data\/(config|meta)\.json$/.test(u))return await knData(u)}catch{}try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}}
+async function j(u,d){try{const p=window.knPre&&knPre[u];if(p){delete knPre[u];const v=await p;if(v)return v}}catch{}try{if(window.knData&&/^data\/(config|meta)\.json$/.test(u))return await knData(u)}catch{}try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return await r.json()}catch{return d}}
 
 function visible(g,noStore){ // oferta(s) que pasan los filtros de tienda/stock (noStore: sin el de tienda, para contar tiendas)
   return g.offers.filter(o=>(noStore||!S.stores.size||S.stores.has(o.store))&&(!S.stock||o.stock!==false)&&(!S.zone||REP.zone(o.store)===S.zone));
@@ -482,7 +485,7 @@ function renderChips(){
     else{S[k]=false;const i=$("#"+k);if(i)i.checked=false}
     S.page=1;render()});
 }
-function render(){
+function render(keep){
   if(INI&&!FULL&&!iniOk()){
     if(onlyCat()){location.assign("productos.html?cat="+encodeURIComponent(S.cat));return}
     $("#grid").setAttribute("aria-busy","true");$("#sum").textContent="Cargando el catálogo completo…";loadFull();return}
@@ -499,9 +502,13 @@ function render(){
   const PER=perPage(),pages=Math.max(1,Math.ceil(nAll/PER));if(S.page>pages)S.page=pages;if(S.page<1)S.page=1;
   const from=(S.page-1)*PER;
   $("#grid").removeAttribute("aria-busy");$("#grid").className="grid v-"+S.vista;
-  $("#grid").innerHTML=rows.slice(from,from+PER).map(S.vista==="l"?lrow:card).join("")||`<div class="empty">${S.tab==="seguidos"?"Todavía no seguís productos. Tocá la ☆ de cualquier producto.":S.tab==="todos"?"Sin resultados.":"Todavía no hay cambios de precio registrados. Aparecen a medida que se actualizan los datos."}</div>`;
+  const html=rows.slice(from,from+PER).map(S.vista==="l"?lrow:card).join("")||`<div class="empty">${S.tab==="seguidos"?"Todavía no seguís productos. Tocá la ☆ de cualquier producto.":S.tab==="todos"?"Sin resultados.":"Todavía no hay cambios de precio registrados. Aparecen a medida que se actualizan los datos."}</div>`;
+  // 19/12/2026 (velocidad): cuando llegan las fichas técnicas, si los productos son los mismos no se vuelven a dibujar
+  // (antes se borraban las fotos a medio bajar y se pedían otra vez)
+  const same=keep===true&&html===GRIDH;GRIDH=html;
+  if(!same){$("#grid").innerHTML=html;
   // act. 44: las fotos de la primera fila se piden enseguida (la primera, con prioridad): son lo primero que se ve
-  [...$("#grid").querySelectorAll('img[loading="lazy"]')].slice(0,4).forEach((im,i)=>{im.loading="eager";if(!i)im.fetchPriority="high"});
+  [...$("#grid").querySelectorAll('img[loading="lazy"]')].slice(0,4).forEach((im,i)=>{im.loading="eager";if(i<2)im.fetchPriority="high"})}   // 2 por fila en el celular
   renderPager(pages,nAll,from);syncUrl();renderChips();
   sideLater();
 }
@@ -680,7 +687,7 @@ function bind(){
 /* actualización 39: carga en dos etapas. Con una categoría en la dirección (productos.html?cat=…) primero se baja solo
    esa categoría (data/cat/<cat>.json, unos cientos de KB) y se muestra; el catálogo completo llega después, en segundo
    plano, y la página lo incorpora sola. Sin categoría (todas, búsqueda, mi lista) se espera el catálogo completo, como antes. */
-let FULL=false,FULLP=null,HWP=null,TOT=null,INI=null;
+let GRIDH="",FULL=false,FULLP=null,HWP=null,TOT=null,INI=null;
 /* act. 55 (juez de rendimiento): el «catálogo entero» de esta página es el liviano (data/cat/_lista.json: sin enlaces,
    sin historial y sin campos vacíos, ~2 MB comprimido) y ya no se baja history.json (14 MB, ~66 MB de memoria al abrirse):
    antes buscar costaba ~6 MB y casi 100 MB de memoria. Respaldo: sin el liviano, products.json como antes. */
@@ -721,6 +728,10 @@ function sheet(on,toResults){
   if(on&&mob){sd.scrollTop=0;const x=$("#fclose");if(x)x.focus({preventScroll:true})}
   else if(!on){const b=$("#fbtn");if(toResults){const tb=$("#tabs");if(tb)tb.scrollIntoView({block:"start"})}if(b)b.focus({preventScroll:true})}
 }
+/* espera a que se vean las fotos de la primera fila (o 2,5 s como mucho) */
+function fotosListas(){return new Promise(ok=>{const t=setTimeout(ok,2500),fin=()=>{clearTimeout(t);ok()};
+  setTimeout(()=>{const f=[...document.querySelectorAll('#grid img[loading="eager"]')].slice(0,2);
+    Promise.all(f.map(i=>i.complete?1:new Promise(s=>{i.addEventListener("load",s,{once:true});i.addEventListener("error",s,{once:true})}))).then(fin)},0)})}
 function setupData(){
   DATA.forEach(g=>{if(g.image_fb)FB[g.id]=g.image_fb});
   let sc={};DATA.forEach(g=>g.offers.forEach(o=>sc[o.store]=(sc[o.store]||0)+1));if(!FULL&&TOT&&TOT.sc)sc=TOT.sc;   // act. 40: totales de todo el catálogo
@@ -732,8 +743,10 @@ function setupData(){
   // base de hardware y fichas: completan los filtros por categoría (si no cargan, los filtros usan solo el título).
   // act. 44: con la primera página sola (sin categoría) todavía no hacen falta: se bajan junto con el catálogo entero.
   if(INI&&!FULL)return;
-  HWP=HWP||Promise.all([j("data/hardware.json",null),j("data/specs.json",null)]);
-  const mine=DATA;HWP.then(([hw,sp])=>{try{if(hw&&window.FX&&mine===DATA){CX=CT.create(hw,DATA,META,sp);FX.init(CX);FX.clear(DATA);if(S.cat&&BOUND)render()}}catch(e){}});
+  // 19/12/2026 (velocidad): pesan ~160 KB y solo completan filtros: se piden después de las primeras fotos, salvo que la
+  // dirección ya traiga un filtro técnico (f_…)
+  HWP=HWP||(/[?&]f_/.test(location.search)?Promise.resolve():fotosListas()).then(()=>Promise.all([j("data/hardware.json",null),j("data/specs.json",null)]));
+  const mine=DATA;HWP.then(([hw,sp])=>{try{if(hw&&window.FX&&mine===DATA){CX=CT.create(hw,DATA,META,sp);FX.init(CX);FX.clear(DATA);if(S.cat&&BOUND)render(true)}}catch(e){}});
 }
 (async()=>{
   const u0=new URLSearchParams(location.search),cat0=u0.get("cat")&&CATS[u0.get("cat")]?u0.get("cat"):"";

@@ -2754,6 +2754,15 @@ def test_aviso_precios_congelados():
     print("aviso de precios congelados: OK")
 
 
+def test_velocidad_categorias_19_12():
+    """19/12/2026: la categoría se pide antes que el resto del código y las fichas técnicas no vuelven a bajar las fotos."""
+    pr = open("site/productos.html", encoding="utf-8").read()
+    assert pr.index("window.knPre={}") < pr.index('rel="stylesheet"') and "const p=window.knPre&&knPre[u]" in pr
+    assert "keep===true&&html===GRIDH" in pr and "render(true)" in pr and "fotosListas()" in pr
+    assert "write_categories" in open(".github/workflows/calidad.yml", encoding="utf-8").read()
+    print("velocidad de categorías: OK")
+
+
 def test_telegram_bajas():
     """Canal de Telegram (16/12/2026): solo «bajas reales» con el mismo criterio de la ficha (DET.usual), sin ofertas
     dudosas ni tiendas caídas, primero lo que se vende en varias tiendas, sin repetir, y sin mandar nada si falta el bot,

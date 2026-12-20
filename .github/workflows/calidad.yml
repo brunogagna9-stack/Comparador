@@ -65,6 +65,12 @@ jobs:
           echo '--- preguntas de los jueces (ronda 54) ---' >> "$GITHUB_STEP_SUMMARY"
           EVAL_MIN=90 node tests/eval_jueces.js site/data --fallas | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+      # 19/12/2026: los archivos por categoría no se guardan en el repositorio (se generan al publicar). Sin ellos, la página
+      # bajaba el catálogo entero y la velocidad de Productos salía mucho peor (52-64) que la de la web real (83-98)
+      - name: Armar los archivos por categoría (como en la web publicada)
+        run: |
+          pip install -q -r requirements.txt
+          python -c "import json, build_data as b; b.write_categories(json.load(open('site/data/products.json')), {}, 'site/data')"
       - name: Instalar herramientas
         working-directory: calidad
         run: |
