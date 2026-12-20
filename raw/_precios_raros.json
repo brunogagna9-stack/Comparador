@@ -17,9 +17,19 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Rocket Hard",
 "precio": 1207338.0,
-"mediana_otras": 92705,
-"dif_pct": 1202.3,
+"mediana_otras": 92953,
+"dif_pct": 1198.9,
 "url": "https://rockethard.com.ar/hardware/procesador-amd/proces-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-yd3200c6m2fhof-165212.html"
+},
+{
+"tipo": "caro",
+"id": "micro-procesador-amd-ryzen-3-3200g-4-0-ghz-turbo-oem-s-coole",
+"producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
+"tienda": "Nickhard",
+"precio": 1286935.0,
+"mediana_otras": 92953,
+"dif_pct": 1284.5,
+"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-di1fr/"
 },
 {
 "tipo": "caro",
@@ -27,8 +37,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Backup Computación",
 "precio": 1323990.0,
-"mediana_otras": 92705,
-"dif_pct": 1328.2,
+"mediana_otras": 92953,
+"dif_pct": 1324.4,
 "url": "https://backupcomputacion.com.ar/producto/proces-amd-athlon-3000g-am4-tray-c-video-s-cooler-x-12u/"
 },
 {
@@ -646,9 +656,9 @@
 "id": "web-cam-kelyx-1080p-full-hd-c-microfono",
 "producto": "Web Cam Kelyx 1080p Full Hd C/microfono",
 "tienda": "Nickhard",
-"precio": 28535.0,
+"precio": 28665.0,
 "mediana_otras": 18796,
-"dif_pct": 51.8,
+"dif_pct": 52.5,
 "url": "https://nickhard.com.ar/productos/webcam-kelyx-1080p-full-hd-c-microfono-1t6et/"
 },
 {
@@ -1476,9 +1486,9 @@
 "id": "mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pine-wo",
 "producto": "MOUSE WIRELESS MINI GENIUS ERGO 9000S PRO RECARGABLE PINE/WOOD",
 "tienda": "Nickhard",
-"precio": 27885.0,
+"precio": 28405.0,
 "mediana_otras": 19081,
-"dif_pct": 46.1,
+"dif_pct": 48.9,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pine-wood/"
 },
 {
@@ -1657,8 +1667,8 @@
 "producto": "Teclado Gamer Raptor Fireclaw M81 Mecanico Retroiluminado Switch Red Outemu White",
 "tienda": "Backup Computación",
 "precio": 63720.0,
-"mediana_otras": 44228,
-"dif_pct": 44.1,
+"mediana_otras": 44553,
+"dif_pct": 43.0,
 "url": "https://backupcomputacion.com.ar/producto/teclado-gamer-raptor-fireclaw-m81-mecanico-retroiluminado-switch-red-outemu-white/"
 },
 {
@@ -1887,8 +1897,8 @@
 "producto": "Perifericos Teclado Inalambrico Logitech K400 Plus Media 920-007123",
 "tienda": "Backup Computación",
 "precio": 67680.0,
-"mediana_otras": 44170,
-"dif_pct": 53.2,
+"mediana_otras": 44250,
+"dif_pct": 52.9,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-touch-k400-plus-dark-920-007123/"
 },
 {
@@ -2017,8 +2027,8 @@
 "producto": "Mouse Genius DX-120,USB-C,Black",
 "tienda": "SCP Hardstore",
 "precio": 6173.0,
-"mediana_otras": 20082,
-"dif_pct": -69.3,
+"mediana_otras": 20148,
+"dif_pct": -69.4,
 "url": "https://www.scphardstore.com/producto/mouse-genius-dx-120-usb-c-black/"
 },
 {
@@ -2027,8 +2037,8 @@
 "producto": "Mouse Genius DX-120,USB-C,Black",
 "tienda": "Backup Computación",
 "precio": 21510.0,
-"mediana_otras": 12414,
-"dif_pct": 73.3,
+"mediana_otras": 12479,
+"dif_pct": 72.4,
 "url": "https://backupcomputacion.com.ar/producto/mouse-genius-dx-120usb-cblack-2299/"
 },
 {
@@ -2117,8 +2127,8 @@
 "producto": "Soporte Raptor Arclaw p/Auricular Gamer",
 "tienda": "SCP Hardstore",
 "precio": 15402.0,
-"mediana_otras": 30442,
-"dif_pct": -49.4,
+"mediana_otras": 30508,
+"dif_pct": -49.5,
 "url": "https://www.scphardstore.com/producto/soporte-raptor-arclaw-p-auricular-gamer/"
 },
 {
@@ -2127,8 +2137,8 @@
 "producto": "Soporte Raptor Arclaw p/Auricular Gamer",
 "tienda": "Backup Computación",
 "precio": 33390.0,
-"mediana_otras": 21448,
-"dif_pct": 55.7,
+"mediana_otras": 21514,
+"dif_pct": 55.2,
 "url": "https://backupcomputacion.com.ar/producto/soporte-raptor-arclaw-p-auricular-gamer-7398/"
 },
 {
@@ -2176,9 +2186,9 @@
 "id": "mouse-raptor-storm-grip-wireless-12800dpi",
 "producto": "Mouse Gamer Raptor Storm Grip Wireless 12800dpi",
 "tienda": "Nickhard",
-"precio": 36985.0,
+"precio": 37635.0,
 "mediana_otras": 25950,
-"dif_pct": 42.5,
+"dif_pct": 45.0,
 "url": "https://nickhard.com.ar/productos/mouse-gamer-raptor-storm-grip-wireless-12800dpi-1shq9/"
 },
 {
@@ -2566,9 +2576,9 @@
 "id": "mouse-gamer-raptor-storm-grip-9-botones-8000dpi-retroilumina-3",
 "producto": "Mouse Gamer Raptor Storm Grip 9 botones 8000dpi retroiluminado White",
 "tienda": "Nickhard",
-"precio": 28535.0,
+"precio": 28665.0,
 "mediana_otras": 20000,
-"dif_pct": 42.7,
+"dif_pct": 43.3,
 "url": "https://nickhard.com.ar/productos/mouse-gamer-raptor-storm-grip-9-botones-8000dpi-retroiluminado-white-3lljz/"
 },
 {
@@ -2626,9 +2636,9 @@
 "id": "pasta-termica-raptor-ice-conductividad-termica-8-3w-m-k",
 "producto": "Pasta Termica Raptor Ice Conductividad 8.3w/m-k",
 "tienda": "Nickhard",
-"precio": 21645.0,
+"precio": 21775.0,
 "mediana_otras": 9970,
-"dif_pct": 117.1,
+"dif_pct": 118.4,
 "url": "https://nickhard.com.ar/productos/pasta-termica-raptor-ice-conductividad-termica-8-3w-m-k-un836/"
 },
 {
