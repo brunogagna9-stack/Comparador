@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-19",
+"fecha": "2026-12-20",
 "items": [
 {
 "tipo": "caro",
@@ -237,8 +237,8 @@
 "producto": "Fuente LNZ SX550-TS (CABLES LARGOS COLOR METAL )",
 "tienda": "Nickhard",
 "precio": 33735.0,
-"mediana_otras": 20831,
-"dif_pct": 61.9,
+"mediana_otras": 21301,
+"dif_pct": 58.4,
 "url": "https://nickhard.com.ar/productos/fuente-lnz-550-sx550-ts-metal-cables-largos/"
 },
 {
@@ -247,8 +247,8 @@
 "producto": "Fuente LNZ SX550-TS (CABLES LARGOS COLOR METAL )",
 "tienda": "Integrados Argentinos",
 "precio": 42848.25,
-"mediana_otras": 20831,
-"dif_pct": 105.7,
+"mediana_otras": 21301,
+"dif_pct": 101.2,
 "url": "https://www.integradosargentinos.com/productos/fuente-lnz-sx550-ts-cables-largos-color-metal-sx550-ts/"
 },
 {
@@ -817,8 +817,8 @@
 "producto": "Teclado Genius Smart KB-100 Black USB",
 "tienda": "Backup Computación",
 "precio": 26820.0,
-"mediana_otras": 11180,
-"dif_pct": 139.9,
+"mediana_otras": 11170,
+"dif_pct": 140.1,
 "url": "https://backupcomputacion.com.ar/producto/teclado-genius-smart-kb-100-black-usb-5574/"
 },
 {
