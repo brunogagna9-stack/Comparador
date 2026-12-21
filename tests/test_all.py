@@ -270,9 +270,10 @@ def test_stores_json_reputacion_verificable():
             assert any("ficha" in n.lower() or "reputación" in n.lower() for n in s.get("notes", [])), name + ": explicar por qué no hay puntaje"
     con = {n for n, s in d.items() if s["reputation"]}
     # actualización 42: se completaron 16 tiendas más (ficha de Google Maps con el mismo sitio web que la tienda)
-    sin = {"Gaming City", "Hardloots", "ShopGamer", "WIZ TECH", "XT-PC", "IgnaTech", "Portal Tech & Gaming", "Vertex Retail",
-           "Quantum Hardstore", "MyM Computación"}   # act. 47/49: alta nueva, ficha de reputación todavía sin verificar
-    assert len(con) == 33 and sin == set(d) - con, "solo estas tiendas quedan sin puntaje verificado"
+    # 21/12/2026: se sumaron Hardloots, ShopGamer, WIZ TECH, XT-PC, Quantum Hardstore y MyM Computación (ficha con el mismo sitio web).
+    # Gaming City sigue sin una ficha única; las tres «no disponible» no se leen, así que no se les carga puntaje.
+    sin = {"Gaming City", "IgnaTech", "Portal Tech & Gaming", "Vertex Retail"}
+    assert len(con) == 39 and sin == set(d) - con, "solo estas tiendas quedan sin puntaje verificado"
     assert "average" not in json.dumps(d).lower()
 
 def test_logg_marcado_actual():
@@ -1832,7 +1833,7 @@ def test_actualizacion_47_quantum():
     prohibidos = ("/admin/", "/account/", "/checkout/", "/comprar/", "/search/", "/envio/")
     assert not any(p.startswith(x) for p in paths for x in prohibidos)
     st = json.load(open("site/data/stores.json"))["stores"]["Quantum Hardstore"]
-    assert st["site"] == base and st["integration"] == "completa" and st["reputation"] == []
+    assert st["site"] == base and st["integration"] == "completa" and [r["source"] for r in st["reputation"]] == ["Google Maps"]   # 21/12: ficha verificada
     chunk = ('<div><span data-priceraw-without-shipping="7500000"></span><script type="application/ld+json">' +
              json.dumps({"@type": "Product", "name": "MSI | RTX 3070 VENTUS 3X 8GB (OUTLET)", "sku": "Q1",
                          "offers": {"price": "100000", "priceCurrency": "ARS", "availability": "https://schema.org/InStock",

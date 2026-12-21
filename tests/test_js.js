@@ -360,7 +360,7 @@ t("la reputación se muestra con puntaje, cantidad y fuente", () => {
 });
 t("pocas opiniones se avisa; sin ficha verificable no se inventa puntaje", () => {
   assert(/pocas opiniones/.test(REP.badge("BitHard")) && REP.low(REP.get("BitHard")) && !REP.low(REP.get("Gamer Factory")));
-  ["Gaming City", "Hardloots", "TiendaQueNoExiste"].forEach(s => assert(REP.get(s) === null && /sin reputación verificada/.test(REP.badge(s)) && !/★/.test(REP.badge(s))));
+  ["Gaming City", "IgnaTech", "TiendaQueNoExiste"].forEach(s => assert(REP.get(s) === null && /sin reputación verificada/.test(REP.badge(s)) && !/★/.test(REP.badge(s))));
 });
 t("act. 55: la reputación de la ficha del servicio postventa se aclara a la vista", () => {
   assert(/ficha del servicio postventa/.test(REP.badge("Compragamer")) && !/postventa/.test(REP.badge("Venex")));

@@ -15,9 +15,9 @@
      "source": "Google Maps",
      "listing": "Compra Gamer, Centro de Servicio Postventa.",
      "score": 4.4,
-     "count": 18384,
+     "count": 18686,
      "url": "https://www.google.com/maps/search/compragamer.com",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -37,9 +37,9 @@
      "source": "Google Maps",
      "listing": "Mexx",
      "score": 4.4,
-     "count": 12603,
+     "count": 12726,
      "url": "https://www.google.com/maps/search/mexx.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [],
@@ -59,9 +59,9 @@
      "source": "Google Maps",
      "listing": "Maximus Gaming Hardware (Galería Jardín)",
      "score": 4.8,
-     "count": 14626,
+     "count": 14726,
      "url": "https://www.google.com/maps/search/Maximus+Gaming+Hardware+Galería+Jardín+Florida+537",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -87,9 +87,9 @@
      "source": "Google Maps",
      "listing": "GoldenTech Store",
      "score": 4.9,
-     "count": 687,
+     "count": 702,
      "url": "https://www.google.com/maps/place/GoldenTech+Store/@-34.6059142,-58.4561697,17z/data=!3m1!4b1!4m6!3m5!1s0x95bccb2e39c8b38f:0xf8b5a3d68d5a4be7!8m2!3d-34.6059186!4d-58.4535948!16s%2Fg%2F11np13n6l9",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -118,9 +118,9 @@
      "source": "Google Maps",
      "listing": "ARMYTECH",
      "score": 4.4,
-     "count": 878,
+     "count": 881,
      "url": "https://www.google.com/maps/search/Armytech+Av.+de+los+Constituyentes+2985+CABA",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -143,9 +143,9 @@
      "source": "Google Maps",
      "listing": "Gezatek",
      "score": 4.3,
-     "count": 3266,
+     "count": 3279,
      "url": "https://www.google.com/maps/search/gezatek.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [],
@@ -165,9 +165,9 @@
      "source": "Google Maps",
      "listing": "Fullh4rd - Tienda Gamer",
      "score": 4.4,
-     "count": 8906,
+     "count": 8993,
      "url": "https://www.google.com/maps/search/fullh4rd.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -189,9 +189,9 @@
      "source": "Google Maps",
      "listing": "Logg Hardstore",
      "score": 4.5,
-     "count": 2024,
+     "count": 2031,
      "url": "https://www.google.com/maps/search/logg.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -212,10 +212,10 @@
     {
      "source": "Google Maps",
      "listing": "Katech - Hardware Store",
-     "score": 4.9,
-     "count": 1083,
+     "score": 4.8,
+     "count": 1102,
      "url": "https://www.google.com/maps/search/katech.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -237,9 +237,9 @@
      "source": "Google Maps",
      "listing": "Venex",
      "score": 4.6,
-     "count": 8578,
+     "count": 8889,
      "url": "https://www.google.com/maps/search/venex.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [],
@@ -249,12 +249,15 @@
    "site": "https://www.gamingcity.com.ar",
    "integration": "completa",
    "how": "Listados de categoría (HTML) por sus URLs amigables; no se usan las páginas que su robots.txt prohíbe. Informa stock, precio sugerido y cuotas.",
-   "contact": {},
+   "contact": {
+    "address": "Av. Rivadavia 17939, Morón, Buenos Aires (casa central; tiene 16 sucursales)"
+   },
    "checked": "2026-10-24",
    "reputation": [],
    "notes": [
     "Las cuotas se muestran tal como las publica la tienda («con todos los medios de pago»); no se afirma que sean sin interés.",
-    "Google muestra muchas sucursales de Gaming City y ninguna ficha única de la tienda online: no mostramos una puntuación para no mezclar locales."
+    "Google muestra muchas sucursales de Gaming City y ninguna ficha única de la tienda online: no mostramos una puntuación para no mezclar locales.",
+    "Su sitio lista 16 sucursales con retiro gratis (5 en CABA, 8 en el Gran Buenos Aires y 3 en el interior); la dirección es la de su casa central. Por eso no la ubicamos en una sola zona."
    ]
   },
   "NET Gaming": {
@@ -270,10 +273,10 @@
     {
      "source": "Google Maps",
      "listing": "NET Gaming",
-     "score": 4.8,
-     "count": 582,
+     "score": 4.7,
+     "count": 627,
      "url": "https://www.google.com/maps/search/netgaming.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -294,10 +297,10 @@
     {
      "source": "Google Maps",
      "listing": "Gamer Factory",
-     "score": 4.7,
-     "count": 106,
+     "score": 4.6,
+     "count": 108,
      "url": "https://www.google.com/maps/search/gamerfactory.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [],
@@ -307,13 +310,26 @@
    "site": "https://hardloots.com.ar",
    "integration": "parcial",
    "how": "Listado público de la tienda (/tienda/page/N/, 12 productos por página), como lo ve un visitante: su robots.txt lo permite. Su API de WooCommerce devuelve siempre los mismos 20 productos (ignora la página y la categoría), por eso no se usa.",
-   "contact": {},
+   "contact": {
+    "address": "Libertad 38, Córdoba"
+   },
    "checked": "2026-11-14",
-   "reputation": [],
+   "reputation": [
+    {
+     "source": "Google Maps",
+     "listing": "Hardloots",
+     "score": 5.0,
+     "count": 39,
+     "url": "https://www.google.com/maps/search/hardloots.com.ar",
+     "date": "2026-12-21"
+    }
+   ],
    "notes": [
     "Su SKU es un código interno: los productos se cruzan con otras tiendas por nombre y modelo.",
-    "Buscando su sitio en Google Maps aparece la ficha de otro comercio (Mega Hard, con otro sitio web): no mostramos puntaje hasta encontrar una ficha propia de la tienda."
-   ]
+    "Pocas opiniones (menos de 100): el puntaje es poco representativo.",
+    "La dirección es la que publica su sitio; no aclara si se puede retirar ahí."
+   ],
+   "zone": "Córdoba"
   },
   "BitHard": {
    "site": "https://bithard.com.ar",
@@ -330,9 +346,9 @@
      "source": "Google Maps",
      "listing": "BitHard",
      "score": 5.0,
-     "count": 43,
+     "count": 44,
      "url": "https://www.google.com/maps/search/BitHard+Hilario+Gorostiaga+5030+Santiago+del+Estero",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -353,14 +369,14 @@
      "source": "Google Maps",
      "listing": "TryHardware - Nos estamos mudando!",
      "score": 4.9,
-     "count": 122,
+     "count": 123,
      "url": "https://www.google.com/maps/search/try.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
     "Su SKU es un código interno: los productos se cruzan con otras tiendas por nombre y modelo.",
-    "La ficha de Google figura «cerrada temporalmente» por mudanza (Alberto Larroque 1904, CABA): confirmá en la tienda cómo se retira o se envía."
+    "Su ficha de Google figura «cerrada temporalmente» por mudanza y su sitio dice «sin retiros por mudanza» (21/12/2026): por ahora solo envíos."
    ]
   },
   "SCP Hardstore": {
@@ -377,9 +393,9 @@
      "source": "Google Maps",
      "listing": "SCP HARDSTORE - PICKUP POINT",
      "score": 4.6,
-     "count": 215,
+     "count": 220,
      "url": "https://www.google.com/maps/search/scphardstore.com",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -392,7 +408,7 @@
    "integration": "completa",
    "how": "API pública de catálogo de WooCommerce (la misma que usa el sitio). Su robots.txt no bloquea el catálogo ni la API y no pide pausa entre pedidos.",
    "contact": {
-    "address": "Av. San Martín 1322, Rosario (también Brigadier López 1485, Arequito)",
+    "address": "Sarmiento 854, Rosario, Santa Fe (con turno previo; también Brigadier López 1485, Arequito)",
     "phone": "341 211-8650"
    },
    "checked": "2026-10-24",
@@ -401,15 +417,15 @@
      "source": "Google Maps",
      "listing": "Click Gaming - Pc Gamers - Computación",
      "score": 4.8,
-     "count": 46,
+     "count": 47,
      "url": "https://www.google.com/maps/search/Click+Gaming+San+Martín+1322+Rosario",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
     "Su SKU es un código interno: los productos se cruzan con otras tiendas por nombre y modelo.",
     "Pocas opiniones (menos de 100): el puntaje es poco representativo.",
-    "El sitio muestra dos sucursales (Rosario y Arequito) y un QR de AFIP; no muestra razón social ni CUIT en la página de contacto."
+    "Su sitio muestra dos sucursales: Rosario (Sarmiento 854, con turno previo) y Arequito (Brigadier López 1485); no muestra razón social ni CUIT en la página de contacto."
    ],
    "zone": "Santa Fe"
   },
@@ -428,9 +444,9 @@
      "source": "Google Maps",
      "listing": "The Gamer Shop",
      "score": 4.9,
-     "count": 722,
+     "count": 759,
      "url": "https://www.google.com/maps/search/The+Gamer+Shop+Av.+Lisandro+de+la+Torre+373+Liniers",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -456,7 +472,7 @@
      "score": 3.9,
      "count": 87,
      "url": "https://www.google.com/maps/search/backupcomputacion.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -480,7 +496,7 @@
      "score": 4.8,
      "count": 514,
      "url": "https://www.google.com/maps/search/maxtecno.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -501,9 +517,9 @@
      "source": "Google Maps",
      "listing": "HF TECNOLOGÍA",
      "score": 4.6,
-     "count": 502,
+     "count": 505,
      "url": "https://www.google.com/maps/search/hftecnologia.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -524,9 +540,9 @@
      "source": "Google Maps",
      "listing": "Liontech Gaming",
      "score": 4.9,
-     "count": 1068,
+     "count": 1077,
      "url": "https://www.google.com/maps/search/liontech-gaming.com",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -545,14 +561,15 @@
      "source": "Google Maps",
      "listing": "Dinobyte - Casa de computacion",
      "score": 5.0,
-     "count": 76,
+     "count": 77,
      "url": "https://www.google.com/maps/search/dinobyte.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
     "Su código de producto es interno: los productos se cruzan con otras tiendas por nombre y modelo.",
-    "Pocas opiniones (menos de 100): el puntaje es poco representativo."
+    "Pocas opiniones (menos de 100): el puntaje es poco representativo.",
+    "Según su sitio (21/12/2026), cerró el local físico y vende solo online. Su ficha de Google no muestra dirección."
    ]
   },
   "HardCore": {
@@ -568,9 +585,9 @@
      "source": "Google Maps",
      "listing": "Hardcore Computación",
      "score": 4.4,
-     "count": 1085,
+     "count": 1087,
      "url": "https://www.google.com/maps/search/Hardcore+Computaci%C3%B3n+Mendoza+1215+Rosario",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -594,7 +611,7 @@
      "score": 5.0,
      "count": 160,
      "url": "https://www.google.com/maps/search/37bytes.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -609,11 +626,21 @@
    "how": "Listado público de productos de Tiendanube (?page=N), como lo ve un visitante: nombre, precio, stock e imagen salen de los datos estructurados de cada producto. Su robots.txt permite el listado.",
    "contact": {},
    "checked": "2026-10-26",
-   "reputation": [],
+   "reputation": [
+    {
+     "source": "Google Maps",
+     "listing": "Shopgamer",
+     "score": 4.8,
+     "count": 41,
+     "url": "https://www.google.com/maps/search/shopgamer.com.ar",
+     "date": "2026-12-21"
+    }
+   ],
    "notes": [
     "El precio contado es el que la tienda publica «con Transferencia» (o el medio con descuento que indique); el de lista es el precio general del producto.",
     "Su código de producto es interno: los productos se cruzan con otras tiendas por nombre y modelo.",
-    "No encontramos una ficha de la tienda en Google Maps: sin reputación verificada."
+    "Pocas opiniones (menos de 100): el puntaje es poco representativo.",
+    "No publica dirección de local: se retira con turno previo en CABA o zona sur (según su sitio, 21/12/2026)."
    ]
   },
   "Integrados Argentinos": {
@@ -629,9 +656,9 @@
      "source": "Google Maps",
      "listing": "Integrados Argentinos",
      "score": 4.2,
-     "count": 2811,
+     "count": 2813,
      "url": "https://www.google.com/maps/search/Integrados+Argentinos+Av.+Forest+365",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -653,9 +680,9 @@
      "source": "Google Maps",
      "listing": "Slot One - Computación",
      "score": 4.5,
-     "count": 597,
+     "count": 602,
      "url": "https://www.google.com/maps/search/slot-one.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -689,9 +716,9 @@
      "source": "Google Maps",
      "listing": "Rocket Hard",
      "score": 4.9,
-     "count": 272,
+     "count": 274,
      "url": "https://www.google.com/maps/search/rockethard.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -704,23 +731,25 @@
    "site": "https://insumosacuario.com.ar",
    "integration": "completa",
    "how": "Categorías del sitemap de la tienda, recorridas con ?page=N. Su robots.txt permite el catálogo y solo prohíbe orden, filtros y búsqueda, que no se usan.",
-   "contact": {},
+   "contact": {
+    "address": "Rojas 1658, Villa Crespo, CABA (punto de retiro de pedidos)"
+   },
    "checked": "2026-10-26",
    "reputation": [
     {
      "source": "Google Maps",
      "listing": "Insumos Acuario",
      "score": 4.8,
-     "count": 8953,
+     "count": 8996,
      "url": "https://www.google.com/maps/search/insumosacuario.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
     "Mostramos como contado el «Precio especial» de la tarjeta. En otra tienda de la misma plataforma (Rocket Hard) ese precio es para efectivo o transferencia; confirmá el medio de pago en la tienda.",
-    "Su código de producto es interno: los productos se cruzan con otras tiendas por nombre y modelo.",
-    "La ficha de Google no muestra dirección; su sitio web coincide con el de la tienda."
-   ]
+    "Su código de producto es interno: los productos se cruzan con otras tiendas por nombre y modelo."
+   ],
+   "zone": "CABA"
   },
   "Megasoft": {
    "site": "https://megasoftargentina.com.ar",
@@ -734,10 +763,10 @@
     {
      "source": "Google Maps",
      "listing": "MEGASOFT COMPUTACION - ARGENTINA",
-     "score": 4.0,
-     "count": 321,
+     "score": 4.1,
+     "count": 323,
      "url": "https://www.google.com/maps/search/megasoftargentina.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -759,9 +788,9 @@
      "source": "Google Maps",
      "listing": "HyperGAMING",
      "score": 4.6,
-     "count": 1240,
+     "count": 1244,
      "url": "https://www.google.com/maps/search/hypergaming.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -784,9 +813,9 @@
      "source": "Google Maps",
      "listing": "NoxieStore SA",
      "score": 4.8,
-     "count": 2053,
+     "count": 2146,
      "url": "https://www.google.com/maps/search/noxiestore.com",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -800,27 +829,51 @@
    "site": "https://wiztech.com.ar",
    "integration": "parcial",
    "how": "Catálogo público en formato JSON que el propio sitio usa para mostrar sus productos (una sola lectura por corrida). El sitio no publica robots.txt.",
-   "contact": {},
+   "contact": {
+    "address": "Blvr. Chacabuco 1252, Córdoba"
+   },
    "checked": "2026-10-26",
-   "reputation": [],
+   "reputation": [
+    {
+     "source": "Google Maps",
+     "listing": "WIZ TECH",
+     "score": 4.9,
+     "count": 178,
+     "url": "https://www.google.com/maps/search/wiztech.com.ar",
+     "date": "2026-12-21"
+    }
+   ],
    "notes": [
     "Publica un único precio sin aclarar el medio de pago: lo mostramos como precio de lista, no como contado.",
     "Los productos «a pedido» quedan con stock sin confirmar; los «consultar precio» no se incluyen.",
-    "La ficha más parecida en Google Maps («Wizard Tech Computación») no tiene sitio web y el nombre no coincide: no se pudo confirmar que sea la tienda, así que no mostramos puntaje."
-   ]
+    "La dirección sale de su ficha de Google Maps, que tiene el mismo sitio web que la tienda (21/12/2026)."
+   ],
+   "zone": "Córdoba"
   },
   "XT-PC": {
    "site": "https://www.xt-pc.com.ar",
    "integration": "parcial",
    "how": "Listados de categoría (/cat/supra/…/N). Su robots.txt permite /cat/. El listado no informa stock: queda como «stock sin confirmar».",
-   "contact": {},
+   "contact": {
+    "address": "Florida 537, local 382, CABA (Galería Jardín)"
+   },
    "checked": "2026-11-27",
-   "reputation": [],
+   "reputation": [
+    {
+     "source": "Google Maps",
+     "listing": "XT-PC",
+     "score": 4.5,
+     "count": 504,
+     "url": "https://www.google.com/maps/search/xt-pc.com.ar",
+     "date": "2026-12-21"
+    }
+   ],
    "notes": [
     "La tienda indica que su «Precio especial» es con débito, transferencia o efectivo: lo mostramos como contado. El precio de lista no se publica: el del listado (contado + 10 %) no coincide con el de la ficha (contado + 5 %).",
     "Su código de producto es interno: los productos se cruzan con otras tiendas por nombre y modelo.",
-    "Hay una ficha «XT-PC» en Google Maps (Galería Jardín) pero no tiene sitio web cargado: no se pudo confirmar que sea la misma tienda, así que no mostramos puntaje."
-   ]
+    "La dirección sale de su ficha de Google Maps, que tiene el mismo sitio web que la tienda (21/12/2026)."
+   ],
+   "zone": "CABA"
   },
   "Compufan Store": {
    "site": "https://www.compufanstore.com.ar",
@@ -835,9 +888,9 @@
      "source": "Google Maps",
      "listing": "Compufanstore",
      "score": 4.6,
-     "count": 767,
+     "count": 770,
      "url": "https://www.google.com/maps/search/compufanstore.com.ar",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -884,7 +937,7 @@
      "score": 5.0,
      "count": 15,
      "url": "https://www.google.com/maps/search/NickHard+Hilari%C3%B3n+de+la+Quintana+2256+Olivos",
-     "date": "2026-11-14"
+     "date": "2026-12-21"
     }
    ],
    "notes": [
@@ -905,16 +958,38 @@
     "El precio contado es el que la tienda publica con descuento por transferencia (al 23/11/2026, 25% menos que el de lista); el de lista es el precio general del producto.",
     "Vende unidades «OUTLET» (usadas o de exhibición): el comparador las muestra aparte y nunca las mezcla con el producto nuevo.",
     "Su código de producto es interno: los productos se cruzan con otras tiendas por nombre y modelo.",
-    "Todavía no se cargaron dirección, teléfono ni reputación verificados de la tienda."
+    "La dirección sale de su ficha de Google Maps, que tiene el mismo sitio web que la tienda (21/12/2026)."
    ],
-   "reputation": []
+   "reputation": [
+    {
+     "source": "Google Maps",
+     "listing": "Quantum Hardstore",
+     "score": 4.6,
+     "count": 515,
+     "url": "https://www.google.com/maps/search/quantumhardstore.com",
+     "date": "2026-12-21"
+    }
+   ],
+   "contact": {
+    "address": "Marcelo T. de Alvear 720, CABA"
+   },
+   "zone": "CABA"
   },
   "MyM Computación": {
    "site": "https://mymcomputacion.com",
    "integration": "completa",
    "how": "Listados públicos de sus categorías de computación (?page=N), como los ve un visitante: nombre, precio, stock, foto y código de barras salen de la lista estructurada (JSON-LD) de cada página. Su robots.txt permite las categorías y la paginación; no se usan filtros, búsqueda ni orden.",
    "checked": "2026-11-25",
-   "reputation": [],
+   "reputation": [
+    {
+     "source": "Google Maps",
+     "listing": "M&M Computación",
+     "score": 4.8,
+     "count": 832,
+     "url": "https://www.google.com/maps/search/mymcomputacion.com",
+     "date": "2026-12-21"
+    }
+   ],
    "contact": {
     "address": "Av. Rivadavia 5320, Local 20, Caballito, CABA",
     "phone": "+54 9 11 2659-0526",
@@ -923,8 +998,9 @@
    "notes": [
     "El precio publicado es el «precio especial» pagando en efectivo o transferencia; la tienda informa hasta 18 cuotas fijas, pero el precio en cuotas está en cada ficha y no se lee.",
     "Sus listados muestran solo productos con stock (al 25/11/2026: 969 en las categorías de computación).",
-    "Todavía no se cargó una reputación verificada de la tienda."
-   ]
+    "Su ficha de Google Maps se llama «M&M Computación» y tiene el mismo sitio web que la tienda."
+   ],
+   "zone": "CABA"
   }
  },
  "_ayuda_zone": "zone: provincia o zona del local que figura en contact.address (para el filtro «Zona de la tienda»). Solo se carga si hay una dirección verificada; sin dirección, la tienda no entra en ninguna zona. Tener local no garantiza retiro en el local: se aclara en la web."

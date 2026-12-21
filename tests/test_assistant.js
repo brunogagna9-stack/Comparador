@@ -33,7 +33,7 @@ const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.err
     const g = txt(await A.ask("¿Es confiable GoldenTech?", {})); const R = n => STORES.stores[n].reputation[0], sc = n => R(n).score.toLocaleString("es-AR", { minimumFractionDigits: 1 }) + " sobre 5",
       cn = n => Number(R(n).count).toLocaleString("es-AR");   // act. 42: los números salen de stores.json (se actualizan)
     assert(g.includes(sc("GoldenTech")) && g.includes(cn("GoldenTech")) && /Google Maps/.test(g) && g.includes(R("GoldenTech").date));
-    const m = txt(await A.ask("¿Y la reputación de Hardloots?", {})); assert(/No tenemos una puntuación pública verificada/.test(m) && !/\d,\d sobre 5/.test(m));
+    const m = txt(await A.ask("¿Y la reputación de Gaming City?", {})); assert(/No tenemos una puntuación pública verificada/.test(m) && !/\d,\d sobre 5/.test(m));
     const mx = txt(await A.ask("¿Y la reputación de Maximus?", {})); assert(mx.includes(sc("Maximus")) && mx.includes(cn("Maximus")));
     const bh = txt(await A.ask("¿Es confiable BitHard?", {})); assert(/5,0 sobre 5/.test(bh) && /pocas opiniones/i.test(bh));
     const a = txt(await A.ask("army tech es confiable?", {})); assert(a.includes(sc("Armytech")) && a.includes(cn("Armytech")));
