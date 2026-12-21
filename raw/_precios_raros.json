@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-20",
+"fecha": "2026-12-21",
 "items": [
 {
 "tipo": "caro",
@@ -1173,16 +1173,6 @@
 },
 {
 "tipo": "caro",
-"id": "accesorios-funda-de-silicona-trust-joystick-xbox-camo-gxt749",
-"producto": "Accesorios Funda De Silicona Trust Joystick Xbox Camo GXT749K",
-"tienda": "Nickhard",
-"precio": 30095.0,
-"mediana_otras": 17759,
-"dif_pct": 69.5,
-"url": "https://nickhard.com.ar/productos/accesorios-funda-de-silicona-trust-joystick-xbox-camo-gxt749k/"
-},
-{
-"tipo": "caro",
 "id": "accesorios-funda-de-silicona-trust-joystick-xbox-trans-gxt74",
 "producto": "Accesorios Funda De Silicona Trust Joystick Xbox Trans GXT749",
 "tienda": "Nickhard",
@@ -2280,16 +2270,6 @@
 "mediana_otras": 71898,
 "dif_pct": 41.5,
 "url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk470-slim-black-920-009266/"
-},
-{
-"tipo": "caro",
-"id": "kit-logitech-teclado-mouse-wir-mk235-grey-920-007901",
-"producto": "KIT LOGITECH Teclado + Mouse WIR MK235 Grey 920-007901",
-"tienda": "Backup Computación",
-"precio": 56700.0,
-"mediana_otras": 34950,
-"dif_pct": 62.2,
-"url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk235-grey-920-007901/"
 },
 {
 "tipo": "barato",
