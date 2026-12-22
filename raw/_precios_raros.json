@@ -3,13 +3,33 @@
 "items": [
 {
 "tipo": "caro",
+"id": "mouse-logitech-m280-inal-mbrico-negro",
+"producto": "Mouse Logitech M280 Inalámbrico Negro",
+"tienda": "Nickhard",
+"precio": 30615.0,
+"mediana_otras": 18461,
+"dif_pct": 65.8,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-black/"
+},
+{
+"tipo": "caro",
 "id": "mouse-logitech-m170-inal-mbrico-negro",
 "producto": "MOUSE LOGITECH WIRELESS M170 USB BLACK 2,4GHZ",
 "tienda": "Nickhard",
-"precio": 24570.0,
+"precio": 25025.0,
 "mediana_otras": 12470,
-"dif_pct": 97.0,
+"dif_pct": 100.7,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-negro/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-m170-wireless-red",
+"producto": "MOUSE LOGITECH WIRELESS M170 USB RED 2,4GHZ",
+"tienda": "Nickhard",
+"precio": 24895.0,
+"mediana_otras": 11999,
+"dif_pct": 107.5,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-red/"
 },
 {
 "tipo": "caro",
@@ -40,6 +60,16 @@
 "mediana_otras": 93093,
 "dif_pct": 1326.5,
 "url": "https://backupcomputacion.com.ar/producto/proces-amd-athlon-3000g-am4-tray-c-video-s-cooler-x-12u/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-wireless-m190-red",
+"producto": "Mouse Inalambrico Logitech M190 Red",
+"tienda": "Nickhard",
+"precio": 27885.0,
+"mediana_otras": 16673,
+"dif_pct": 67.2,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m190-red/"
 },
 {
 "tipo": "caro",
@@ -77,19 +107,9 @@
 "producto": "Placa de Video MSI GeForce RTX 5050 GAMING OC 8GB GDDR6 128bit PCIe 5.0",
 "tienda": "Max Tecno",
 "precio": 1154595.84,
-"mediana_otras": 819999,
-"dif_pct": 40.8,
+"mediana_otras": 802465,
+"dif_pct": 43.9,
 "url": "https://maxtecno.com.ar/producto/placa-de-video-msi-nvidia-geforce-rtx-5050-8gb-gaming-oc-vnx/"
-},
-{
-"tipo": "barato",
-"id": "90mxbp50a0uayz",
-"producto": "MOTHER ASROCK Z890 PRO-A SERIE 2 (1851) PRO-A)",
-"tienda": "Compragamer",
-"precio": 215640,
-"mediana_otras": 363200,
-"dif_pct": -40.6,
-"url": "https://compragamer.com/producto/Mother_Asrock_Z890_PRO_A_LGA1851_DDR5_18937"
 },
 {
 "tipo": "barato",
@@ -123,16 +143,6 @@
 },
 {
 "tipo": "caro",
-"id": "fuente-850w-gamemax-80-plus-gold-gx-850-m",
-"producto": "Fuente Certificada Gamemax 850W 80 Plus Gold Modular GX-850",
-"tienda": "NET Gaming",
-"precio": 251377.0,
-"mediana_otras": 179335,
-"dif_pct": 40.2,
-"url": "https://netgaming.ar/fuentes/todas-las-fuentes/fuente-gamemax-gx-850-pro-negro-850w-80-plus-gold-238869.html"
-},
-{
-"tipo": "caro",
 "id": "memoria-ram-kingston-8gb-ddr4-3200mhz-fury-beast-rgb",
 "producto": "Memoria Ram DDR4 - 8Gb 3200 Mhz Kingston Fury Beast Rgb",
 "tienda": "Gezatek",
@@ -163,16 +173,6 @@
 },
 {
 "tipo": "caro",
-"id": "monitor-24-lg-24ms500-borderless-100hz-5ms-ips",
-"producto": "Monitor LG LED 24 24MS500 IPS 100Hz Borderless FreeSync HDMI",
-"tienda": "NET Gaming",
-"precio": 300255.0,
-"mediana_otras": 200225,
-"dif_pct": 50.0,
-"url": "https://netgaming.ar/monitores/todos-los-monitores/monitor-lg-24ms500-24-187849.html"
-},
-{
-"tipo": "caro",
 "id": "motherboard-am5-msi-b850-gaming-plus-wifi-pz",
 "producto": "Motherboard AM5 - Msi B850 GAMING PLUS WIFI PZ",
 "tienda": "Dinobyte",
@@ -183,13 +183,43 @@
 },
 {
 "tipo": "caro",
+"id": "mouse-logitech-m170-inal-mbrico-azul-gris",
+"producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
+"tienda": "Nickhard",
+"precio": 24895.0,
+"mediana_otras": 12315,
+"dif_pct": 102.2,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-m170-inal-mbrico-rojo",
+"producto": "Mouse Logitech M170 Inalámbrico Rojo",
+"tienda": "Nickhard",
+"precio": 24895.0,
+"mediana_otras": 12490,
+"dif_pct": 99.3,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-rojo/"
+},
+{
+"tipo": "caro",
 "id": "mouse-logitech-m170-inal-mbrico-blanco",
 "producto": "Mouse Logitech M170 Inalámbrico Blanco",
 "tienda": "Nickhard",
-"precio": 24570.0,
+"precio": 24895.0,
 "mediana_otras": 13004,
-"dif_pct": 88.9,
+"dif_pct": 91.4,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-blanco/"
+},
+{
+"tipo": "caro",
+"id": "gabinete-raptor-thunder-strike-tg-x2-mid-tower-rgb-fan-x1-wh",
+"producto": "Gabinete Raptor Thunder Strike Tg X2 Mid-tower Rgb Fan X1 White",
+"tienda": "Backup Computación",
+"precio": 81450.0,
+"mediana_otras": 57785,
+"dif_pct": 41.0,
+"url": "https://backupcomputacion.com.ar/producto/gabinete-raptor-thunder-strike-tg-x2-mid-tower-rgb-fan-x1-white/"
 },
 {
 "tipo": "caro",
@@ -307,8 +337,8 @@
 "producto": "Fuente 650w 80+ Bronze Mag A650bn Msi",
 "tienda": "Backup Computación",
 "precio": 127170.0,
-"mediana_otras": 89427,
-"dif_pct": 42.2,
+"mediana_otras": 89712,
+"dif_pct": 41.8,
 "url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a650bn-650w-80-plus-bronze/"
 },
 {
@@ -317,8 +347,8 @@
 "producto": "Pasta Térmica Corsair Xtm60 De Alto Rendimiento Para Cpu / Gpu",
 "tienda": "Backup Computación",
 "precio": 46170.0,
-"mediana_otras": 25925,
-"dif_pct": 78.1,
+"mediana_otras": 26450,
+"dif_pct": 74.6,
 "url": "https://backupcomputacion.com.ar/producto/pasta-termica-corsair-xtm60-de-alto-rendimiento-para-cpu-gpu/"
 },
 {
@@ -337,8 +367,8 @@
 "producto": "Perifericos Auricular Logitech H390 Black USB 981-000014",
 "tienda": "Backup Computación",
 "precio": 85590.0,
-"mediana_otras": 56600,
-"dif_pct": 51.2,
+"mediana_otras": 55795,
+"dif_pct": 53.4,
 "url": "https://backupcomputacion.com.ar/producto/auricular-c-microfono-logitech-h390-negro-981-000014/"
 },
 {
@@ -346,9 +376,9 @@
 "id": "auricular-c-microfono-logitech-h151-blk-1-jack-981-000587",
 "producto": "Auricular c/Microfono Logitech H151 Blk 1 Jack 981-000587",
 "tienda": "Backup Computación",
-"precio": 58230.0,
-"mediana_otras": 35780,
-"dif_pct": 62.7,
+"precio": 58680.0,
+"mediana_otras": 35865,
+"dif_pct": 63.6,
 "url": "https://backupcomputacion.com.ar/producto/auricular-c-microfono-logitech-h151-blk-1-jack-981-000587/"
 },
 {
@@ -453,16 +483,6 @@
 },
 {
 "tipo": "caro",
-"id": "teclado-mouse-logitech-wir-mk540-black-920-008673",
-"producto": "KIT LOGITECH Teclado + Mouse WIR MK540 Black 920-008673",
-"tienda": "Backup Computación",
-"precio": 101970.0,
-"mediana_otras": 71109,
-"dif_pct": 43.4,
-"url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk540-black-920-008673/"
-},
-{
-"tipo": "caro",
 "id": "teclado-logitech-bluetooth-k380s-pebble-rose-920-011785",
 "producto": "Perifericos Teclado Bluetooth Logitech Pebble Keys 2 K380S Pink 920-011785",
 "tienda": "Backup Computación",
@@ -486,9 +506,9 @@
 "id": "mouse-logitech-wir-m350s-pebble-2-black-910-007049",
 "producto": "Mouse Logitech Wir M350s Pebble 2 Black 910-007049",
 "tienda": "Backup Computación",
-"precio": 58860.0,
-"mediana_otras": 36360,
-"dif_pct": 61.9,
+"precio": 58950.0,
+"mediana_otras": 36467,
+"dif_pct": 61.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m350s-pebble-2-black-910-007049/"
 },
 {
@@ -506,9 +526,9 @@
 "id": "mouse-logitech-wir-m190-black-blue-910-005903",
 "producto": "Mouse Logitech Wir M190 Black/Blue 910-005903",
 "tienda": "Backup Computación",
-"precio": 34110.0,
-"mediana_otras": 16964,
-"dif_pct": 101.1,
+"precio": 34200.0,
+"mediana_otras": 17095,
+"dif_pct": 100.1,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-bluetooth-m196-white-910-007457/"
 },
 {
@@ -583,13 +603,23 @@
 },
 {
 "tipo": "caro",
-"id": "web-cam-logitech-brio-100-graphite-960-001586",
-"producto": "Web Cam Logitech Brio 100 Graphite 960-001586",
-"tienda": "Backup Computación",
-"precio": 84150.0,
-"mediana_otras": 55608,
-"dif_pct": 51.3,
-"url": "https://backupcomputacion.com.ar/producto/web-cam-logitech-brio-100-graphite-960-001586-8595/"
+"id": "fan-cooler-cooler-master-mf120-lite-white-argb-120mm",
+"producto": "FAN Cooler MASTER MF120 Lite White ARGB 120MM",
+"tienda": "Nickhard",
+"precio": 31135.0,
+"mediana_otras": 20974,
+"dif_pct": 48.4,
+"url": "https://nickhard.com.ar/productos/fan-cooler-master-mf120-lite-argb-120mm-white/"
+},
+{
+"tipo": "caro",
+"id": "fan-cooler-cooler-master-mf120-lite-black-argb-120mm",
+"producto": "FAN Cooler MASTER MF120 Lite Black ARGB 120MM",
+"tienda": "Nickhard",
+"precio": 27365.0,
+"mediana_otras": 15610,
+"dif_pct": 75.3,
+"url": "https://nickhard.com.ar/productos/fan-cooler-master-mf120-lite-argb-120mm-black/"
 },
 {
 "tipo": "caro",
@@ -604,21 +634,21 @@
 {
 "tipo": "caro",
 "id": "cpu-cooler-msi-mag-corefrozr-aa13-black",
-"producto": "Cooler Cpu Mag Corefrozr Aa13 Black Msi",
+"producto": "Cpu Cooler Msi Mag Corefrozr Aa13 Black",
 "tienda": "Liontech Gaming",
 "precio": 61999.99,
-"mediana_otras": 40045,
-"dif_pct": 54.8,
+"mediana_otras": 37700,
+"dif_pct": 64.5,
 "url": "https://www.liontech-gaming.com/product/cpu-cooler-msi-mag-corefrozr-aa13-black/"
 },
 {
 "tipo": "caro",
 "id": "cpu-cooler-msi-mag-corefrozr-aa13-black",
-"producto": "Cooler Cpu Mag Corefrozr Aa13 Black Msi",
+"producto": "Cpu Cooler Msi Mag Corefrozr Aa13 Black",
 "tienda": "Backup Computación",
 "precio": 68220.0,
-"mediana_otras": 40045,
-"dif_pct": 70.4,
+"mediana_otras": 37700,
+"dif_pct": 81.0,
 "url": "https://backupcomputacion.com.ar/producto/cpu-cooler-msi-mag-corefrozr-aa13-black-5743/"
 },
 {
@@ -666,9 +696,9 @@
 "id": "teclado-logitech-bluetooth-k250-pebble-graphite-920-013445",
 "producto": "Perifericos Teclado Bluetooth Logitech K250 Pebble Graphite 920-013445",
 "tienda": "Backup Computación",
-"precio": 48690.0,
+"precio": 48780.0,
 "mediana_otras": 27850,
-"dif_pct": 74.8,
+"dif_pct": 75.2,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-bluetooth-k250-pebble-graphite-920-013445/"
 },
 {
@@ -907,8 +937,8 @@
 "producto": "Fuente Thermaltake Smart 500W 80Plus White",
 "tienda": "Backup Computación",
 "precio": 104760.0,
-"mediana_otras": 73639,
-"dif_pct": 42.3,
+"mediana_otras": 73243,
+"dif_pct": 43.0,
 "url": "https://backupcomputacion.com.ar/producto/fuente-thermaltake-smart-500w-80-plus-white-2424/"
 },
 {
@@ -947,8 +977,8 @@
 "producto": "Cable Corsair Icue Link Kit X5 Conector Derecho Negro",
 "tienda": "Armytech",
 "precio": 39470.81,
-"mediana_otras": 104904,
-"dif_pct": -62.4,
+"mediana_otras": 108020,
+"dif_pct": -63.5,
 "url": "https://www.armytech.com.ar/fuentes/6202-cable-corsair-icue-link-kit-x5-conector-derecho-negro.html"
 },
 {
@@ -993,13 +1023,13 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-inal-mbrico-logitech-m185-rojo",
-"producto": "Mouse Logitech M185 Inalambrico Rojo",
-"tienda": "Dinobyte",
-"precio": 26200.0,
-"mediana_otras": 16199,
-"dif_pct": 61.7,
-"url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m185-rojo/"
+"id": "disco-ssd-m-2-hiksemi-512gb-wave-nvme-gen3",
+"producto": "Disco SSD M.2 NVMe 512GB Hiksemi Wave Gen3",
+"tienda": "NET Gaming",
+"precio": 211212.0,
+"mediana_otras": 149495,
+"dif_pct": 41.3,
+"url": "https://netgaming.ar/almacenamiento/todo-en-almacenamiento/disco-ssd-m.2-nvme-512gb-hiksemi-wave-gen3-240057.html"
 },
 {
 "tipo": "caro",
@@ -1030,6 +1060,16 @@
 "mediana_otras": 8746,
 "dif_pct": 126.7,
 "url": "https://nickhard.com.ar/productos/mouse-trust-carve-con-cable-usb-para-oficina-negro/"
+},
+{
+"tipo": "caro",
+"id": "mouse-trust-matt-primo-wireless-white",
+"producto": "Mouse Trust Matt Primo Wireless White",
+"tienda": "Nickhard",
+"precio": 23335.0,
+"mediana_otras": 10530,
+"dif_pct": 121.6,
+"url": "https://nickhard.com.ar/productos/mouse-trust-matt-primo-wireless-white/"
 },
 {
 "tipo": "caro",
@@ -1303,6 +1343,16 @@
 },
 {
 "tipo": "caro",
+"id": "mouse-pad-genius-g-pad-rs2-230s-black",
+"producto": "Mouse Pad GENIUS G-PAD RS2 230S BLACK",
+"tienda": "Nickhard",
+"precio": 21125.0,
+"mediana_otras": 9747,
+"dif_pct": 116.7,
+"url": "https://nickhard.com.ar/productos/mouse-pad-genius-g-pad-rs2-230s-black/"
+},
+{
+"tipo": "caro",
 "id": "mouse-pad-trust-bigfoot-red",
 "producto": "MOUSE PAD TRUST BIGFOOT RED",
 "tienda": "Nickhard",
@@ -1320,6 +1370,16 @@
 "mediana_otras": 22567,
 "dif_pct": 46.6,
 "url": "https://nickhard.com.ar/productos/mouse-trust-fyda-wireless-eco/"
+},
+{
+"tipo": "caro",
+"id": "mouse-trust-matt-primo-wireless-blue",
+"producto": "Mouse Trust Matt Primo Wireless Blue",
+"tienda": "Nickhard",
+"precio": 23335.0,
+"mediana_otras": 11279,
+"dif_pct": 106.9,
+"url": "https://nickhard.com.ar/productos/mouse-trust-matt-primo-wireless-blue/"
 },
 {
 "tipo": "caro",
@@ -1603,16 +1663,6 @@
 },
 {
 "tipo": "caro",
-"id": "teclado-gamer-trust-avonn-es-gxt-830rw",
-"producto": "Teclado Gamer Trust Avonn Es Gxt 830rw",
-"tienda": "Nickhard",
-"precio": 29185.0,
-"mediana_otras": 18770,
-"dif_pct": 55.5,
-"url": "https://nickhard.com.ar/productos/teclado-gamer-trust-avonn-es-gxt-830rw/"
-},
-{
-"tipo": "caro",
 "id": "teclado-trust-bluethooth-basics-es",
 "producto": "TECLADO TRUST BLUETHOOTH BASICS ES",
 "tienda": "Nickhard",
@@ -1667,8 +1717,8 @@
 "producto": "Fuente MSI MAG A600DN II 600W 80 Plus White (6657)",
 "tienda": "Backup Computación",
 "precio": 120330.0,
-"mediana_otras": 83162,
-"dif_pct": 44.7,
+"mediana_otras": 84334,
+"dif_pct": 42.7,
 "url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a600dn-ii-600w-80-plus-white/"
 },
 {
@@ -1713,16 +1763,6 @@
 },
 {
 "tipo": "caro",
-"id": "teclado-gamer-raptor-fireclaw-m81-wireless-mecanico-retroilu-1",
-"producto": "Teclado Gamer Raptor Fireclaw M81 Wireless Mecanico Retroiluminado Red Outemu Black",
-"tienda": "Backup Computación",
-"precio": 70740.0,
-"mediana_otras": 49577,
-"dif_pct": 42.7,
-"url": "https://backupcomputacion.com.ar/producto/teclado-gamer-raptor-fireclaw-m81-wireless-mecanico-retroiluminado-red-outemu-black/"
-},
-{
-"tipo": "caro",
 "id": "teclado-gamer-raptor-fireclaw-m81-mecanico-retroiluminado-sw",
 "producto": "Teclado Gamer Raptor Fireclaw M81 Mecanico Retroiluminado Switch Red Outemu White",
 "tienda": "Backup Computación",
@@ -1747,48 +1787,28 @@
 "producto": "Mouse Pad Corsair MM Anti-fray Cloth Medium Black",
 "tienda": "SCP Hardstore",
 "precio": 19695.0,
-"mediana_otras": 32841,
-"dif_pct": -40.0,
+"mediana_otras": 38438,
+"dif_pct": -48.8,
 "url": "https://www.scphardstore.com/producto/mouse-pad-corsair-mm-anti-fray-cloth-medium-black/"
 },
 {
-"tipo": "caro",
-"id": "mouse-pad-corsair-mm-anti-fray-cloth-medium-black",
-"producto": "Mouse Pad Corsair MM Anti-fray Cloth Medium Black",
-"tienda": "Backup Computación",
-"precio": 39240.0,
-"mediana_otras": 23068,
-"dif_pct": 70.1,
-"url": "https://backupcomputacion.com.ar/producto/mouse-pad-corsair-mm-anti-fray-cloth-medium-black/"
-},
-{
-"tipo": "caro",
+"tipo": "barato",
 "id": "mouse-pad-corsair-mm-anti-fray-cloth-large-black",
 "producto": "Mouse Pad Corsair MM Anti-fray Cloth Large Black",
-"tienda": "Backup Computación",
-"precio": 46620.0,
-"mediana_otras": 29673,
-"dif_pct": 57.1,
-"url": "https://backupcomputacion.com.ar/producto/mouse-pad-corsair-mm-anti-fray-cloth-large-black/"
-},
-{
-"tipo": "caro",
-"id": "auricular-corsair-hs35-v3-gaming-stereo-3-5mm-white",
-"producto": "Auricular Corsair HS35 V3 Gaming Stereo 3.5mm White",
-"tienda": "Backup Computación",
-"precio": 132480.0,
-"mediana_otras": 88162,
-"dif_pct": 50.3,
-"url": "https://backupcomputacion.com.ar/producto/auricular-corsair-hs35-v3-gaming-stereo-3-5mm-white/"
+"tienda": "SCP Hardstore",
+"precio": 25385.0,
+"mediana_otras": 45378,
+"dif_pct": -44.1,
+"url": "https://www.scphardstore.com/producto/mouse-pad-corsair-mm-anti-fray-cloth-large-black/"
 },
 {
 "tipo": "caro",
 "id": "placa-de-video-asus-geforce-gt710-2gb-d5-evo-sl",
-"producto": "PLACA DE VIDEO GeForce GT 710-SL 2GB ASUS BRK EVO",
+"producto": "Placa De Video Nvidia Geforce Asus GT 710 2GB GDDR5 GT710-SL-2GD5-BRK-EVO",
 "tienda": "Acuario Insumos",
 "precio": 179826.0,
-"mediana_otras": 124176,
-"dif_pct": 44.8,
+"mediana_otras": 125861,
+"dif_pct": 42.9,
 "url": "https://insumosacuario.com.ar/hardware/placas-de-video-nvidia/placa-de-video-asus-geforce-gt-710-evo-2gb-gddr5-223166.html"
 },
 {
@@ -1796,9 +1816,9 @@
 "id": "mouse-logitech-wir-m280-black-910-004284",
 "producto": "Perifericos Mouse Inalambrico Logitech M280 Comfort Plus Black 910-004284",
 "tienda": "Backup Computación",
-"precio": 37800.0,
-"mediana_otras": 18898,
-"dif_pct": 100.0,
+"precio": 37980.0,
+"mediana_otras": 19308,
+"dif_pct": 96.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m280-black-910-004284/"
 },
 {
@@ -1826,9 +1846,9 @@
 "id": "mouse-logitech-wir-m170-black-blister-910-004940",
 "producto": "Perifericos Mouse Inalambrico Logitech M170 Black 910-004940",
 "tienda": "Backup Computación",
-"precio": 29880.0,
-"mediana_otras": 12485,
-"dif_pct": 139.3,
+"precio": 30060.0,
+"mediana_otras": 12566,
+"dif_pct": 139.2,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m170-black-blister-910-004940/"
 },
 {
@@ -1916,9 +1936,9 @@
 "id": "mouse-bluetooth-logitech-m240-silent-black-910-007113",
 "producto": "Mouse LOGITECH Blueetooth M240 Silent Black 910-007113",
 "tienda": "Backup Computación",
-"precio": 47790.0,
-"mediana_otras": 26749,
-"dif_pct": 78.7,
+"precio": 47880.0,
+"mediana_otras": 26774,
+"dif_pct": 78.8,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-bluetooth-m240-silent-black-910-007113/"
 },
 {
@@ -1927,7 +1947,7 @@
 "producto": "Teclado Gamer Raptor Fireclaw M68 Mecanico Retroiluminado Switch Red Outemu White",
 "tienda": "Backup Computación",
 "precio": 55800.0,
-"mediana_otras": 34977,
+"mediana_otras": 34988,
 "dif_pct": 59.5,
 "url": "https://backupcomputacion.com.ar/producto/teclado-gamer-raptor-fireclaw-m68-mecanico-retroiluminado-switch-red-outemu-white-7879/"
 },
@@ -1996,8 +2016,8 @@
 "id": "teclado-logitech-touch-k400-plus-dark-920-007123",
 "producto": "Perifericos Teclado Inalambrico Logitech K400 Plus Media 920-007123",
 "tienda": "Backup Computación",
-"precio": 67770.0,
-"mediana_otras": 44170,
+"precio": 66870.0,
+"mediana_otras": 43590,
 "dif_pct": 53.4,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-touch-k400-plus-dark-920-007123/"
 },
@@ -2017,8 +2037,8 @@
 "producto": "Mouse Corsair Harpoon RGB Wireless Slipstream",
 "tienda": "Backup Computación",
 "precio": 131220.0,
-"mediana_otras": 88924,
-"dif_pct": 47.6,
+"mediana_otras": 88674,
+"dif_pct": 48.0,
 "url": "https://backupcomputacion.com.ar/producto/mouse-corsair-harpoon-rgb-wireless-slipstream-0750/"
 },
 {
@@ -2046,9 +2066,9 @@
 "id": "teclado-logitech-g213-prodigy-gaming-920-008086-espa-ol",
 "producto": "Teclado Logitech G213 RGB Prodigy Gaming Español 920-008086(5901)",
 "tienda": "Backup Computación",
-"precio": 119250.0,
-"mediana_otras": 80951,
-"dif_pct": 47.3,
+"precio": 105840.0,
+"mediana_otras": 75157,
+"dif_pct": 40.8,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-g213-rgb-prodigy-gaming-espanol-920-0080865901/"
 },
 {
@@ -2076,9 +2096,9 @@
 "id": "mouse-logitech-m100-black-910-001601",
 "producto": "Mouse Logitech M100 Black 910-001601",
 "tienda": "Backup Computación",
-"precio": 25650.0,
-"mediana_otras": 9348,
-"dif_pct": 174.4,
+"precio": 25560.0,
+"mediana_otras": 9338,
+"dif_pct": 173.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-m100-black-910-001601/"
 },
 {
@@ -2166,9 +2186,9 @@
 "id": "teclado-mouse-logitech-wir-mk295-silent-blk-920-009792",
 "producto": "KIT LOGITECH Teclado + Mouse WIR MK295 Silent BLK 920-009792",
 "tienda": "Backup Computación",
-"precio": 73080.0,
+"precio": 72990.0,
 "mediana_otras": 48008,
-"dif_pct": 52.2,
+"dif_pct": 52.0,
 "url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk295-silent-blk-920-009792/"
 },
 {
@@ -2176,9 +2196,9 @@
 "id": "web-cam-logitech-c270-black-960-000694",
 "producto": "Perifericos Camara WebCam Logitech C270 Hd 720p 30fps C/Mic 960-000694",
 "tienda": "Backup Computación",
-"precio": 64530.0,
-"mediana_otras": 39145,
-"dif_pct": 64.8,
+"precio": 64800.0,
+"mediana_otras": 39411,
+"dif_pct": 64.4,
 "url": "https://backupcomputacion.com.ar/producto/web-cam-logitech-c270-black-960-000694/"
 },
 {
@@ -2187,8 +2207,8 @@
 "producto": "Water Cooler ASUS ROG RYUO III 240 ARGB 240MM",
 "tienda": "Rocket Hard",
 "precio": 390844.0,
-"mediana_otras": 262203,
-"dif_pct": 49.1,
+"mediana_otras": 273100,
+"dif_pct": 43.1,
 "url": "https://rockethard.com.ar/refrigeracion/refrigeracion-liquida/water-cooler-asus-rog-ryuo-iii-240-argb-162824.html"
 },
 {
@@ -2197,8 +2217,8 @@
 "producto": "Water Cooler ASUS ROG RYUO III 240 ARGB 240MM",
 "tienda": "Hyper Gaming",
 "precio": 402400.0,
-"mediana_otras": 262203,
-"dif_pct": 53.5,
+"mediana_otras": 273100,
+"dif_pct": 47.3,
 "url": "https://hypergaming.com.ar/refrigeracion/water-cooling/water-cooling-rog-ryuo-iii-240-argb-asus-123971.html"
 },
 {
@@ -2240,16 +2260,6 @@
 "mediana_otras": 21537,
 "dif_pct": 55.5,
 "url": "https://backupcomputacion.com.ar/producto/soporte-raptor-arclaw-p-auricular-gamer-7398/"
-},
-{
-"tipo": "barato",
-"id": "placa-de-video-geforce-rtx-5070-ti-16gb-msi-ventus-3x-oc",
-"producto": "Placa de Video MSI GeForce RTX 5070 Ti Ventus 3X OC 16GB GDDR7",
-"tienda": "Nickhard",
-"precio": 2014658.1,
-"mediana_otras": 3473490,
-"dif_pct": -42.0,
-"url": "https://nickhard.com.ar/productos/placa-msi-nvidia-geforce-rtx-5070-ti-16g-ventus-3x-oc/"
 },
 {
 "tipo": "barato",
@@ -2326,9 +2336,9 @@
 "id": "mouse-logitech-g305-lightspeed-wireless-menta-910-006377",
 "producto": "Perifericos Mouse Inalambrico Logitech G305 Menta Lightspeed Gamer 910-006377",
 "tienda": "Backup Computación",
-"precio": 82440.0,
-"mediana_otras": 53595,
-"dif_pct": 53.8,
+"precio": 76680.0,
+"mediana_otras": 51378,
+"dif_pct": 49.2,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-mint-910-006377/"
 },
 {
@@ -2346,9 +2356,9 @@
 "id": "mouse-logitech-g305-lightspeed-wireless-black-910-005281",
 "producto": "Perifericos Mouse Inalambrico Logitech G305 Black Lightspeed Gamer 910-005281",
 "tienda": "Backup Computación",
-"precio": 82170.0,
+"precio": 80820.0,
 "mediana_otras": 53025,
-"dif_pct": 55.0,
+"dif_pct": 52.4,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-black-910-005281/"
 },
 {
@@ -2356,9 +2366,9 @@
 "id": "mouse-logitech-g203-lightsync-blue-910-005795",
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync Blue Gamer 910-005795",
 "tienda": "Backup Computación",
-"precio": 61380.0,
+"precio": 56970.0,
 "mediana_otras": 32799,
-"dif_pct": 87.1,
+"dif_pct": 73.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-blue-910-005795/"
 },
 {
@@ -2366,9 +2376,9 @@
 "id": "mouse-logitech-g203-gaming-lightsync-black-910-005793",
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync Black Gamer 910-005793",
 "tienda": "Backup Computación",
-"precio": 54900.0,
-"mediana_otras": 32515,
-"dif_pct": 68.8,
+"precio": 55170.0,
+"mediana_otras": 33250,
+"dif_pct": 65.9,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-black-910-005793/"
 },
 {
@@ -2392,13 +2402,23 @@
 "url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk470-slim-black-920-009266/"
 },
 {
+"tipo": "caro",
+"id": "kit-logitech-teclado-mouse-wir-mk235-grey-920-007901",
+"producto": "KIT LOGITECH Teclado + Mouse WIR MK235 Grey 920-007901",
+"tienda": "Backup Computación",
+"precio": 56610.0,
+"mediana_otras": 34976,
+"dif_pct": 61.9,
+"url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk235-grey-920-007901/"
+},
+{
 "tipo": "barato",
 "id": "teclado-mouse-logitech-mk120-black-920-004428",
 "producto": "KIT LOGITECH Teclado + Mouse MK120 Black 920-004428",
 "tienda": "SCP Hardstore",
 "precio": 16991.0,
-"mediana_otras": 32628,
-"dif_pct": -47.9,
+"mediana_otras": 32730,
+"dif_pct": -48.1,
 "url": "https://www.scphardstore.com/producto/kit-logitech-teclado-mouse-mk120-black-920-004428/"
 },
 {
@@ -2406,9 +2426,9 @@
 "id": "teclado-mouse-logitech-mk120-black-920-004428",
 "producto": "KIT LOGITECH Teclado + Mouse MK120 Black 920-004428",
 "tienda": "Backup Computación",
-"precio": 41400.0,
-"mediana_otras": 20424,
-"dif_pct": 102.7,
+"precio": 41490.0,
+"mediana_otras": 20480,
+"dif_pct": 102.6,
 "url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-mk120-black-920-004428/"
 },
 {
@@ -2437,8 +2457,8 @@
 "producto": "Fuente Raptor Volt 500W 80 Plus Silver Blanco",
 "tienda": "Backup Computación",
 "precio": 93960.0,
-"mediana_otras": 65210,
-"dif_pct": 44.1,
+"mediana_otras": 66320,
+"dif_pct": 41.7,
 "url": "https://backupcomputacion.com.ar/producto/fuente-raptor-volt-500w-80-plus-silver-blanco-2876/"
 },
 {
@@ -2447,8 +2467,8 @@
 "producto": "Disco SSD M.2 WESTERN DIGITAL 2TB Black SN850X NVMe Gen4",
 "tienda": "WIZ TECH",
 "precio": 999000.0,
-"mediana_otras": 1746145,
-"dif_pct": -42.8,
+"mediana_otras": 1759595,
+"dif_pct": -43.2,
 "url": "https://wiztech.com.ar/catalogo/producto/ssd/923/western-digital-black-sn850x-2tb-nvme-ssd"
 },
 {
@@ -2457,8 +2477,8 @@
 "producto": "Disco Solido Interno Western Digital 1Tb Green Sn350 Nvme",
 "tienda": "SCP Hardstore",
 "precio": 525990.0,
-"mediana_otras": 324272,
-"dif_pct": 62.2,
+"mediana_otras": 317817,
+"dif_pct": 65.5,
 "url": "https://www.scphardstore.com/producto/disco-ssd-m-2-western-digital-1tb-green-sn350-nvme-gen3/"
 },
 {
@@ -2486,9 +2506,9 @@
 "id": "auricular-c-microfono-logitech-h111-blk-1-jack-981-000612",
 "producto": "Auriculares Con Micrófono Logitech H111 981-000612 Oficina Ajustable Color Gris",
 "tienda": "Backup Computación",
-"precio": 44100.0,
-"mediana_otras": 23407,
-"dif_pct": 88.4,
+"precio": 44190.0,
+"mediana_otras": 23496,
+"dif_pct": 88.1,
 "url": "https://backupcomputacion.com.ar/producto/auricular-c-microfono-logitech-h111-blk-1-jack-981-000612/"
 },
 {
@@ -2497,9 +2517,19 @@
 "producto": "Mouse Gamer Wireless Logitech G305 Blanco",
 "tienda": "ShopGamer",
 "precio": 125767.85,
-"mediana_otras": 57013,
-"dif_pct": 120.6,
+"mediana_otras": 57407,
+"dif_pct": 119.1,
 "url": "https://www.shopgamer.com.ar/productos/shp-mouse-inalambrico-logitech-g305-x-blanco-910-007746/"
+},
+{
+"tipo": "caro",
+"id": "mouse-inal-mbrico-genius-nx-7010-turquesa",
+"producto": "Mouse Inalámbrico GENIUS NX-7010 Turquesa",
+"tienda": "Nickhard",
+"precio": 23985.0,
+"mediana_otras": 15500,
+"dif_pct": 54.7,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-nx-7010-turquesa/"
 },
 {
 "tipo": "caro",
@@ -2516,9 +2546,9 @@
 "id": "mouse-inal-mbrico-genius-recargable-eco-8015-plata",
 "producto": "Mouse Inalámbrico Genius Recargable Eco-8015 Plata",
 "tienda": "Nickhard",
-"precio": 30160.0,
+"precio": 30225.0,
 "mediana_otras": 21025,
-"dif_pct": 43.4,
+"dif_pct": 43.8,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-recargable-eco-8015-plata/"
 },
 {
@@ -2526,10 +2556,20 @@
 "id": "mouse-inal-mbrico-genius-recargable-eco-8015-gris",
 "producto": "Mouse Inalámbrico Genius Recargable Eco-8015 Gris",
 "tienda": "Nickhard",
-"precio": 30160.0,
+"precio": 30225.0,
 "mediana_otras": 21025,
-"dif_pct": 43.4,
+"dif_pct": 43.8,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-recargable-eco-8015-gris/"
+},
+{
+"tipo": "caro",
+"id": "mouse-inal-mbrico-genius-nx-7010-rojo",
+"producto": "Mouse Inalámbrico Genius NX-7010 Rojo",
+"tienda": "Nickhard",
+"precio": 23985.0,
+"mediana_otras": 15500,
+"dif_pct": 54.7,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-nx-7010-rojo/"
 },
 {
 "tipo": "caro",
@@ -2550,26 +2590,6 @@
 "mediana_otras": 139135,
 "dif_pct": 51.0,
 "url": "https://maxtecno.com.ar/producto/watercooler-msi-mag-coreliquid-e240/"
-},
-{
-"tipo": "caro",
-"id": "mouse-logitech-m280-inalambrico-gris",
-"producto": "Mouse Logitech M280 Inalámbrico Gris",
-"tienda": "Dinobyte",
-"precio": 29000.0,
-"mediana_otras": 18869,
-"dif_pct": 53.7,
-"url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m280-gris/"
-},
-{
-"tipo": "caro",
-"id": "gabinete-corsair-3500x-rs-r-argb-mid-tower-tg-black",
-"producto": "Gabinete Corsair 3500X RS-R ARGB Mid-Tower TG Black",
-"tienda": "Backup Computación",
-"precio": 271530.0,
-"mediana_otras": 184416,
-"dif_pct": 47.2,
-"url": "https://backupcomputacion.com.ar/producto/gabinete-corsair-3500x-rs-r-argb-mid-tower-tg-black/"
 },
 {
 "tipo": "caro",
@@ -2626,29 +2646,19 @@
 "id": "mouse-bluetooth-logitech-m240-silent-white-910-007116",
 "producto": "Perifericos Mouse Bluetooth Logitech M240 Silent Off White 910-007116",
 "tienda": "Backup Computación",
-"precio": 47970.0,
+"precio": 47880.0,
 "mediana_otras": 27150,
-"dif_pct": 76.7,
+"dif_pct": 76.4,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-bluetooth-m240-silent-white-910-007116/"
-},
-{
-"tipo": "caro",
-"id": "auricular-jbl-quantum-100m2-gaming-surround-negro",
-"producto": "Auricular JBL Quantum 100M2 Gaming Surround Negro",
-"tienda": "Backup Computación",
-"precio": 120870.0,
-"mediana_otras": 79196,
-"dif_pct": 52.6,
-"url": "https://backupcomputacion.com.ar/producto/auricular-jbl-quantum-100m2-gaming-surround-negro-5557/"
 },
 {
 "tipo": "caro",
 "id": "game-pad-logitech-f310-cableado-pc-940-000110",
 "producto": "Perifericos Joystick Logitech F310 Black 940-000110",
 "tienda": "Backup Computación",
-"precio": 58770.0,
-"mediana_otras": 37402,
-"dif_pct": 57.1,
+"precio": 58590.0,
+"mediana_otras": 37334,
+"dif_pct": 56.9,
 "url": "https://backupcomputacion.com.ar/producto/game-pad-logitech-f310-cableado-pc-940-000110/"
 },
 {
@@ -2776,9 +2786,9 @@
 "id": "teclado-bluetooth-logitech-pebble-keys-2-k380s-graphite-920",
 "producto": "Perifericos Teclado Bluetooth Logitech Pebble Keys 2 K380S Graphite 920-011783",
 "tienda": "Backup Computación",
-"precio": 83520.0,
+"precio": 83700.0,
 "mediana_otras": 58070,
-"dif_pct": 43.8,
+"dif_pct": 44.1,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-bluetooth-k380s-pebble-graphite-920-011783/"
 },
 {
@@ -2826,9 +2836,9 @@
 "id": "game-pad-logitech-f710-wireless-940-000117",
 "producto": "Perifericos Joystick Logitech F710 Wireless 940-000117",
 "tienda": "Backup Computación",
-"precio": 90810.0,
-"mediana_otras": 62688,
-"dif_pct": 44.9,
+"precio": 91080.0,
+"mediana_otras": 62835,
+"dif_pct": 45.0,
 "url": "https://backupcomputacion.com.ar/producto/game-pad-logitech-f710-wireless-940-000117-8859/"
 },
 {
@@ -2863,6 +2873,16 @@
 },
 {
 "tipo": "caro",
+"id": "teclado-y-mouse-c-cable-xtech-xtk-301s-negro",
+"producto": "Teclado y Mouse c/Cable Xtech XTK-301S Negro",
+"tienda": "Nickhard",
+"precio": 29315.0,
+"mediana_otras": 18610,
+"dif_pct": 57.5,
+"url": "https://nickhard.com.ar/productos/teclado-y-mouse-c-cable-xtech-xtk-301s-negro/"
+},
+{
+"tipo": "caro",
 "id": "teclado-trust-primo-es",
 "producto": "Teclado Trust Primo Es",
 "tienda": "ShopGamer",
@@ -2873,13 +2893,53 @@
 },
 {
 "tipo": "caro",
+"id": "mouse-pad-logitech-m-rosa",
+"producto": "Mouse Pad Logitech M Rosa",
+"tienda": "Nickhard",
+"precio": 30875.0,
+"mediana_otras": 20897,
+"dif_pct": 47.8,
+"url": "https://nickhard.com.ar/productos/mouse-pad-logitech-m-rosa/"
+},
+{
+"tipo": "caro",
+"id": "mouse-pad-logitech-m-azul",
+"producto": "Mouse Pad Logitech M Azul",
+"tienda": "Nickhard",
+"precio": 30875.0,
+"mediana_otras": 20358,
+"dif_pct": 51.7,
+"url": "https://nickhard.com.ar/productos/mouse-pad-logitech-m-azul/"
+},
+{
+"tipo": "caro",
 "id": "mouse-bluetooth-logitech-m196-blanco",
 "producto": "Mouse Bluetooth Logitech M196 Blanco",
 "tienda": "Dinobyte",
 "precio": 27000.0,
-"mediana_otras": 17308,
-"dif_pct": 56.0,
+"mediana_otras": 18083,
+"dif_pct": 49.3,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m196-blanco/"
+},
+{
+"tipo": "caro",
+"id": "mouse-bluetooth-logitech-m196-blanco",
+"producto": "Mouse Bluetooth Logitech M196 Blanco",
+"tienda": "Nickhard",
+"precio": 28795.0,
+"mediana_otras": 18083,
+"dif_pct": 59.2,
+"url": "https://nickhard.com.ar/productos/mouse-bluetooth-logitech-m196-blanco/"
+},
+{
+"tipo": "caro",
+"id": "kit-xtech-limpieza-20-en-1",
+"producto": "Kit Xtech , Limpieza, 20 en 1",
+"tienda": "Nickhard",
+"precio": 31785.0,
+"mediana_otras": 21788,
+"dif_pct": 45.9,
+"url": "https://nickhard.com.ar/productos/kit-xtech-limpieza-20-en-1/"
 },
 {
 "tipo": "caro",
@@ -2890,6 +2950,16 @@
 "mediana_otras": 250230,
 "dif_pct": 72.3,
 "url": "https://www.shopgamer.com.ar/productos/shp-fuente-gigabyte-1000w-80-plus-gold-ultradurable-full-modular-gp-ud1000gm/"
+},
+{
+"tipo": "caro",
+"id": "combo-teclado-y-mouse-logitech-mk120-espa-ol",
+"producto": "Combo Teclado y Mouse Logitech MK120 Español",
+"tienda": "Nickhard",
+"precio": 29055.0,
+"mediana_otras": 18729,
+"dif_pct": 55.1,
+"url": "https://nickhard.com.ar/productos/combo-teclado-y-mouse-logitech-mk120-espanol/"
 },
 {
 "tipo": "barato",
@@ -2923,6 +2993,26 @@
 },
 {
 "tipo": "caro",
+"id": "mouse-logitech-m280-inalambrico-gris",
+"producto": "Mouse Logitech M280 Inalámbrico Gris",
+"tienda": "Dinobyte",
+"precio": 29000.0,
+"mediana_otras": 18600,
+"dif_pct": 55.9,
+"url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m280-gris/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-m280-inalambrico-gris",
+"producto": "Mouse Logitech M280 Inalámbrico Gris",
+"tienda": "Nickhard",
+"precio": 30615.0,
+"mediana_otras": 18600,
+"dif_pct": 64.6,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-gris/"
+},
+{
+"tipo": "caro",
 "id": "microprocesador-intel-core-i7-13700",
 "producto": "Microprocesador INTEL RAPTOR LAKE CORE I7 13700 13 GEN C/VIDEO C/COOLER",
 "tienda": "Acuario Insumos",
@@ -2943,6 +3033,26 @@
 },
 {
 "tipo": "caro",
+"id": "combo-teclado-y-mouse-xtech-espa-ol-negro-usb",
+"producto": "Combo teclado y Mouse Xtech español negro USB",
+"tienda": "Nickhard",
+"precio": 31005.0,
+"mediana_otras": 20579,
+"dif_pct": 50.7,
+"url": "https://nickhard.com.ar/productos/combo-teclado-y-mouse-xtech-espanol-negro-usb/"
+},
+{
+"tipo": "caro",
+"id": "teclado-xtech-usb-multi-espa-ol-negro",
+"producto": "Teclado Xtech USB Multi Español Negro",
+"tienda": "Nickhard",
+"precio": 25025.0,
+"mediana_otras": 13640,
+"dif_pct": 83.5,
+"url": "https://nickhard.com.ar/productos/teclado-xtech-usb-multi-espanol-negro/"
+},
+{
+"tipo": "caro",
 "id": "numpad-trust-xalas-usb-1",
 "producto": "Numpad Trust Xalas Usb",
 "tienda": "Nickhard",
@@ -2952,13 +3062,53 @@
 "url": "https://nickhard.com.ar/productos/numpad-trust-xalas-usb/"
 },
 {
+"tipo": "caro",
+"id": "mouse-logitech-m280-inal-mbrico-azul",
+"producto": "Mouse Logitech M280 Inalámbrico Azul",
+"tienda": "Nickhard",
+"precio": 30615.0,
+"mediana_otras": 19517,
+"dif_pct": 56.9,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-azul/"
+},
+{
+"tipo": "caro",
+"id": "teclado-c-cable-logitech-k120-negro",
+"producto": "Teclado c/Cable Logitech K120 Negro",
+"tienda": "Nickhard",
+"precio": 26325.0,
+"mediana_otras": 14849,
+"dif_pct": 77.3,
+"url": "https://nickhard.com.ar/productos/teclado-c-cable-logitech-k120-negro/"
+},
+{
+"tipo": "caro",
+"id": "mouse-pad-logitech-m-grafito",
+"producto": "Mouse Pad Logitech M Grafito",
+"tienda": "Nickhard",
+"precio": 30875.0,
+"mediana_otras": 19572,
+"dif_pct": 57.7,
+"url": "https://nickhard.com.ar/productos/mouse-pad-logitech-m-grafito/"
+},
+{
+"tipo": "caro",
+"id": "auricular-logitech-h111-negro",
+"producto": "Auricular LOGITECH H111 Negro",
+"tienda": "Nickhard",
+"precio": 36335.0,
+"mediana_otras": 25656,
+"dif_pct": 41.6,
+"url": "https://nickhard.com.ar/productos/auricular-logitech-h111-negro/"
+},
+{
 "tipo": "barato",
 "id": "mouse-logitech-m317-inal-mbrico-negro",
 "producto": "Mouse Logitech M317 Inalámbrico Negro",
 "tienda": "Acuario Insumos",
 "precio": 20069.0,
-"mediana_otras": 35813,
-"dif_pct": -44.0,
+"mediana_otras": 34806,
+"dif_pct": -42.3,
 "url": "https://insumosacuario.com.ar/perifericos/mouse/mouse-logitech-m317-inalambrico-negro-161674.html"
 },
 {
@@ -2966,9 +3116,9 @@
 "id": "mouse-logitech-m317-inal-mbrico-negro",
 "producto": "Mouse Logitech M317 Inalámbrico Negro",
 "tienda": "Nickhard",
-"precio": 39650.0,
+"precio": 37635.0,
 "mediana_otras": 26023,
-"dif_pct": 52.4,
+"dif_pct": 44.6,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m317-negro/"
 },
 {
@@ -2983,12 +3133,22 @@
 },
 {
 "tipo": "caro",
+"id": "teclado-gamer-trust-avonn-es-gxt-830rw",
+"producto": "Teclado Gamer Trust Avonn Es Gxt 830rw",
+"tienda": "Nickhard",
+"precio": 29185.0,
+"mediana_otras": 18150,
+"dif_pct": 60.8,
+"url": "https://nickhard.com.ar/productos/teclado-gamer-trust-avonn-es-gxt-830rw/"
+},
+{
+"tipo": "caro",
 "id": "mouse-logitech-m190-inal-mbrico-azul",
 "producto": "Mouse Logitech M190 Inalámbrico Azul",
 "tienda": "Nickhard",
-"precio": 27560.0,
+"precio": 27885.0,
 "mediana_otras": 15826,
-"dif_pct": 74.1,
+"dif_pct": 76.2,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m190-azul/"
 }
 ]
