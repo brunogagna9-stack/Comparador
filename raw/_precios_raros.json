@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-21",
+"fecha": "2026-12-22",
 "items": [
 {
 "tipo": "caro",
@@ -323,16 +323,6 @@
 },
 {
 "tipo": "caro",
-"id": "ean6950376750570",
-"producto": "JOYSTICK REDRAGON G807 SATURN PC/PS3",
-"tienda": "Rocket Hard",
-"precio": 49440.0,
-"mediana_otras": 28012,
-"dif_pct": 76.5,
-"url": "https://rockethard.com.ar/perifericos/joystick/joystick-redragon-g807-saturn-159529.html"
-},
-{
-"tipo": "caro",
 "id": "auricular-c-microfono-logitech-h390-negro-981-000014",
 "producto": "Perifericos Auricular Logitech H390 Black USB 981-000014",
 "tienda": "Backup Computación",
@@ -453,12 +443,22 @@
 },
 {
 "tipo": "caro",
+"id": "teclado-mouse-logitech-wir-mk540-black-920-008673",
+"producto": "KIT LOGITECH Teclado + Mouse WIR MK540 Black 920-008673",
+"tienda": "Backup Computación",
+"precio": 101970.0,
+"mediana_otras": 71109,
+"dif_pct": 43.4,
+"url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk540-black-920-008673/"
+},
+{
+"tipo": "caro",
 "id": "teclado-logitech-bluetooth-k380s-pebble-rose-920-011785",
 "producto": "Perifericos Teclado Bluetooth Logitech Pebble Keys 2 K380S Pink 920-011785",
 "tienda": "Backup Computación",
 "precio": 83610.0,
-"mediana_otras": 56323,
-"dif_pct": 48.4,
+"mediana_otras": 56011,
+"dif_pct": 49.3,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-bluetooth-k380s-pebble-rose-920-011785/"
 },
 {
@@ -500,16 +500,6 @@
 "mediana_otras": 16964,
 "dif_pct": 101.1,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-bluetooth-m196-white-910-007457/"
-},
-{
-"tipo": "caro",
-"id": "mouse-logitech-wir-m185-red-910-003635",
-"producto": "Mouse Logitech Wir M185 Red 910-003635",
-"tienda": "Backup Computación",
-"precio": 33030.0,
-"mediana_otras": 17296,
-"dif_pct": 91.0,
-"url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m185-red-910-003635/"
 },
 {
 "tipo": "caro",
@@ -887,8 +877,8 @@
 "producto": "Teclado Genius Smart KB-100 Black USB",
 "tienda": "Backup Computación",
 "precio": 26820.0,
-"mediana_otras": 11187,
-"dif_pct": 139.7,
+"mediana_otras": 11160,
+"dif_pct": 140.3,
 "url": "https://backupcomputacion.com.ar/producto/teclado-genius-smart-kb-100-black-usb-5574/"
 },
 {
@@ -1553,6 +1543,16 @@
 },
 {
 "tipo": "caro",
+"id": "combo-teclado-mouse-trust-primo-black-usb-silencioso",
+"producto": "Combo Teclado + Mouse Trust Primo Black USB Silencioso",
+"tienda": "Nickhard",
+"precio": 31135.0,
+"mediana_otras": 21889,
+"dif_pct": 42.2,
+"url": "https://nickhard.com.ar/productos/combo-teclado-mouse-trust-primo-black-usb-silencioso/"
+},
+{
+"tipo": "caro",
 "id": "mouse-trust-mydo-silent-wireless-black",
 "producto": "Mouse Trust Mydo Silent Wireless Black",
 "tienda": "Nickhard",
@@ -1577,9 +1577,19 @@
 "producto": "Teclado + Mouse Combo USB Genius KM-123 Black",
 "tienda": "Nickhard",
 "precio": 27495.0,
-"mediana_otras": 17053,
-"dif_pct": 61.2,
+"mediana_otras": 16475,
+"dif_pct": 66.9,
 "url": "https://nickhard.com.ar/productos/teclado-mouse-combo-usb-genius-km-123-black/"
+},
+{
+"tipo": "caro",
+"id": "teclado-mouse-wireless-genius-luxemate-q8100-black",
+"producto": "Teclado + Mouse Wireless Genius Luxemate Q8100 Black",
+"tienda": "Nickhard",
+"precio": 36985.0,
+"mediana_otras": 26159,
+"dif_pct": 41.4,
+"url": "https://nickhard.com.ar/productos/teclado-mouse-wireless-genius-luxemate-q8100-black/"
 },
 {
 "tipo": "caro",
@@ -1597,9 +1607,19 @@
 "producto": "Teclado Gamer Trust Avonn Es Gxt 830rw",
 "tienda": "Nickhard",
 "precio": 29185.0,
-"mediana_otras": 19139,
-"dif_pct": 52.5,
+"mediana_otras": 18770,
+"dif_pct": 55.5,
 "url": "https://nickhard.com.ar/productos/teclado-gamer-trust-avonn-es-gxt-830rw/"
+},
+{
+"tipo": "caro",
+"id": "teclado-trust-bluethooth-basics-es",
+"producto": "TECLADO TRUST BLUETHOOTH BASICS ES",
+"tienda": "Nickhard",
+"precio": 36985.0,
+"mediana_otras": 26020,
+"dif_pct": 42.1,
+"url": "https://nickhard.com.ar/productos/teclado-trust-bluethooth-basics-es/"
 },
 {
 "tipo": "caro",
@@ -1607,8 +1627,8 @@
 "producto": "Teclado USB Genius KB-117 Black",
 "tienda": "Nickhard",
 "precio": 22815.0,
-"mediana_otras": 10659,
-"dif_pct": 114.0,
+"mediana_otras": 10557,
+"dif_pct": 116.1,
 "url": "https://nickhard.com.ar/productos/teclado-usb-genius-kb-117-black/"
 },
 {
@@ -2253,16 +2273,6 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-gamer-logitech-g502-hero-910-005550",
-"producto": "Mouse LOGITECH G502 Black 910-005550",
-"tienda": "Backup Computación",
-"precio": 119790.0,
-"mediana_otras": 81990,
-"dif_pct": 46.1,
-"url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g502-gaming-hero-910-005550/"
-},
-{
-"tipo": "caro",
 "id": "mouse-logitech-g305-lightspeed-wireless-menta-910-006377",
 "producto": "Perifericos Mouse Inalambrico Logitech G305 Menta Lightspeed Gamer 910-006377",
 "tienda": "Backup Computación",
@@ -2407,8 +2417,8 @@
 "producto": "Disco Solido Interno Western Digital 1Tb Green Sn350 Nvme",
 "tienda": "SCP Hardstore",
 "precio": 525990.0,
-"mediana_otras": 323780,
-"dif_pct": 62.5,
+"mediana_otras": 324272,
+"dif_pct": 62.2,
 "url": "https://www.scphardstore.com/producto/disco-ssd-m-2-western-digital-1tb-green-sn350-nvme-gen3/"
 },
 {
@@ -2577,8 +2587,8 @@
 "producto": "Perifericos Mouse Bluetooth Logitech M850 L Signature Comfort Plus 910-007733",
 "tienda": "Backup Computación",
 "precio": 99450.0,
-"mediana_otras": 67120,
-"dif_pct": 48.2,
+"mediana_otras": 68510,
+"dif_pct": 45.2,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-m850-l-graphite-910-007733/"
 },
 {
@@ -2816,9 +2826,9 @@
 "id": "webcam-full-hd-1080p-rightlight-4-logitech-brio-500-negro",
 "producto": "Webcam Full Hd 1080P, Rightlight 4, Logitech Brio 500 Negro",
 "tienda": "ShopGamer",
-"precio": 345547.82,
+"precio": 346594.93,
 "mediana_otras": 230671,
-"dif_pct": 49.8,
+"dif_pct": 50.3,
 "url": "https://www.shopgamer.com.ar/productos/shp-web-cam-logitech-brio-500-graphite-full-hd-960-001412-960-001412/"
 },
 {
@@ -2826,9 +2836,9 @@
 "id": "teclado-trust-primo-es",
 "producto": "Teclado Trust Primo Es",
 "tienda": "ShopGamer",
-"precio": 33855.98,
+"precio": 33958.57,
 "mediana_otras": 16769,
-"dif_pct": 101.9,
+"dif_pct": 102.5,
 "url": "https://www.shopgamer.com.ar/productos/shp-teclado-trust-primo-es-23883/"
 },
 {
@@ -2930,6 +2940,16 @@
 "mediana_otras": 26023,
 "dif_pct": 52.4,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m317-negro/"
+},
+{
+"tipo": "caro",
+"id": "ean6950376750570",
+"producto": "JOYSTICK REDRAGON G807 SATURN PC/PS3",
+"tienda": "Rocket Hard",
+"precio": 49440.0,
+"mediana_otras": 27704,
+"dif_pct": 78.5,
+"url": "https://rockethard.com.ar/perifericos/joystick/joystick-redragon-g807-saturn-159529.html"
 },
 {
 "tipo": "caro",
