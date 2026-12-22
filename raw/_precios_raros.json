@@ -26,9 +26,9 @@
 "id": "micro-procesador-amd-ryzen-3-3200g-4-0-ghz-turbo-oem-s-coole",
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Nickhard",
-"precio": 1286935.0,
+"precio": 1290835.0,
 "mediana_otras": 93093,
-"dif_pct": 1282.4,
+"dif_pct": 1286.6,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-di1fr/"
 },
 {
@@ -160,16 +160,6 @@
 "mediana_otras": 581767,
 "dif_pct": -43.5,
 "url": "https://nickhard.com.ar/productos/memoria-ram-sodimm-ddr4-kingston-16-gb-3200-mhz-1j3i1/"
-},
-{
-"tipo": "caro",
-"id": "memoria-sodimm-32gb-ddr5-5600-adata",
-"producto": "Memoria Ram SODIMM DDR5 - 32Gb 5600 Mhz Adata",
-"tienda": "NET Gaming",
-"precio": 1382531.0,
-"mediana_otras": 975872,
-"dif_pct": 41.7,
-"url": "https://netgaming.ar/memorias/todas-las-memorias/memoria-ram-sodimm-ddr5-32gb-adata-5600mhz-238972.html"
 },
 {
 "tipo": "caro",
@@ -357,8 +347,8 @@
 "producto": "Auricular c/Microfono Logitech H151 Blk 1 Jack 981-000587",
 "tienda": "Backup Computación",
 "precio": 58230.0,
-"mediana_otras": 35385,
-"dif_pct": 64.6,
+"mediana_otras": 35780,
+"dif_pct": 62.7,
 "url": "https://backupcomputacion.com.ar/producto/auricular-c-microfono-logitech-h151-blk-1-jack-981-000587/"
 },
 {
@@ -426,9 +416,9 @@
 "id": "mousepad-razer-goliathus-mobile-stealth-small",
 "producto": "Mouse PAD RAZER Goliathus Mobile Stealth Small",
 "tienda": "Nickhard",
-"precio": 28795.0,
+"precio": 28925.0,
 "mediana_otras": 17561,
-"dif_pct": 64.0,
+"dif_pct": 64.7,
 "url": "https://nickhard.com.ar/productos/mousepad-razer-goliathus-mobile-stealth-small/"
 },
 {
@@ -477,8 +467,8 @@
 "producto": "Perifericos Teclado Bluetooth Logitech Pebble Keys 2 K380S Pink 920-011785",
 "tienda": "Backup Computación",
 "precio": 83610.0,
-"mediana_otras": 56011,
-"dif_pct": 49.3,
+"mediana_otras": 56811,
+"dif_pct": 47.2,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-bluetooth-k380s-pebble-rose-920-011785/"
 },
 {
@@ -497,8 +487,8 @@
 "producto": "Mouse Logitech Wir M350s Pebble 2 Black 910-007049",
 "tienda": "Backup Computación",
 "precio": 58860.0,
-"mediana_otras": 36100,
-"dif_pct": 63.0,
+"mediana_otras": 36360,
+"dif_pct": 61.9,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m350s-pebble-2-black-910-007049/"
 },
 {
@@ -507,8 +497,8 @@
 "producto": "MOUSE WIRWLESS LOGITECH M190 BLACK/RED 910-005904",
 "tienda": "Backup Computación",
 "precio": 34290.0,
-"mediana_otras": 16165,
-"dif_pct": 112.1,
+"mediana_otras": 16509,
+"dif_pct": 107.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m190-black-red-910-005904/"
 },
 {
@@ -556,9 +546,9 @@
 "id": "fuente-sfx-500w-20-4-sata",
 "producto": "Fuente Sfx 500W 20+4 SATA",
 "tienda": "Nickhard",
-"precio": 32435.0,
+"precio": 33085.0,
 "mediana_otras": 21671,
-"dif_pct": 49.7,
+"dif_pct": 52.7,
 "url": "https://nickhard.com.ar/productos/fuente-sfx-500w-204-sata/"
 },
 {
@@ -614,21 +604,21 @@
 {
 "tipo": "caro",
 "id": "cpu-cooler-msi-mag-corefrozr-aa13-black",
-"producto": "Cpu Cooler Msi Mag Corefrozr Aa13 Black",
+"producto": "Cooler Cpu Mag Corefrozr Aa13 Black Msi",
 "tienda": "Liontech Gaming",
 "precio": 61999.99,
-"mediana_otras": 37700,
-"dif_pct": 64.5,
+"mediana_otras": 40045,
+"dif_pct": 54.8,
 "url": "https://www.liontech-gaming.com/product/cpu-cooler-msi-mag-corefrozr-aa13-black/"
 },
 {
 "tipo": "caro",
 "id": "cpu-cooler-msi-mag-corefrozr-aa13-black",
-"producto": "Cpu Cooler Msi Mag Corefrozr Aa13 Black",
+"producto": "Cooler Cpu Mag Corefrozr Aa13 Black Msi",
 "tienda": "Backup Computación",
 "precio": 68220.0,
-"mediana_otras": 37700,
-"dif_pct": 81.0,
+"mediana_otras": 40045,
+"dif_pct": 70.4,
 "url": "https://backupcomputacion.com.ar/producto/cpu-cooler-msi-mag-corefrozr-aa13-black-5743/"
 },
 {
@@ -917,8 +907,8 @@
 "producto": "Fuente Thermaltake Smart 500W 80Plus White",
 "tienda": "Backup Computación",
 "precio": 104760.0,
-"mediana_otras": 73071,
-"dif_pct": 43.4,
+"mediana_otras": 73639,
+"dif_pct": 42.3,
 "url": "https://backupcomputacion.com.ar/producto/fuente-thermaltake-smart-500w-80-plus-white-2424/"
 },
 {
@@ -1867,8 +1857,8 @@
 "producto": "Mouse Pad Gamer Raptor Ultra Glide Antideslizante Impermeable L (700x300x3mm)",
 "tienda": "SCP Hardstore",
 "precio": 9336.0,
-"mediana_otras": 23732,
-"dif_pct": -60.7,
+"mediana_otras": 23798,
+"dif_pct": -60.8,
 "url": "https://www.scphardstore.com/producto/mouse-pad-raptor-ultra-glide-antideslizante-impermeable-l-700x300x3mm/"
 },
 {
@@ -1877,8 +1867,8 @@
 "producto": "Mouse Pad Gamer Raptor Ultra Glide Antideslizante Impermeable L (700x300x3mm)",
 "tienda": "Backup Computación",
 "precio": 25560.0,
-"mediana_otras": 15620,
-"dif_pct": 63.6,
+"mediana_otras": 15686,
+"dif_pct": 63.0,
 "url": "https://backupcomputacion.com.ar/producto/mouse-pad-gamer-raptor-ultra-glide-antideslizante-impermeable-l-700x300x3mm-5293/"
 },
 {
@@ -1886,9 +1876,9 @@
 "id": "combo-gamer-raptor-teclado-membrana-mouse-4-botones",
 "producto": "Combo Gamer Raptor Teclado Membrana + Mouse 4 botones",
 "tienda": "Nickhard",
-"precio": 32305.0,
+"precio": 32435.0,
 "mediana_otras": 21360,
-"dif_pct": 51.2,
+"dif_pct": 51.8,
 "url": "https://nickhard.com.ar/productos/combo-gamer-raptor-teclado-membrana-mouse-4-botones-l4p9c/"
 },
 {
@@ -2007,8 +1997,8 @@
 "producto": "Perifericos Teclado Inalambrico Logitech K400 Plus Media 920-007123",
 "tienda": "Backup Computación",
 "precio": 67770.0,
-"mediana_otras": 44120,
-"dif_pct": 53.6,
+"mediana_otras": 44170,
+"dif_pct": 53.4,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-touch-k400-plus-dark-920-007123/"
 },
 {
@@ -2077,8 +2067,8 @@
 "producto": "Mouse Logitech M90 Dark Midnight Gray 910-004053",
 "tienda": "Backup Computación",
 "precio": 21960.0,
-"mediana_otras": 6540,
-"dif_pct": 235.8,
+"mediana_otras": 6550,
+"dif_pct": 235.3,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-m90-dark-midnight-gray-910-004053/"
 },
 {
@@ -2377,8 +2367,8 @@
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync Black Gamer 910-005793",
 "tienda": "Backup Computación",
 "precio": 54900.0,
-"mediana_otras": 32445,
-"dif_pct": 69.2,
+"mediana_otras": 32515,
+"dif_pct": 68.8,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-black-910-005793/"
 },
 {
@@ -2400,16 +2390,6 @@
 "mediana_otras": 72263,
 "dif_pct": 41.1,
 "url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk470-slim-black-920-009266/"
-},
-{
-"tipo": "caro",
-"id": "kit-logitech-teclado-mouse-wir-mk235-grey-920-007901",
-"producto": "KIT LOGITECH Teclado + Mouse WIR MK235 Grey 920-007901",
-"tienda": "Backup Computación",
-"precio": 56880.0,
-"mediana_otras": 35056,
-"dif_pct": 62.3,
-"url": "https://backupcomputacion.com.ar/producto/tecladomouse-logitech-wir-mk235-grey-920-007901/"
 },
 {
 "tipo": "barato",
@@ -2553,16 +2533,6 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-logitech-wir-lift-ergo-black-left-handed-910-006467",
-"producto": "Perifericos Mouse Inalambrico Logitech Lift Left Vertical Ergo Black BT 910-006467",
-"tienda": "Backup Computación",
-"precio": 134550.0,
-"mediana_otras": 93797,
-"dif_pct": 43.4,
-"url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-lift-ergo-black-left-handed-910-006467/"
-},
-{
-"tipo": "caro",
 "id": "kit-kelyx-modelo-lc728-12-fuente-500w-tec-mouse",
 "producto": "Kit Kelyx Modelo LC728-12 Fuente 500W Tec/Mouse",
 "tienda": "Backup Computación",
@@ -2637,8 +2607,8 @@
 "producto": "Perifericos Mouse Bluetooth Logitech Pebble 2 M350S Pink 910-007048",
 "tienda": "Backup Computación",
 "precio": 58950.0,
-"mediana_otras": 35600,
-"dif_pct": 65.6,
+"mediana_otras": 36295,
+"dif_pct": 62.4,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m350s-pebble-2-rose-910-007048/"
 },
 {
@@ -2667,8 +2637,8 @@
 "producto": "Auricular JBL Quantum 100M2 Gaming Surround Negro",
 "tienda": "Backup Computación",
 "precio": 120870.0,
-"mediana_otras": 78546,
-"dif_pct": 53.9,
+"mediana_otras": 79196,
+"dif_pct": 52.6,
 "url": "https://backupcomputacion.com.ar/producto/auricular-jbl-quantum-100m2-gaming-surround-negro-5557/"
 },
 {
@@ -2707,8 +2677,8 @@
 "producto": "Mouse Gamer Raptor Storm Grip 9 botones 8000dpi retroiluminado Black",
 "tienda": "Liontech Gaming",
 "precio": 16499.0,
-"mediana_otras": 30752,
-"dif_pct": -46.3,
+"mediana_otras": 30818,
+"dif_pct": -46.5,
 "url": "https://www.liontech-gaming.com/product/mouse-raptor-storm-grip-9-botones-black-8000dpi-retroiluminado/"
 },
 {
@@ -2717,8 +2687,8 @@
 "producto": "Mouse Gamer Raptor Storm Grip 9 botones 8000dpi retroiluminado Black",
 "tienda": "Backup Computación",
 "precio": 33750.0,
-"mediana_otras": 22127,
-"dif_pct": 52.5,
+"mediana_otras": 22192,
+"dif_pct": 52.1,
 "url": "https://backupcomputacion.com.ar/producto/mouse-gamer-raptor-storm-grip-9-botones-8000dpi-retroiluminado-black-2951/"
 },
 {
@@ -2797,8 +2767,8 @@
 "producto": "Perifericos Teclado Bluetooth Logitech Pebble Keys 2 K380S Off-White 920-011784",
 "tienda": "Backup Computación",
 "precio": 83700.0,
-"mediana_otras": 55096,
-"dif_pct": 51.9,
+"mediana_otras": 56400,
+"dif_pct": 48.4,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-bluetooth-k380s-pebble-white-920-011784/"
 },
 {
@@ -2807,8 +2777,8 @@
 "producto": "Perifericos Teclado Bluetooth Logitech Pebble Keys 2 K380S Graphite 920-011783",
 "tienda": "Backup Computación",
 "precio": 83520.0,
-"mediana_otras": 55927,
-"dif_pct": 49.3,
+"mediana_otras": 58070,
+"dif_pct": 43.8,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-bluetooth-k380s-pebble-graphite-920-011783/"
 },
 {
