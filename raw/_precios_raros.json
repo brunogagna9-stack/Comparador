@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-22",
+"fecha": "2026-12-23",
 "items": [
 {
 "tipo": "caro",
@@ -183,12 +183,22 @@
 },
 {
 "tipo": "caro",
+"id": "motherboard-1700-14-gen-gigabyte-h610m-k-ddr4",
+"producto": "Mother Gigabyte H610M K DDR4 GEN 5 1700 (12va/13va/14va Gen)",
+"tienda": "Backup Computación",
+"precio": 176310.0,
+"mediana_otras": 115938,
+"dif_pct": 52.1,
+"url": "https://backupcomputacion.com.ar/producto/mother-gigabyte-h610m-k-ddr4-gen-5-1700-12va-13va-14va-gen-0514/"
+},
+{
+"tipo": "caro",
 "id": "mouse-logitech-m170-inal-mbrico-azul-gris",
 "producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
 "tienda": "Nickhard",
 "precio": 24895.0,
-"mediana_otras": 12315,
-"dif_pct": 102.2,
+"mediana_otras": 12666,
+"dif_pct": 96.5,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
 },
 {
@@ -1993,6 +2003,16 @@
 },
 {
 "tipo": "caro",
+"id": "perifericos-camara-webcam-logitech-brio-100-full-hd-white-96",
+"producto": "Perifericos Camara Webcam Logitech Brio 100 Full HD White 960-001615",
+"tienda": "Backup Computación",
+"precio": 95760.0,
+"mediana_otras": 65650,
+"dif_pct": 45.9,
+"url": "https://backupcomputacion.com.ar/producto/web-cam-logitech-brio-100-white-960-001615-8618/"
+},
+{
+"tipo": "caro",
 "id": "mouse-pad-logitech-200-x-230mm-black-956-000035",
 "producto": "Mouse PAD LOGITECH 200 x 230mm Black 956-000035",
 "tienda": "Backup Computación",
@@ -2100,6 +2120,16 @@
 "mediana_otras": 9338,
 "dif_pct": 173.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-m100-black-910-001601/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-g305-lightspeed-wireless-white-910-005290",
+"producto": "Perifericos Mouse Inalambrico Logitech G305 White Lightspeed Gamer 910-005290",
+"tienda": "Backup Computación",
+"precio": 75870.0,
+"mediana_otras": 51399,
+"dif_pct": 47.6,
+"url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-white-910-005290/"
 },
 {
 "tipo": "caro",
@@ -2333,6 +2363,16 @@
 },
 {
 "tipo": "caro",
+"id": "mouse-logitech-g403-hero-gaming-910-005631",
+"producto": "Perifericos Mouse USB Logitech G403 Hero Gamer 910-005631",
+"tienda": "Backup Computación",
+"precio": 98100.0,
+"mediana_otras": 67180,
+"dif_pct": 46.0,
+"url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g403-hero-gaming-910-005631/"
+},
+{
+"tipo": "caro",
 "id": "mouse-logitech-g305-lightspeed-wireless-menta-910-006377",
 "producto": "Perifericos Mouse Inalambrico Logitech G305 Menta Lightspeed Gamer 910-006377",
 "tienda": "Backup Computación",
@@ -2517,8 +2557,8 @@
 "producto": "Mouse Gamer Wireless Logitech G305 Blanco",
 "tienda": "ShopGamer",
 "precio": 125767.85,
-"mediana_otras": 57407,
-"dif_pct": 119.1,
+"mediana_otras": 55506,
+"dif_pct": 126.6,
 "url": "https://www.shopgamer.com.ar/productos/shp-mouse-inalambrico-logitech-g305-x-blanco-910-007746/"
 },
 {
