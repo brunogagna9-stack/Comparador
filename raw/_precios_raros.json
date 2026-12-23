@@ -87,8 +87,8 @@
 "producto": "Procesador Intel Core Ultra 5 245KF 5.2Ghz Turbo Socket 1851 Arrow Lake",
 "tienda": "Compufan Store",
 "precio": 601500.0,
-"mediana_otras": 404476,
-"dif_pct": 48.7,
+"mediana_otras": 406500,
+"dif_pct": 48.0,
 "url": "https://www.compufanstore.com.ar/DETALLE/Procesador-Intel-Core-Ultra-5-245KF-52GHz-LGA1851/ITEM_ID=5200/compufanstore.aspx"
 },
 {
@@ -130,16 +130,6 @@
 "mediana_otras": 1684557,
 "dif_pct": -51.9,
 "url": "https://compragamer.com/producto/Monitor_Gamer_AsRock_Phantom_Gaming_PGO27QFS_27_QHD_WOLED_240Hz_0_03Ms_FreeSync_Premium_Pro_KVM_20333"
-},
-{
-"tipo": "barato",
-"id": "cw9061032ww",
-"producto": "Cooler CPU Corsair NAUTILUS 240 RS LCD White Water",
-"tienda": "Compragamer",
-"precio": 127486,
-"mediana_otras": 322815,
-"dif_pct": -60.5,
-"url": "https://compragamer.com/producto/Cooler_CPU_Corsair_NAUTILUS_240_RS_LCD_White_Water_Cooler_20988"
 },
 {
 "tipo": "caro",
@@ -186,9 +176,9 @@
 "id": "motherboard-1700-14-gen-gigabyte-h610m-k-ddr4",
 "producto": "Mother Gigabyte H610M K DDR4 GEN 5 1700 (12va/13va/14va Gen)",
 "tienda": "Backup Computación",
-"precio": 176310.0,
+"precio": 176400.0,
 "mediana_otras": 115938,
-"dif_pct": 52.1,
+"dif_pct": 52.2,
 "url": "https://backupcomputacion.com.ar/producto/mother-gigabyte-h610m-k-ddr4-gen-5-1700-12va-13va-14va-gen-0514/"
 },
 {
@@ -626,9 +616,9 @@
 "id": "fan-cooler-cooler-master-mf120-lite-black-argb-120mm",
 "producto": "FAN Cooler MASTER MF120 Lite Black ARGB 120MM",
 "tienda": "Nickhard",
-"precio": 27365.0,
+"precio": 29185.0,
 "mediana_otras": 15610,
-"dif_pct": 75.3,
+"dif_pct": 87.0,
 "url": "https://nickhard.com.ar/productos/fan-cooler-master-mf120-lite-argb-120mm-black/"
 },
 {
@@ -857,8 +847,8 @@
 "producto": "Teclado Gamer Raptor Fireclaw M104 Mecanico Retroiluminado Switch Red Outemu",
 "tienda": "Backup Computación",
 "precio": 59310.0,
-"mediana_otras": 37572,
-"dif_pct": 57.9,
+"mediana_otras": 37893,
+"dif_pct": 56.5,
 "url": "https://backupcomputacion.com.ar/producto/teclado-gamer-raptor-fireclaw-m104-mecanico-retroiluminado-switch-red-outemu-2139/"
 },
 {
@@ -1427,8 +1417,8 @@
 "producto": "Mouse Trust Sketch Silent Wireless Red",
 "tienda": "Nickhard",
 "precio": 26975.0,
-"mediana_otras": 15708,
-"dif_pct": 71.7,
+"mediana_otras": 16019,
+"dif_pct": 68.4,
 "url": "https://nickhard.com.ar/productos/mouse-trust-sketch-silent-wireless-red/"
 },
 {
@@ -1727,8 +1717,8 @@
 "producto": "Fuente MSI MAG A600DN II 600W 80 Plus White (6657)",
 "tienda": "Backup Computación",
 "precio": 120330.0,
-"mediana_otras": 84334,
-"dif_pct": 42.7,
+"mediana_otras": 83162,
+"dif_pct": 44.7,
 "url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a600dn-ii-600w-80-plus-white/"
 },
 {
@@ -1813,12 +1803,22 @@
 },
 {
 "tipo": "caro",
+"id": "auricular-corsair-hs35-v3-gaming-stereo-3-5mm-white",
+"producto": "Auricular Corsair HS35 V3 Gaming Stereo 3.5mm White",
+"tienda": "Backup Computación",
+"precio": 132480.0,
+"mediana_otras": 91212,
+"dif_pct": 45.2,
+"url": "https://backupcomputacion.com.ar/producto/auricular-corsair-hs35-v3-gaming-stereo-3-5mm-white/"
+},
+{
+"tipo": "caro",
 "id": "placa-de-video-asus-geforce-gt710-2gb-d5-evo-sl",
 "producto": "Placa De Video Nvidia Geforce Asus GT 710 2GB GDDR5 GT710-SL-2GD5-BRK-EVO",
 "tienda": "Acuario Insumos",
 "precio": 179826.0,
-"mediana_otras": 125861,
-"dif_pct": 42.9,
+"mediana_otras": 125520,
+"dif_pct": 43.3,
 "url": "https://insumosacuario.com.ar/hardware/placas-de-video-nvidia/placa-de-video-asus-geforce-gt-710-evo-2gb-gddr5-223166.html"
 },
 {
@@ -2040,16 +2040,6 @@
 "mediana_otras": 43590,
 "dif_pct": 53.4,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-touch-k400-plus-dark-920-007123/"
-},
-{
-"tipo": "caro",
-"id": "fan-cooler-corsair-rs120-120mm-argb-blanco",
-"producto": "Fan Cooler Corsair Rs120 120Mm Argb Blanco",
-"tienda": "Backup Computación",
-"precio": 56790.0,
-"mediana_otras": 40261,
-"dif_pct": 41.1,
-"url": "https://backupcomputacion.com.ar/producto/fan-cooler-corsair-rs120-argb-120mm-white-4169/"
 },
 {
 "tipo": "caro",
@@ -2406,9 +2396,9 @@
 "id": "mouse-logitech-g203-lightsync-blue-910-005795",
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync Blue Gamer 910-005795",
 "tienda": "Backup Computación",
-"precio": 56970.0,
+"precio": 57060.0,
 "mediana_otras": 32799,
-"dif_pct": 73.7,
+"dif_pct": 74.0,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-blue-910-005795/"
 },
 {
@@ -2500,16 +2490,6 @@
 "mediana_otras": 66320,
 "dif_pct": 41.7,
 "url": "https://backupcomputacion.com.ar/producto/fuente-raptor-volt-500w-80-plus-silver-blanco-2876/"
-},
-{
-"tipo": "barato",
-"id": "disco-solido-nvme-western-digital-black-sn850x-2tb-gen4-disi",
-"producto": "Disco SSD M.2 WESTERN DIGITAL 2TB Black SN850X NVMe Gen4",
-"tienda": "WIZ TECH",
-"precio": 999000.0,
-"mediana_otras": 1759595,
-"dif_pct": -43.2,
-"url": "https://wiztech.com.ar/catalogo/producto/ssd/923/western-digital-black-sn850x-2tb-nvme-ssd"
 },
 {
 "tipo": "caro",
@@ -3130,16 +3110,6 @@
 "mediana_otras": 19572,
 "dif_pct": 57.7,
 "url": "https://nickhard.com.ar/productos/mouse-pad-logitech-m-grafito/"
-},
-{
-"tipo": "caro",
-"id": "auricular-logitech-h111-negro",
-"producto": "Auricular LOGITECH H111 Negro",
-"tienda": "Nickhard",
-"precio": 36335.0,
-"mediana_otras": 25656,
-"dif_pct": 41.6,
-"url": "https://nickhard.com.ar/productos/auricular-logitech-h111-negro/"
 },
 {
 "tipo": "barato",
