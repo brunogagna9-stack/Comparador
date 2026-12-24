@@ -1,16 +1,6 @@
 {
-"fecha": "2026-12-23",
+"fecha": "2026-12-24",
 "items": [
-{
-"tipo": "caro",
-"id": "mouse-logitech-m280-inal-mbrico-negro",
-"producto": "Mouse Logitech M280 Inalámbrico Negro",
-"tienda": "Nickhard",
-"precio": 30615.0,
-"mediana_otras": 19349,
-"dif_pct": 58.2,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-black/"
-},
 {
 "tipo": "caro",
 "id": "mouse-logitech-m170-inal-mbrico-negro",
@@ -36,9 +26,9 @@
 "id": "micro-procesador-amd-ryzen-3-3200g-4-0-ghz-turbo-oem-s-coole",
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Rocket Hard",
-"precio": 1210312.0,
+"precio": 1211055.0,
 "mediana_otras": 93093,
-"dif_pct": 1200.1,
+"dif_pct": 1200.9,
 "url": "https://rockethard.com.ar/hardware/procesador-amd/proces-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-yd3200c6m2fhof-165212.html"
 },
 {
@@ -77,19 +67,49 @@
 "producto": "Procesador Amd Ryzen 7 5700g 100-100000263box De 8 Núcleos Y 4.6ghz De Frecuencia Con Gráfica Integrada",
 "tienda": "GoldenTech",
 "precio": 779012.8,
-"mediana_otras": 420295,
-"dif_pct": 85.3,
+"mediana_otras": 419990,
+"dif_pct": 85.5,
 "url": "https://goldentechstore.com.ar/producto/micro-amd-ryzen-7-5700g-4-6-ghz-am4-con-video-5ta-gen/"
 },
 {
 "tipo": "caro",
 "id": "100100000926wof",
-"producto": "Procesador Amd Ryzen 7 5700x S/video Integrado S/cooler Am4 Blister",
+"producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
+"tienda": "Click Gaming",
+"precio": 609000.0,
+"mediana_otras": 400691,
+"dif_pct": 52.0,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700x-sin-cooler/"
+},
+{
+"tipo": "caro",
+"id": "100100000926wof",
+"producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
+"tienda": "ShopGamer",
+"precio": 638914.18,
+"mediana_otras": 400691,
+"dif_pct": 59.5,
+"url": "https://www.shopgamer.com.ar/productos/shp-proces-amd-ryzen-7-5700x-sin-video-sin-cooler-100-100000926wof/"
+},
+{
+"tipo": "caro",
+"id": "100100000926wof",
+"producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
 "tienda": "Nickhard",
 "precio": 644735.0,
-"mediana_otras": 407956,
-"dif_pct": 58.0,
+"mediana_otras": 400691,
+"dif_pct": 60.9,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-7-5700x-3-40ghz-am4-ddr4/"
+},
+{
+"tipo": "caro",
+"id": "100100000593wof",
+"producto": "Micro AMD Ryzen 5 7600X - 6 Núcleos / 12 Threads 5.3Ghz + Radeon Graphics AM5",
+"tienda": "Click Gaming",
+"precio": 636000.0,
+"mediana_otras": 438338,
+"dif_pct": 45.1,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am5-ryzen-5-7600x/"
 },
 {
 "tipo": "caro",
@@ -105,6 +125,16 @@
 "tipo": "caro",
 "id": "100100000593wof",
 "producto": "Micro AMD Ryzen 5 7600X - 6 Núcleos / 12 Threads 5.3Ghz + Radeon Graphics AM5",
+"tienda": "ShopGamer",
+"precio": 667715.69,
+"mediana_otras": 438338,
+"dif_pct": 52.3,
+"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-ryzen-5-7600x-4-70ghz-am5-ddr5-100-100000593wof/"
+},
+{
+"tipo": "caro",
+"id": "100100000593wof",
+"producto": "Micro AMD Ryzen 5 7600X - 6 Núcleos / 12 Threads 5.3Ghz + Radeon Graphics AM5",
 "tienda": "Nickhard",
 "precio": 673335.0,
 "mediana_otras": 438338,
@@ -115,10 +145,20 @@
 "tipo": "caro",
 "id": "100100000589wof",
 "producto": "Micro AMD Ryzen 9 7900X - 12 Núcleos / 24 Threads 5.6Ghz + Radeon Graphics AM5",
+"tienda": "Click Gaming",
+"precio": 1159000.0,
+"mediana_otras": 773121,
+"dif_pct": 49.9,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am5-ryzen-9-7900x/"
+},
+{
+"tipo": "caro",
+"id": "100100000589wof",
+"producto": "Micro AMD Ryzen 9 7900X - 12 Núcleos / 24 Threads 5.6Ghz + Radeon Graphics AM5",
 "tienda": "GoldenTech",
 "precio": 1169452.6,
-"mediana_otras": 777060,
-"dif_pct": 50.5,
+"mediana_otras": 773121,
+"dif_pct": 51.3,
 "url": "https://goldentechstore.com.ar/producto/proces-amd-ryzen-9-7900x-am5-con-video-sin-cooler/"
 },
 {
@@ -127,8 +167,8 @@
 "producto": "Micro AMD Ryzen 9 7900X - 12 Núcleos / 24 Threads 5.6Ghz + Radeon Graphics AM5",
 "tienda": "Dinobyte",
 "precio": 1187400.0,
-"mediana_otras": 777060,
-"dif_pct": 52.8,
+"mediana_otras": 773121,
+"dif_pct": 53.6,
 "url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-9-7900x-sin-cooler/"
 },
 {
@@ -137,9 +177,19 @@
 "producto": "Micro AMD Ryzen 9 7900X - 12 Núcleos / 24 Threads 5.6Ghz + Radeon Graphics AM5",
 "tienda": "Max Tecno",
 "precio": 1209778.55,
-"mediana_otras": 777060,
-"dif_pct": 55.7,
+"mediana_otras": 773121,
+"dif_pct": 56.5,
 "url": "https://maxtecno.com.ar/producto/procesador-amd-ryzen-9-7900x-4-70ghz-am5-ddr5/"
+},
+{
+"tipo": "caro",
+"id": "100100000589wof",
+"producto": "Micro AMD Ryzen 9 7900X - 12 Núcleos / 24 Threads 5.6Ghz + Radeon Graphics AM5",
+"tienda": "ShopGamer",
+"precio": 1216792.13,
+"mediana_otras": 773121,
+"dif_pct": 57.4,
+"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-am5-ryzen-9-7900x-100-100000589wof/"
 },
 {
 "tipo": "caro",
@@ -147,9 +197,19 @@
 "producto": "Micro AMD Ryzen 9 7900X - 12 Núcleos / 24 Threads 5.6Ghz + Radeon Graphics AM5",
 "tienda": "Nickhard",
 "precio": 1225835.0,
-"mediana_otras": 777060,
-"dif_pct": 57.8,
+"mediana_otras": 773121,
+"dif_pct": 58.6,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-9-7900x-4-70ghz-am5-ddr5/"
+},
+{
+"tipo": "caro",
+"id": "100100001237box",
+"producto": "Procesador AMD RYZEN 5 8600G 4.3GHZ - 5.0GHZ 22MB CACHE AM5 (100-100001237BOX)",
+"tienda": "Click Gaming",
+"precio": 483000.0,
+"mediana_otras": 343334,
+"dif_pct": 40.7,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am5-ryzen-5-8600g/"
 },
 {
 "tipo": "caro",
@@ -157,9 +217,19 @@
 "producto": "Procesador AMD RYZEN 5 8600G 4.3GHZ - 5.0GHZ 22MB CACHE AM5 (100-100001237BOX)",
 "tienda": "GoldenTech",
 "precio": 487280.76,
-"mediana_otras": 344750,
-"dif_pct": 41.3,
+"mediana_otras": 343334,
+"dif_pct": 41.9,
 "url": "https://goldentechstore.com.ar/producto/procesador-amd-ryzen-5-8600g-am5-con-video-con-cooler/"
+},
+{
+"tipo": "caro",
+"id": "100100001237box",
+"producto": "Procesador AMD RYZEN 5 8600G 4.3GHZ - 5.0GHZ 22MB CACHE AM5 (100-100001237BOX)",
+"tienda": "ShopGamer",
+"precio": 507004.0,
+"mediana_otras": 343334,
+"dif_pct": 47.7,
+"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-ryzen-5-8600g-4-30ghz-am5-ddr5-100-100001237box/"
 },
 {
 "tipo": "caro",
@@ -167,8 +237,8 @@
 "producto": "Procesador AMD RYZEN 5 8600G 4.3GHZ - 5.0GHZ 22MB CACHE AM5 (100-100001237BOX)",
 "tienda": "Nickhard",
 "precio": 510835.0,
-"mediana_otras": 344750,
-"dif_pct": 48.2,
+"mediana_otras": 343334,
+"dif_pct": 48.8,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-8600g-4-30ghz-am5-ddr5/"
 },
 {
@@ -177,9 +247,19 @@
 "producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "SCP Hardstore",
 "precio": 611490.0,
-"mediana_otras": 314206,
-"dif_pct": 94.6,
+"mediana_otras": 324990,
+"dif_pct": 88.2,
 "url": "https://www.scphardstore.com/producto/micro-procesador-amd-ryzen-7-5700-4-6-ghz-turbo-c-cooler-am4/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "Click Gaming",
+"precio": 634000.0,
+"mediana_otras": 324990,
+"dif_pct": 95.1,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700/"
 },
 {
 "tipo": "caro",
@@ -187,8 +267,8 @@
 "producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "GoldenTech",
 "precio": 639277.56,
-"mediana_otras": 314206,
-"dif_pct": 103.5,
+"mediana_otras": 324990,
+"dif_pct": 96.7,
 "url": "https://goldentechstore.com.ar/producto/procesador-amd-ryzen-7-5700-sin-video-con-cooler-am4/"
 },
 {
@@ -197,9 +277,19 @@
 "producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "Dinobyte",
 "precio": 660400.0,
-"mediana_otras": 314206,
-"dif_pct": 110.2,
+"mediana_otras": 324990,
+"dif_pct": 103.2,
 "url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-7-5700/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "ShopGamer",
+"precio": 665156.39,
+"mediana_otras": 324990,
+"dif_pct": 104.7,
+"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-ryzen-7-5700-3-7ghz-8-core-am4-100-100000743sbx/"
 },
 {
 "tipo": "caro",
@@ -245,21 +335,21 @@
 "tipo": "caro",
 "id": "100100001721wof",
 "producto": "Micro AMD Ryzen 5 7600X3D - 6 Núcleos / 12 Threads 4.7Ghz + Radeon Graphics AM5",
-"tienda": "Nickhard",
-"precio": 712335.0,
-"mediana_otras": 488316,
-"dif_pct": 45.9,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-7600x3d-4-7ghz-am5-6-core-r/"
+"tienda": "ShopGamer",
+"precio": 706829.32,
+"mediana_otras": 494020,
+"dif_pct": 43.1,
+"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-ryzen-5-7600x3d-4-7ghz-am5-6-core-r-100-100001721wof/"
 },
 {
 "tipo": "caro",
-"id": "placa-de-video-gigabyte-nvidia-geforce-rtx-5060-gaming-8gb-o",
-"producto": "Placa de Video Gigabyte GeForce RTX 5060 8GB GDDR7 Gaming OC",
-"tienda": "Max Tecno",
-"precio": 1715100.83,
-"mediana_otras": 1058000,
-"dif_pct": 62.1,
-"url": "https://maxtecno.com.ar/producto/placa-de-video-gigabyte-geforce-rtx-5060-oc-gaming-8g/"
+"id": "100100001721wof",
+"producto": "Micro AMD Ryzen 5 7600X3D - 6 Núcleos / 12 Threads 4.7Ghz + Radeon Graphics AM5",
+"tienda": "Nickhard",
+"precio": 712335.0,
+"mediana_otras": 494020,
+"dif_pct": 44.2,
+"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-7600x3d-4-7ghz-am5-6-core-r/"
 },
 {
 "tipo": "caro",
@@ -334,11 +424,41 @@
 {
 "tipo": "caro",
 "id": "100100000457box",
-"producto": "Micro AMD Ryzen 5 5500 - 6 Núcleos / 12 Threads 4.2Ghz AM4",
+"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
+"tienda": "Click Gaming",
+"precio": 322000.0,
+"mediana_otras": 209990,
+"dif_pct": 53.3,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-5-5500-3-6ghz/"
+},
+{
+"tipo": "caro",
+"id": "100100000457box",
+"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
+"tienda": "Max Tecno",
+"precio": 324543.01,
+"mediana_otras": 209990,
+"dif_pct": 54.6,
+"url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-5-5500-16mb-3-60ghz-socket-am4/"
+},
+{
+"tipo": "caro",
+"id": "100100000457box",
+"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
+"tienda": "ShopGamer",
+"precio": 337902.8,
+"mediana_otras": 209990,
+"dif_pct": 60.9,
+"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-am4-ryzen-5-5500-3-6ghz-100-100000457box/"
+},
+{
+"tipo": "caro",
+"id": "100100000457box",
+"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
 "tienda": "Nickhard",
 "precio": 340535.0,
-"mediana_otras": 207495,
-"dif_pct": 64.1,
+"mediana_otras": 209990,
+"dif_pct": 62.2,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-5500-3-60ghz-am4-ddr4/"
 },
 {
@@ -347,8 +467,8 @@
 "producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
 "tienda": "Nickhard",
 "precio": 24895.0,
-"mediana_otras": 12666,
-"dif_pct": 96.5,
+"mediana_otras": 12315,
+"dif_pct": 102.2,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
 },
 {
@@ -370,6 +490,16 @@
 "mediana_otras": 13004,
 "dif_pct": 91.4,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-blanco/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-m280-inal-mbrico-negro",
+"producto": "Mouse Logitech M280 Inalámbrico Negro",
+"tienda": "Nickhard",
+"precio": 30615.0,
+"mediana_otras": 19434,
+"dif_pct": 57.5,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-black/"
 },
 {
 "tipo": "caro",
@@ -410,6 +540,26 @@
 "mediana_otras": 139992,
 "dif_pct": 45.7,
 "url": "https://nickhard.com.ar/productos/procesador-intel-celeron-g6900-34-ghz-2-nucleos-lga1700-consultar-stock-8ji12/"
+},
+{
+"tipo": "caro",
+"id": "procesador-intel-core-ultra-7-265f-5-3-ghz",
+"producto": "Procesador Intel Core Ultra 7 265F 3.9 GHz 36MB LGA1851",
+"tienda": "Dinobyte",
+"precio": 1080200.0,
+"mediana_otras": 770000,
+"dif_pct": 40.3,
+"url": "https://dinobyte.ar/producto/microprocesador-intel-core-ultra-7-265f/"
+},
+{
+"tipo": "caro",
+"id": "procesador-intel-core-ultra-7-265f-5-3-ghz",
+"producto": "Procesador Intel Core Ultra 7 265F 3.9 GHz 36MB LGA1851",
+"tienda": "Max Tecno",
+"precio": 1103420.11,
+"mediana_otras": 770000,
+"dif_pct": 43.3,
+"url": "https://maxtecno.com.ar/producto/microprocesador-intel-core-ultra-7-265f/"
 },
 {
 "tipo": "caro",
@@ -507,8 +657,8 @@
 "producto": "Fuente 650w 80+ Bronze Mag A650bn Msi",
 "tienda": "Backup Computación",
 "precio": 127170.0,
-"mediana_otras": 89712,
-"dif_pct": 41.8,
+"mediana_otras": 89768,
+"dif_pct": 41.7,
 "url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a650bn-650w-80-plus-bronze/"
 },
 {
@@ -547,8 +697,8 @@
 "producto": "Auricular c/Microfono Logitech H151 Blk 1 Jack 981-000587",
 "tienda": "Backup Computación",
 "precio": 58680.0,
-"mediana_otras": 35700,
-"dif_pct": 64.4,
+"mediana_otras": 35865,
+"dif_pct": 63.6,
 "url": "https://backupcomputacion.com.ar/producto/auricular-c-microfono-logitech-h151-blk-1-jack-981-000587/"
 },
 {
@@ -597,8 +747,8 @@
 "producto": "Mouse Pad Logitech G640 Gaming 943-000797",
 "tienda": "Backup Computación",
 "precio": 85500.0,
-"mediana_otras": 60077,
-"dif_pct": 42.3,
+"mediana_otras": 57477,
+"dif_pct": 48.8,
 "url": "https://backupcomputacion.com.ar/producto/mouse-pad-logitech-g640-gaming-943-000797/"
 },
 {
@@ -1087,8 +1237,8 @@
 "producto": "Teclado Genius Smart KB-100 Black USB",
 "tienda": "Backup Computación",
 "precio": 26820.0,
-"mediana_otras": 10743,
-"dif_pct": 149.7,
+"mediana_otras": 11160,
+"dif_pct": 140.3,
 "url": "https://backupcomputacion.com.ar/producto/teclado-genius-smart-kb-100-black-usb-5574/"
 },
 {
@@ -1132,6 +1282,16 @@
 "url": "https://backupcomputacion.com.ar/producto/parlante-genius-sp-hf180-6w-usb-black-7158/"
 },
 {
+"tipo": "caro",
+"id": "auricular-gamer-logitech-g335-mint",
+"producto": "Auricular Gamer Logitech G335 Mint",
+"tienda": "Max Tecno",
+"precio": 153484.24,
+"mediana_otras": 109300,
+"dif_pct": 40.4,
+"url": "https://maxtecno.com.ar/producto/auricular-gamer-logitech-g335-mint/"
+},
+{
 "tipo": "barato",
 "id": "cable-corsair-icue-link-kit-x5-conector-derecho-negro",
 "producto": "Cable Corsair Icue Link Kit X5 Conector Derecho Negro",
@@ -1150,16 +1310,6 @@
 "mediana_otras": 321000,
 "dif_pct": 58.3,
 "url": "https://www.liontech-gaming.com/product/memoria-ram-ddr4-16gb-3200mhz-kingston/"
-},
-{
-"tipo": "caro",
-"id": "monitor-viewsonic-vx2718-pc-mhd-27-va-180hz-curvo",
-"producto": "Monitor 27\" Gamer Curvo Viewsonic VX2718-2KPC-MHD- 2K 1ms",
-"tienda": "Max Tecno",
-"precio": 510988.05,
-"mediana_otras": 325512,
-"dif_pct": 57.0,
-"url": "https://maxtecno.com.ar/producto/monitor-27-gamer-curvo-viewsonic-vx2718-2kpc-mhd-2k-1ms/"
 },
 {
 "tipo": "caro",
@@ -1197,8 +1347,8 @@
 "producto": "Mouse Logitech M280 Inalámbrico Gris",
 "tienda": "Dinobyte",
 "precio": 29000.0,
-"mediana_otras": 18974,
-"dif_pct": 52.8,
+"mediana_otras": 19200,
+"dif_pct": 51.0,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m280-gris/"
 },
 {
@@ -1207,8 +1357,8 @@
 "producto": "Mouse Logitech M280 Inalámbrico Gris",
 "tienda": "Nickhard",
 "precio": 30615.0,
-"mediana_otras": 18974,
-"dif_pct": 61.3,
+"mediana_otras": 19200,
+"dif_pct": 59.5,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-gris/"
 },
 {
@@ -1216,9 +1366,9 @@
 "id": "disco-ssd-m-2-hiksemi-512gb-wave-nvme-gen3",
 "producto": "Disco SSD M.2 NVMe 512GB Hiksemi Wave Gen3",
 "tienda": "NET Gaming",
-"precio": 211212.0,
+"precio": 211343.0,
 "mediana_otras": 149495,
-"dif_pct": 41.3,
+"dif_pct": 41.4,
 "url": "https://netgaming.ar/almacenamiento/todo-en-almacenamiento/disco-ssd-m.2-nvme-512gb-hiksemi-wave-gen3-240057.html"
 },
 {
@@ -1226,9 +1376,9 @@
 "id": "disco-ssd-m-2-1tb-wd-green-sn350-nvme-nb",
 "producto": "Disco SSD WD Green SN350 1TB M.2 NVMe Gen3",
 "tienda": "NET Gaming",
-"precio": 626504.0,
+"precio": 626889.0,
 "mediana_otras": 322258,
-"dif_pct": 94.4,
+"dif_pct": 94.5,
 "url": "https://netgaming.ar/almacenamiento/todo-en-almacenamiento/disco-ssd-m.2-nvme-1tb-wd-green-sn350-gen3-240075.html"
 },
 {
@@ -1867,8 +2017,8 @@
 "producto": "Teclado USB Genius KB-117 Black",
 "tienda": "Nickhard",
 "precio": 22815.0,
-"mediana_otras": 10574,
-"dif_pct": 115.8,
+"mediana_otras": 11061,
+"dif_pct": 106.3,
 "url": "https://nickhard.com.ar/productos/teclado-usb-genius-kb-117-black/"
 },
 {
@@ -1907,8 +2057,8 @@
 "producto": "Fuente MSI MAG A600DN II 600W 80 Plus White (6657)",
 "tienda": "Backup Computación",
 "precio": 120330.0,
-"mediana_otras": 83162,
-"dif_pct": 44.7,
+"mediana_otras": 83188,
+"dif_pct": 44.6,
 "url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a600dn-ii-600w-80-plus-white/"
 },
 {
@@ -2317,8 +2467,8 @@
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync White Gamer 910-005794",
 "tienda": "Backup Computación",
 "precio": 58770.0,
-"mediana_otras": 32950,
-"dif_pct": 78.4,
+"mediana_otras": 32350,
+"dif_pct": 81.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-white-910-005794/"
 },
 {
@@ -2670,16 +2820,6 @@
 "mediana_otras": 317817,
 "dif_pct": 65.5,
 "url": "https://www.scphardstore.com/producto/disco-ssd-m-2-western-digital-1tb-green-sn350-nvme-gen3/"
-},
-{
-"tipo": "caro",
-"id": "disco-ssd-kingston-960gb-a400-sata",
-"producto": "Disco Solido Ssd 960 Gb Sata Kingston A400",
-"tienda": "Max Tecno",
-"precio": 448161.8,
-"mediana_otras": 289971,
-"dif_pct": 54.6,
-"url": "https://maxtecno.com.ar/producto/disco-solido-ssd-960-gb-sata-kingston-a400/"
 },
 {
 "tipo": "caro",
@@ -3077,8 +3217,8 @@
 "producto": "Webcam Full Hd 1080P, Rightlight 4, Logitech Brio 500 Negro",
 "tienda": "ShopGamer",
 "precio": 346594.93,
-"mediana_otras": 230671,
-"dif_pct": 50.3,
+"mediana_otras": 246340,
+"dif_pct": 40.7,
 "url": "https://www.shopgamer.com.ar/productos/shp-web-cam-logitech-brio-500-graphite-full-hd-960-001412-960-001412/"
 },
 {
