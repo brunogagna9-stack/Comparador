@@ -27,8 +27,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Rocket Hard",
 "precio": 1211055.0,
-"mediana_otras": 93093,
-"dif_pct": 1200.9,
+"mediana_otras": 93200,
+"dif_pct": 1199.4,
 "url": "https://rockethard.com.ar/hardware/procesador-amd/proces-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-yd3200c6m2fhof-165212.html"
 },
 {
@@ -37,8 +37,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Nickhard",
 "precio": 1290835.0,
-"mediana_otras": 93093,
-"dif_pct": 1286.6,
+"mediana_otras": 93200,
+"dif_pct": 1285.0,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-di1fr/"
 },
 {
@@ -47,8 +47,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Backup Computación",
 "precio": 1327950.0,
-"mediana_otras": 93093,
-"dif_pct": 1326.5,
+"mediana_otras": 93200,
+"dif_pct": 1324.8,
 "url": "https://backupcomputacion.com.ar/producto/proces-amd-athlon-3000g-am4-tray-c-video-s-cooler-x-12u/"
 },
 {
@@ -64,12 +64,22 @@
 {
 "tipo": "caro",
 "id": "100100000263box",
-"producto": "Procesador AMD Ryzen 7 5700G 8C 3.8GHz 4.6GHz 20MB Cache con Gráficos Integrados AM4",
+"producto": "Procesador Amd Ryzen 7 5700g 100-100000263box De 8 Núcleos Y 4.6ghz De Frecuencia Con Gráfica Integrada",
 "tienda": "GoldenTech",
 "precio": 779012.8,
 "mediana_otras": 419990,
 "dif_pct": 85.5,
 "url": "https://goldentechstore.com.ar/producto/micro-amd-ryzen-7-5700g-4-6-ghz-am4-con-video-5ta-gen/"
+},
+{
+"tipo": "caro",
+"id": "100100000926wof",
+"producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
+"tienda": "SCP Hardstore",
+"precio": 587490.0,
+"mediana_otras": 400691,
+"dif_pct": 46.6,
+"url": "https://www.scphardstore.com/producto/micro-procesador-amd-ryzen-7-5700x-4-6-ghz-turbo-s-cooler-am4/"
 },
 {
 "tipo": "caro",
@@ -237,8 +247,8 @@
 "producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "SCP Hardstore",
 "precio": 611490.0,
-"mediana_otras": 324990,
-"dif_pct": 88.2,
+"mediana_otras": 329990,
+"dif_pct": 85.3,
 "url": "https://www.scphardstore.com/producto/micro-procesador-amd-ryzen-7-5700-4-6-ghz-turbo-c-cooler-am4/"
 },
 {
@@ -247,8 +257,8 @@
 "producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "Click Gaming",
 "precio": 634000.0,
-"mediana_otras": 324990,
-"dif_pct": 95.1,
+"mediana_otras": 329990,
+"dif_pct": 92.1,
 "url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700/"
 },
 {
@@ -257,8 +267,8 @@
 "producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "GoldenTech",
 "precio": 639277.56,
-"mediana_otras": 324990,
-"dif_pct": 96.7,
+"mediana_otras": 329990,
+"dif_pct": 93.7,
 "url": "https://goldentechstore.com.ar/producto/procesador-amd-ryzen-7-5700-sin-video-con-cooler-am4/"
 },
 {
@@ -267,8 +277,8 @@
 "producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "Dinobyte",
 "precio": 660400.0,
-"mediana_otras": 324990,
-"dif_pct": 103.2,
+"mediana_otras": 329990,
+"dif_pct": 100.1,
 "url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-7-5700/"
 },
 {
@@ -277,8 +287,8 @@
 "producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "ShopGamer",
 "precio": 665156.39,
-"mediana_otras": 324990,
-"dif_pct": 104.7,
+"mediana_otras": 329990,
+"dif_pct": 101.6,
 "url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-ryzen-7-5700-3-7ghz-8-core-am4-100-100000743sbx/"
 },
 {
@@ -453,6 +463,26 @@
 },
 {
 "tipo": "caro",
+"id": "mouse-logitech-m170-inal-mbrico-azul-gris",
+"producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
+"tienda": "Nickhard",
+"precio": 24895.0,
+"mediana_otras": 12666,
+"dif_pct": 96.5,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-m170-inal-mbrico-rojo",
+"producto": "Mouse Logitech M170 Inalámbrico Rojo",
+"tienda": "Nickhard",
+"precio": 24895.0,
+"mediana_otras": 12490,
+"dif_pct": 99.3,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-rojo/"
+},
+{
+"tipo": "caro",
 "id": "mouse-logitech-m170-inal-mbrico-blanco",
 "producto": "Mouse Logitech M170 Inalámbrico Blanco",
 "tienda": "Nickhard",
@@ -460,6 +490,16 @@
 "mediana_otras": 13004,
 "dif_pct": 91.4,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-blanco/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-m280-inal-mbrico-negro",
+"producto": "Mouse Logitech M280 Inalámbrico Negro",
+"tienda": "Nickhard",
+"precio": 30615.0,
+"mediana_otras": 19434,
+"dif_pct": 57.5,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-black/"
 },
 {
 "tipo": "caro",
@@ -490,6 +530,16 @@
 "mediana_otras": 134102,
 "dif_pct": 73.5,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-3-4100-am4-de-4-nucleos-y-8-hilos-mpk-consultar-stock-5pgjv/"
+},
+{
+"tipo": "caro",
+"id": "100100000261box",
+"producto": "Procesador Amd Ryzen 5 5600Ge Radeon (6C/12T)",
+"tienda": "Nickhard",
+"precio": 586584.96,
+"mediana_otras": 347545,
+"dif_pct": 68.8,
+"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-5600ge-3-40ghz-am4-ddr4/"
 },
 {
 "tipo": "caro",
@@ -730,16 +780,6 @@
 "mediana_otras": 17561,
 "dif_pct": 64.7,
 "url": "https://nickhard.com.ar/productos/mousepad-razer-goliathus-mobile-stealth-small/"
-},
-{
-"tipo": "caro",
-"id": "combo-gamer-raptor-teclado-membrana-104-teclas-mouse-rgb-720",
-"producto": "Combo Gamer Raptor Teclado Membrana 104 teclas + Mouse RGB 7200dpi + Pad S + Auricular 3.5",
-"tienda": "Backup Computación",
-"precio": 87570.0,
-"mediana_otras": 61698,
-"dif_pct": 41.9,
-"url": "https://backupcomputacion.com.ar/producto/combo-gamer-raptor-teclado-membrana-104-teclas-mouse-rgb-7200dpi-mouse-pad-s-auricular-3-5-3088/"
 },
 {
 "tipo": "caro",
@@ -1283,6 +1323,16 @@
 },
 {
 "tipo": "caro",
+"id": "joystick-logitech-f310-gamepad",
+"producto": "Joystick Pc Logitech F310 Gamepad",
+"tienda": "Max Tecno",
+"precio": 53810.12,
+"mediana_otras": 35554,
+"dif_pct": 51.3,
+"url": "https://maxtecno.com.ar/producto/joystick-logitech-f310-gamepad/"
+},
+{
+"tipo": "caro",
 "id": "monitor-gigabyte-g32qc-31-5",
 "producto": "Monitor 31.5P Gigabyte Curvo G32Qc A Hd 165Hz",
 "tienda": "Dinobyte",
@@ -1317,9 +1367,19 @@
 "producto": "Mouse Logitech M280 Inalámbrico Gris",
 "tienda": "Dinobyte",
 "precio": 29000.0,
-"mediana_otras": 18869,
-"dif_pct": 53.7,
+"mediana_otras": 19200,
+"dif_pct": 51.0,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m280-gris/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-m280-inalambrico-gris",
+"producto": "Mouse Logitech M280 Inalámbrico Gris",
+"tienda": "Nickhard",
+"precio": 30615.0,
+"mediana_otras": 19200,
+"dif_pct": 59.5,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-gris/"
 },
 {
 "tipo": "caro",
@@ -1347,8 +1407,8 @@
 "producto": "Monitor AOC G2790VX 27\" VA FHD (1920 x 1080) 144Hz 1ms Gaming Ficha USA",
 "tienda": "Nickhard",
 "precio": 272487.48,
-"mediana_otras": 607883,
-"dif_pct": -55.2,
+"mediana_otras": 617534,
+"dif_pct": -55.9,
 "url": "https://nickhard.com.ar/productos/monitor-aoc-g2790vx-27-va-fhd-1920-x-1080-144hz-1ms-gaming-ficha-usa/"
 },
 {
@@ -2157,8 +2217,8 @@
 "producto": "Teclado Gamer Raptor Fireclaw M87 Mecanico Retroiluminado Switch Red Outemu",
 "tienda": "Backup Computación",
 "precio": 55080.0,
-"mediana_otras": 35955,
-"dif_pct": 53.2,
+"mediana_otras": 35665,
+"dif_pct": 54.4,
 "url": "https://backupcomputacion.com.ar/producto/teclado-gamer-raptor-fireclaw-m87-mecanico-retroiluminado-switch-red-outemu-2146/"
 },
 {
@@ -2627,8 +2687,8 @@
 "producto": "Perifericos Mouse USB Logitech G403 Hero Gamer 910-005631",
 "tienda": "Backup Computación",
 "precio": 98100.0,
-"mediana_otras": 67180,
-"dif_pct": 46.0,
+"mediana_otras": 66600,
+"dif_pct": 47.3,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g403-hero-gaming-910-005631/"
 },
 {
@@ -3213,26 +3273,6 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-bluetooth-logitech-m196-blanco",
-"producto": "Mouse Bluetooth Logitech M196 Blanco",
-"tienda": "Dinobyte",
-"precio": 27000.0,
-"mediana_otras": 18083,
-"dif_pct": 49.3,
-"url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m196-blanco/"
-},
-{
-"tipo": "caro",
-"id": "mouse-bluetooth-logitech-m196-blanco",
-"producto": "Mouse Bluetooth Logitech M196 Blanco",
-"tienda": "Nickhard",
-"precio": 28795.0,
-"mediana_otras": 18083,
-"dif_pct": 59.2,
-"url": "https://nickhard.com.ar/productos/mouse-bluetooth-logitech-m196-blanco/"
-},
-{
-"tipo": "caro",
 "id": "kit-xtech-limpieza-20-en-1",
 "producto": "Kit Xtech , Limpieza, 20 en 1",
 "tienda": "Nickhard",
@@ -3270,6 +3310,26 @@
 "mediana_otras": 93900,
 "dif_pct": 59.7,
 "url": "https://www.slot-one.com.ar/productos/mouse-hyperx-pulsefire-haste-2-core-wireless-rgb/?entry_path=category"
+},
+{
+"tipo": "caro",
+"id": "mouse-bluetooth-logitech-m196-blanco",
+"producto": "Mouse Bluetooth Logitech M196 Blanco",
+"tienda": "Dinobyte",
+"precio": 27100.0,
+"mediana_otras": 17480,
+"dif_pct": 55.0,
+"url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m196-blanco/"
+},
+{
+"tipo": "caro",
+"id": "mouse-bluetooth-logitech-m196-blanco",
+"producto": "Mouse Bluetooth Logitech M196 Blanco",
+"tienda": "Nickhard",
+"precio": 28795.0,
+"mediana_otras": 17480,
+"dif_pct": 64.7,
+"url": "https://nickhard.com.ar/productos/mouse-bluetooth-logitech-m196-blanco/"
 },
 {
 "tipo": "caro",
