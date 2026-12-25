@@ -27,8 +27,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Rocket Hard",
 "precio": 1211798.0,
-"mediana_otras": 93200,
-"dif_pct": 1200.2,
+"mediana_otras": 93093,
+"dif_pct": 1201.7,
 "url": "https://rockethard.com.ar/hardware/procesador-amd/proces-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-yd3200c6m2fhof-165212.html"
 },
 {
@@ -37,8 +37,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Nickhard",
 "precio": 1290835.0,
-"mediana_otras": 93200,
-"dif_pct": 1285.0,
+"mediana_otras": 93093,
+"dif_pct": 1286.6,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-di1fr/"
 },
 {
@@ -47,8 +47,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Backup Computación",
 "precio": 1327950.0,
-"mediana_otras": 93200,
-"dif_pct": 1324.8,
+"mediana_otras": 93093,
+"dif_pct": 1326.5,
 "url": "https://backupcomputacion.com.ar/producto/proces-amd-athlon-3000g-am4-tray-c-video-s-cooler-x-12u/"
 },
 {
@@ -347,18 +347,18 @@
 "producto": "Memoria Ram SODIMM DDR4 - 16Gb 3200 Mhz Kingston",
 "tienda": "Nickhard",
 "precio": 328835.0,
-"mediana_otras": 581767,
-"dif_pct": -43.5,
+"mediana_otras": 551883,
+"dif_pct": -40.4,
 "url": "https://nickhard.com.ar/productos/memoria-ram-sodimm-ddr4-kingston-16-gb-3200-mhz-1j3i1/"
 },
 {
 "tipo": "caro",
 "id": "motherboard-am5-msi-b850-gaming-plus-wifi-pz",
-"producto": "Motherboard AM5 - Msi B850 GAMING PLUS WIFI PZ",
+"producto": "Motherboard MSI B850 Gaming Plus WiFi PZ AM5 DDR5",
 "tienda": "Dinobyte",
 "precio": 554500.0,
-"mediana_otras": 372940,
-"dif_pct": 48.7,
+"mediana_otras": 389980,
+"dif_pct": 42.2,
 "url": "https://dinobyte.ar/producto/motherboard-am5-msi-b850-gaming-plus-wifi-pz/"
 },
 {
@@ -375,10 +375,20 @@
 "tipo": "caro",
 "id": "micro-amd-ryzen-5-5500-s-video-c-cooler-box-am4",
 "producto": "Procesador AMD Ryzen 5 5500 6 Núcleos 4.2GHz AM4 Sin Video Cooler",
+"tienda": "Click Gaming",
+"precio": 322000.0,
+"mediana_otras": 195950,
+"dif_pct": 64.3,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-5-5500-3-6ghz/"
+},
+{
+"tipo": "caro",
+"id": "micro-amd-ryzen-5-5500-s-video-c-cooler-box-am4",
+"producto": "Procesador AMD Ryzen 5 5500 6 Núcleos 4.2GHz AM4 Sin Video Cooler",
 "tienda": "GoldenTech",
 "precio": 324761.91,
-"mediana_otras": 193550,
-"dif_pct": 67.8,
+"mediana_otras": 195950,
+"dif_pct": 65.7,
 "url": "https://goldentechstore.com.ar/producto/micro-amd-ryzen-5-5500-am4-s-video-box/"
 },
 {
@@ -387,19 +397,9 @@
 "producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
 "tienda": "Nickhard",
 "precio": 318465.03,
-"mediana_otras": 209990,
-"dif_pct": 51.7,
+"mediana_otras": 206995,
+"dif_pct": 53.9,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-5500-3-60ghz-am4-ddr4/"
-},
-{
-"tipo": "caro",
-"id": "100100000457box",
-"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
-"tienda": "Click Gaming",
-"precio": 322000.0,
-"mediana_otras": 209990,
-"dif_pct": 53.3,
-"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-5-5500-3-6ghz/"
 },
 {
 "tipo": "caro",
@@ -407,8 +407,8 @@
 "producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
 "tienda": "Max Tecno",
 "precio": 324543.01,
-"mediana_otras": 209990,
-"dif_pct": 54.6,
+"mediana_otras": 206995,
+"dif_pct": 56.8,
 "url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-5-5500-16mb-3-60ghz-socket-am4/"
 },
 {
@@ -417,8 +417,8 @@
 "producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
 "tienda": "ShopGamer",
 "precio": 337902.8,
-"mediana_otras": 209990,
-"dif_pct": 60.9,
+"mediana_otras": 206995,
+"dif_pct": 63.2,
 "url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-am4-ryzen-5-5500-3-6ghz-100-100000457box/"
 },
 {
@@ -2177,8 +2177,8 @@
 "producto": "Placa De Video Nvidia Geforce Asus GT 710 2GB GDDR5 GT710-SL-2GD5-BRK-EVO",
 "tienda": "Acuario Insumos",
 "precio": 179826.0,
-"mediana_otras": 125861,
-"dif_pct": 42.9,
+"mediana_otras": 127206,
+"dif_pct": 41.4,
 "url": "https://insumosacuario.com.ar/hardware/placas-de-video-nvidia/placa-de-video-asus-geforce-gt-710-evo-2gb-gddr5-223166.html"
 },
 {
@@ -2913,13 +2913,13 @@
 },
 {
 "tipo": "caro",
-"id": "kit-kelyx-modelo-lc728-12-fuente-500w-tec-mouse",
-"producto": "Kit Kelyx Modelo LC728-12 Fuente 500W Tec/Mouse",
-"tienda": "Backup Computación",
-"precio": 64980.0,
-"mediana_otras": 45746,
-"dif_pct": 42.0,
-"url": "https://backupcomputacion.com.ar/producto/kit-kelyx-modelo-lc728-12-fuente-500w-tec-mouse/"
+"id": "fan-cooler-corsair-rs120-120mm-argb-blanco",
+"producto": "Fan Cooler Corsair Rs120 120Mm Argb Blanco",
+"tienda": "Click Gaming",
+"precio": 100000.0,
+"mediana_otras": 44800,
+"dif_pct": 123.2,
+"url": "https://clickgaming.com.ar/producto/fan-cooler-corsair-rs120-argb-120mm-white-pack-x3-4176/"
 },
 {
 "tipo": "caro",
@@ -2980,6 +2980,16 @@
 "mediana_otras": 36295,
 "dif_pct": 62.4,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m350s-pebble-2-rose-910-007048/"
+},
+{
+"tipo": "caro",
+"id": "mouse-logitech-wir-lift-ergo-black-left-handed-910-006467",
+"producto": "Perifericos Mouse Inalambrico Logitech Lift Left Vertical Ergo Black BT 910-006467",
+"tienda": "Backup Computación",
+"precio": 134550.0,
+"mediana_otras": 95185,
+"dif_pct": 41.4,
+"url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-lift-ergo-black-left-handed-910-006467/"
 },
 {
 "tipo": "caro",
