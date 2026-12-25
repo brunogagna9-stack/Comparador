@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-24",
+"fecha": "2026-12-25",
 "items": [
 {
 "tipo": "caro",
@@ -26,9 +26,9 @@
 "id": "micro-procesador-amd-ryzen-3-3200g-4-0-ghz-turbo-oem-s-coole",
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Rocket Hard",
-"precio": 1211055.0,
+"precio": 1211798.0,
 "mediana_otras": 93200,
-"dif_pct": 1199.4,
+"dif_pct": 1200.2,
 "url": "https://rockethard.com.ar/hardware/procesador-amd/proces-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-yd3200c6m2fhof-165212.html"
 },
 {
@@ -667,8 +667,8 @@
 "producto": "Fuente 650w 80+ Bronze Mag A650bn Msi",
 "tienda": "Backup Computación",
 "precio": 127170.0,
-"mediana_otras": 90519,
-"dif_pct": 40.5,
+"mediana_otras": 90546,
+"dif_pct": 40.4,
 "url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a650bn-650w-80-plus-bronze/"
 },
 {
@@ -687,7 +687,7 @@
 "producto": "Monitor AOC Gaming 24G42E 24\" FHD 180Hz 0,5ms Fast IPS HDR10 Adaptive Sync",
 "tienda": "Logg",
 "precio": 204999.0,
-"mediana_otras": 440322,
+"mediana_otras": 440317,
 "dif_pct": -53.4,
 "url": "https://logg.com.ar/ProductDetail/AOC-24G42E-Gaming-Monitor"
 },
@@ -877,8 +877,8 @@
 "producto": "Auriculares Logitech H390 Usb-c Negro con Microfono 981-001575",
 "tienda": "Backup Computación",
 "precio": 85590.0,
-"mediana_otras": 57235,
-"dif_pct": 49.5,
+"mediana_otras": 57444,
+"dif_pct": 49.0,
 "url": "https://backupcomputacion.com.ar/producto/auricular-c-microfono-logitech-h390-usb-c-negro-981-001575/"
 },
 {
@@ -1253,6 +1253,16 @@
 },
 {
 "tipo": "caro",
+"id": "fuente-corsair-650w-cx650-80-plus-bronze-no-modular",
+"producto": "Fuente Corsair 650W CX650 80 Plus Bronze No Modular",
+"tienda": "Max Tecno",
+"precio": 131210.28,
+"mediana_otras": 93058,
+"dif_pct": 41.0,
+"url": "https://maxtecno.com.ar/producto/fuente-corsair-cx650-650w-80-bronze/"
+},
+{
+"tipo": "caro",
 "id": "disco-solido-ssd-msi-spatium-s270-240gb-sata",
 "producto": "Disco SSD MSI 240GB SPATIUM S270 SATA 2.5\" (1151)",
 "tienda": "Backup Computación",
@@ -1386,9 +1396,9 @@
 "id": "disco-ssd-m-2-hiksemi-512gb-wave-nvme-gen3",
 "producto": "Disco SSD M.2 NVMe 512GB Hiksemi Wave Gen3",
 "tienda": "NET Gaming",
-"precio": 211343.0,
+"precio": 211472.0,
 "mediana_otras": 149495,
-"dif_pct": 41.4,
+"dif_pct": 41.5,
 "url": "https://netgaming.ar/almacenamiento/todo-en-almacenamiento/disco-ssd-m.2-nvme-512gb-hiksemi-wave-gen3-240057.html"
 },
 {
@@ -1396,9 +1406,9 @@
 "id": "disco-ssd-m-2-1tb-wd-green-sn350-nvme-nb",
 "producto": "Disco SSD WD Green SN350 1TB M.2 NVMe Gen3",
 "tienda": "NET Gaming",
-"precio": 626889.0,
+"precio": 627273.0,
 "mediana_otras": 322258,
-"dif_pct": 94.5,
+"dif_pct": 94.6,
 "url": "https://netgaming.ar/almacenamiento/todo-en-almacenamiento/disco-ssd-m.2-nvme-1tb-wd-green-sn350-gen3-240075.html"
 },
 {
@@ -2077,7 +2087,7 @@
 "producto": "Fuente MSI MAG A600DN II 600W 80 Plus White (6657)",
 "tienda": "Backup Computación",
 "precio": 120330.0,
-"mediana_otras": 83188,
+"mediana_otras": 83214,
 "dif_pct": 44.6,
 "url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a600dn-ii-600w-80-plus-white/"
 },
@@ -2893,26 +2903,6 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-inal-mbrico-genius-recargable-eco-8015-plata",
-"producto": "Mouse Inalámbrico Genius Recargable Eco-8015 Plata",
-"tienda": "Nickhard",
-"precio": 30225.0,
-"mediana_otras": 21025,
-"dif_pct": 43.8,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-recargable-eco-8015-plata/"
-},
-{
-"tipo": "caro",
-"id": "mouse-inal-mbrico-genius-recargable-eco-8015-gris",
-"producto": "Mouse Inalámbrico Genius Recargable Eco-8015 Gris",
-"tienda": "Nickhard",
-"precio": 30225.0,
-"mediana_otras": 21025,
-"dif_pct": 43.8,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-recargable-eco-8015-gris/"
-},
-{
-"tipo": "caro",
 "id": "mouse-inal-mbrico-genius-nx-7010-rojo",
 "producto": "Mouse Inalámbrico Genius NX-7010 Rojo",
 "tienda": "Nickhard",
@@ -3233,16 +3223,6 @@
 },
 {
 "tipo": "caro",
-"id": "teclado-y-mouse-c-cable-xtech-xtk-301s-negro",
-"producto": "Teclado y Mouse c/Cable Xtech XTK-301S Negro",
-"tienda": "Nickhard",
-"precio": 29315.0,
-"mediana_otras": 18610,
-"dif_pct": 57.5,
-"url": "https://nickhard.com.ar/productos/teclado-y-mouse-c-cable-xtech-xtk-301s-negro/"
-},
-{
-"tipo": "caro",
 "id": "teclado-trust-primo-es",
 "producto": "Teclado Trust Primo Es",
 "tienda": "ShopGamer",
@@ -3277,7 +3257,7 @@
 "producto": "Kit Xtech , Limpieza, 20 en 1",
 "tienda": "Nickhard",
 "precio": 31785.0,
-"mediana_otras": 21788,
+"mediana_otras": 21789,
 "dif_pct": 45.9,
 "url": "https://nickhard.com.ar/productos/kit-xtech-limpieza-20-en-1/"
 },
@@ -3312,24 +3292,14 @@
 "url": "https://www.slot-one.com.ar/productos/mouse-hyperx-pulsefire-haste-2-core-wireless-rgb/?entry_path=category"
 },
 {
-"tipo": "caro",
+"tipo": "barato",
 "id": "mouse-bluetooth-logitech-m196-blanco",
 "producto": "Mouse Bluetooth Logitech M196 Blanco",
-"tienda": "Dinobyte",
-"precio": 27100.0,
-"mediana_otras": 17480,
-"dif_pct": 55.0,
-"url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m196-blanco/"
-},
-{
-"tipo": "caro",
-"id": "mouse-bluetooth-logitech-m196-blanco",
-"producto": "Mouse Bluetooth Logitech M196 Blanco",
-"tienda": "Nickhard",
-"precio": 28795.0,
-"mediana_otras": 17480,
-"dif_pct": 64.7,
-"url": "https://nickhard.com.ar/productos/mouse-bluetooth-logitech-m196-blanco/"
+"tienda": "Noxie Store",
+"precio": 14999.0,
+"mediana_otras": 27948,
+"dif_pct": -46.3,
+"url": "https://noxiestore.com/teclados-y-mouses/mouses/mouse-logitech-bluetooth-m196-white-193126.html"
 },
 {
 "tipo": "caro",
@@ -3350,16 +3320,6 @@
 "mediana_otras": 1013659,
 "dif_pct": 61.6,
 "url": "https://www.xt-pc.com.ar/prod/31674/placa-de-video-radeon-rx-9060-xt-16gb-powercolor-reaper"
-},
-{
-"tipo": "caro",
-"id": "combo-teclado-y-mouse-xtech-espa-ol-negro-usb",
-"producto": "Combo teclado y Mouse Xtech español negro USB",
-"tienda": "Nickhard",
-"precio": 31005.0,
-"mediana_otras": 20579,
-"dif_pct": 50.7,
-"url": "https://nickhard.com.ar/productos/combo-teclado-y-mouse-xtech-espanol-negro-usb/"
 },
 {
 "tipo": "caro",
@@ -3387,8 +3347,8 @@
 "producto": "Mouse Logitech M280 Inalámbrico Azul",
 "tienda": "Nickhard",
 "precio": 30615.0,
-"mediana_otras": 19517,
-"dif_pct": 56.9,
+"mediana_otras": 19408,
+"dif_pct": 57.7,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-azul/"
 },
 {
