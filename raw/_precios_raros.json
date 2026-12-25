@@ -64,7 +64,7 @@
 {
 "tipo": "caro",
 "id": "100100000263box",
-"producto": "Procesador AMD Ryzen 7 5700G 8C 3.8GHz 4.6GHz 20MB Cache con Gráficos Integrados AM4",
+"producto": "Procesador Amd Ryzen 7 5700g 100-100000263box De 8 Núcleos Y 4.6ghz De Frecuencia Con Gráfica Integrada",
 "tienda": "GoldenTech",
 "precio": 779012.8,
 "mediana_otras": 419990,
@@ -687,7 +687,7 @@
 "producto": "Monitor AOC Gaming 24G42E 24\" FHD 180Hz 0,5ms Fast IPS HDR10 Adaptive Sync",
 "tienda": "Logg",
 "precio": 204999.0,
-"mediana_otras": 440317,
+"mediana_otras": 440322,
 "dif_pct": -53.4,
 "url": "https://logg.com.ar/ProductDetail/AOC-24G42E-Gaming-Monitor"
 },
@@ -3210,6 +3210,16 @@
 "mediana_otras": 20106,
 "dif_pct": 88.0,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m280-red-910-004286/"
+},
+{
+"tipo": "barato",
+"id": "procesador-amd-5600x-6-nucleos-am4-s-cooler-y-s-video",
+"producto": "Microprocesador AMD Ryzen 5 5600X 32 MB 3.7GHz Socket AM4",
+"tienda": "Slot One",
+"precio": 315268.01,
+"mediana_otras": 679501,
+"dif_pct": -53.6,
+"url": "https://www.slot-one.com.ar/productos/microprocesador-amd-ryzen-5-5600x-am4/?entry_path=category"
 },
 {
 "tipo": "caro",
