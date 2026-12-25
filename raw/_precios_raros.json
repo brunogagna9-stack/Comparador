@@ -64,7 +64,7 @@
 {
 "tipo": "caro",
 "id": "100100000263box",
-"producto": "Procesador Amd Ryzen 7 5700g 100-100000263box De 8 Núcleos Y 4.6ghz De Frecuencia Con Gráfica Integrada",
+"producto": "Procesador AMD Ryzen 7 5700G 8C 3.8GHz 4.6GHz 20MB Cache con Gráficos Integrados AM4",
 "tienda": "GoldenTech",
 "precio": 779012.8,
 "mediana_otras": 419990,
@@ -243,56 +243,6 @@
 },
 {
 "tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "SCP Hardstore",
-"precio": 611490.0,
-"mediana_otras": 329990,
-"dif_pct": 85.3,
-"url": "https://www.scphardstore.com/producto/micro-procesador-amd-ryzen-7-5700-4-6-ghz-turbo-c-cooler-am4/"
-},
-{
-"tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "Click Gaming",
-"precio": 634000.0,
-"mediana_otras": 329990,
-"dif_pct": 92.1,
-"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700/"
-},
-{
-"tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "GoldenTech",
-"precio": 639277.56,
-"mediana_otras": 329990,
-"dif_pct": 93.7,
-"url": "https://goldentechstore.com.ar/producto/procesador-amd-ryzen-7-5700-sin-video-con-cooler-am4/"
-},
-{
-"tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "Dinobyte",
-"precio": 660400.0,
-"mediana_otras": 329990,
-"dif_pct": 100.1,
-"url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-7-5700/"
-},
-{
-"tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "ShopGamer",
-"precio": 665156.39,
-"mediana_otras": 329990,
-"dif_pct": 101.6,
-"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-ryzen-7-5700-3-7ghz-8-core-am4-100-100000743sbx/"
-},
-{
-"tipo": "caro",
 "id": "100100001590box",
 "producto": "Procesador Amd Ryzen 7 8700F 8 Núcleos 16 Hilos 5.0Ghz Am5 Sin Gráficos Integrados",
 "tienda": "Dinobyte",
@@ -310,6 +260,16 @@
 "mediana_otras": 453596,
 "dif_pct": 42.5,
 "url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-7-8700f-16mb-5-0ghz-socket-am5/"
+},
+{
+"tipo": "caro",
+"id": "100100001590box",
+"producto": "Procesador Amd Ryzen 7 8700F 8 Núcleos 16 Hilos 5.0Ghz Am5 Sin Gráficos Integrados",
+"tienda": "Nickhard",
+"precio": 662935.0,
+"mediana_otras": 453596,
+"dif_pct": 46.2,
+"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-7-8700f-5-0ghz-am5-ddr5/"
 },
 {
 "tipo": "caro",
@@ -520,6 +480,46 @@
 "mediana_otras": 57785,
 "dif_pct": 41.0,
 "url": "https://backupcomputacion.com.ar/producto/gabinete-raptor-thunder-strike-tg-x2-mid-tower-rgb-fan-x1-white/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "SCP Hardstore",
+"precio": 611490.0,
+"mediana_otras": 329990,
+"dif_pct": 85.3,
+"url": "https://www.scphardstore.com/producto/micro-procesador-amd-ryzen-7-5700-4-6-ghz-turbo-c-cooler-am4/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "Click Gaming",
+"precio": 634000.0,
+"mediana_otras": 329990,
+"dif_pct": 92.1,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "GoldenTech",
+"precio": 639277.56,
+"mediana_otras": 329990,
+"dif_pct": 93.7,
+"url": "https://goldentechstore.com.ar/producto/procesador-amd-ryzen-7-5700-sin-video-con-cooler-am4/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "Dinobyte",
+"precio": 660400.0,
+"mediana_otras": 329990,
+"dif_pct": 100.1,
+"url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-7-5700/"
 },
 {
 "tipo": "caro",
@@ -3292,14 +3292,14 @@
 "url": "https://www.slot-one.com.ar/productos/mouse-hyperx-pulsefire-haste-2-core-wireless-rgb/?entry_path=category"
 },
 {
-"tipo": "barato",
+"tipo": "caro",
 "id": "mouse-bluetooth-logitech-m196-blanco",
 "producto": "Mouse Bluetooth Logitech M196 Blanco",
-"tienda": "Noxie Store",
-"precio": 14999.0,
-"mediana_otras": 27948,
-"dif_pct": -46.3,
-"url": "https://noxiestore.com/teclados-y-mouses/mouses/mouse-logitech-bluetooth-m196-white-193126.html"
+"tienda": "Dinobyte",
+"precio": 27100.0,
+"mediana_otras": 16068,
+"dif_pct": 68.7,
+"url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m196-blanco/"
 },
 {
 "tipo": "caro",
