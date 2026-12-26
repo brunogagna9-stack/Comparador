@@ -53,6 +53,16 @@
 },
 {
 "tipo": "caro",
+"id": "procesador-amd-ryzen-5-3400g-sin-cooler-am4",
+"producto": "Micro AMD Ryzen 5 3400G - 4 Núcleos / 8 Threads + Radeon AM4",
+"tienda": "Nickhard",
+"precio": 238656.29,
+"mediana_otras": 169904,
+"dif_pct": 40.5,
+"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-3400g-am4/"
+},
+{
+"tipo": "caro",
 "id": "mouse-logitech-wireless-m190-red",
 "producto": "Mouse Inalambrico Logitech M190 Red",
 "tienda": "Nickhard",
@@ -110,6 +120,46 @@
 "mediana_otras": 400691,
 "dif_pct": 59.5,
 "url": "https://www.shopgamer.com.ar/productos/shp-proces-amd-ryzen-7-5700x-sin-video-sin-cooler-100-100000926wof/"
+},
+{
+"tipo": "caro",
+"id": "micro-amd-ryzen-5-5500-s-video-c-cooler-box-am4",
+"producto": "Procesador AMD Ryzen 5 5500 4.2GHz Turbo AM4 + Wraith Stealth Cooler",
+"tienda": "Click Gaming",
+"precio": 322000.0,
+"mediana_otras": 193550,
+"dif_pct": 66.4,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-5-5500-3-6ghz/"
+},
+{
+"tipo": "caro",
+"id": "micro-amd-ryzen-5-5500-s-video-c-cooler-box-am4",
+"producto": "Procesador AMD Ryzen 5 5500 4.2GHz Turbo AM4 + Wraith Stealth Cooler",
+"tienda": "GoldenTech",
+"precio": 324761.91,
+"mediana_otras": 193550,
+"dif_pct": 67.8,
+"url": "https://goldentechstore.com.ar/producto/micro-amd-ryzen-5-5500-am4-s-video-box/"
+},
+{
+"tipo": "caro",
+"id": "100100000457box",
+"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
+"tienda": "Nickhard",
+"precio": 318465.03,
+"mediana_otras": 204000,
+"dif_pct": 56.1,
+"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-5500-3-60ghz-am4-ddr4/"
+},
+{
+"tipo": "caro",
+"id": "100100000457box",
+"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
+"tienda": "ShopGamer",
+"precio": 337902.8,
+"mediana_otras": 204000,
+"dif_pct": 65.6,
+"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-am4-ryzen-5-5500-3-6ghz-100-100000457box/"
 },
 {
 "tipo": "caro",
@@ -243,6 +293,56 @@
 },
 {
 "tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "SCP Hardstore",
+"precio": 611490.0,
+"mediana_otras": 329990,
+"dif_pct": 85.3,
+"url": "https://www.scphardstore.com/producto/micro-procesador-amd-ryzen-7-5700-4-6-ghz-turbo-c-cooler-am4/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "Click Gaming",
+"precio": 634000.0,
+"mediana_otras": 329990,
+"dif_pct": 92.1,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "GoldenTech",
+"precio": 639277.56,
+"mediana_otras": 329990,
+"dif_pct": 93.7,
+"url": "https://goldentechstore.com.ar/producto/procesador-amd-ryzen-7-5700-sin-video-con-cooler-am4/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "Dinobyte",
+"precio": 660400.0,
+"mediana_otras": 329990,
+"dif_pct": 100.1,
+"url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-7-5700/"
+},
+{
+"tipo": "caro",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
+"tienda": "ShopGamer",
+"precio": 665156.39,
+"mediana_otras": 329990,
+"dif_pct": 101.6,
+"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-ryzen-7-5700-3-7ghz-8-core-am4-100-100000743sbx/"
+},
+{
+"tipo": "caro",
 "id": "100100001590box",
 "producto": "Procesador Amd Ryzen 7 8700F 8 Núcleos 16 Hilos 5.0Ghz Am5 Sin Gráficos Integrados",
 "tienda": "Dinobyte",
@@ -297,9 +397,29 @@
 "producto": "Monitor Gamer AsRock Phantom Gaming PGO27QFS 27\" QHD WOLED 240Hz 0.03Ms FreeSync Premium Pro KVM",
 "tienda": "Compragamer",
 "precio": 809990,
-"mediana_otras": 1684557,
-"dif_pct": -51.9,
+"mediana_otras": 1758190,
+"dif_pct": -53.9,
 "url": "https://compragamer.com/producto/Monitor_Gamer_AsRock_Phantom_Gaming_PGO27QFS_27_QHD_WOLED_240Hz_0_03Ms_FreeSync_Premium_Pro_KVM_20333"
+},
+{
+"tipo": "caro",
+"id": "monitor-gamer-27-asrock-phantom-gaming-pgo27qfs-woled-qhd-24",
+"producto": "Monitor Gamer AsRock Phantom Gaming PGO27QFS 27\" QHD WOLED 240Hz 0.03Ms FreeSync Premium Pro KVM",
+"tienda": "Nickhard",
+"precio": 1815101.49,
+"mediana_otras": 1255634,
+"dif_pct": 44.6,
+"url": "https://nickhard.com.ar/productos/monitor-gamer-27asrock-phantom-gaming-pgo27qfs-woled-qhd-240hz/"
+},
+{
+"tipo": "caro",
+"id": "100100000261box",
+"producto": "Procesador Amd Ryzen 5 5600Ge Radeon (6C/12T)",
+"tienda": "Nickhard",
+"precio": 586584.96,
+"mediana_otras": 332545,
+"dif_pct": 76.4,
+"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-5600ge-3-40ghz-am4-ddr4/"
 },
 {
 "tipo": "caro",
@@ -373,62 +493,12 @@
 },
 {
 "tipo": "caro",
-"id": "micro-amd-ryzen-5-5500-s-video-c-cooler-box-am4",
-"producto": "Procesador AMD Ryzen 5 5500 6 Núcleos 4.2GHz AM4 Sin Video Cooler",
-"tienda": "Click Gaming",
-"precio": 322000.0,
-"mediana_otras": 195950,
-"dif_pct": 64.3,
-"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-5-5500-3-6ghz/"
-},
-{
-"tipo": "caro",
-"id": "micro-amd-ryzen-5-5500-s-video-c-cooler-box-am4",
-"producto": "Procesador AMD Ryzen 5 5500 6 Núcleos 4.2GHz AM4 Sin Video Cooler",
-"tienda": "GoldenTech",
-"precio": 324761.91,
-"mediana_otras": 195950,
-"dif_pct": 65.7,
-"url": "https://goldentechstore.com.ar/producto/micro-amd-ryzen-5-5500-am4-s-video-box/"
-},
-{
-"tipo": "caro",
-"id": "100100000457box",
-"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
-"tienda": "Nickhard",
-"precio": 318465.03,
-"mediana_otras": 206995,
-"dif_pct": 53.9,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-5500-3-60ghz-am4-ddr4/"
-},
-{
-"tipo": "caro",
-"id": "100100000457box",
-"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
-"tienda": "Max Tecno",
-"precio": 324543.01,
-"mediana_otras": 206995,
-"dif_pct": 56.8,
-"url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-5-5500-16mb-3-60ghz-socket-am4/"
-},
-{
-"tipo": "caro",
-"id": "100100000457box",
-"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
-"tienda": "ShopGamer",
-"precio": 337902.8,
-"mediana_otras": 206995,
-"dif_pct": 63.2,
-"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-am4-ryzen-5-5500-3-6ghz-100-100000457box/"
-},
-{
-"tipo": "caro",
 "id": "mouse-logitech-m170-inal-mbrico-azul-gris",
 "producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
 "tienda": "Nickhard",
 "precio": 24895.0,
-"mediana_otras": 12315,
-"dif_pct": 102.2,
+"mediana_otras": 12666,
+"dif_pct": 96.5,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
 },
 {
@@ -483,46 +553,6 @@
 },
 {
 "tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "SCP Hardstore",
-"precio": 611490.0,
-"mediana_otras": 329990,
-"dif_pct": 85.3,
-"url": "https://www.scphardstore.com/producto/micro-procesador-amd-ryzen-7-5700-4-6-ghz-turbo-c-cooler-am4/"
-},
-{
-"tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "Click Gaming",
-"precio": 634000.0,
-"mediana_otras": 329990,
-"dif_pct": 92.1,
-"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700/"
-},
-{
-"tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "GoldenTech",
-"precio": 639277.56,
-"mediana_otras": 329990,
-"dif_pct": 93.7,
-"url": "https://goldentechstore.com.ar/producto/procesador-amd-ryzen-7-5700-sin-video-con-cooler-am4/"
-},
-{
-"tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "Dinobyte",
-"precio": 660400.0,
-"mediana_otras": 329990,
-"dif_pct": 100.1,
-"url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-7-5700/"
-},
-{
-"tipo": "caro",
 "id": "microprocesador-amd-ryzen-3-4100",
 "producto": "Procesador AMD Ryzen 3 4100 AM4 de 4 núcleos y 8 hilos MPK · CONSULTAR STOCK",
 "tienda": "Nickhard",
@@ -530,16 +560,6 @@
 "mediana_otras": 134102,
 "dif_pct": 73.5,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-3-4100-am4-de-4-nucleos-y-8-hilos-mpk-consultar-stock-5pgjv/"
-},
-{
-"tipo": "caro",
-"id": "100100000261box",
-"producto": "Procesador Amd Ryzen 5 5600Ge Radeon (6C/12T)",
-"tienda": "Nickhard",
-"precio": 586584.96,
-"mediana_otras": 347545,
-"dif_pct": 68.8,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-5600ge-3-40ghz-am4-ddr4/"
 },
 {
 "tipo": "caro",
@@ -660,16 +680,6 @@
 "mediana_otras": 21456,
 "dif_pct": 99.7,
 "url": "https://www.integradosargentinos.com/productos/fuente-lnz-sx550-ts-cables-largos-color-metal-sx550-ts/"
-},
-{
-"tipo": "caro",
-"id": "fuente-msi-mag-a650bn-650w-80-plus-bronze",
-"producto": "Fuente 650w 80+ Bronze Mag A650bn Msi",
-"tienda": "Backup Computación",
-"precio": 127170.0,
-"mediana_otras": 90546,
-"dif_pct": 40.4,
-"url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a650bn-650w-80-plus-bronze/"
 },
 {
 "tipo": "caro",
@@ -897,8 +907,8 @@
 "producto": "Fuente Generica Aureox Energy Series 500W ARXE-500",
 "tienda": "Nickhard",
 "precio": 33735.0,
-"mediana_otras": 22198,
-"dif_pct": 52.0,
+"mediana_otras": 22301,
+"dif_pct": 51.3,
 "url": "https://nickhard.com.ar/productos/fuente-aureox-500w-arxe-500/"
 },
 {
@@ -977,8 +987,8 @@
 "producto": "Teclado Gamer Raptor Fireclaw M104 Mecanico Retroiluminado Switch Red Outemu White",
 "tienda": "Backup Computación",
 "precio": 63090.0,
-"mediana_otras": 39914,
-"dif_pct": 58.1,
+"mediana_otras": 40327,
+"dif_pct": 56.4,
 "url": "https://backupcomputacion.com.ar/producto/teclado-gamer-raptor-fireclaw-m104-mecanico-retroiluminado-switch-red-outemu-white-7862/"
 },
 {
@@ -1250,16 +1260,6 @@
 "mediana_otras": 22646,
 "dif_pct": 51.8,
 "url": "https://nickhard.com.ar/productos/mouse-pad-razer-pro-glide-soft-medium-360x275mm-19rj8/"
-},
-{
-"tipo": "caro",
-"id": "fuente-corsair-650w-cx650-80-plus-bronze-no-modular",
-"producto": "Fuente Corsair 650W CX650 80 Plus Bronze No Modular",
-"tienda": "Max Tecno",
-"precio": 141018.77,
-"mediana_otras": 93058,
-"dif_pct": 51.5,
-"url": "https://maxtecno.com.ar/producto/fuente-corsair-cx650-650w-80-bronze/"
 },
 {
 "tipo": "caro",
@@ -1913,16 +1913,6 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pearl-w",
-"producto": "Mouse Wireless Mini Genius Ergo 9000S Pro Recargable Pearl/white",
-"tienda": "Nickhard",
-"precio": 29185.0,
-"mediana_otras": 19139,
-"dif_pct": 52.5,
-"url": "https://nickhard.com.ar/productos/mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pearl-white/"
-},
-{
-"tipo": "caro",
 "id": "mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pine-wo",
 "producto": "MOUSE WIRELESS MINI GENIUS ERGO 9000S PRO RECARGABLE PINE/WOOD",
 "tienda": "Nickhard",
@@ -2187,8 +2177,8 @@
 "producto": "Perifericos Mouse Inalambrico Logitech M280 Comfort Plus Black 910-004284",
 "tienda": "Backup Computación",
 "precio": 37980.0,
-"mediana_otras": 19308,
-"dif_pct": 96.7,
+"mediana_otras": 19138,
+"dif_pct": 98.4,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m280-black-910-004284/"
 },
 {
@@ -2803,16 +2793,6 @@
 },
 {
 "tipo": "caro",
-"id": "fuente-raptor-volt-500w-80-plus-silver-negro",
-"producto": "Fuente Raptor Volt 500W 80 Plus Silver Negro",
-"tienda": "Backup Computación",
-"precio": 93960.0,
-"mediana_otras": 65390,
-"dif_pct": 43.7,
-"url": "https://backupcomputacion.com.ar/producto/fuente-raptor-volt-500w-80-plus-silver-negro-2869/"
-},
-{
-"tipo": "caro",
 "id": "fuente-raptor-volt-500w-80-plus-silver-blanco",
 "producto": "Fuente Raptor Volt 500W 80 Plus Silver Blanco",
 "tienda": "Backup Computación",
@@ -3193,16 +3173,6 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-logitech-wir-lift-ergo-black-910-006466",
-"producto": "Perifericos Mouse Inalambrico Logitech Lift Ergo Vertical Black BT 910-006466",
-"tienda": "Backup Computación",
-"precio": 120510.0,
-"mediana_otras": 86040,
-"dif_pct": 40.1,
-"url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-lift-ergo-black-910-006466/"
-},
-{
-"tipo": "caro",
 "id": "game-pad-logitech-f710-wireless-940-000117",
 "producto": "Perifericos Joystick Logitech F710 Wireless 940-000117",
 "tienda": "Backup Computación",
@@ -3270,6 +3240,16 @@
 "mediana_otras": 16820,
 "dif_pct": 101.9,
 "url": "https://www.shopgamer.com.ar/productos/shp-teclado-trust-primo-es-23883/"
+},
+{
+"tipo": "caro",
+"id": "mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pearl-w",
+"producto": "Mouse Wireless Mini Genius Ergo 9000S Pro Recargable Pearl/white",
+"tienda": "Nickhard",
+"precio": 36335.0,
+"mediana_otras": 18519,
+"dif_pct": 96.2,
+"url": "https://nickhard.com.ar/productos/mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pearl-white/"
 },
 {
 "tipo": "caro",
@@ -3440,16 +3420,6 @@
 "mediana_otras": 27745,
 "dif_pct": 78.2,
 "url": "https://rockethard.com.ar/perifericos/joystick/joystick-redragon-g807-saturn-159529.html"
-},
-{
-"tipo": "caro",
-"id": "teclado-gamer-trust-avonn-es-gxt-830rw",
-"producto": "Teclado Gamer Trust Avonn Es Gxt 830rw",
-"tienda": "Nickhard",
-"precio": 29185.0,
-"mediana_otras": 18150,
-"dif_pct": 60.8,
-"url": "https://nickhard.com.ar/productos/teclado-gamer-trust-avonn-es-gxt-830rw/"
 },
 {
 "tipo": "caro",
