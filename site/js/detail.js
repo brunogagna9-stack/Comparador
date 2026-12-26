@@ -106,7 +106,7 @@
     return { t: `hace ${d} días`, h };
   };
   /* act. 56: botón «¿Precio mal?» de cada tienda. Abre un formulario corto y manda el aviso a la planilla de Google de
-     Bruno (el mismo Apps Script que recibe las sugerencias de SuperBarato: config.json → reportes_url). Llega como
+     Bruno (Apps Script propio de KyraNoHard: config.json → reportes_url; código en apps-script/Codigo.gs). Llega como
      sugerencia sin aprobar, así que nunca se publica. Sin dirección configurada, lleva a la página de contacto. */
   DET.REP_MOT = ["En la tienda el precio es otro", "La tienda no lo tiene en stock", "Es otro producto (no es el de la ficha)", "Otro problema"];
   DET.repText = function (g, store, price, mot, com, url) {

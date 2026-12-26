@@ -50,8 +50,8 @@
   "email_form_url": null,
   "whatsapp_channel_url": null
  },
- "reportes_url": "https://script.google.com/macros/s/AKfycbxUPd78gzL30tECRCw3626pTzNPqfdtRiAKrs9T37z_oj9xbUrXNDSeHnzeJzD9Afb9/exec",
- "_ayuda_reportes": "reportes_url: a dónde van los avisos del botón «¿Precio mal?» (el Apps Script de la planilla de sugerencias de SuperBarato). Llegan a la pestaña Sugerencias como no aprobados, así que no se publican. null = el botón lleva a Contacto.",
+ "reportes_url": "https://script.google.com/macros/s/AKfycbxWln0oNv5ZVEAZzowYzjC-pJ4c13qctiNe1EZWmHoFyEZ6NhRZBKKXwvmB_NtTwF0/exec",
+ "_ayuda_reportes": "reportes_url: a dónde van los avisos del botón «¿Precio mal?» (el Apps Script de la planilla propia de KyraNoHard, código en apps-script/Codigo.gs). Llegan a la pestaña «Avisos de precio», uno por fila, y no se publican. null = el botón lleva a Contacto.",
  "contact_email": "contacto@kyranohard.com.ar",
  "titular": "Bruno Gagna, Ciudad de Buenos Aires",
  "_ayuda_contacto": "contact_email: el correo del sitio (aparece en el pie, en Contacto y en las políticas). titular: nombre del responsable que figura en la Política de privacidad. null = no se muestra.",
