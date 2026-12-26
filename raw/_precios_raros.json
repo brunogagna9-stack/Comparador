@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-25",
+"fecha": "2026-12-26",
 "items": [
 {
 "tipo": "caro",
@@ -327,8 +327,8 @@
 "producto": "Memoria Ram DDR4 - 8Gb 3200 Mhz Kingston Fury Beast Rgb",
 "tienda": "Gezatek",
 "precio": 229990.0,
-"mediana_otras": 155966,
-"dif_pct": 47.5,
+"mediana_otras": 154707,
+"dif_pct": 48.7,
 "url": "https://gezatek.com.ar/memorias-ram/memoria-ram-ddr4/memoria-ram-kingston-8gb-ddr4-3200mhz-fury-beast-rgb-7826.html"
 },
 {
@@ -337,8 +337,8 @@
 "producto": "Memoria Ram DDR4 - 8Gb 3200 Mhz Kingston Fury Beast Rgb",
 "tienda": "MEXX",
 "precio": 259599.0,
-"mediana_otras": 155966,
-"dif_pct": 66.4,
+"mediana_otras": 154707,
+"dif_pct": 67.8,
 "url": "https://www.mexx.com.ar/productos-rubro/memorias-ram/40456-memoria-ram-ddr4-8gb-3200-mhz-kingston-fury-beast-rgb.html"
 },
 {
@@ -427,8 +427,8 @@
 "producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
 "tienda": "Nickhard",
 "precio": 24895.0,
-"mediana_otras": 12666,
-"dif_pct": 96.5,
+"mediana_otras": 13016,
+"dif_pct": 91.3,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
 },
 {
@@ -437,8 +437,8 @@
 "producto": "Mouse Logitech M170 Inalámbrico Rojo",
 "tienda": "Nickhard",
 "precio": 24895.0,
-"mediana_otras": 12490,
-"dif_pct": 99.3,
+"mediana_otras": 12753,
+"dif_pct": 95.2,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-rojo/"
 },
 {
@@ -877,8 +877,8 @@
 "producto": "Auriculares Logitech H390 Usb-c Negro con Microfono 981-001575",
 "tienda": "Backup Computación",
 "precio": 85590.0,
-"mediana_otras": 57444,
-"dif_pct": 49.0,
+"mediana_otras": 57235,
+"dif_pct": 49.5,
 "url": "https://backupcomputacion.com.ar/producto/auricular-c-microfono-logitech-h390-usb-c-negro-981-001575/"
 },
 {
@@ -2903,6 +2903,26 @@
 },
 {
 "tipo": "caro",
+"id": "mouse-inal-mbrico-genius-recargable-eco-8015-plata",
+"producto": "Mouse Inalámbrico Genius Recargable Eco-8015 Plata",
+"tienda": "Nickhard",
+"precio": 30225.0,
+"mediana_otras": 21025,
+"dif_pct": 43.8,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-recargable-eco-8015-plata/"
+},
+{
+"tipo": "caro",
+"id": "mouse-inal-mbrico-genius-recargable-eco-8015-gris",
+"producto": "Mouse Inalámbrico Genius Recargable Eco-8015 Gris",
+"tienda": "Nickhard",
+"precio": 30225.0,
+"mediana_otras": 21025,
+"dif_pct": 43.8,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-recargable-eco-8015-gris/"
+},
+{
+"tipo": "caro",
 "id": "mouse-inal-mbrico-genius-nx-7010-rojo",
 "producto": "Mouse Inalámbrico Genius NX-7010 Rojo",
 "tienda": "Nickhard",
@@ -2910,16 +2930,6 @@
 "mediana_otras": 15500,
 "dif_pct": 54.7,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-nx-7010-rojo/"
-},
-{
-"tipo": "caro",
-"id": "fan-cooler-corsair-rs120-120mm-argb-blanco",
-"producto": "Fan Cooler Corsair Rs120 120Mm Argb Blanco",
-"tienda": "Click Gaming",
-"precio": 100000.0,
-"mediana_otras": 44800,
-"dif_pct": 123.2,
-"url": "https://clickgaming.com.ar/producto/fan-cooler-corsair-rs120-argb-120mm-white-pack-x3-4176/"
 },
 {
 "tipo": "caro",
@@ -3243,6 +3253,16 @@
 },
 {
 "tipo": "caro",
+"id": "teclado-y-mouse-c-cable-xtech-xtk-301s-negro",
+"producto": "Teclado y Mouse c/Cable Xtech XTK-301S Negro",
+"tienda": "Nickhard",
+"precio": 29315.0,
+"mediana_otras": 18610,
+"dif_pct": 57.5,
+"url": "https://nickhard.com.ar/productos/teclado-y-mouse-c-cable-xtech-xtk-301s-negro/"
+},
+{
+"tipo": "caro",
 "id": "teclado-trust-primo-es",
 "producto": "Teclado Trust Primo Es",
 "tienda": "ShopGamer",
@@ -3343,6 +3363,16 @@
 },
 {
 "tipo": "caro",
+"id": "combo-teclado-y-mouse-xtech-espa-ol-negro-usb",
+"producto": "Combo teclado y Mouse Xtech español negro USB",
+"tienda": "Nickhard",
+"precio": 31005.0,
+"mediana_otras": 20579,
+"dif_pct": 50.7,
+"url": "https://nickhard.com.ar/productos/combo-teclado-y-mouse-xtech-espanol-negro-usb/"
+},
+{
+"tipo": "caro",
 "id": "teclado-xtech-usb-multi-espa-ol-negro",
 "producto": "Teclado Xtech USB Multi Español Negro",
 "tienda": "Nickhard",
@@ -3367,8 +3397,8 @@
 "producto": "Mouse Logitech M280 Inalámbrico Azul",
 "tienda": "Nickhard",
 "precio": 30615.0,
-"mediana_otras": 19408,
-"dif_pct": 57.7,
+"mediana_otras": 19517,
+"dif_pct": 56.9,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-azul/"
 },
 {
@@ -3387,8 +3417,8 @@
 "producto": "Mouse Pad Logitech M Grafito",
 "tienda": "Nickhard",
 "precio": 30875.0,
-"mediana_otras": 19572,
-"dif_pct": 57.7,
+"mediana_otras": 19536,
+"dif_pct": 58.0,
 "url": "https://nickhard.com.ar/productos/mouse-pad-logitech-m-grafito/"
 },
 {
