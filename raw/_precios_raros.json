@@ -427,8 +427,8 @@
 "producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
 "tienda": "Nickhard",
 "precio": 24895.0,
-"mediana_otras": 13016,
-"dif_pct": 91.3,
+"mediana_otras": 12666,
+"dif_pct": 96.5,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
 },
 {
@@ -437,8 +437,8 @@
 "producto": "Mouse Logitech M170 Inalámbrico Rojo",
 "tienda": "Nickhard",
 "precio": 24895.0,
-"mediana_otras": 12753,
-"dif_pct": 95.2,
+"mediana_otras": 12490,
+"dif_pct": 99.3,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-rojo/"
 },
 {
@@ -3320,6 +3320,16 @@
 "mediana_otras": 18729,
 "dif_pct": 55.1,
 "url": "https://nickhard.com.ar/productos/combo-teclado-y-mouse-logitech-mk120-espanol/"
+},
+{
+"tipo": "caro",
+"id": "fan-cooler-corsair-rs120-120mm-argb-blanco",
+"producto": "Fan Cooler Corsair Rs120 120Mm Argb Blanco",
+"tienda": "Nickhard",
+"precio": 55835.0,
+"mediana_otras": 39861,
+"dif_pct": 40.1,
+"url": "https://nickhard.com.ar/productos/fan-cooler-corsair-rs120-120mm-argb-blanco/"
 },
 {
 "tipo": "caro",
