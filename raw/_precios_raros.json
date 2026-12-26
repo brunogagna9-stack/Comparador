@@ -427,8 +427,8 @@
 "producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
 "tienda": "Nickhard",
 "precio": 24895.0,
-"mediana_otras": 13016,
-"dif_pct": 91.3,
+"mediana_otras": 12666,
+"dif_pct": 96.5,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
 },
 {
@@ -437,8 +437,8 @@
 "producto": "Mouse Logitech M170 Inalámbrico Rojo",
 "tienda": "Nickhard",
 "precio": 24895.0,
-"mediana_otras": 12753,
-"dif_pct": 95.2,
+"mediana_otras": 12490,
+"dif_pct": 99.3,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-rojo/"
 },
 {
@@ -627,8 +627,8 @@
 "producto": "Fuente de Alimentacion LNZ XT550-SS 550W Cables Largos",
 "tienda": "HF Tecnología",
 "precio": 29990.0,
-"mediana_otras": 20986,
-"dif_pct": 42.9,
+"mediana_otras": 21126,
+"dif_pct": 42.0,
 "url": "https://hftecnologia.com.ar/producto/fuente-de-alimentacion-lnz-xt550-ss-550w-cables-largos/"
 },
 {
@@ -637,8 +637,8 @@
 "producto": "Fuente de Alimentacion LNZ XT550-SS 550W Cables Largos",
 "tienda": "Nickhard",
 "precio": 35035.0,
-"mediana_otras": 20986,
-"dif_pct": 66.9,
+"mediana_otras": 21126,
+"dif_pct": 65.8,
 "url": "https://nickhard.com.ar/productos/fuente-lnz-xt550-ss-negra-cables-largos/"
 },
 {
@@ -3320,6 +3320,16 @@
 "mediana_otras": 18729,
 "dif_pct": 55.1,
 "url": "https://nickhard.com.ar/productos/combo-teclado-y-mouse-logitech-mk120-espanol/"
+},
+{
+"tipo": "caro",
+"id": "fan-cooler-corsair-rs120-120mm-argb-blanco",
+"producto": "Fan Cooler Corsair Rs120 120Mm Argb Blanco",
+"tienda": "Nickhard",
+"precio": 55835.0,
+"mediana_otras": 39861,
+"dif_pct": 40.1,
+"url": "https://nickhard.com.ar/productos/fan-cooler-corsair-rs120-120mm-argb-blanco/"
 },
 {
 "tipo": "caro",
