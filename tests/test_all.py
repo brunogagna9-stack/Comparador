@@ -2477,7 +2477,7 @@ def test_actualizacion_55_rendimiento():
             assert n == bd.shard_of(i) and u == f"data/{bd.SHARD_DIR}/{bd.shard_of(i):02d}.json", (i, n, u)
     # 3) el servicio offline no guarda los archivos grandes de datos (sí los chicos y el inicio de Productos)
     sw = (site / "sw.js").read_text(encoding="utf-8")
-    assert 'VER = "kyra-v9"' in sw
+    assert 'VER = "kyra-v10"' in sw   # mejoras 27/12 · 10: versión nueva por el tiempo límite de la red (antes kyra-v9)
     rx = re.compile(re.search(r"NO_CACHE = /(.*)/;", sw).group(1).replace("\\/", "/"))
     for u in ("products", "history", "armar", "armar_per", "encontra", "buscar", "specs", "cat/placas-de-video", "cat/_lista", "p512/443", "p/03"):
         assert rx.search(f"https://kyranohard.com.ar/data/{u}.json"), u
@@ -2491,7 +2491,8 @@ def test_actualizacion_55_rendimiento():
     assert 'pointer:fine)").matches' not in scripts((site / "comparar.html").read_text(encoding="utf-8"))
     # 5) la ficha: specs.json solo si el producto tiene ficha técnica; foto principal con prioridad
     po = (site / "js" / "producto.js").read_text(encoding="utf-8")
-    assert 'g.spec?j("data/specs.json",null):null' in po and 'fetchpriority="high"' in po
+    # mejoras 27/12 · 10: la ficha técnica viene primero en la parte del catálogo (SH.s); specs.json queda de respaldo
+    assert 'g.spec?(SH&&SH.s&&SH.s[g.spec]?{items:{[g.spec]:SH.s[g.spec]}}:j("data/specs.json",null)):null' in po and 'fetchpriority="high"' in po
     # 6) cuentas (Supabase) solo con sesión guardada o en «Mi cuenta»; config.json y meta.json una sola vez
     lay = (site / "js" / "layout.js").read_text(encoding="utf-8")
     assert "/^sb-[a-z0-9-]+-auth-token/" in lay and "hasSession()" in lay and 'ab.hidden = false' in lay
@@ -3185,3 +3186,63 @@ console.log(JSON.stringify(r.map(l=>l.map(x=>[x.n,x.last]))));"""
         out = _sp.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip()
         assert json.loads(out) == [[], [["B", "2026-11-18T19:36+00:00"]], [["Z", "2026-12-01"], ["Y", "2026-12-10"]], []], out
     print("auditoría 18/12 diseño, celular y accesibilidad: OK")
+
+
+def test_mejoras_27_12_k2():
+    """Mejoras del 27/12/2026 (ayudante k2): letra de la navegación, ficha y listado en el celular, textos que se cumplen,
+    fondo de espera de las fotos, enlaces a las páginas fijas, menos datos por búsqueda y por ficha, textos del juez 06,
+    «¿Precio mal?» con confirmación, privacidad, ventana de detalle con teclado y encabezado fijo a 1366 px."""
+    import shutil, subprocess, tempfile, importlib
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    site = root / "site"
+    rd = lambda f: (site / f).read_text(encoding="utf-8")
+    css, lay, pcss = rd("css/layout.css"), rd("js/layout.js"), rd("css/producto.css")
+    # 3) rótulos del encabezado 13 px y barra de abajo 13,5 px (antes 11–12,5); «Aa» los sigue agrandando
+    blk = css[css.index("/* mejoras 27/12 · 3"):]
+    assert "header.site .hlb{font-size:13px}" in blk and "html.fs2 header.site .hlb{font-size:15px}" in blk
+    assert "#kn-tab a,#kn-tab button{font-size:13.5px}" in blk and "html.fs2 #kn-tab :is(a,button){font-size:14.5px}" in blk
+    # 12) encabezado fijo entre 761 y 1400 px, sin saltos (fixed + relleno medido)
+    assert "html.hfix header.site{position:fixed" in css and "html.hfix body{padding-top:var(--hpad" in css and "html.hfix.baja header.site nav{display:none}" in css
+    assert 'matchMedia("(min-width:761px) and (max-width:1400px)")' in lay and 'H.style.setProperty("--hh", h + "px")' in lay
+    # 6) fondo de espera de las fotos
+    assert ":has(> img:not(.ld))" in css and "@keyframes kn-ph" in css and 'document.addEventListener("load", imgLd, true)' in lay
+    # 4) ficha: «Ir a la tienda» y 4 botones en un renglón; WhatsApp sigue (en el menú Compartir)
+    pj = rd("js/producto.js")
+    assert '<div class="acts2">' in pj and 'id="shm"' in pj and 'id="fs"' in pj and 'id="fwa"' in pj and "⚖ Comparar" in pj
+    assert ".acts2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))" in pcss and ".pd>.acts{order:3}" in pcss
+    pr = rd("productos.html")
+    assert '`<div class="tabsr">`+Object.keys(names)' in pr and ".tabsr{display:contents}" in pr
+    # 5) la portada y las fichas no prometen cuotas; el armado dice que el precio es de la PC completa
+    for f in ("index.html", "producto.html", "productos.html", "js/layout.js"):
+        assert "stock y cuotas" not in rd(f) and "contado y en cuotas" not in rd(f) and "técnicos verificados" not in rd(f), f
+    ar = rd("armado.html")
+    assert "la PC completa" in ar and "PC mínima:" in ar and "checklist" not in ar and "qué hardware acompañarlo" not in ar
+    # 11) textos: «Con tarjeta» (la palabra «Lista» queda para «Mi lista»), veredicto sin «habitual» repetido,
+    #     lista vacía con salida, cuenta sin errores técnicos, «Gforce» → «GeForce»
+    det = rd("js/detail.js")
+    assert "Lista / tarjeta" not in det + pr and '<th class="n">Con tarjeta</th>' in det and "precio del medio de su historial" in det
+    assert 'id="ereset"' in pr and "No encontramos «" in pr and '"No se pudo completar: "+m' not in rd("cuenta.html")
+    bd = importlib.import_module("build_data")
+    assert bd.clean_name("PLACA DE VIDEO ASUS NVIDIA GFORCE DUAL RTX 5060 8GB") == "PLACA DE VIDEO ASUS NVIDIA GeForce DUAL RTX 5060 8GB"
+    assert bd.clean_name("Placa Gforce Gt 1030 2GB") == "Placa GeForce Gt 1030 2GB" and bd.clean_name("Joystick G-Force Pro") == "Joystick G-Force Pro"
+    assert bd.clean_name("GEFORCE RTX 4060 GEFORCE") == "GEFORCE RTX 4060"   # lo de antes (palabras repetidas) sigue igual
+    # 10) la parte del catálogo lleva la ficha técnica de sus productos
+    of = {"store": "A", "price_cash": 100, "stock": True, "k": "k1"}
+    groups = [{"id": "x1", "name": "Teclado", "category": "teclados", "spec": "sp1", "offers": [of]}, {"id": "x2", "name": "Mouse", "category": "mouses", "offers": []}]
+    parts = bd.product_shards(groups, {"k1": [["2026-12-01", 100]]}, {"sp1": {"n": "ficha"}, "otra": {"n": "no"}})
+    p1 = parts[bd.shard_of("x1")]
+    assert p1["s"] == {"sp1": {"n": "ficha"}} and all("otra" not in (p.get("s") or {}) for p in parts)
+    assert "s" not in bd.product_shards(groups, {})[bd.shard_of("x1")], "sin fichas, las partes quedan como antes"
+    with tempfile.TemporaryDirectory() as d:
+        bd.write_shards(groups, {}, d, specs={"sp1": {"n": "ficha"}})
+        assert json.loads((Path(d) / bd.SHARD_DIR / f"{bd.shard_of('x1'):02d}.json").read_text())["s"]["sp1"] == {"n": "ficha"}
+    # 12) «¿Precio mal?» y privacidad; ventana de detalle con nombre en la «×» y foco atrapado
+    pv = rd("privacidad.html")
+    assert "planilla privada de Google" in pv and "27 de diciembre de 2026" in pv
+    assert '<button class="x" id="cx" aria-label="Cerrar">×</button><div class="mh">' in pr and "modalKeys($(\"#modal\"),$(\"#box\"));" in pr
+    # 8) enlaces internos a la página fija
+    assert 'window.knFicha = id =>' in lay and "DET.url = id => (typeof window" in det
+    if shutil.which("node"):
+        subprocess.run(["node", str(root / "tests" / "test_mejoras_27_12.js")], check=True)
+    print("mejoras 27/12 (k2): OK")
