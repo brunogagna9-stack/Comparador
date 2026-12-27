@@ -16,9 +16,9 @@
 "id": "mouse-logitech-m170-wireless-red",
 "producto": "Mouse Logitech Wireless M170 USB Red 2,4GHZ",
 "tienda": "Nickhard",
-"precio": 24895.0,
+"precio": 27235.0,
 "mediana_otras": 11999,
-"dif_pct": 107.5,
+"dif_pct": 127.0,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-red/"
 },
 {
@@ -63,12 +63,32 @@
 },
 {
 "tipo": "caro",
+"id": "mouse-logitech-g203-lightsync-rgb-black",
+"producto": "Mouse Logitech G G203 RGB Lightsync Black",
+"tienda": "Nickhard",
+"precio": 46085.0,
+"mediana_otras": 31934,
+"dif_pct": 44.3,
+"url": "https://nickhard.com.ar/productos/mouse-logitech-g-g203-rgb-lightsync-black/"
+},
+{
+"tipo": "barato",
+"id": "mouse-logitech-wireless-m190-red",
+"producto": "Mouse Inalambrico Logitech M190 Red",
+"tienda": "Compragamer",
+"precio": 15000,
+"mediana_otras": 25946,
+"dif_pct": -42.2,
+"url": "https://compragamer.com/producto/Mouse_Logitech_Wireless_M190_Red_11975"
+},
+{
+"tipo": "caro",
 "id": "mouse-logitech-wireless-m190-red",
 "producto": "Mouse Inalambrico Logitech M190 Red",
 "tienda": "Nickhard",
-"precio": 27885.0,
+"precio": 30485.0,
 "mediana_otras": 18203,
-"dif_pct": 53.2,
+"dif_pct": 67.5,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m190-red/"
 },
 {
@@ -529,7 +549,7 @@
 "precio": 30615.0,
 "mediana_otras": 19434,
 "dif_pct": 57.5,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-black/"
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-negro/"
 },
 {
 "tipo": "caro",
@@ -740,6 +760,16 @@
 "mediana_otras": 90546,
 "dif_pct": 40.4,
 "url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a650bn-650w-80-plus-bronze/"
+},
+{
+"tipo": "caro",
+"id": "fuente-corsair-rm1000x-shift-1000w-80-plus-gold-full-modular",
+"producto": "Fuente Corsair RM1000x 1000W SHIFT 80 Plus Gold Full Modular ATX 3.1",
+"tienda": "Nickhard",
+"precio": 457535.0,
+"mediana_otras": 320532,
+"dif_pct": 42.7,
+"url": "https://nickhard.com.ar/productos/fuente-corsair-rm1000x-shift-1000w-80-gold/"
 },
 {
 "tipo": "caro",
@@ -2056,9 +2086,9 @@
 "id": "mouse-pad-genius-g-pad-rs2-230s-black",
 "producto": "Mouse Pad GENIUS G-PAD RS2 230S BLACK",
 "tienda": "Nickhard",
-"precio": 21125.0,
+"precio": 23335.0,
 "mediana_otras": 9747,
-"dif_pct": 116.7,
+"dif_pct": 139.4,
 "url": "https://nickhard.com.ar/productos/mouse-pad-genius-g-pad-rs2-230s-black/"
 },
 {
@@ -3600,16 +3630,6 @@
 "mediana_otras": 679501,
 "dif_pct": -53.6,
 "url": "https://www.slot-one.com.ar/productos/microprocesador-amd-ryzen-5-5600x-am4/?entry_path=category"
-},
-{
-"tipo": "caro",
-"id": "webcam-full-hd-1080p-rightlight-4-logitech-brio-500-negro",
-"producto": "Webcam Full Hd 1080P, Rightlight 4, Logitech Brio 500 Negro",
-"tienda": "ShopGamer",
-"precio": 346594.93,
-"mediana_otras": 237252,
-"dif_pct": 46.1,
-"url": "https://www.shopgamer.com.ar/productos/shp-web-cam-logitech-brio-500-graphite-full-hd-960-001412-960-001412/"
 },
 {
 "tipo": "caro",
