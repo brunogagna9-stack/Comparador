@@ -1354,8 +1354,38 @@ HOME_LEAD = {   # para la foto de cada categoría en la portada: el título tien
 }
 
 
-def home_summary(groups, recent_days=14):
-    """Resumen chico para la portada (home.json): así la página principal no descarga todo el catálogo."""
+# mejoras 27/12 · 2 (jueces 07, 09 y 10): las «Bajas de precio» de la portada eran correcciones de un precio inflado de
+# una sola tienda (Acuario, −47/49 %, con 6 días de historial), justo lo que la ficha no se anima a llamar oferta. A la
+# portada solo van bajas de productos que venden 2 tiendas o más, con 14 días o más de historial de la oferta que bajó y
+# cuyo precio de antes se sostuvo (no fue una sola lectura). La pestaña «Bajaron» de Productos no cambia.
+HOME_MIN_STORES = 2
+HOME_MIN_DAYS = 14
+HOME_PREV_MIN_DAYS = 2   # el precio de antes tiene que haber estado vigente al menos 2 días
+
+
+def home_drop_ok(g, hist, today):
+    """mejoras 27/12 · 2: ¿esta baja se puede mostrar en la portada? (además de lo que ya pide home_summary)"""
+    offs = g.get("offers") or []
+    if not offs or len({o.get("store") for o in offs if price_of(o) and o.get("stock") is not False}) < HOME_MIN_STORES:
+        return False   # una sola tienda: no hay con qué comparar el precio de antes
+    s = (hist or {}).get(offs[0].get("k")) or []
+    t, fechas = _d(today), [d for x in s if (d := _d(x[0]))]
+    if not t or not fechas or (t - min(fechas)).days < HOME_MIN_DAYS:
+        return False   # menos de 14 días de historial: la ficha tampoco opina
+    prev = (g.get("chg") or {}).get("prev")
+    vio, dias = False, 0   # el historial guarda solo los cambios: cada punto vale hasta el siguiente
+    for x, y in zip(s, s[1:]):
+        if prev and x[1] and abs(x[1] - prev) / prev <= 0.01:
+            vio = True
+            a, b = _d(x[0]), _d(y[0])
+            dias += (b - a).days if a and b else 0
+    # si el «antes» es el precio habitual (mediana) y no un punto del historial, ya está sostenido por definición
+    return not (vio and dias < HOME_PREV_MIN_DAYS)
+
+
+def home_summary(groups, recent_days=14, hist=None, today=None):
+    """Resumen chico para la portada (home.json): así la página principal no descarga todo el catálogo.
+    mejoras 27/12 · 2: `hist` y `today` hacen falta para filtrar las bajas (sin historial no va ninguna a la portada)."""
     stores, cats, best = set(), {}, {}
     price = lambda o: o.get("price_cash") or o.get("price_list")
     for g in groups:
@@ -1375,7 +1405,8 @@ def home_summary(groups, recent_days=14):
     # en la portada solo bajas de hardware (no cables, accesorios ni «otros») y sin saltos raros de precio
     ok = lambda g: (cambio_ok(g) and g["offers"] and g["offers"][0].get("stock") is not False
                     and g["chg"]["pct"] < 0 and not g.get("dif")   # act. 55 y revisión 16/12: sin bajas que la ficha no llama oferta
-                    and g.get("category") not in ("otros", "accesorios", "redes"))
+                    and g.get("category") not in ("otros", "accesorios", "redes")
+                    and home_drop_ok(g, hist, today))   # mejoras 27/12 · 2
     drops, vistos = [], set()
     for g in sorted((g for g in groups if ok(g)), key=lambda g: g["chg"]["pct"]):
         # revisión 16/12/2026: el mismo teclado en tres colores (misma tienda, precio y baja) ocupaba tres lugares
@@ -2018,7 +2049,7 @@ def main(only):
     (DATA / "armar.json").write_text(json.dumps(armar_pack(armar_catalog(groups)), ensure_ascii=False, separators=(",", ":")))
     (DATA / "armar_per.json").write_text(json.dumps(armar_catalog(groups, ARMAR_PER_CATS), ensure_ascii=False, separators=(",", ":")))
     (DATA / "encontra.json").write_text(json.dumps(armar_catalog(groups, ENCONTRA_CATS, only_stock=True), ensure_ascii=False, separators=(",", ":")))
-    (DATA / "home.json").write_text(json.dumps(home_summary(groups), ensure_ascii=False, separators=(",", ":")))
+    (DATA / "home.json").write_text(json.dumps(home_summary(groups, hist=hist, today=today), ensure_ascii=False, separators=(",", ":")))
     (DATA / "buscar.json").write_text(json.dumps(search_index(groups), ensure_ascii=False, separators=(",", ":")))
     write_search_images(groups)
     write_shards(groups, hist)

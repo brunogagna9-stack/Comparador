@@ -901,13 +901,45 @@ def test_resumen_portada():
         "offers": [{"store": f"T{k}", "price_cash": 100 + k, "stock": stock} for k in range(n)], **({"chg": chg} if chg else {})}
     P = [g("a", "Procesador AMD Ryzen 5 5600", "procesadores", 3), g("b", "Procesador Intel i5", "procesadores", 1),
          g("c", "Pasta térmica", "refrigeracion", 5), g("d", "Mouse Logitech", "mouses", 2, stock=False),
-         g("e", "Monitor LG 24", "monitores", 1, chg={"prev": 200, "pct": -20.0})]
-    h = build_data.home_summary(P)
+         g("e", "Monitor LG 24", "monitores", 2, chg={"prev": 200, "pct": -20.0})]
+    # mejoras 27/12 · 2: la baja de «e» ahora necesita 2 tiendas y 14 días de historial para ir a la portada (antes
+    # esta prueba daba por buena una baja de una sola tienda y sin historial, que era justamente el error)
+    P[-1]["offers"][0]["k"] = "ke"
+    h = build_data.home_summary(P, hist={"ke": [["2026-11-01", 200], ["2026-12-10", 160]]}, today="2026-12-11")
     assert h["products"] == 5 and h["stores"] == 5 and h["cats"]["procesadores"] == 2
     assert h["photo"]["procesadores"]["id"] == "a"                  # la más comparada
     assert "refrigeracion" not in h["photo"]                         # el título no empieza con el tipo de producto
     assert "mouses" not in h["photo"]                                # sin stock no se usa de foto
     assert h["dropped"] == 1 and h["drops"][0]["id"] == "e" and len(json.dumps(h)) < 5000
+
+
+def test_mejoras_27_12_bajas_de_la_portada():
+    """mejoras 27/12 · 2 (jueces 07, 09 y 10): la portada no muestra bajas de una sola tienda, con menos de 14 días de
+    historial o cuyo precio de antes fue una sola lectura (caso real: Spectrix 8 GB de Acuario, 269.663 → 137.491)."""
+    import build_data as bd
+    def g(i, n_tiendas, k, pct=-20.0, prev=200, cat="memorias-ram"):
+        return {"id": i, "name": f"Memoria {i}", "category": cat, "image": "x",
+                "chg": {"prev": prev, "pct": pct, "date": "2026-12-24"},
+                "offers": [{"k": k if t == 0 else f"{k}{t}", "store": f"T{t}", "price_cash": 160 + t * 10, "stock": True}
+                           for t in range(n_tiendas)]}
+    hoy = "2026-12-26"
+    largo = [["2026-11-01", 200], ["2026-12-24", 160]]          # 55 días de historial, el «antes» duró 53 días
+    hist = {"a": largo, "b": largo,
+            "c": [["2026-12-18", 200], ["2026-12-24", 160]],      # como la Spectrix: 8 días de historial
+            "d": [["2026-11-01", 170], ["2026-12-23", 200], ["2026-12-24", 160]],   # el «antes» duró 1 día
+            "e": [["2026-11-01", 210], ["2026-12-10", 190], ["2026-12-24", 160]]}   # el «antes» es la mediana (no es un punto)
+    P = [g("a", 3, "a"), g("b", 1, "b"), g("c", 4, "c"), g("d", 2, "d"), g("e", 2, "e", pct=-15.0, prev=200)]
+    ok = {x["id"] for x in P if bd.home_drop_ok(x, hist, hoy)}
+    assert ok == {"a", "e"}, ok
+    h = bd.home_summary(P, hist=hist, today=hoy)
+    assert [d["id"] for d in h["drops"]] == ["a", "e"], h["drops"]
+    assert h["dropped"] == 5, "la cuenta de la pestaña «Bajaron» no cambia"
+    # una segunda tienda sin stock no cuenta: sigue siendo una sola tienda que lo vende
+    x = g("f", 2, "a"); x["offers"][1]["stock"] = False
+    assert not bd.home_drop_ok(x, hist, hoy)
+    # sin historial (llamada vieja) no va ninguna baja a la portada
+    assert not bd.home_summary(P)["drops"]
+    print("mejoras 27/12 · 2 (bajas de la portada): OK")
 
 
 def test_catalogo_armar():
