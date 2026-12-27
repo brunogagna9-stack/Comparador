@@ -368,9 +368,11 @@ function sorter(){
   // act. 54 (juez 1): al ordenar, lo que no tiene ninguna oferta con stock va al final (antes el primero «más barato» estaba sin stock)
   // auditoría 18/12 · INP: relevancia y «sin stock» se calculan una vez por producto en cada orden (antes, en cada
   // comparación: unas 15 por producto con el catálogo entero)
+  // mejoras 27/12 · 9 (jueces 09 y 10): con el mismo puntaje desempata la cantidad de tiendas y recién después el precio
+  // (antes ganaba la más barata: en Placas de video salían primero GT 710, GT 1030 y A380). Igual en build_data.inicio_file
   const memo=f=>{const m=new Map();return g=>{let v=m.get(g);if(v===undefined){v=f(g);m.set(g,v)}return v}};
   const rel=memo(rel0);
-  const out=memo(g=>visible(g).every(o=>o.stock===false)?1:0), base={rel:(a,b)=>rel(b)-rel(a)||best(a)-best(b),price:(a,b)=>best(a)-best(b),priceDesc:(a,b)=>best(b)-best(a),down:(a,b)=>pct(a)-pct(b),up:(a,b)=>pct(b)-pct(a),
+  const out=memo(g=>visible(g).every(o=>o.stock===false)?1:0), base={rel:(a,b)=>rel(b)-rel(a)||b.offers.length-a.offers.length||best(a)-best(b),price:(a,b)=>best(a)-best(b),priceDesc:(a,b)=>best(b)-best(a),down:(a,b)=>pct(a)-pct(b),up:(a,b)=>pct(b)-pct(a),
     stores:(a,b)=>b.offers.length-a.offers.length||best(a)-best(b),spread:(a,b)=>spread(b)-spread(a)}[S.sort];
   return (a,b)=>out(a)-out(b)||(S.sort==="rel"?ex(b)-ex(a):0)||base(a,b);
 }

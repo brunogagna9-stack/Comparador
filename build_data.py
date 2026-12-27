@@ -672,7 +672,9 @@ def gpu_chip(name):
 def gpu_key(name):
     n = (name or "").lower()
     chip, brand = gpu_chip(n), partner_brand(name)   # act. 55
-    vram = re.search(r"\b(\d{1,2})\s?gb?\b", n)
+    # mejoras 27/12 · 9 (juez 10): la memoria también se lee del código de fabricante («GT710-SL 2GD5», «DUAL-RTX3050-O6G»);
+    # sin eso esas fichas no se unían con las del mismo modelo escritas «2GB» (la GT 710 de ASUS estaba partida en dos)
+    vram = re.search(r"\b(\d{1,2})\s?gb?\b", n) or re.search(r"(?<![a-z0-9])o?(\d{1,2})gd?\d?(?![a-z0-9])", n)
     if not chip or not brand or not vram:
         return None
     toks = set(re.split(r"[^a-z0-9]+", n.replace("x 2", "x2").replace("x 3", "x3")))
@@ -684,6 +686,7 @@ def gpu_key(name):
     line = line | {f"fans{_gpu_fans(name)}"} | _marks(name, "placas-de-video")
     color = frozenset(_SYN_COLOR.get(_SYN55.get(t, t), _SYN55.get(t, t)) for t in toks & (GPU_COLOR | {"ice", "snow"}))   # act. 55: White = Blanca = Ice
     oc = "oc" in toks or any(re.fullmatch(r"\d+oc", t) for t in toks)   # act. 57: «Infinity 2oc» = «Infinity 2 OC»
+    oc = oc or any(re.fullmatch(r"o\d{1,2}g", t) for t in toks)   # mejoras 27/12 · 9: código ASUS «O6G» = OC de 6 GB
     return (brand, chip, int(vram.group(1)), line, oc, color, is_used(name))
 
 
@@ -1245,6 +1248,7 @@ def annotate_changes(groups, hist, today):
         c = g.get("chg")
         if c and c["pct"] < 0 and not c.get("hi") and price_verdict(g, hist, today) in ("dudosa", "inflada", "caro"):
             c["nof"] = True   # es el mismo diccionario que el de la primera oferta
+    mark_cheaper_chip(groups)   # mejoras 27/12 · 9: con las ofertas ya ordenadas y los saltos sospechosos marcados
 
 
 # auditoría 18/12 · K3: control de «precio raro». Si una oferta cuesta menos del RARO_RATIO de la mediana de las DEMÁS
@@ -1331,6 +1335,67 @@ def mark_overpriced_drops(groups, min_class=10):
         if (others and c["prev"] > max(others) * 1.05) or \
                 (len(market) >= min_class and c["prev"] > market[int(0.9 * (len(market) - 1))]):
             c["hi"] = True   # es el mismo diccionario que el de la primera oferta
+
+
+# mejoras 27/12 · 9 (juez 09): la ficha de la ASUS Dual RTX 3050 decía «Ir a la tienda más barata: $494.892» y había una
+# Palit RTX 3050 de 6 GB a $400.000 en otra tienda. Cada placa de video lleva en "chip" hasta 3 fichas del mismo chip y la
+# misma memoria (otra marca u otro modelo, sin outlet ni usadas, sin precio raro ni «sin stock») que salen entre 5 % y
+# 40 % menos que su mejor precio, de la más barata a la más cara, y si su stock está confirmado (c). La ficha lo avisa.
+CHIP_MIN_DIF = 0.05
+CHIP_MAX = 3
+_GPU_NAMES = None
+_CHIP_NO = re.compile(r"\b(computer|computadora|pc|notebook|laptop|ryzen|athlon|intel core|core i\d|combo|kit)\b", re.I)   # equipos, no placas
+
+
+def _chip_key(g):
+    """(chip, GB de memoria) de una placa de video nueva, o None."""
+    n = g.get("name") or ""
+    if g.get("category") != "placas-de-video" or is_used(n) or SERVER_RE.search(n) or _CHIP_NO.search(n):
+        return None
+    chip, vram = gpu_chip(n), re.search(r"\b(\d{1,2})\s?gb?\b", n.lower())
+    return (chip, int(vram.group(1))) if chip and vram else None
+
+
+def _chip_name(chip):
+    global _GPU_NAMES
+    if _GPU_NAMES is None:
+        try:
+            hw = json.loads((ROOT / "site" / "data" / "hardware.json").read_text(encoding="utf-8"))
+            _GPU_NAMES = {x["id"]: x.get("name") for x in (hw.get("gpus") or []) + (hw.get("gpux") or [])}
+        except Exception:
+            _GPU_NAMES = {}
+    return _GPU_NAMES.get(chip) or chip.upper().replace("-", " ")
+
+
+def mark_cheaper_chip(groups):
+    """Agrega g["chip"] = {t, n, o: [{id, name, p, s, c}]} (n = cuántas fichas de ese chip salen más baratas).
+    Devuelve cuántas placas quedaron con el aviso."""
+    vale = lambda o: o.get("stock") is not False and not o.get("anom") and price_of(o)
+    by = {}
+    for g in groups:
+        g.pop("chip", None)
+        k, o = _chip_key(g), next((x for x in g.get("offers") or [] if vale(x)), None)
+        if k and o:   # las ofertas ya vienen ordenadas: primero la más barata con stock confirmado (offer_rank)
+            mejor = min((x for x in g["offers"] if vale(x)), key=price_of)
+            by.setdefault(k, []).append((price_of(mejor), g, mejor))
+    for lst in by.values():
+        lst.sort(key=lambda t: (t[0], t[1].get("id") or ""))
+    n = 0
+    for g in groups:
+        k = _chip_key(g)
+        o = next((x for x in g.get("offers") or [] if vale(x)), None)   # la de «Ir a la tienda más barata»
+        if not k or k not in by or not o:
+            continue
+        tope = price_of(o) * (1 - CHIP_MIN_DIF)
+        # más de 40 % más barata es «precio raro» (como mark_rare_prices): puede ser un error, no se recomienda
+        alt = [t for t in by[k] if t[1] is not g and RARO_RATIO * price_of(o) <= t[0] <= tope]
+        if not alt:
+            continue
+        g["chip"] = {"t": f"{_chip_name(k[0])} de {k[1]} GB", "n": len(alt),
+                     "o": [{"id": h["id"], "name": (h.get("name") or "")[:90], "p": round(p), "s": ho.get("store"),
+                            "c": ho.get("stock") is True} for p, h, ho in alt[:CHIP_MAX]]}
+        n += 1
+    return n
 
 
 BUDGET_MIN = float(os.environ.get("BUDGET_MIN", "85"))   # minutos para recolectar (el trabajo de GitHub corta a los 120)
@@ -1562,6 +1627,8 @@ def category_files(groups, hist=None):
         c = g.get("category") or "otros"
         tot["cc"][c] = tot["cc"].get(c, 0) + 1
     for g in groups:
+        if "chip" in g:   # mejoras 27/12 · 9: el aviso de «mismo chip» es de la ficha (parte p512); el listado no lo usa (+14 %)
+            g = {k: v for k, v in g.items() if k != "chip"}
         out.setdefault(g.get("category") or "otros", {"v": 1, "t": tot, "g": []})["g"].append(g)
     return out
 
@@ -1589,7 +1656,8 @@ def inicio_file(groups, hist, tot):   # `hist` no se usa desde la act. 55
                 + (10 if g.get("image") else 0) + (8 if chg_ok(g) and (g["chg"].get("pct") or 0) < 0 else 0)
                 + (-30 if any(x.get("anom") for x in o) else 0))
     vis = [g for g in groups if offs(g)]
-    top = sorted(vis, key=lambda g: (-rel(g), _price(offs(g)[0]) if _price(offs(g)[0]) is not None else float("inf")))[:INICIO_N]
+    # mejoras 27/12 · 9: con el mismo puntaje, primero el que está en más tiendas y después el más barato (como la página)
+    top = sorted(vis, key=lambda g: (-rel(g), -len(offs(g)), _price(offs(g)[0]) if _price(offs(g)[0]) is not None else float("inf")))[:INICIO_N]
     cc = {}
     for g in vis:
         cc[g.get("category")] = cc.get(g.get("category"), 0) + 1

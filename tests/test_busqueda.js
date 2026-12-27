@@ -77,6 +77,16 @@ ok(o.endsWith("d"), "la que no tiene stock va al final: " + o);
 S.q = "RTX4060"; ok(order() === o, "junto o separado, mismo orden");
 S.q = "rtx 4060"; S.sort = "price"; ok(order().split(",")[0] === "b", "con «Menor precio» manda el precio (con stock primero)");
 S.sort = "rel"; S.q = "";
+// mejoras 27/12 · 9: con el mismo puntaje desempata la cantidad de tiendas, no el precio (antes salían primero las GT 710)
+{
+  const ofs = (n, p) => Array.from({ length: n }, (_, i) => of("T" + (i + 1), p + i, true));
+  const extra = [G("x1", "Placa GT 710 2GB", "gabinetes", ofs(4, 100)), G("x2", "Placa RTX 5060 8GB", "gabinetes", ofs(9, 900)),
+                 G("x3", "Placa RTX 3050 6GB", "gabinetes", ofs(6, 500)), G("x4", "Placa GT 1030 2GB", "gabinetes", ofs(4, 150))];
+  c.DATA.push(...extra); S.cat = "gabinetes";
+  ok(order() === "x2,x3,x1,x4", "más tiendas primero y, con las mismas tiendas, la más barata: " + order());
+  S.sort = "price"; ok(order() === "x1,x4,x3,x2", "«Menor precio» sigue ordenando solo por precio: " + order());
+  S.sort = "rel"; S.cat = ""; c.DATA.splice(c.DATA.length - extra.length, extra.length);
+}
 
 // filtro de tiendas: cuenta productos del resultado actual
 S.cat = "placas-de-video"; T.renderStores();

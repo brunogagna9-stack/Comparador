@@ -942,6 +942,56 @@ def test_mejoras_27_12_bajas_de_la_portada():
     print("mejoras 27/12 · 2 (bajas de la portada): OK")
 
 
+def test_mejoras_27_12_orden_y_mismo_chip():
+    """mejoras 27/12 · 9 (jueces 09 y 10): «Más relevante» desempata por cantidad de tiendas (no por precio) y cada placa de
+    video sabe qué fichas del mismo chip y la misma memoria salen más baratas (caso real: ASUS Dual RTX 3050 a $494.892 y
+    Palit RTX 3050 6 GB a $400.000 en Logg)."""
+    import build_data as bd
+    o = lambda s, p, st=True, **k: dict({"store": s, "price_cash": p, "stock": st}, **k)
+    g = lambda i, name, offs, cat="placas-de-video": {"id": i, "name": name, "category": cat, "image": "x", "offers": offs}
+    # orden de la primera página de Productos (_inicio.json): mismo puntaje → más tiendas primero, después el más barato
+    tiendas = lambda n, p: [o(f"T{k}", p + k) for k in range(n)]
+    P = [g("gt710", "Placa GT 710 2GB", tiendas(4, 100)), g("rtx5060", "Placa RTX 5060 8GB", tiendas(9, 900)),
+         g("rtx3050", "Placa RTX 3050 6GB", tiendas(6, 500)), g("gt1030", "Placa GT 1030 2GB", tiendas(4, 150))]
+    assert [x["id"] for x in bd.inicio_file(P, {}, {})["g"]] == ["rtx5060", "rtx3050", "gt710", "gt1030"]
+    # mismo chip más barato
+    asus = g("asus", "Placa de video Asus Dual RTX 3050 6GB OC", [o("Acuario", 494892), o("MEXX", 544919)])
+    palit = g("palit", "Placa de Video Palit GeForce RTX 3050 StormX 6GB", [o("Logg", 400000, None)])
+    gz = g("gz", "Placa de Video Palit RTX 3050 STORMX 6GB", [o("Gezatek", 540000)])
+    ocho = g("ocho", "Video Geforce Msi Ventus 2X RTX 3050 8GB OC", [o("Dino", 300000)])          # otra memoria
+    sinst = g("sinst", "Video Geforce Gigabyte Windforce RTX 3050 6GB OC", [o("Dino", 383658, False)])   # sin stock
+    outlet = g("outlet", "ASUS | RTX 3050 DUAL OC 6GB (OUTLET)", [o("Quantum", 380000)])          # outlet: no
+    raro = g("raro", "Placa de Video MSI RTX 3050 Ventus 6G", [o("X", 834733)])                   # 400.000 es < 60 %
+    pc = g("pc", "Asus Computer AI / Ryzen 9 / RTX 3050 6GB", [o("Y", 450000)])                   # un equipo, no una placa
+    G = [asus, palit, gz, ocho, sinst, outlet, raro, pc]
+    n = bd.mark_cheaper_chip(G)
+    assert asus["chip"]["t"] == "GeForce RTX 3050 de 6 GB" and asus["chip"]["n"] == 1, asus.get("chip")
+    assert asus["chip"]["o"] == [{"id": "palit", "name": palit["name"], "p": 400000, "s": "Logg", "c": False}]
+    assert gz["chip"]["n"] == 2 and [x["id"] for x in gz["chip"]["o"]] == ["palit", "asus"] and gz["chip"]["o"][1]["c"]
+    assert "chip" not in palit, "la más barata no tiene a quién recomendar"
+    assert "chip" not in ocho and "chip" not in outlet and "chip" not in pc and bd._chip_key(pc) is None
+    assert raro["chip"]["o"][0]["id"] == "gz", "una más de 40 % más barata (posible error) no se recomienda: " + str(raro["chip"])
+    assert n == 3, n
+    bd.mark_cheaper_chip(G)   # se puede volver a correr: no acumula
+    assert asus["chip"]["n"] == 1
+    parts = bd.category_files(G)
+    assert all("chip" not in x for x in parts["placas-de-video"]["g"]) and "chip" in asus, "el listado no baja el aviso; la ficha sí"
+    assert "chip" in bd.product_shards(G, {})[bd.shard_of("asus")]["g"]["asus"]
+    # modelos repetidos: la memoria y el «OC» también salen del código de fabricante de ASUS (2GD5, O8G, O12G)
+    k = bd.gpu_key
+    assert k("Placa de Video ASUS GT710-SL 2GD5 BRK EVO") == k("Placa de Video ASUS GT 710 SL BRK EVO 2GB") is not None
+    assert k("Placa de Video ASUS AMD Radeon DUAL RX9050 O8G") == k("Placa de Video ASUS Dual RX 9050 OC 8GB") is not None
+    assert k("Placa de Video ASUS AMD Radeon DUAL RX9050 O8G") != k("Placa de Video ASUS Dual RX 9050 8GB"), "O8G es OC"
+    assert k("Placa de Video ASUS DUAL RTX 3050 O6G") != k("Placa de Video ASUS Dual RTX 3050 OC 8GB"), "otra memoria"
+    assert k("Placa de Video MSI GT 710 2GD3 LP DDR3") == k("VGA MSI GeForce GT 710 2G LP DDR3") is not None
+    items = [{"name": n, "store": s, "category": "placas-de-video", "price_cash": p, "url": f"https://{s}/x"} for n, s, p in (
+        ("Placa de Video ASUS GT710-SL 2GD5 BRK EVO", "GoldenTech", 128067), ("Placa de Video ASUS GT710-SL 2GD5 BRK EVO", "Quantum", 129362),
+        ("Placa de Video ASUS GeForce GT710 2GB D5 Evo SL", "SCP", 122490), ("Placa de Video ASUS GT 710 SL BRK EVO 2GB", "Click", 144000))]
+    out, n = bd.merge_gpu_dupes([items[:2], items[2:]])
+    assert n == 1 and len(out) == 1 and len(out[0]) == 4, "la GT 710 de ASUS ya no queda partida en dos fichas"
+    bd.MERGED_FROM.clear()
+    print("mejoras 27/12 · 9 (orden y mismo chip): OK")
+
 def test_catalogo_armar():
     """armar.json: «Armalo vos» descarga solo las categorías de piezas, con las ofertas recortadas."""
     import build_data
