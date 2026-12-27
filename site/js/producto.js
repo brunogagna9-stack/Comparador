@@ -20,7 +20,7 @@ function seo(g){
     const live=(g.offers||[]).filter(o=>!o.anom&&(o.price_cash??o.price_list)>0),inStock=live.filter(o=>o.stock!==false);
     const pool=inStock.length?inStock:live,ps=pool.map(o=>o.price_cash??o.price_list).sort((a,b)=>a-b);
     const n=new Set(live.map(o=>o.store)).size,money=v=>"$"+Math.round(v).toLocaleString("es-AR");
-    const d=ps.length?`${g.name}: desde ${money(ps[0])} en ${n} tienda${n===1?"":"s"} de Argentina. Compará precios, stock y cuotas en KyraNoHard.`:`${g.name}: precios y stock en tiendas de Argentina, en KyraNoHard.`;
+    const d=ps.length?`${g.name}: desde ${money(ps[0])} en ${n} tienda${n===1?"":"s"} de Argentina. Compará precios y stock en KyraNoHard.`:`${g.name}: precios y stock en tiendas de Argentina, en KyraNoHard.`;
     set('meta[name="description"]',()=>Object.assign(document.createElement("meta"),{name:"description"})).content=d;
     if(!ps.length)return;
     const ld={"@context":"https://schema.org","@type":"Product",name:g.name,url,
@@ -72,6 +72,7 @@ function specs(g,HW,PR,META,SP){
   // act. 55: la base de hardware y las fichas técnicas solo sirven para «Especificaciones», que va al final: se piden en
   // paralelo pero la página se dibuja sin esperarlas. specs.json (1,6 MB, 128 KB comprimido) solo si el producto tiene
   // ficha (g.spec): sin eso CT.create no la usa (lib.js → C.spec).
+  // mejoras 27/12 · 10: la parte del catálogo ya trae la ficha técnica (SH.s); specs.json queda de respaldo.
   const HWP=j("data/hardware.json",null);
   const [SH,META,CFG,STORES,DOL]=await Promise.all([id?j(DET.shardUrl(id),null):null,j("data/meta.json",{}),j("data/config.json",{stores:{}}),j("data/stores.json",{stores:{}}),j("data/dolar.json",null)]);
   window.KN_FICHAS=!!(META&&META.fichas);
@@ -92,7 +93,7 @@ function specs(g,HW,PR,META,SP){
   const cmpLink=CT.CATS&&CT.CATS[g.category]?`comparar.html#${new URLSearchParams({cat:g.category,ids:g.id})}`:null;
   // actualización 43: precio objetivo («avisarme cuando baje de $X»), solo para productos seguidos
   const tgt=()=>{const t=FOLLOW[g.id]&&+FOLLOW[g.id].target;return isFinite(t)&&t>0?Math.round(t):null};
-  let TGMSG="",SHMSG="";
+  let TGMSG="",SHMSG="",SHMB=false;
   // revisión 16/12, tanda 3: «Mandar por WhatsApp» con el texto ya armado (nombre, precio, tienda y la página fija de la ficha)
   const shareUrl=()=>{const c=document.head.querySelector('link[rel="canonical"]');return (c&&c.href)||location.href.split("#")[0]};
   const waHref=()=>{const o=g.offers[0],n=g.offers.length;return "https://wa.me/?text="+encodeURIComponent(`Mirá: ${g.name} hoy está a ${ARS(best)} en ${o.store}${n>1?`, la más barata de ${n} tiendas`:""}. Lo vi en KyraNoHard: ${shareUrl()}`)};
@@ -114,12 +115,17 @@ function specs(g,HW,PR,META,SP){
     if(c)return `<div class="vd ${c.pct<0?"dn":"up"}">${c.pct<0?"▼ Bajó":"▲ Subió"} ${pctTxt(c.pct)}% (antes ${ARS(c.prev)})${c.pct<0&&g.low?`: hoy ${lowTxt}`:""}.${c.pct<0?' <span class="sub">Todavía no tenemos dos semanas de historial para saber si es una oferta real.</span>':""}</div>`;
     return g.low?`<div class="vd dn">Hoy ${lowTxt}.</div>`:"";
   };
+  /* mejoras 27/12 · 4: en el celular los 6 botones ocupaban 4 renglones y tapaban el aviso de precio y la tabla de
+     tiendas. Ahora «Ir a la tienda» sigue grande y los demás van en un solo renglón de 4 botones cortos (ícono arriba y
+     una palabra); «Compartir» abre un menú con «Compartir o copiar el enlace» y «WhatsApp» (no se quitó ninguno). En la
+     PC se ven los mismos textos de siempre (.al); en el celular, los cortos (.as). */
+  const btn2=(id,al,ic,as)=>`<button class="btn" id="${id}"><span class="al">${al}</span><span class="as"><i aria-hidden="true">${ic}</i>${as}</span></button>`;
   const head=()=>`<div class="ph1"><div class="im">${img}</div><div class="pd"><div><span class="tag2">${esc(CATS[g.category]||g.category)}</span>${g.brand?`<span class="tag2">${esc(g.brand)}</span>`:""}${g.img_src?`<span class="tag2" title="Ninguna tienda publica foto de este producto">Foto: ${esc(g.img_src)}</span>`:""}</div>
     <h1>${esc(g.name)}</h1>
     <div class="big">${ARS(best)} <span class="sub">en ${esc(g.offers[0].store)}${g.offers.length>1?` · comparado en ${g.offers.length} tiendas`:" · 1 tienda"}</span></div>
     ${usdLine(best,DOL)}
     ${dropLine()}${DET.raro(g)}
-    <div class="acts"><a class="btn pri" href="${esc(g.offers[0].url)}" target="_blank" rel="noopener nofollow">Ir a la tienda más barata ↗</a><button class="btn" id="fl">${inList()?"✓ En mi lista (quitar)":"+ Agregar a mi lista"}</button><button class="btn" id="fb">${fol()?"★ Siguiendo":"☆ Seguir precio"}</button><button class="btn" id="fcmp">${CT.cmp.has(g.id,g.category)?"✓ En la comparación (quitar)":"⚖ Comparar"}</button><button class="btn" id="fs">${SHMSG||"↗ Compartir"}</button><a class="btn" id="fwa" href="${esc(waHref())}" target="_blank" rel="noopener">💬 WhatsApp</a></div>
+    <div class="acts"><a class="btn pri" href="${esc(g.offers[0].url)}" target="_blank" rel="noopener nofollow">Ir a la tienda más barata ↗</a><div class="acts2">${btn2("fl",inList()?"✓ En mi lista (quitar)":"+ Agregar a mi lista",inList()?"✓":"+",inList()?"En lista":"Lista")}${btn2("fb",fol()?"★ Siguiendo":"☆ Seguir precio",fol()?"★":"☆",fol()?"Siguiendo":"Seguir")}${btn2("fcmp",CT.cmp.has(g.id,g.category)?"✓ En la comparación (quitar)":"⚖ Comparar",CT.cmp.has(g.id,g.category)?"✓":"⚖",CT.cmp.has(g.id,g.category)?'Comparar<span class="vh"> (ya está en la comparación)</span>':"Comparar")}<details class="shm" id="shm"><summary class="btn"><span class="al">${esc(SHMSG||"↗ Compartir")}</span><span class="as"><i aria-hidden="true">↗</i>${esc(SHMSG?SHMSG.replace(/^✓ /,""):"Compartir")}</span></summary><div class="shmo"><button class="btn" id="fs">↗ Compartir o copiar el enlace</button><a class="btn" id="fwa" href="${esc(waHref())}" target="_blank" rel="noopener">💬 WhatsApp</a></div></details></div></div>
     ${targetBox()}
     ${CT.cmp.list(g.category).length?`<div class="sub cmpst" style="margin-top:8px" role="status">${CMPMSG?`<b>${esc(CMPMSG)}</b><br>`:""}Comparación de ${esc((CT.CATS[g.category]||g.category).toLowerCase())}: <b>${CT.cmp.list(g.category).length} de ${CT.CMP_MAX}</b> · <a href="comparar.html#cat=${encodeURIComponent(g.category)}">Ver comparación →</a></div>`:CMPMSG?`<div class="sub cmpst" style="margin-top:8px" role="status"><b>${esc(CMPMSG)}</b></div>`:""}
     ${g.offers.some(o=>o.anom&&o.raro)?'<div class="alert">Alguna tienda lo tiene mucho más barato que las demás. Puede ser un error de la tienda: confirmalo antes de comprar.</div>':g.offers.some(o=>o.anom)?'<div class="alert">Alguna oferta cambió de precio de forma muy brusca. Puede ser un error de la tienda: confirmalo antes de comprar.</div>':""}</div></div>`;
@@ -129,7 +135,7 @@ function specs(g,HW,PR,META,SP){
    <h2>Especificaciones</h2><div id="specs" aria-busy="true"><p class="sub">Cargando especificaciones…</p></div>
    ${reportLink(g,CFG)}`;
   DET.repInit(()=>g,()=>CFG);   // act. 56: botón «¿Precio mal?» de cada tienda
-  Promise.all([HWP,g.spec?j("data/specs.json",null):null]).then(([HW,SP])=>{const el=$("#specs");if(!el)return;el.innerHTML=specs(g,HW,PR,META,SP);el.removeAttribute("aria-busy")});
+  Promise.all([HWP,g.spec?(SH&&SH.s&&SH.s[g.spec]?{items:{[g.spec]:SH.s[g.spec]}}:j("data/specs.json",null)):null]).then(([HW,SP])=>{const el=$("#specs");if(!el)return;el.innerHTML=specs(g,HW,PR,META,SP);el.removeAttribute("aria-busy")});
   /* act. 55: con muchas tiendas se ven las 5 más baratas y «Ver las N tiendas restantes» (antes 20+ filas antes de las especificaciones) */
   {const tw=$("#pd .offt"),rows=tw?[...tw.querySelectorAll("tr")].slice(1):[];
     if(rows.length>6){rows.slice(5).forEach(r=>r.classList.add("xtra"));tw.classList.add("cut");
@@ -147,6 +153,9 @@ function specs(g,HW,PR,META,SP){
       let ok=false;try{await navigator.clipboard.writeText(text+"\n"+url);ok=true}catch(e){}
       SHMSG=ok?"✓ Enlace copiado":"No se pudo copiar";$("#hd").innerHTML=head();SHMSG="";bind();
     };
+    // mejoras 27/12 · 4: el menú «Compartir» se cierra con Esc o tocando afuera
+    {const m=$("#shm");if(m)m.addEventListener("keydown",e=>{if(e.key==="Escape"&&m.open){m.open=false;m.querySelector("summary").focus()}});
+     if(!SHMB){SHMB=true;document.addEventListener("click",e=>{const x=$("#shm");if(x&&x.open&&!x.contains(e.target))x.open=false})}}
     {const w=$("#fwa");if(w)w.onclick=()=>{w.href=waHref();try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"ficha-whatsapp",title:"Ficha por WhatsApp",event:true})}catch(e){}}}
     const tg=$("#tg");
     if(tg){

@@ -24,7 +24,18 @@
       .then(t => { if (t == null) delete SHARED[u]; return t; }));   // si falló, el próximo lo vuelve a pedir
     return p.then(t => { if (t == null) throw new Error("sin datos: " + u); return JSON.parse(t); });
   };
-  knData("data/config.json").catch(() => null); knData("data/meta.json").catch(() => null);
+  knData("data/config.json").catch(() => null);
+  /* mejoras 27/12 · 6: cada foto que termina de cargar (o falla) queda marcada con «ld» y el cuadro deja de mostrar el
+     fondo de espera (css/layout.css). «load» no sube por la página, por eso se escucha en la fase de captura. */
+  const imgLd = e => { const t = e.target; if (t && t.tagName === "IMG") t.classList.add("ld"); };
+  document.addEventListener("load", imgLd, true); document.addEventListener("error", imgLd, true);
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("img").forEach(i => { if (i.complete) i.classList.add("ld"); }));
+  /* mejoras 27/12 · 8: enlaces internos a la página fija de cada producto (producto-<id>.html, la que Google indexa) en lugar
+     de producto.html?id=… (que lleva noindex). Las páginas fijas se arman al publicar (scripts/fichas.py), una por cada
+     producto de products.json con un id que sirve de nombre de archivo, y meta.json lo marca con «fichas». Sin esa marca
+     (por ejemplo, probando el sitio sin publicar) o con un id raro, se sigue usando producto.html?id=…, que siempre anda. */
+  knData("data/meta.json").then(m => { if (m && m.fichas) window.KN_FICHAS = true; }).catch(() => null);
+  window.knFicha = id => (window.KN_FICHAS && /^[a-z0-9][a-z0-9._-]*$/.test(String(id)) ? "producto-" + id + ".html" : "producto.html?id=" + encodeURIComponent(id));
 
   const CART = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.7l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 7H6"/></svg>';
   const LENS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -91,7 +102,7 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 
   const footer = `<footer class="site"><div class="fin">
     <div><div class="flogo"><img src="img/logo.svg" width="26" height="26" alt=""><b>Kyra<i>No</i><span>Hard</span></b></div>
-      <p>Comparador independiente de hardware en Argentina: precios, stock y cuotas de varias tiendas en un solo lugar, con datos técnicos verificados.</p>
+      <p>Comparador independiente de hardware en Argentina: precios y stock de varias tiendas en un solo lugar, con el historial de cada producto y datos técnicos con su fuente.</p>
       <p><b>No vendemos productos.</b> Cada botón «Ir a la tienda» te lleva al sitio del vendedor, donde se hace la compra.</p></div>
     <div><h4>Secciones</h4><ul>${[["index.html", "Inicio"]].concat(NAV.map(n => [n[0], n[1]])).map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join("")}</ul></div>
     <div><h4>Información</h4><ul>
@@ -228,6 +239,14 @@ const HIST_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
       if (y < 120 || y < lastY - 8) H.classList.remove("baja"); else if (y > lastY + 8) H.classList.add("baja");
       if (Math.abs(y - lastY) > 8 || y < 120) lastY = y; };
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    /* mejoras 27/12 · 12: encabezado fijo también entre 761 y 1400 px (css/layout.css). --hh es su alto de ahora (lo usan el
+       panel de filtros y el resumen del armado, que quedan pegados debajo) y --hpad el alto completo, con las secciones. */
+    const hdr = document.querySelector("header.site"), HM = window.matchMedia && matchMedia("(min-width:761px) and (max-width:1400px)");
+    const fixH = () => { if (!hdr || !HM) return;
+      if (!HM.matches) { H.classList.remove("hfix"); H.style.removeProperty("--hh"); H.style.removeProperty("--hpad"); return; }
+      H.classList.add("hfix"); const h = hdr.offsetHeight; if (!h) return;
+      H.style.setProperty("--hh", h + "px"); if (!H.classList.contains("baja")) H.style.setProperty("--hpad", h + "px"); };
+    if (hdr && HM) { if (window.ResizeObserver) new ResizeObserver(fixH).observe(hdr); if (HM.addEventListener) HM.addEventListener("change", fixH); fixH(); }
     /* auditoría 18/12 · K10 (KY-A2-04): el Asistente flotante seguía tapando «Ir a la tienda», «¿Precio mal?» o
        «Empezar de nuevo» al cargar la página y al volver a subir. Ahora, cada vez que la página se queda quieta, se
        mira qué hay debajo de su lugar: si hay un enlace o un botón, el Asistente se corre a un costado («tapa», igual

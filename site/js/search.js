@@ -90,14 +90,15 @@
     inp.setAttribute("role", "combobox"); inp.setAttribute("aria-autocomplete", "list"); inp.setAttribute("aria-controls", id); inp.setAttribute("aria-expanded", "false");
     let res = { list: [], total: 0 }, act = -1, tm;
     const go = q => (opt.go || (x => { location.href = "productos.html" + (x ? "?q=" + encodeURIComponent(x) : ""); }))(q);
-    const open = it => { location.href = "producto.html?id=" + encodeURIComponent(it.id); };
+    const fURL = id => root.knFicha ? root.knFicha(id) : "producto.html?id=" + encodeURIComponent(id);   // mejoras 27/12 · 8
+    const open = it => { location.href = fURL(it.id); };
     const close = () => { dd.hidden = true; inp.setAttribute("aria-expanded", "false"); act = -1; inp.removeAttribute("aria-activedescendant"); };
     function draw() {
       const q = inp.value.trim();
       if (q.length < 2) { close(); return; }
       if (!DATA) { dd.innerHTML = `<div class="sr-m">Buscando…</div>`; dd.hidden = false; place(); return; }
       res = find(q, innerWidth < 640 ? 5 : 8);
-      const rows = res.list.map((it, i) => `<a role="option" id="${id}-${i}" href="producto.html?id=${encodeURIComponent(it.id)}" data-i="${i}" class="${i === act ? "act" : ""}"${i === act ? ' aria-selected="true"' : ""}>${thumb(it)}<span class="sr-t"><span class="sr-n">${mark(it.name, q)}</span><small>${esc(CAT[it.cat] || "")}${it.n > 1 ? " · " + it.n + " tiendas" : ""}</small></span><b>${it.p ? ARS(it.p) : ""}</b></a>`).join("");
+      const rows = res.list.map((it, i) => `<a role="option" id="${id}-${i}" href="${esc(fURL(it.id))}" data-i="${i}" class="${i === act ? "act" : ""}"${i === act ? ' aria-selected="true"' : ""}>${thumb(it)}<span class="sr-t"><span class="sr-n">${mark(it.name, q)}</span><small>${esc(CAT[it.cat] || "")}${it.n > 1 ? " · " + it.n + " tiendas" : ""}</small></span><b>${it.p ? ARS(it.p) : ""}</b></a>`).join("");
       const all = `<button type="button" class="sr-all${act === res.list.length ? " act" : ""}" id="${id}-all">Ver todos los resultados para «${esc(q)}»${res.total ? ` (${res.total.toLocaleString("es-AR")})` : ""} →</button>`;
       if (res.needFuzzy && !(root.FZY && root.FZY.ready())) { dd.innerHTML = `<div class="sr-m">Buscando parecidos…</div>`; dd.hidden = false; place();
         fuzzy().then(ok => { if (document.activeElement === inp && inp.value.trim() === q) { if (ok) draw(); else { dd.innerHTML = `<div class="sr-m">No encontramos productos con «${esc(q)}».</div>` + all; } } }); return; }

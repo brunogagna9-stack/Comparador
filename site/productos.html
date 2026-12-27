@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Productos · KyraNoHard</title>
-<meta name="description" content="Buscá y filtrá hardware de tiendas argentinas: precios contado y en cuotas, stock y bajas de precio de cada producto, en un solo lugar.">
+<meta name="description" content="Buscá y filtrá hardware de tiendas argentinas: precio en efectivo y con tarjeta, stock y bajas de precio de cada producto, en un solo lugar.">
 <!-- head:kyranohard -->
 <link rel="canonical" href="https://kyranohard.com.ar/productos.html">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -20,13 +20,13 @@
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* 19/12/2026 (velocidad): los datos de lo que se va a mostrar se piden ya, sin esperar a que baje el resto del código */
 try{(function(){var u=new URLSearchParams(location.search),c=u.get("cat"),f="";if(c){if(/^[a-z0-9-]+$/.test(c)&&!u.get("q")&&!u.get("lista")&&u.get("tab")!=="seguidos")f=c}else if(!location.search)f="_inicio";
-window.knPre={};(f?["data/cat/"+f+".json","data/stores.json"]:["data/stores.json"]).forEach(function(x){knPre[x]=fetch(x,{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})})()}catch(e){}</script>
+window.knPre={};(f?["data/cat/"+f+".json","data/stores.json"]:/^\?q=[^&]+(&p=1)?$/.test(location.search)&&document.referrer.indexOf(location.origin+"/")===0?["data/buscar.json","data/stores.json"]:["data/stores.json"]).forEach(function(x){knPre[x]=fetch(x,{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})})()}catch(e){}</script>
 <meta property="og:site_name" content="KyraNoHard">
 <meta property="og:locale" content="es_AR">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kyranohard.com.ar/productos.html">
 <meta property="og:title" content="Productos · KyraNoHard">
-<meta property="og:description" content="Buscá y filtrá hardware de tiendas argentinas: precios contado y en cuotas, stock y bajas de precio de cada producto, en un solo lugar.">
+<meta property="og:description" content="Buscá y filtrá hardware de tiendas argentinas: precio en efectivo y con tarjeta, stock y bajas de precio de cada producto, en un solo lugar.">
 <meta property="og:image" content="https://kyranohard.com.ar/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo de KyraNoHard: comparador de precios de hardware en Argentina">
@@ -51,6 +51,21 @@ select,input[type=number]{width:100%;padding:8px;border:1px solid var(--line);bo
 .tab{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;font-size:15px}
 .tab.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}.tab .n{opacity:.9;margin-left:4px}
 .sortw{margin-left:auto;display:flex;gap:8px;align-items:center}.sortw select{width:auto}
+/* mejoras 27/12 · 4: en el celular el primer producto quedaba por debajo de la mitad de la pantalla (título, 4 pestañas en
+   2 o 3 renglones, Filtros, y Vista y Ordenar en otro). Ahora: las pestañas en UN renglón que se desliza de costado (con
+   un borde que se desvanece para que se note que hay más), y Filtros, Vista y Ordenar juntos en el renglón de abajo. En
+   la PC no cambia nada (.tabsr no arma caja propia). */
+.tabsr{display:contents}
+@media(max-width:800px){
+  main>.ptitle{margin-bottom:6px}main>.ptitle h1{font-size:21px}
+  .tabs{gap:6px;margin-bottom:6px}
+  .tabsr{display:flex;gap:6px;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 0;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .tabsr::-webkit-scrollbar{display:none}.tabsr .tab{flex:none}
+  .tabs>.sortw{flex:1 1 0;width:auto;min-width:0}
+  main>.summary{margin:2px 0 6px}main>.chips{margin-bottom:6px}
+}
+@media(max-width:420px){.sortw>.sub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .summary{color:var(--mut);margin:4px 0 10px;font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .qact{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 6px 4px 12px;border-radius:999px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--tx)}
 .qact b{min-width:0;overflow-wrap:anywhere}/* auditoría 18/12: una búsqueda larga sin espacios desbordaba la página */
@@ -485,12 +500,18 @@ function renderChips(){
     else{S[k]=false;const i=$("#"+k);if(i)i.checked=false}
     S.page=1;render()});
 }
+/* mejoras 27/12 · 11 (juez 06): la lista vacía decía solo «Sin resultados.», sin salida. Ahora dice qué se buscó y ofrece
+   quitar la búsqueda y los filtros (el mismo «Limpiar filtros» del panel). */
+function emptyTxt(){const q=S.q.trim(),nf=activeFilters().length+(S.cat?Object.values(S.fx).reduce((a,x)=>a+x.size,0):0);
+  return `<p style="margin:0 0 10px">${q?`No encontramos «${esc(q.length>60?q.slice(0,60)+"…":q)}»${nf?" con estos filtros":""}.`:"No hay productos con estos filtros."}${q?" Probá con menos palabras o sin la marca.":""}</p><button type="button" class="more" id="ereset">${q&&nf?"Quitar la búsqueda y los filtros":q?"Quitar la búsqueda":"Quitar los filtros"}</button>`}
 function render(keep){
   if(INI&&!FULL&&!iniOk()){
     if(onlyCat()){location.assign("productos.html?cat="+encodeURIComponent(S.cat));return}
     $("#grid").setAttribute("aria-busy","true");$("#sum").textContent="Cargando el catálogo completo…";loadFull();return}
+  // mejoras 27/12 · 10: con solo las categorías de la búsqueda (qSubset), otra búsqueda u otra categoría necesitan el catálogo entero
+  if(QSUB&&!FULL&&(S.q.trim()!==QSUB.q||(S.cat&&!QSUB.cats.has(S.cat)))){$("#grid").setAttribute("aria-busy","true");$("#sum").textContent="Cargando el catálogo completo…";loadFull();return}
   const t=counts(),names={todos:"Todos",bajaron:"▼ Bajaron de precio",subieron:"▲ Subieron de precio",seguidos:"★ Seguidos"};
-  $("#tabs").innerHTML=Object.keys(names).map(k=>`<button class="tab ${S.tab===k?"on":""}" data-t="${k}">${names[k]}<span class="n">${nf(t[k])}</span></button>`).join("")+`<button class="tab" id="fbtn" aria-expanded="${$("#side").classList.contains("show")}">☰ Filtros${(()=>{const n=activeFilters().length+(S.cat?Object.values(S.fx).reduce((a,x)=>a+x.size,0):0);return n?` <span class="n">${n}</span>`:""})()}</button>`+
+  $("#tabs").innerHTML=`<div class="tabsr">`+Object.keys(names).map(k=>`<button class="tab ${S.tab===k?"on":""}" data-t="${k}">${names[k]}<span class="n">${nf(t[k])}</span></button>`).join("")+`</div><button class="tab" id="fbtn" aria-expanded="${$("#side").classList.contains("show")}">☰ Filtros${(()=>{const n=activeFilters().length+(S.cat?Object.values(S.fx).reduce((a,x)=>a+x.size,0):0);return n?` <span class="n">${n}</span>`:""})()}</button>`+
    `<div class="sortw"><details class="vmenu" id="vmenu"><summary class="vbtn" aria-label="Cambiar la vista (ahora: ${VISTAS[S.vista].t})"><span aria-hidden="true">${VISTAS[S.vista].i}</span> Vista ▾</summary><div class="vopts" role="group" aria-label="Vista de los productos">${Object.entries(VISTAS).map(([k,v])=>`<button type="button" data-vista="${k}" class="${S.vista===k?"on":""}" aria-pressed="${S.vista===k}"><span class="vi" aria-hidden="true">${v.i}</span><span>${v.t}<small>${v.d}</small></span>${S.vista===k?'<b aria-hidden="true">•</b>':""}</button>`).join("")}</div></details><span class="sub">Ordenar</span><select id="sort" aria-label="Ordenar productos">${[["rel","Más relevante"],["price","Menor precio"],["priceDesc","Mayor precio"],["down","Mayor baja %"],["up","Mayor suba %"],["stores","Más tiendas"],["spread","Mayor diferencia entre tiendas"]].map(([v,l])=>`<option value="${v}" ${S.sort===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
   $("#sort").onchange=e=>{S.sort=e.target.value;S.page=1;render()};
   fuzzyQ();const rows=filtered().sort(sorter());
@@ -502,11 +523,12 @@ function render(keep){
   const PER=perPage(),pages=Math.max(1,Math.ceil(nAll/PER));if(S.page>pages)S.page=pages;if(S.page<1)S.page=1;
   const from=(S.page-1)*PER;
   $("#grid").removeAttribute("aria-busy");$("#grid").className="grid v-"+S.vista;
-  const html=rows.slice(from,from+PER).map(S.vista==="l"?lrow:card).join("")||`<div class="empty">${S.tab==="seguidos"?"Todavía no seguís productos. Tocá la ☆ de cualquier producto.":S.tab==="todos"?"Sin resultados.":"Todavía no hay cambios de precio registrados. Aparecen a medida que se actualizan los datos."}</div>`;
+  const html=rows.slice(from,from+PER).map(S.vista==="l"?lrow:card).join("")||`<div class="empty">${S.tab==="seguidos"?"Todavía no seguís productos. Tocá la ☆ de cualquier producto.":S.tab==="todos"?emptyTxt():"Todavía no hay cambios de precio registrados. Aparecen a medida que se actualizan los datos."}</div>`;
   // 19/12/2026 (velocidad): cuando llegan las fichas técnicas, si los productos son los mismos no se vuelven a dibujar
   // (antes se borraban las fotos a medio bajar y se pedían otra vez)
   const same=keep===true&&html===GRIDH;GRIDH=html;
   if(!same){$("#grid").innerHTML=html;
+  {const b=$("#ereset");if(b)b.onclick=()=>$("#reset").click()}   // mejoras 27/12 · 11: salida desde la lista vacía
   // act. 44: las fotos de la primera fila se piden enseguida (la primera, con prioridad): son lo primero que se ve
   [...$("#grid").querySelectorAll('img[loading="lazy"]')].slice(0,4).forEach((im,i)=>{im.loading="eager";if(i<2)im.fetchPriority="high"})}   // 2 por fila en el celular
   renderPager(pages,nAll,from);syncUrl();renderChips();
@@ -571,11 +593,11 @@ function openModal(id){
   const full=FULLG[id],g=full||g0,links=!!full||g.offers.every(o=>o.url),wait=!full&&!NODET[id];MID=id;
   const rows=links?DET.offerRows(g,CTX()):"";
   const c=g.chg,f=!!FOLLOW[g.id];
-  $("#box").innerHTML=`<button class="x" id="cx">×</button><div class="mh"><div class="im">${imgTag(g,false)}</div><div><span class="tag">${esc(CATS[g.category]||g.category)}</span>${g.img_src?`<span class="tag" title="Ninguna tienda publica foto de este producto">Foto: ${esc(g.img_src)}</span>`:""}${g.brand?`<span class="tag">${esc(g.brand)}</span>`:""}<h2 style="margin:6px 0">${esc(g.name)}</h2>
+  $("#box").innerHTML=`<button class="x" id="cx" aria-label="Cerrar">×</button><div class="mh"><div class="im">${imgTag(g,false)}</div><div><span class="tag">${esc(CATS[g.category]||g.category)}</span>${g.img_src?`<span class="tag" title="Ninguna tienda publica foto de este producto">Foto: ${esc(g.img_src)}</span>`:""}${g.brand?`<span class="tag">${esc(g.brand)}</span>`:""}<h2 style="margin:6px 0">${esc(g.name)}</h2>
   <div class="big">${ARS(best(g))} <span class="sub">en ${esc(g.offers[0].store)}</span></div>
   ${DET.verdict(g,CTX())||(c?`<div class="${c.pct<0?"dn":"up"}">${c.pct<0?"▼ Bajó":"▲ Subió"} ${Math.abs(c.pct).toLocaleString("es-AR")}% (antes ${ARS(c.prev)})</div>`:"")}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="tab ${f?"on":""}" id="fb">${f?"★ Siguiendo":"☆ Seguir precio"}</button><button class="pri" id="fl">${LIST.includes(g.id)?"✓ En mi lista (quitar)":"+ Agregar a mi lista"}</button><button class="sec" id="fcmp">${CT.cmp.has(g.id,g.category)?"✓ En la comparación (quitar)":"⚖ Agregar a la comparación"}</button><a class="sec" href="${DET.url(g.id)}" target="_blank" rel="noopener">↗ Abrir en otra pestaña</a></div>${cmpNote(g)}</div></div>
-  ${links?`<div class="qtw offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${rows}</table></div>`:wait?`<p class="sub" aria-busy="true" style="margin:12px 0 0">Cargando los precios de cada tienda…</p>`:`<p class="sub" style="margin:12px 0 0">No pudimos cargar los precios de cada tienda. <a href="${DET.url(g.id)}">Abrir la ficha del producto</a></p>`}<p class="sub" style="margin:8px 0 0">${(()=>{const rs=g.offers.map(o=>o.store).filter(x=>rep1(x));return rs.length?"La reputación es el puntaje público de cada tienda en una sola plataforma (fecha en el detalle al pasar el mouse); no se promedian fuentes. ":""})()}Los precios no incluyen envío: se calcula en cada tienda.</p>${g.offers.some(o=>o.anom)?'<div class="alert" style="margin-top:10px;border-left-color:var(--warn)">Alguna oferta cambió de precio de forma muy brusca. Puede ser un error de la tienda: confirmalo antes de comprar.</div>':""}${wait?'<div class="chart" aria-busy="true"><b>Historial de precio</b> <span class="sub">Cargando…</span></div>':chart(g)}`;
+  ${links?`<div class="qtw offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Con tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${rows}</table></div>`:wait?`<p class="sub" aria-busy="true" style="margin:12px 0 0">Cargando los precios de cada tienda…</p>`:`<p class="sub" style="margin:12px 0 0">No pudimos cargar los precios de cada tienda. <a href="${DET.url(g.id)}">Abrir la ficha del producto</a></p>`}<p class="sub" style="margin:8px 0 0">${(()=>{const rs=g.offers.map(o=>o.store).filter(x=>rep1(x));return rs.length?"La reputación es el puntaje público de cada tienda en una sola plataforma (fecha en el detalle al pasar el mouse); no se promedian fuentes. ":""})()}Los precios no incluyen envío: se calcula en cada tienda.</p>${g.offers.some(o=>o.anom)?'<div class="alert" style="margin-top:10px;border-left-color:var(--warn)">Alguna oferta cambió de precio de forma muy brusca. Puede ser un error de la tienda: confirmalo antes de comprar.</div>':""}${wait?'<div class="chart" aria-busy="true"><b>Historial de precio</b> <span class="sub">Cargando…</span></div>':chart(g)}`;
   $("#modal").classList.add("on");
   $("#cx").onclick=()=>$("#modal").classList.remove("on");
   if(wait)detail(id).catch(()=>null).then(x=>{if(!x)NODET[id]=1;if(MID===id&&$("#modal").classList.contains("on"))openModal(id)});
@@ -662,6 +684,22 @@ document.addEventListener("click",e=>{
   if(t.id==="modal")t.classList.remove("on");
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const d=$("#vmenu");if(d&&d.open){d.open=false;d.querySelector("summary").focus();return}$("#modal").classList.remove("on")}});
+/* mejoras 27/12 · 12: la ventana de detalle (y las de Mi lista y Avisos, que usan la misma) se maneja con el teclado: al abrir,
+   el foco va a la «×»; Tab y Mayús+Tab quedan dentro de la ventana; al cerrar (×, Esc o tocando afuera) el foco vuelve a
+   donde estaba. Cuando la ventana se redibuja (por ejemplo al tocar «Seguir precio»), el foco vuelve al mismo botón. */
+function modalKeys(M,B){
+  let back=null,last=null,on=false;
+  const foc=()=>[...B.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>x.getClientRects().length);
+  new MutationObserver(()=>{const o=M.classList.contains("on");if(o===on)return;on=o;
+    if(o){back=document.activeElement;last=null;const x=B.querySelector("#cx");if(x)x.focus({preventScroll:true})}
+    else{let b=back;back=null;if(!(b&&b.isConnected)&&typeof MID!=="undefined")b=document.querySelector(`.card[data-id="${CSS.escape(String(MID))}"] a.stretch`);if(b&&b.focus)b.focus({preventScroll:true})}
+  }).observe(M,{attributes:true,attributeFilter:["class"]});
+  B.addEventListener("focusin",e=>{last=e.target.id||null});
+  new MutationObserver(()=>{if(!on||B.contains(document.activeElement))return;const x=(last&&B.querySelector("#"+CSS.escape(last)))||B.querySelector("#cx");if(x)x.focus({preventScroll:true})}).observe(B,{childList:true});
+  M.addEventListener("keydown",e=>{if(e.key!=="Tab"||!on)return;const f=foc();if(!f.length)return;const a=f[0],z=f[f.length-1],act=document.activeElement;
+    if(e.shiftKey&&(act===a||!B.contains(act))){e.preventDefault();z.focus()}else if(!e.shiftKey&&(act===z||!B.contains(act))){e.preventDefault();a.focus()}});
+}
+modalKeys($("#modal"),$("#box"));
 function bind(){
   const re=()=>{S.page=1;render()};
   addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#side").classList.contains("show")&&matchMedia("(max-width:800px)").matches)sheet(false)});
@@ -702,6 +740,29 @@ function loadFollowed(){const ids=Object.keys(FOLLOW).filter(id=>!FOLG[id]&&!DAT
    página 1» necesita el catálogo entero. Elegir solo una categoría lleva a esa categoría (archivo de la categoría). */
 function iniOk(){return S.tab==="todos"&&!S.cat&&!S.q.trim()&&!S.brands.size&&!S.stores.size&&S.pmin==null&&S.pmax==null&&!S.stock&&!S.multi&&!S.lowonly&&!S.csi&&!S.zone&&S.sort==="rel"&&S.page===1&&perPage()<=INI.k}
 function onlyCat(){return S.cat&&S.tab==="todos"&&!S.q.trim()&&!S.brands.size&&!S.stores.size&&S.pmin==null&&S.pmax==null&&!S.stock&&!S.multi&&!S.lowonly&&!S.csi&&!S.zone}
+/* mejoras 27/12 · 10 (juez 04): buscar desde el encabezado (productos.html?q=…) bajaba el catálogo liviano entero
+   (data/cat/_lista.json, ~2 MB comprimido) antes de mostrar nada. Ahora se mira primero en el índice del buscador
+   (data/buscar.json, el mismo de las sugerencias, que casi siempre ya está en el navegador) en qué categorías hay
+   productos que coinciden, y si esas categorías juntas tienen como mucho el 30 % de los productos se bajan solo sus archivos
+   (data/cat/<cat>.json, 80–250 KB comprimidos cada uno). Ejemplo «rtx 4060»: placas de video, PCs armadas y notebooks,
+   ~410 KB en lugar de ~2,1 MB. Si la búsqueda no coincide con nada (parecidos, errores de tipeo) o cae en categorías
+   que suman más, se usa el catálogo entero como antes. Apenas
+   la persona cambia la búsqueda o elige otra categoría, render() baja el catálogo entero (QSUB). Solo cuando se llega
+   desde otra página del sitio (el buscador de arriba ya bajó el índice para las sugerencias): con un enlace de afuera se
+   baja el catálogo entero como antes, para no sumar el índice (~700 KB) a lo que ya se bajaba. */
+let QSUB=null;
+async function qSubset(q){
+  const ts=qToks(q);if(!ts.length||q.length>120)return false;
+  const b=await j("data/buscar.json",null),rows=b&&Array.isArray(b.rows)?b.rows:null;if(!rows)return false;
+  const cats=new Set(),nc={};
+  for(const r of rows){if(!Array.isArray(r)||typeof r[1]!=="string")continue;nc[r[2]]=(nc[r[2]]||0)+1;const l=r[1].toLowerCase(),n=/[^\x00-\x7f]/.test(l)?nrm(l):l,k=[n,n.replace(/[\s\-_/.]+/g,"")];
+    if(ts.every(t=>tokHit(k,t)))cats.add(r[2])}
+  // conviene mientras esas categorías sumen como mucho el 30 % de los productos (pesan ~40 % del catálogo liviano)
+  if(!cats.size||cats.size>6||[...cats].reduce((a,c)=>a+nc[c],0)>rows.length*.3||[...cats].some(c=>!CATS[c]||!/^[a-z0-9-]+$/.test(c)))return false;
+  const ps=await Promise.all([...cats].map(c=>j(`data/cat/${c}.json`,null)));
+  if(ps.some(p=>!p||!Array.isArray(p.g)))return false;
+  DATA=[].concat(...ps.map(p=>p.g));HIST={};TOT=ps[0].t&&typeof ps[0].t.todos==="number"?ps[0].t:null;QSUB={q:q.trim(),cats};setupData();return true;
+}
 let BOUND=false;
 /* lee la búsqueda, la categoría, los filtros de la dirección, la pestaña, el orden y la página. auditoría 18/12 · Atrás:
    también al volver con Atrás/Adelante (reset: lo que no está en la dirección vuelve a su valor inicial) */
@@ -756,7 +817,7 @@ function setupData(){
   const part=fast?j(`data/cat/${cat0}.json`,null):ini?j("data/cat/_inicio.json",null):null;
   [META,CFG,STORES]=await Promise.all([j("data/meta.json",{}),j("data/config.json",{stores:{}}),j("data/stores.json",{stores:{}})]);REP.set(STORES);
   const p=part&&await part;
-  if(p&&Array.isArray(p.g)&&p.g.length&&(!ini||(p.t&&typeof p.n==="number"&&p.cc))){DATA=p.g;HIST=p.h||{};TOT=p.t&&typeof p.t.todos==="number"?p.t:null;if(ini)INI={n:p.n,cc:p.cc,k:p.g.length};setupData()}else await loadFull();
+  if(p&&Array.isArray(p.g)&&p.g.length&&(!ini||(p.t&&typeof p.n==="number"&&p.cc))){DATA=p.g;HIST=p.h||{};TOT=p.t&&typeof p.t.todos==="number"?p.t:null;if(ini)INI={n:p.n,cc:p.cc,k:p.g.length};setupData()}else if(!(u0.get("q")&&[...u0.keys()].every(k=>k==="q"||(k==="p"&&u0.get("p")==="1"))&&document.referrer.startsWith(location.origin+"/")&&await qSubset(u0.get("q").slice(0,120))))await loadFull();   // mejoras 27/12 · 10
   CTL.count(LIST.length);
   {const h=META.updated?(Date.now()-new Date(META.updated).getTime())/36e5:null,el=$("#fresh");
    el.className="fresh"+(h==null?" old":h>24?" old":h>12?" mid":"");

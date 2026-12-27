@@ -93,10 +93,10 @@ def page(tpl, g, updated, CATS, guias=frozenset()):
     url = f"{URL}producto-{gid}.html"
     f = fecha(updated)
     cat = g.get("category") or ""
-    if stock:
+    if stock:   # mejoras 27/12 · 5: la descripción ya no promete cuotas (solo algunas tiendas las publican)
         title = f"{short}: precio desde {ars(ps[0])} · KyraNoHard"
         desc = (f"{name}: desde {ars(ps[0])} en {best.get('store')}" + (f" y {n - 1} tienda{'s' if n > 2 else ''} más" if n > 1 else "")
-                + ". Compará precios, stock y cuotas en tiendas de Argentina" + (f" (actualizado el {f})." if f else "."))
+                + ". Compará precios y stock en tiendas de Argentina" + (f" (actualizado el {f})." if f else "."))
     else:
         title = f"{short}: precio y stock · KyraNoHard"
         desc = (f"{name}: hoy figura sin stock en {'la tienda' if n == 1 else f'las {n} tiendas'} que lo publica{'n' if n > 1 else ''}. "
@@ -131,7 +131,7 @@ def page(tpl, g, updated, CATS, guias=frozenset()):
     pd = (f'<div class="pd"><h1>{e(name)}</h1><p class="big">{ars(ps[0])}</p>'
           f'<p class="sub">{lead} · {n} tienda{"s" if n != 1 else ""}' + (f" · actualizado el {e(f)}" if f else "") + "</p>"
           f'<h2>Dónde comprarlo</h2><div class="tw2" tabindex="0" role="region" aria-label="Ofertas por tienda"><table>'
-          f'<tr><th>Tienda</th><th class="n">Contado</th><th class="n">Lista</th><th>Stock</th></tr>{trs}</table></div>{more}'
+          f'<tr><th>Tienda</th><th class="n">Contado</th><th class="n">Con tarjeta</th><th>Stock</th></tr>{trs}</table></div>{more}'   # mejoras 27/12 · 11: «Lista» quedaba con dos sentidos
           '<p class="sub">Cargando historial de precios, cuotas y especificaciones…</p></div>')
     if pic:
         pd = f'<div class="ph1">{pic}{pd}</div>'

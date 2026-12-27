@@ -478,3 +478,36 @@ header.site .logo span,footer.site .flogo span{background:none;-webkit-backgroun
   .qv-b .qv-f,.qv-b .qv-l{min-width:44px;min-height:44px}
   .bt-cmp,.repb,button.link{min-height:44px;padding-top:12px;padding-bottom:12px;font-size:14px}
 }
+/* mejoras 27/12 · 3: letra de la navegación más grande (antes 11–12,5 px). Rótulos del encabezado a 13 px y barra de abajo
+   del celular a 13,5 px; el botón «Aa» los sigue agrandando. Medido con la letra Inter real: «Productos» (el rótulo más ancho
+   de la barra) entra en su columna desde 356 px de pantalla, y la primera fila del encabezado (logo + 5 botones) entra
+   desde 401 px con el margen lateral un poco más chico; por debajo se esconden botones como antes (.thm ≤400, .hist ≤380). */
+header.site .hlb{font-size:13px}
+html.fs1 header.site .hlb{font-size:14px}html.fs2 header.site .hlb{font-size:15px}
+@media (max-width:760px){
+  html.fs1 header.site .hlb{font-size:13.5px}html.fs2 header.site .hlb{font-size:14px}
+  #kn-tab a,#kn-tab button{font-size:13.5px}
+  html.fs1 #kn-tab :is(a,button){font-size:14px}html.fs2 #kn-tab :is(a,button){font-size:14.5px}
+}
+@media (max-width:460px){header.site .hin{padding-left:8px;padding-right:8px;column-gap:2px}}
+@media (max-width:420px){html:is(.fs1,.fs2) header.site .hlb{font-size:13px}}
+@media (max-width:389px){html:is(.fs1,.fs2) #kn-tab :is(a,button){font-size:14px;letter-spacing:-.2px}}
+@media (max-width:355px){#kn-tab a,#kn-tab button,html:is(.fs1,.fs2) #kn-tab :is(a,button){font-size:12px;letter-spacing:-.2px}}
+/* mejoras 27/12 · 12: entre 761 y 1400 px (por ejemplo, una notebook de 1366 px) el encabezado dejaba de quedar fijo arriba.
+   Ahora queda fijo (layout.js pone la clase «hfix» y mide su alto en --hh y --hpad). Al bajar por la página se esconde la
+   fila de secciones (Productos, Armar PC…) y queda solo la del logo, el buscador y los botones; vuelve apenas se sube. Es
+   «fixed» con un relleno fijo arriba del contenido, así el contenido no salta cuando el encabezado se achica. */
+@media (min-width:761px) and (max-width:1400px){
+  html.hfix header.site{position:fixed;top:0;left:0;right:0}
+  html.hfix body{padding-top:var(--hpad,116px)}
+  html.hfix.baja header.site nav{display:none}
+}
+/* mejoras 27/12 · 6: fondo de espera mientras llega la foto de un producto (antes el cuadro quedaba en blanco y parecía
+   que no había foto). Un brillo suave que pasa de lado a lado; apenas la foto carga (layout.js le pone «ld») el cuadro
+   vuelve a su fondo de siempre. Si la foto falla, la página ya cambia el cuadro por el dibujo de «Sin foto». Sin
+   animación para quien pidió menos movimiento. */
+:is(.im,.sr-im,.qv-im,.ct-th,.cat .ph):has(> img:not(.ld)){
+  --phc:color-mix(in srgb,var(--line,#dfe3ea) 45%,var(--imbg,#fff));--phl:color-mix(in srgb,var(--line,#dfe3ea) 12%,var(--imbg,#fff));
+  background:linear-gradient(100deg,var(--phc) 35%,var(--phl) 50%,var(--phc) 65%) 0 0/300% 100%;animation:kn-ph 1.4s linear infinite}
+@keyframes kn-ph{from{background-position:100% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){:is(.im,.sr-im,.qv-im,.ct-th,.cat .ph):has(> img:not(.ld)){animation:none;background:var(--phc)}}

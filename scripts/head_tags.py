@@ -12,8 +12,8 @@ START, END = "<!-- head:kyranohard -->", "<!-- /head:kyranohard -->"
 
 # Descripción para las páginas que no tenían una propia.
 DESC = {
-    "productos.html": "Buscá y filtrá hardware de tiendas argentinas: precios contado y en cuotas, stock y bajas de precio de cada producto, en un solo lugar.",
-    "producto.html": "Precios, stock y cuotas de un producto en todas las tiendas argentinas que lo venden, con historial de precios y datos técnicos verificados.",
+    "productos.html": "Buscá y filtrá hardware de tiendas argentinas: precio en efectivo y con tarjeta, stock y bajas de precio de cada producto, en un solo lugar.",
+    "producto.html": "Precio en efectivo y con tarjeta y stock de un producto en las tiendas argentinas que lo venden, con su historial de precios y datos técnicos con su fuente.",
     "armado.html": "Armado de PC a partir de la placa de video o el procesador que elijas, con piezas compatibles y precios reales de tiendas argentinas.",
     "actualizar.html": "Contanos qué PC tenés y te decimos qué conviene actualizar primero, con piezas compatibles y precios reales de tiendas argentinas.",
     "encontra.html": "Respondé unas preguntas simples y te mostramos la notebook, PC o monitor que te conviene, con precios reales de tiendas argentinas.",

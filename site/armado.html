@@ -57,7 +57,7 @@
 <main>
 <h1>Armado de PC</h1>
 <div class="atabs" role="tablist"><a href="armado.html" class="on" role="tab" aria-selected="true">Armado recomendado</a><a href="armar.html" role="tab">Armalo vos (pieza por pieza)</a></div>
-<p class="lead">Elegí una placa de video o un procesador y te decimos qué hardware acompañarlo (mínimo y sugerido), qué fuente necesitás y cómo rendiría en juegos.</p>
+<p class="lead">Elegí una placa de video o un procesador y te decimos con qué piezas combinarlo (una PC mínima y una sugerida, con el precio de la PC completa), qué fuente necesitás y cómo rendiría en juegos.</p>
 
 <div class="panel"><div class="row">
   <div class="f" style="max-width:260px"><label>Empezar por</label><div class="seg" id="mode"><button data-v="gpu" class="on">Placa de video</button><button data-v="cpu">Procesador</button></div></div>
@@ -70,7 +70,7 @@
 <label class="tog tog2" style="margin:4px 0 8px"><input type="checkbox" id="usedc"> Incluir piezas de outlet y reacondicionadas <span class="note">(más baratas, pueden tener menos garantía)</span></label>
 <div id="out"></div>
 
-<h2>Antes de comprar: checklist anti-errores</h2>
+<h2>Antes de comprar: puntos de control para no equivocarte</h2>
 <div class="panel"><ul class="chk">
 <li><b>Fuente:</b> la potencia es solo una parte. Para placas de video con conector de 16 pines (12V-2x6, la mayoría de las RTX 40/50 de gama media-alta) preferimos fuentes ATX 3.x que lo traen; si no, se usa el adaptador que viene con la placa. Que sea de marca y con certificación 80 Plus reconocida.</li>
 <li><b>Placa madre:</b> elegimos una que soporte el procesador de fábrica cuando no cuesta mucho más, y evitamos las de entrada (A620/H610) con procesadores de alto consumo. Si aparece el aviso ⚠ de BIOS, preguntá a la tienda si ya viene actualizada; muchas se actualizan sin procesador (BIOS Flashback / Q-Flash Plus). Igual confirmá el modelo exacto en la lista de compatibilidad del fabricante.</li>
@@ -161,11 +161,11 @@ function render(){
   if(S.mode==="gpu"){
     const g=HW.gpus.find(x=>x.id===S.id),Gv=g.p[S.res],A=C.armado(g,S.res,S.ven||undefined);
     h+=`<div class="panel"><b>${esc(g.name)}</b> a ${RES[S.res]}: promedio de ~${Math.round(Gv)} FPS en juegos exigentes (Ultra, sin DLSS/FSR). Consumo ${g.tgp} W; el fabricante pide una fuente de al menos <b>${g.psu} W</b> para todo el equipo.</div>`;
-    h+=`<div class="warn"><b>Importante:</b> este es un cálculo orientativo. Antes de comprar, revisá el checklist de abajo y los manuales del fabricante.</div>`;
+    h+=`<div class="warn"><b>Importante:</b> este es un cálculo orientativo. Antes de comprar, revisá los puntos de control de abajo y los manuales del fabricante.</div>`;
     {// las dos marcas lado a lado: cuánto sale cada plataforma completa (mínimo y sugerido)
       const vv=["AMD","Intel"].map(v=>{const X=C.armado(g,S.res,v);return {v,X}});
-      const fmt=(X,k)=>{const t=k==="min"?X.totalMin:X.totalSug,c=k==="min"?X.cMin:X.cSug;return `${esc(c.c.name)} · ${t.missing.length?`precio incompleto <span class="note">(sin precio: ${esc(t.missing.join(", ").toLowerCase())})</span>`:ARS(t.total)}${c.short?" (podría limitar a la placa)":""}`};
-      h+=`<div class="panel vencmp"><b>AMD o Intel para esta placa</b><div class="grid2" style="margin-top:8px">${vv.map(({v,X})=>`<div class="vc${S.ven===v?" on":""}"><div class="vh">${v}</div><div><span class="note">Mínimo:</span> ${fmt(X,"min")}</div><div><span class="note">Sugerido:</span> ${fmt(X,"sug")}</div><button class="btn" data-ven="${v}" type="button">${S.ven===v?"✓ Mostrando "+v:"Ver armado con "+v}</button></div>`).join("")}</div><p class="note" style="margin:8px 0 0">«La más conveniente» elige, en cada nivel, la plataforma completa más barata con stock (procesador, placa madre, memoria, fuente y el resto). Solo se recomiendan procesadores con rendimiento medido.</p></div>`;
+      const fmt=(X,k)=>{const t=k==="min"?X.totalMin:X.totalSug,c=k==="min"?X.cMin:X.cSug;return `con ${esc(c.c.name)}${c.short?" (podría limitar a la placa)":""} — ${t.missing.length?`precio incompleto <span class="note">(sin precio: ${esc(t.missing.join(", ").toLowerCase())})</span>`:`<b>${ARS(t.total)}</b> la PC completa`}`};   // mejoras 27/12 · 5: se leía como el precio del procesador
+      h+=`<div class="panel vencmp"><b>AMD o Intel para esta placa</b><div class="grid2" style="margin-top:8px">${vv.map(({v,X})=>`<div class="vc${S.ven===v?" on":""}"><div class="vh">${v}</div><div><span class="note">PC mínima:</span> ${fmt(X,"min")}</div><div><span class="note">PC sugerida:</span> ${fmt(X,"sug")}</div><button class="btn" data-ven="${v}" type="button">${S.ven===v?"✓ Mostrando "+v:"Ver armado con "+v}</button></div>`).join("")}</div><p class="note" style="margin:8px 0 0">«La más conveniente» elige, en cada nivel, la plataforma completa más barata con stock (procesador, placa madre, memoria, fuente y el resto). Solo se recomiendan procesadores con rendimiento medido.</p></div>`;
     }
     h+=build(g,A);
     h+=`<h2>Rendimiento estimado en juegos</h2><div class="panel" style="padding:0;overflow:auto"><table class="gt"><tr><th>Juego y requisitos oficiales</th><th>Veredicto</th><th>Detalle (hardware sugerido: ${esc(A.cSug.c.name)})</th></tr>${HW.games.map(gm=>gameRow(gm,g,A.cSug.c)).join("")}</table></div>
@@ -187,7 +187,7 @@ function render(){
       h+=`<div class="cols"><div class="col"><h3>Placas sugeridas (equilibradas)</h3><div class="tg">El procesador no limita a la placa</div>${li(okS)}</div><div class="col"><h3>Placas posibles (límite)</h3><div class="tg">Leve cuello de botella (hasta 20 %)</div>${li(ok8S)}</div></div><p class="note">Tocá una placa para ver abajo el armado completo con ese procesador. ¿Ya tenés este procesador y querés saber qué cambiar? Probá <a href="actualizar.html">¿Qué actualizar?</a></p>`;
       const g=HW.gpus.find(x=>x.id===S.gid);
       if(g){const min=C.parts(g,c,false,"min",r),sug=C.parts(g,c,false,"sug",r),A={...C.split(min,sug),min,sug,totalMin:C.total(min),totalSug:C.total(sug)};
-        h+=`<h2 id="arm">Armado completo: ${esc(c.name)} + ${esc(g.name)}</h2><div class="warn"><b>Importante:</b> este es un cálculo orientativo. Antes de comprar, revisá el checklist de abajo y los manuales del fabricante.</div>`;
+        h+=`<h2 id="arm">Armado completo: ${esc(c.name)} + ${esc(g.name)}</h2><div class="warn"><b>Importante:</b> este es un cálculo orientativo. Antes de comprar, revisá los puntos de control de abajo y los manuales del fabricante.</div>`;
         h+=build(g,A);
         h+=`<h2>Rendimiento estimado en juegos</h2><div class="panel" style="padding:0;overflow:auto"><table class="gt"><tr><th>Juego y requisitos oficiales</th><th>Veredicto</th><th>Detalle (${esc(c.name)} + ${esc(g.name)})</th></tr>${HW.games.map(gm=>gameRow(gm,g,c)).join("")}</table></div>`;}
     }

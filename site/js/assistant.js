@@ -8,6 +8,7 @@
   const CT = root.CT || (typeof require !== "undefined" ? require("./lib.js") : null);
 
   const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const fURL = id => root.knFicha ? root.knFicha(id) : "producto.html?id=" + encodeURIComponent(id);   // mejoras 27/12 · 8: página fija si está publicada
   const has = (q, re) => re.test(q);
   const P = text => ({ t: "p", text });
   const UL = items => ({ t: "ul", items });
@@ -453,7 +454,7 @@
     const cheapConfirmed = g => g.offers.filter(o => CT.price(o) && o.stock === true && !o.anom && !C.staleStore(o.store)).sort((a, b) => CT.price(a) - CT.price(b))[0] || null;
     const offTxt = o => `${CT.ARS(CT.price(o))} en ${o.store}${o.stock === true ? "" : " (stock sin confirmar)"}`;
     const cmpLink = gs => gs.length > 1 && gs.every(g => g.category === gs[0].category) ? { label: "Compararlos en detalle", href: "comparar.html#cat=" + encodeURIComponent(gs[0].category) + "&ids=" + gs.map(g => encodeURIComponent(g.id)).join(",") } : null;
-    const prodLink = g => ({ label: "Ver " + g.name.slice(0, 32) + (g.name.length > 32 ? "…" : ""), href: "producto.html?id=" + encodeURIComponent(g.id) });
+    const prodLink = g => ({ label: "Ver " + g.name.slice(0, 32) + (g.name.length > 32 ? "…" : ""), href: fURL(g.id) });   // mejoras 27/12 · 8: página fija
 
     // act. 54 (juez 1): «la placa más barata» es una GT 210: se agrega la más barata que sirve para jugar (al nivel de una GTX 1650 o más)
     function gameNote(cat, hwq, list, used, max) {
@@ -1292,7 +1293,7 @@
         const f = lo ? CT.assistLight.match(lo, i, part && part.g && part.g[id]) : null;
         const real = f && /^https?:\/\//.test(f.url || "") ? f.url : null;
         if (real && lo) lo.url = real;
-        l.href = real || "producto.html?id=" + encodeURIComponent(id);
+        l.href = real || fURL(id);
       }));
     },
   };

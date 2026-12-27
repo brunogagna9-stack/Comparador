@@ -341,8 +341,20 @@ def load_extra_images():
         return {}
 
 
+# mejoras 27/12 · 11 (juez 06): algunas tiendas escriben «Gforce» en placas de video de NVIDIA. Se corrige a «GeForce»
+# solo cuando el nombre habla de una placa NVIDIA (RTX, GTX, GT 1030…), así no se toca otra marca que se llame parecido.
+# Las MAYÚSCULAS (12 % de los nombres) no se tocan todavía: probado sobre los 29.378 nombres, pasarlas a minúscula deja a
+# la vista tildes que la tienda no puso («Camara», «Maxima», «Neon») y estropea siglas y marcas; queda para decidir.
+# El id del producto no sale del nombre: cambiar el nombre no cambia su página ni su historial.
+def nice_name(name):
+    if re.search(r"\b(rtx|gtx|gt\s?\d{3,4}|nvidia)\b", name, re.I):
+        name = re.sub(r"\bG-?force\b", "GeForce", name, flags=re.I)
+    return name
+
+
 def clean_name(name):
-    """Quita palabras repetidas de los títulos ('300Mbps Universal 300Mbps 300Mbps Universal')."""
+    """Quita palabras repetidas de los títulos ('300Mbps Universal 300Mbps 300Mbps Universal').
+    mejoras 27/12 · 11: y pasa el resultado por nice_name («Gforce» → «GeForce»)."""
     seen, out = set(), []
     for w in name.split():
         k = re.sub(r"[^a-z0-9]", "", w.lower())
@@ -350,7 +362,7 @@ def clean_name(name):
             continue
         seen.add(k)
         out.append(w)
-    return " ".join(out)
+    return nice_name(" ".join(out))
 
 
 # ---- actualización 50 (juez de datos): grupos que mezclaban productos incompatibles ----
@@ -1477,13 +1489,18 @@ def shard_of(pid):
     return h % SHARDS
 
 
-def product_shards(groups, hist):
+def product_shards(groups, hist, specs=None):
     """Parte el catálogo en SHARDS archivos chicos: cada uno con sus productos completos y el historial de sus
-    ofertas. Así la ficha de un producto baja ~50 KB en vez de products.json + history.json (~4 MB comprimidos)."""
+    ofertas. Así la ficha de un producto baja ~50 KB en vez de products.json + history.json (~4 MB comprimidos).
+    mejoras 27/12 · 10: con `specs` (las fichas técnicas, clave → ficha), cada parte lleva también en «s» la ficha técnica
+    de sus productos, y la página del producto ya no baja specs.json entero (1,6 MB) para mostrar ~1 KB."""
     parts = [{"v": 1, "g": {}, "h": {}} for _ in range(SHARDS)]
     for g in groups:
         p = parts[shard_of(g["id"])]
         p["g"][g["id"]] = g
+        sk = g.get("spec")
+        if specs and sk and sk in specs:
+            p.setdefault("s", {})[sk] = specs[sk]
         for o in g.get("offers") or []:
             k = o.get("k")
             if k and k in hist:
@@ -1491,7 +1508,7 @@ def product_shards(groups, hist):
     return parts
 
 
-def write_shards(groups, hist, data_dir=None):
+def write_shards(groups, hist, data_dir=None, specs=None):
     d = Path(data_dir or DATA) / SHARD_DIR
     d.mkdir(parents=True, exist_ok=True)
     # Se regeneran en cada corrida y solo se publican: no se guardan en el repositorio (no lo engordan cada 6 h).
@@ -1503,7 +1520,7 @@ def write_shards(groups, hist, data_dir=None):
         if prev.is_dir() and prev != d and re.fullmatch(r"p\d*", prev.name):
             for old in prev.glob("*.json"):
                 old.unlink()
-    for i, part in enumerate(product_shards(groups, hist)):
+    for i, part in enumerate(product_shards(groups, hist, specs)):
         (d / f"{i:02d}.json").write_text(json.dumps(part, ensure_ascii=False, separators=(",", ":")))
 
 
@@ -2021,7 +2038,7 @@ def main(only):
     (DATA / "home.json").write_text(json.dumps(home_summary(groups), ensure_ascii=False, separators=(",", ":")))
     (DATA / "buscar.json").write_text(json.dumps(search_index(groups), ensure_ascii=False, separators=(",", ":")))
     write_search_images(groups)
-    write_shards(groups, hist)
+    write_shards(groups, hist, specs=spec_items)   # mejoras 27/12 · 10: con la ficha técnica de cada producto
     write_categories(groups, hist)
     write_sitemap(groups, dt.datetime.now(dt.timezone.utc).isoformat())
     pub = {}   # act. 50: ofertas publicadas por tienda (Tiendas ya no baja el catálogo entero, 3,3 MB, para contarlas)

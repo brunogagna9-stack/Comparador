@@ -29,3 +29,22 @@ td.n,th.n{text-align:right;white-space:nowrap}tr.best td{background:var(--best)}
   .acts .btn{flex:1 1 calc(50% - 4px);justify-content:center;min-height:44px;padding:8px 10px;text-align:center;font-size:15px}
   .acts .btn.pri{flex-basis:100%;min-height:52px;font-size:17px}
 }
+/* mejoras 27/12 · 4: botones de la ficha agrupados (js/producto.js). En la PC se ven como siempre, en fila; «Compartir»
+   abre un menú con «Compartir o copiar el enlace» y «WhatsApp». En el celular: primero el precio y el aviso de precio,
+   después «Ir a la tienda más barata» a todo el ancho y debajo UN renglón de 4 botones cortos (ícono arriba y una
+   palabra), así la tabla de tiendas aparece en la primera pantalla. Foto un poco más chica (150 px en vez de 200). */
+.acts2{display:contents}.acts .as{display:none}.acts .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.shm{position:relative}.shm>summary{list-style:none;cursor:pointer}.shm>summary::-webkit-details-marker{display:none}
+.shmo{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;min-width:250px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.18)}
+.shmo .btn{justify-content:flex-start;width:100%;flex:none}
+@media (min-width:761px){.shmo{right:auto;left:0}}
+@media(max-width:760px){
+  .ph1 .im{max-width:150px}
+  .pd>.alert{order:2}.pd>.acts{order:3}.pd>.tg,.pd>.cmpst{order:4}
+  .acts{gap:6px}
+  .acts2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+  .acts2>.btn,.acts2>.shm>summary{flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:56px;padding:6px 2px;font-size:13px;line-height:1.15;text-align:center;white-space:normal}
+  .acts2 .al{display:none}.acts2 .as{display:contents}.acts2 .as i{font-style:normal;font-size:17px;line-height:1}
+  .acts2>.shm{display:flex}
+  .shmo .btn{min-height:44px;font-size:15px}
+}

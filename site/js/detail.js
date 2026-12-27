@@ -65,19 +65,21 @@
     const u = DET.usual(g, ctx.HIST || {}, (ctx.META && ctx.META.updated) || new Date().toISOString());
     if (!u) return "";
     const pct = Math.round(Math.abs(u.diff) * 100), drop = !!(g.chg && g.chg.pct < 0 && !(g.offers[0] && g.offers[0].anom));
-    const base = `su precio habitual de los últimos ${u.days} días (${ARS(u.med)})`;
+    // mejoras 27/12 · 11 (juez 06): «Más caro que lo habitual: … por encima de su precio habitual…» repetía «habitual»
+    // dos veces en una línea; en «Buen precio» y «Más caro» ahora dice «su precio de los últimos N días».
+    const base = `su precio habitual de los últimos ${u.days} días (${ARS(u.med)})`, base2 = `su precio de los últimos ${u.days} días (${ARS(u.med)})`;
     let cls = "", txt = "";
     /* act. 56 (ideas de otros comparadores): el cartel siempre dice en una palabra si conviene, para cualquier producto
        con historial: «Buen precio», «Precio normal», «Más caro que lo habitual» u «Oferta inflada» (subió antes de bajar).
        act. 55: si antes de bajar estaba más caro que cualquier otra tienda (o que todos los productos parecidos), la baja
        no es una oferta: no se dice «Baja real» aunque esté por debajo de su propio historial */
     if (drop && g.chg.hi) { cls = "sub"; txt = "⚠ Oferta dudosa: bajó, pero antes estaba más caro que en las demás tiendas o que casi todos los productos parecidos: no es una oferta especial."; }
-    else if (u.diff <= -0.05) { cls = "dn"; txt = `✓ ${drop ? "Baja real" : "Buen precio"}: está ${pct}% por debajo de ${base}.`; }
-    else if (u.diff >= 0.05) { cls = "up"; txt = `▲ Más caro que lo habitual: hoy está ${pct}% por encima de ${base}.${drop ? " Bajó hace poco, pero antes había subido más." : ""}`; }
+    else if (u.diff <= -0.05) { cls = "dn"; txt = `✓ ${drop ? "Baja real" : "Buen precio"}: está ${pct}% por debajo de ${base2}.`; }
+    else if (u.diff >= 0.05) { cls = "up"; txt = `▲ Más caro que lo habitual: hoy está ${pct}% por encima de ${base2}.${drop ? " Bajó hace poco, pero antes había subido más." : ""}`; }
     else if (drop && g.chg.pct <= -5) { cls = "sub"; /* solo si la «baja» fue grande: una de 1 o 2% no merece el aviso */ txt = `⚠ Oferta inflada: antes había subido, y la baja solo lo dejó en ${base.replace(/ \(.*\)$/, "")}: no es una oferta especial.`; }
     else { cls = "sub"; txt = `= Precio normal: está en ${base}.`; }
     const k = txt.indexOf(":") + 1;   // la palabra clave («Buen precio:», «Precio normal:»…) en negrita
-    return `<div class="vd ${cls}" title="Se compara el mejor precio de hoy con la mediana del mejor precio de cada día, con el historial que guardamos."><b>${esc(txt.slice(0, k))}</b>${esc(txt.slice(k))}</div>`;
+    return `<div class="vd ${cls}" title="Se compara el mejor precio de hoy con el precio del medio de su historial: la mitad de los días costó menos y la otra mitad, más."><b>${esc(txt.slice(0, k))}</b>${esc(txt.slice(k))}</div>`;
   };
   /* revisión 16/12/2026 (juez 4: monitor 52% más barato en una tienda y el cartel solo decía «Buen precio»): si la más
      barata está más de 40% por debajo de la siguiente tienda, se avisa (puede ser un error de la tienda o una oferta) */
@@ -113,6 +115,27 @@
     return ["[Precio mal · KyraNoHard]", "Producto: " + g.name, "Tienda: " + store, "Precio que mostramos: " + (price ? ARS(+price) : "—"),
       "Motivo: " + mot, com ? "Comentario: " + com : "", "Ficha: " + url].filter(Boolean).join(" | ").replace(/[\u0000-\u001f]/g, " ").slice(0, 1000);
   };
+  /* mejoras 27/12 · 12: antes el aviso se mandaba «a ciegas» (no-cors) y siempre decía «¡Gracias!», aunque la planilla no lo
+     guardara. Ahora se lee lo que contesta el Apps Script ({ok}), igual que en SuperBarato (auditoría 18/12 · S9):
+     true = guardado; false = no se guardó (se puede reintentar); null = salió pero no se pudo confirmar (no se reintenta
+     solo, para no mandarlo dos veces). Sin conexión o si se repite enseguida, no se manda: devuelve {aviso}. */
+  DET._repT = {};
+  DET.repSend = async function (url, data, fx, now) {
+    const t = now || Date.now(), k = data.texto || "", F = fx || (typeof fetch === "function" ? fetch : null);
+    if (t - (DET._repT[k] || 0) < 30000) return { aviso: "Ya mandaste este aviso recién. Esperá un momento antes de mandar otro." };
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return { aviso: "No hay conexión a internet. Revisá tu señal y probá de nuevo." };
+    let res;
+    try { res = await F(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) }); }
+    catch (e) { DET._repT[k] = t; return null; }
+    const j = res && res.ok ? await res.json().catch(() => null) : { ok: false };
+    if (!j || j.ok !== false) DET._repT[k] = t;
+    if (j && j.ok === false && j.limite) return { aviso: "Llegaron muchos avisos juntos. Probá de nuevo en un rato." };
+    return j && typeof j.ok === "boolean" ? j.ok : null;
+  };
+  DET.repMsg = r => r === true ? "¡Gracias! Recibimos el aviso. Lo revisamos a mano."
+    : r === false ? "No pudimos guardarlo. Probá de nuevo en un rato."
+    : r === null ? "Lo mandamos, pero no pudimos confirmar que haya llegado (puede ser la conexión). Si no lo ves corregido en unos días, probá de nuevo."
+    : (r && r.aviso) || "No pudimos guardarlo. Probá de nuevo en un rato.";
   DET.repInit = function (getG, getCfg) {
     if (typeof document === "undefined" || DET._repOn) return;
     DET._repOn = true;
@@ -136,13 +159,13 @@
         ev.preventDefault();
         const ok = d.querySelector("#repok"), msg = d.querySelector("#repm"), mot = DET.REP_MOT[+(d.querySelector("input[name=mot]:checked") || {}).value || 0];
         ok.disabled = true; msg.textContent = "Enviando…";
-        try {
-          await fetch(url0, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ tipo: "sugerencia", nombre: "Aviso de precio", texto: DET.repText(g, store, price, mot, d.querySelector("#repc").value.trim(), location.href.split("#")[0]) }) });
-          msg.textContent = "¡Gracias! Recibimos el aviso.";
-          b.disabled = true; b.textContent = "✓ Aviso enviado";
-          setTimeout(() => d.open && d.close(), 1600);
-        } catch (er) { ok.disabled = false; msg.textContent = "No se pudo enviar. Revisá tu conexión y probá de nuevo."; }
+        // mejoras 27/12 · 12: se lee la respuesta de la planilla y solo se dice «¡Gracias!» si de verdad se guardó
+        const r = await DET.repSend(url0, { tipo: "sugerencia", nombre: "Aviso de precio", texto: DET.repText(g, store, price, mot, d.querySelector("#repc").value.trim(), location.href.split("#")[0]) });
+        msg.textContent = DET.repMsg(r);
+        if (r === true || r === null) {
+          b.disabled = true; b.textContent = r ? "✓ Aviso enviado" : "Aviso enviado (sin confirmar)";
+          setTimeout(() => d.open && d.close(), r ? 1600 : 6000);
+        } else ok.disabled = false;
       };
       if (d.showModal) d.showModal(); else d.setAttribute("open", "");
       const r = d.querySelector("input[name=mot]"); if (r) r.focus();
@@ -162,10 +185,11 @@
     const ch=o.chg?` <span class="${o.chg.pct<0?"dn":"up"}">${o.chg.pct<0?"▼":"▲"} ${Math.abs(o.chg.pct).toLocaleString("es-AR")}%</span>`:"";
     const cq=CT.cuotas(o,CFG.stores[o.store]),cu=cq?`${esc(cq.txt)}${cq.extra?`<div class="sub cuotot${cq.rec>0?" rec":""}">${esc(cq.extra)}</div>`:""}`:'<span class="sub">consultar</span>';
     const sv=stale(o.store),stx=typeof sv==="string"&&sv?sv:sv?"dato viejo":"",ag=o._old?null:DET.age(ctx.META,o.store);
-    return `<tr class="${o===mb?"best":""}${o.stock!==true&&o!==mb?" nost":""}${o._old?" old":""}${ag&&ag.h>48?" aged":""}"><td><b>${esc(o.store)}</b>${o===mb?`<span class="bestpill">Más barata${conStock?" con stock":""}</span>`:""}${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span> <a class="nl-a" href="tiendas.html#no-leidas">Sin actualizar: ¿por qué?</a>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}${ag?`<span class="sub age" title="Cuándo leímos este precio en la tienda por última vez">Precio leído ${esc(ag.t)}</span>`:""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Lista / tarjeta">${ARS(o.price_list)}</td><td data-l="Cuotas">${cu}</td><td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a><button type="button" class="repb" data-rep-s="${esc(o.store)}" data-rep-p="${esc(o.price_cash??o.price_list??"")}">¿Precio mal?</button></td></tr>`}).join("");
+    return `<tr class="${o===mb?"best":""}${o.stock!==true&&o!==mb?" nost":""}${o._old?" old":""}${ag&&ag.h>48?" aged":""}"><td><b>${esc(o.store)}</b>${o===mb?`<span class="bestpill">Más barata${conStock?" con stock":""}</span>`:""}${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span> <a class="nl-a" href="tiendas.html#no-leidas">Sin actualizar: ¿por qué?</a>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}${ag?`<span class="sub age" title="Cuándo leímos este precio en la tienda por última vez">Precio leído ${esc(ag.t)}</span>`:""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Con tarjeta">${ARS(o.price_list)}</td><td data-l="Cuotas">${cu}</td><td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a><button type="button" class="repb" data-rep-s="${esc(o.store)}" data-rep-p="${esc(o.price_cash??o.price_list??"")}">¿Precio mal?</button></td></tr>`}).join("");
   };
-  DET.offersTable = (g, ctx) => `<div class="tw2 offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${DET.offerRows(g, ctx)}</table></div>`;
-  DET.url = id => "producto.html?id=" + encodeURIComponent(id);
+  DET.offersTable = (g, ctx) => `<div class="tw2 offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Con tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${DET.offerRows(g, ctx)}</table></div>`;
+  // mejoras 27/12 · 8: la página fija producto-<id>.html cuando está publicada (window.knFicha, en layout.js)
+  DET.url = id => (typeof window !== "undefined" && window.knFicha) ? window.knFicha(id) : "producto.html?id=" + encodeURIComponent(id);
   /* act. 55: parte del catálogo de un producto (data/p512/NN.json: el producto completo, con los enlaces a las tiendas, y
      el historial de sus ofertas). Misma cuenta que build_data.py → shard_of; la carpeta lleva la cantidad de partes
      (SHARD_DIR). La usan la ficha (producto.js) y la vista rápida de «Productos». */
