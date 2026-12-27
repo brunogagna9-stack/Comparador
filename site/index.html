@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="google-site-verification" content="24iJAJs0mW4ACd0ENeoT0kQnPo67h7M31oHgKuBHy18">
 <title>KyraNoHard · Precios y datos de hardware en Argentina</title>
-<meta name="description" content="Compará precios, stock y cuotas de hardware en tiendas argentinas, armá tu PC y fijate qué conviene actualizar, con datos técnicos verificados.">
+<meta name="description" content="Compará precios de hardware en tiendas argentinas: en efectivo y con tarjeta, stock e historial de cada producto. Armá tu PC y fijate qué conviene actualizar.">
 <!-- head:kyranohard -->
 <link rel="canonical" href="https://kyranohard.com.ar/">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kyranohard.com.ar/">
 <meta property="og:title" content="KyraNoHard · Precios y datos de hardware en Argentina">
-<meta property="og:description" content="Compará precios, stock y cuotas de hardware en tiendas argentinas, armá tu PC y fijate qué conviene actualizar, con datos técnicos verificados.">
+<meta property="og:description" content="Compará precios de hardware en tiendas argentinas: en efectivo y con tarjeta, stock e historial de cada producto. Armá tu PC y fijate qué conviene actualizar.">
 <meta property="og:image" content="https://kyranohard.com.ar/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo de KyraNoHard: comparador de precios de hardware en Argentina">
@@ -157,7 +157,7 @@
   <section class="hero" aria-label="Bienvenida">
     <div class="hfx" aria-hidden="true"></div>
     <h1>Hardware al mejor precio, sin vueltas</h1>
-    <p class="lead">Compará precio, stock y cuotas de las tiendas argentinas.</p>
+    <p class="lead">Compará el precio en efectivo y con tarjeta, el stock y el historial de las tiendas argentinas.</p><!-- mejoras 27/12 · 5: antes prometía «cuotas», que solo publican algunas tiendas -->
     <!-- auditoría 18/12 · K10 (KY-A2-05, maqueta ky-m1-inicio): un solo buscador en el inicio, grande y en el cartel (el
          del encabezado se oculta en esta página mientras este se ve), ejemplos y las 3 tareas principales. Productos,
          Comparar y la guía quedan como enlaces debajo (antes eran 6 mosaicos que repetían el menú). Sin JavaScript el
@@ -246,7 +246,7 @@
   <div class="ad-slot" data-slot="inicio" hidden></div>
   <div class="sec-h" id="como"><h2>Cómo funciona</h2></div>
   <div class="how">
-    <div><b>Leemos las tiendas</b><span>Varias veces al día consultamos el catálogo público de cada tienda: precio de contado, de lista, cuotas y stock.</span></div>
+    <div><b>Leemos las tiendas</b><span>Varias veces al día consultamos el catálogo público de cada tienda: precio de contado, con tarjeta y stock, y las cuotas cuando la tienda las publica.</span></div>
     <div><b>Ordenamos y comparamos</b><span>Agrupamos el mismo producto de distintas tiendas, te mostramos la oferta más baja y guardamos el historial.</span></div>
     <div><b>Comprás en la tienda</b><span>Te llevamos al sitio del vendedor. KyraNoHard no vende ni cobra: la compra la hacés directamente con la tienda.</span></div>
   </div>
@@ -283,14 +283,14 @@ async function j(u,d){try{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)thr
   // revisión 16/12, tanda 3: las 3 primeras bajas, arriba de todo, con foto y precio
   const hoy=new Date().toLocaleDateString("sv-SE",{timeZone:"America/Argentina/Buenos_Aires"}),hb=drops.filter(g=>g.offers&&g.offers[0]&&price(g.offers[0])).slice(0,3);
   if(hb.length){$("#hbajas-t").textContent=hb.every(g=>g.chg&&g.chg.date===hoy)?"Bajas de hoy":"Bajas de precio recientes";
-    $("#hbl").innerHTML=hb.map(g=>{const o=g.offers[0];return `<a class="hb" href="${g.id?"producto.html?id="+encodeURIComponent(g.id):"productos.html?q="+encodeURIComponent(g.name.split(/\s+/).slice(0,6).join(" "))}"><span class="im">${g.image?`<img loading="lazy" src="${esc(g.image)}" alt="" onerror="this.outerHTML=ICONS.svg('${esc(g.category||"otros")}',28,'big')">`:ICONS.svg(g.category||"otros",28,"big")}</span><span><span class="nm">${esc(g.name)}</span><span class="pr">${ARS(price(o))}<span class="bd">▼ ${Math.abs(g.chg.pct).toLocaleString("es-AR")}%</span></span></span></a>`}).join("");
+    $("#hbl").innerHTML=hb.map(g=>{const o=g.offers[0];return `<a class="hb" href="${g.id?(window.knFicha?knFicha(g.id):"producto.html?id="+encodeURIComponent(g.id)):"productos.html?q="+encodeURIComponent(g.name.split(/\s+/).slice(0,6).join(" "))}"><span class="im">${g.image?`<img loading="lazy" src="${esc(g.image)}" alt="" onerror="this.outerHTML=ICONS.svg('${esc(g.category||"otros")}',28,'big')">`:ICONS.svg(g.category||"otros",28,"big")}</span><span><span class="nm">${esc(g.name)}</span><span class="pr">${ARS(price(o))}<span class="bd">▼ ${Math.abs(g.chg.pct).toLocaleString("es-AR")}%</span></span></span></a>`}).join("");
     // si una foto de tienda no llega en 4 s, se corta la descarga y queda el dibujo de la categoría (no deja la portada «cargando»)
     $("#hbl").querySelectorAll("img").forEach(im=>setTimeout(()=>{if(im.isConnected&&!im.complete){im.removeAttribute("src");im.onerror()}},4000));
     $("#hbajas").hidden=false;$(".hero").classList.add("hb-on")}
   // auditoría 18/12 · K10: la sección muestra las primeras bajas; donde el cartel ya las muestra (PC sin 3D) la sección se oculta (CSS)
   const top=drops.slice(0,4);
   if(top.length){$("#dropsec").hidden=false;
-    $("#drops").innerHTML=top.map(g=>{const o=g.offers[0];return `<a class="dp" href="${g.id?"producto.html?id="+encodeURIComponent(g.id):"productos.html?q="+encodeURIComponent(g.name.split(/\s+/).slice(0,6).join(" "))}"><div class="im">${g.image?`<img loading="lazy" src="${esc(g.image)}" alt="" onerror="this.outerHTML=ICONS.svg('${esc(g.category||"otros")}',36,'big')">`:ICONS.svg(g.category||"otros",36,"big")}<span class="bd">▼ ${Math.abs(g.chg.pct).toLocaleString("es-AR")}%</span></div><div class="st">${esc(o.store)}</div><div class="nm">${esc(g.name)}</div><div class="pr">${ARS(price(o))}<span class="old">${ARS(g.chg.prev)}</span></div></a>`}).join("")}
+    $("#drops").innerHTML=top.map(g=>{const o=g.offers[0];return `<a class="dp" href="${g.id?(window.knFicha?knFicha(g.id):"producto.html?id="+encodeURIComponent(g.id)):"productos.html?q="+encodeURIComponent(g.name.split(/\s+/).slice(0,6).join(" "))}"><div class="im">${g.image?`<img loading="lazy" src="${esc(g.image)}" alt="" onerror="this.outerHTML=ICONS.svg('${esc(g.category||"otros")}',36,'big')">`:ICONS.svg(g.category||"otros",36,"big")}<span class="bd">▼ ${Math.abs(g.chg.pct).toLocaleString("es-AR")}%</span></div><div class="st">${esc(o.store)}</div><div class="nm">${esc(g.name)}</div><div class="pr">${ARS(price(o))}<span class="old">${ARS(g.chg.prev)}</span></div></a>`}).join("")}
 })();
 </script>
 <script type="module">

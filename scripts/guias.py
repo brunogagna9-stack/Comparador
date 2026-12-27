@@ -75,7 +75,7 @@ def page(cat, groups, updated, others=()):
     f = fecha(updated)
     h1 = f"Precios de {lower} en Argentina"
     desc = (f"Comparamos {len(priced):,} {lower} en {len(stores)} tiendas argentinas".replace(",", ".")
-            + f": desde {ars(lo)}. Precios, stock y cuotas actualizados el {f}.")
+            + f": desde {ars(lo)}. Precios y stock actualizados el {f}.")   # mejoras 27/12 · 5
     canon = f"{URL}precios-{cat}.html"
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": h1, "numberOfItems": len(multi or cheap),
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": g["name"],

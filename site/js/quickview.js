@@ -49,7 +49,8 @@
     syncButtons(); };
   /* botones para poner al lado de un producto */
   QV.btns = id => `<span class="qv-b"><button type="button" class="qv-f" data-qf="${esc(id)}">☆</button><button type="button" class="qv-l" data-ql="${esc(id)}">+</button></span>`;
-  QV.link = (g, text) => `<a href="producto.html?id=${encodeURIComponent(g.id)}" data-qv="${esc(g.id)}">${esc(text ?? g.name)}</a>`;
+  const fURL = id => root.knFicha ? root.knFicha(id) : "producto.html?id=" + encodeURIComponent(id);   // mejoras 27/12 · 8
+  QV.link = (g, text) => `<a href="${esc(fURL(g.id))}" data-qv="${esc(g.id)}">${esc(text ?? g.name)}</a>`;
 
   function ensureModal() {
     if (document.getElementById("qv-modal")) return;
@@ -86,7 +87,7 @@
       <div><h3>${esc(g.name)}</h3><div class="qv-p">${ARS(price(b))}</div><div class="note">Precio más bajo con stock · ${esc(b.store)}</div></div></div>
       <div class="qv-acts"><button type="button" class="btn" data-qf="${esc(g.id)}" data-long="1"></button><button type="button" class="btn pri" data-ql="${esc(g.id)}" data-long="1"></button>
       <button type="button" class="btn" data-qc="${esc(g.id)}"></button>
-      <a class="btn" href="producto.html?id=${encodeURIComponent(g.id)}">Ver ficha e historial →</a></div><div id="qv-cmp" role="status"></div>
+      <a class="btn" href="${esc(fURL(g.id))}">Ver ficha e historial →</a></div><div id="qv-cmp" role="status"></div>
       <table>${rows}</table>`;
     document.querySelector("#qv-box .qv-x").onclick = QV.close;
     syncButtons();
