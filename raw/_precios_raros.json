@@ -13,22 +13,12 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-logitech-m170-wireless-red",
-"producto": "Mouse Logitech Wireless M170 USB Red 2,4GHZ",
-"tienda": "Nickhard",
-"precio": 27235.0,
-"mediana_otras": 11999,
-"dif_pct": 127.0,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-red/"
-},
-{
-"tipo": "caro",
 "id": "micro-procesador-amd-ryzen-3-3200g-4-0-ghz-turbo-oem-s-coole",
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Rocket Hard",
 "precio": 1211798.0,
-"mediana_otras": 93093,
-"dif_pct": 1201.7,
+"mediana_otras": 93200,
+"dif_pct": 1200.2,
 "url": "https://rockethard.com.ar/hardware/procesador-amd/proces-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-yd3200c6m2fhof-165212.html"
 },
 {
@@ -37,8 +27,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Backup Computación",
 "precio": 1327950.0,
-"mediana_otras": 93093,
-"dif_pct": 1326.5,
+"mediana_otras": 93200,
+"dif_pct": 1324.8,
 "url": "https://backupcomputacion.com.ar/producto/proces-amd-athlon-3000g-am4-tray-c-video-s-cooler-x-12u/"
 },
 {
@@ -47,8 +37,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Nickhard",
 "precio": 1480635.0,
-"mediana_otras": 93093,
-"dif_pct": 1490.5,
+"mediana_otras": 93200,
+"dif_pct": 1488.7,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-di1fr/"
 },
 {
@@ -347,8 +337,8 @@
 "producto": "Motherboard ASUS PRIME B550M-K ARGB AM4 DDR4",
 "tienda": "Nickhard",
 "precio": 215085.0,
-"mediana_otras": 150858,
-"dif_pct": 42.6,
+"mediana_otras": 149990,
+"dif_pct": 43.4,
 "url": "https://nickhard.com.ar/productos/motherboard-asus-prime-b550m-k-argb-am4-ddr4/"
 },
 {
@@ -420,6 +410,16 @@
 "mediana_otras": 154707,
 "dif_pct": 67.8,
 "url": "https://www.mexx.com.ar/productos-rubro/memorias-ram/40456-memoria-ram-ddr4-8gb-3200-mhz-kingston-fury-beast-rgb.html"
+},
+{
+"tipo": "barato",
+"id": "memoria-ddr4-kingston-16gb-3200-mhz-fury-beast",
+"producto": "Memoria Ram DDR4 - 16Gb 3200 Mhz Kingston Fury Beast",
+"tienda": "GoldenTech",
+"precio": 236554.97,
+"mediana_otras": 421330,
+"dif_pct": -43.9,
+"url": "https://goldentechstore.com.ar/producto/memoria-ddr4-kingston-16gb-3200mhz-fury-beast/"
 },
 {
 "tipo": "barato",
@@ -623,16 +623,6 @@
 },
 {
 "tipo": "caro",
-"id": "100100000261box",
-"producto": "Procesador Amd Ryzen 5 5600Ge Radeon (6C/12T)",
-"tienda": "Nickhard",
-"precio": 586584.96,
-"mediana_otras": 347545,
-"dif_pct": 68.8,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-5600ge-3-40ghz-am4-ddr4/"
-},
-{
-"tipo": "caro",
 "id": "micro-intel-celeron-g6900-dualcore-12va-gen-lga1700",
 "producto": "Procesador Intel Celeron G6900 3,4 GHz 2 núcleos LGA1700 · CONSULTAR STOCK",
 "tienda": "Nickhard",
@@ -793,23 +783,13 @@
 },
 {
 "tipo": "barato",
-"id": "monitor-aoc-led-24-24g42e-180hz-ips-fhd-0-5ms-g-sync",
-"producto": "Monitor AOC Gaming 24G42E 24\" FHD 180Hz 0,5ms Fast IPS HDR10 Adaptive Sync",
-"tienda": "Logg",
-"precio": 204999.0,
-"mediana_otras": 440317,
-"dif_pct": -53.4,
-"url": "https://logg.com.ar/ProductDetail/AOC-24G42E-Gaming-Monitor"
-},
-{
-"tipo": "caro",
-"id": "placa-de-video-asus-geforce-gt710-2gb-d5-evo-sl",
-"producto": "Placa De Video Nvidia Geforce Asus GT 710 2GB GDDR5 GT710-SL-2GD5-BRK-EVO",
-"tienda": "Acuario Insumos",
-"precio": 179826.0,
-"mediana_otras": 128068,
-"dif_pct": 40.4,
-"url": "https://insumosacuario.com.ar/hardware/placas-de-video-nvidia/placa-de-video-asus-geforce-gt-710-evo-2gb-gddr5-223166.html"
+"id": "memoria-sodimm-ddr4-8gb-3200mhz-cl22-1-2v-8-gbit",
+"producto": "Memoria Sodimm Ddr4 8Gb 3200Mhz Cl22 1.2V 8 Gbit",
+"tienda": "GoldenTech",
+"precio": 115615.16,
+"mediana_otras": 233616,
+"dif_pct": -50.5,
+"url": "https://goldentechstore.com.ar/producto/memoria-sodimm-ddr4-8gb-3200mhz-cl22-1-2v-8-gbit/"
 },
 {
 "tipo": "caro",
@@ -1107,8 +1087,8 @@
 "producto": "Fuente Teros TE-1330S 250w Standard ATX 3.1",
 "tienda": "Nickhard",
 "precio": 42835.0,
-"mediana_otras": 28351,
-"dif_pct": 51.1,
+"mediana_otras": 28502,
+"dif_pct": 50.3,
 "url": "https://nickhard.com.ar/productos/fuente-teros-te-1330s-250w-atx-3-1-24-pines-black/"
 },
 {
@@ -1117,9 +1097,29 @@
 "producto": "Fuente de Alimentacion Cromax 600W ATX 24 Pines KC-DAA-600",
 "tienda": "Nickhard",
 "precio": 46735.0,
-"mediana_otras": 31800,
-"dif_pct": 47.0,
+"mediana_otras": 32103,
+"dif_pct": 45.6,
 "url": "https://nickhard.com.ar/productos/fuente-cromax-kc-daa-600-600w-atx-24-pines/"
+},
+{
+"tipo": "barato",
+"id": "memoria-ram-sodimm-kingston-kvr-16gb-ddr4-3200mhz-cl22-1-20v",
+"producto": "Memoria Ram Sodimm Kingston Kvr 16Gb Ddr4 3200Mhz Cl22 1.20V Single Negro",
+"tienda": "GoldenTech",
+"precio": 233882.03,
+"mediana_otras": 423639,
+"dif_pct": -44.8,
+"url": "https://goldentechstore.com.ar/producto/memoria-ram-sodimm-kingston-kvr-16gb-ddr4-3200mhz-cl22-1-20v-single-negro/"
+},
+{
+"tipo": "barato",
+"id": "memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200-mhz-cl16",
+"producto": "Memoria Ram Udimm Kingston Fury Beast 8Gb Ddr4 3200Mhz Cl16 1.35V Single Negro",
+"tienda": "GoldenTech",
+"precio": 118945.72,
+"mediana_otras": 239139,
+"dif_pct": -50.3,
+"url": "https://goldentechstore.com.ar/producto/memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200mhz-cl16-1-35v-single-negro/"
 },
 {
 "tipo": "caro",
@@ -1147,8 +1147,8 @@
 "producto": "Fuente Generica Aureox Energy Series 500W ARXE-500",
 "tienda": "Nickhard",
 "precio": 37635.0,
-"mediana_otras": 22301,
-"dif_pct": 68.8,
+"mediana_otras": 22198,
+"dif_pct": 69.5,
 "url": "https://nickhard.com.ar/productos/fuente-aureox-500w-arxe-500/"
 },
 {
@@ -1170,6 +1170,16 @@
 "mediana_otras": 316382,
 "dif_pct": 44.0,
 "url": "https://quantumhardstore.com/productos/disco-ssd-sata-1tb-wd-green-irvqx/"
+},
+{
+"tipo": "barato",
+"id": "monitor-aoc-led-24-24g42e-180hz-ips-fhd-0-5ms-g-sync",
+"producto": "Monitor Gamer AOC 24″ 180Hz FHD 1MS Fast IPS Gaming 24G42E",
+"tienda": "Slot One",
+"precio": 258690.77,
+"mediana_otras": 447158,
+"dif_pct": -42.1,
+"url": "https://www.slot-one.com.ar/productos/monitor-aoc-led-24-24g42e-180hz-ips-fhd-0-5ms-g-sync1/?entry_path=category"
 },
 {
 "tipo": "caro",
@@ -2497,8 +2507,8 @@
 "producto": "Teclado USB Genius KB-117 Black",
 "tienda": "Nickhard",
 "precio": 25285.0,
-"mediana_otras": 11061,
-"dif_pct": 128.6,
+"mediana_otras": 10574,
+"dif_pct": 139.1,
 "url": "https://nickhard.com.ar/productos/teclado-usb-genius-kb-117-black/"
 },
 {
@@ -3817,8 +3827,8 @@
 "producto": "Pasta Térmica Cooler Master Ice Fusion V2 40g 5W/mK",
 "tienda": "Nickhard",
 "precio": 40235.0,
-"mediana_otras": 26759,
-"dif_pct": 50.4,
+"mediana_otras": 26543,
+"dif_pct": 51.6,
 "url": "https://nickhard.com.ar/productos/pasta-termica-cooler-master-ice-fusion-v2-40g-5w-mk/"
 },
 {
