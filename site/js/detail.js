@@ -156,15 +156,29 @@
   // si ninguna tienda confirma stock, la más barata de las que no dicen «sin stock», con la etiqueta de siempre
   const menor = l => l.length ? l.reduce((a, b) => price(b) < price(a) ? b : a) : null, vivas = list.filter(o => !o._old && price(o) != null);
   const conStock = menor(vivas.filter(o => o.stock === true)), mb = conStock || menor(vivas.filter(o => o.stock !== false));
+  const conCu = DET.hayCuotas(g, CFG);   // mejoras 27/12 · 5: si ninguna tienda publica cuotas, la columna no se muestra
   return list.map(o=>{
     const st=o.stock===true?'<span class="in">● Con stock</span>':o.stock===false?'<span class="out">● Sin stock</span>':'<span class="sub">a confirmar</span>';
     const rt=o.rating?` ⭐${o.rating.score}${o.rating.count?` (${o.rating.count})`:""}`:"";
     const ch=o.chg?` <span class="${o.chg.pct<0?"dn":"up"}">${o.chg.pct<0?"▼":"▲"} ${Math.abs(o.chg.pct).toLocaleString("es-AR")}%</span>`:"";
-    const cq=CT.cuotas(o,CFG.stores[o.store]),cu=cq?`${esc(cq.txt)}${cq.extra?`<div class="sub cuotot${cq.rec>0?" rec":""}">${esc(cq.extra)}</div>`:""}`:'<span class="sub">consultar</span>';
+    // mejoras 27/12 · 5: sin dato de cuotas ya no dice «consultar» (3 de cada 4 precios no lo tienen): «no las publica»
+    const cq=CT.cuotas(o,CFG.stores[o.store]),cu=cq?`${esc(cq.txt)}${cq.extra?`<div class="sub cuotot${cq.rec>0?" rec":""}">${esc(cq.extra)}</div>`:""}`:'<span class="sub" title="Esta tienda no publica sus cuotas en la página del producto">no las publica</span>';
     const sv=stale(o.store),stx=typeof sv==="string"&&sv?sv:sv?"dato viejo":"",ag=o._old?null:DET.age(ctx.META,o.store);
-    return `<tr class="${o===mb?"best":""}${o.stock!==true&&o!==mb?" nost":""}${o._old?" old":""}${ag&&ag.h>48?" aged":""}"><td><b>${esc(o.store)}</b>${o===mb?`<span class="bestpill">Más barata${conStock?" con stock":""}</span>`:""}${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span> <a class="nl-a" href="tiendas.html#no-leidas">Sin actualizar: ¿por qué?</a>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}${ag?`<span class="sub age" title="Cuándo leímos este precio en la tienda por última vez">Precio leído ${esc(ag.t)}</span>`:""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Lista / tarjeta">${ARS(o.price_list)}</td><td data-l="Cuotas">${cu}</td><td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a><button type="button" class="repb" data-rep-s="${esc(o.store)}" data-rep-p="${esc(o.price_cash??o.price_list??"")}">¿Precio mal?</button></td></tr>`}).join("");
+    return `<tr class="${o===mb?"best":""}${o.stock!==true&&o!==mb?" nost":""}${o._old?" old":""}${ag&&ag.h>48?" aged":""}"><td><b>${esc(o.store)}</b>${o===mb?`<span class="bestpill">Más barata${conStock?" con stock":""}</span>`:""}${rt}${REP.badge(o.store)}${stx?`<span class="warnpill" title="La tienda no responde a nuestras lecturas: el precio puede haber cambiado">${esc(stx)}</span> <a class="nl-a" href="tiendas.html#no-leidas">Sin actualizar: ¿por qué?</a>`:""}${o._old?'<span class="sub old-n">No cuenta como mejor precio: la tienda no se pudo leer en los últimos días</span>':""}${o.anom?'<span class="warnpill">precio inusual</span>':""}${REP.placeLine?REP.placeLine(o.store):""}${ag?`<span class="sub age" title="Cuándo leímos este precio en la tienda por última vez">Precio leído ${esc(ag.t)}</span>`:""}</td><td class="n" data-l="Efectivo / transf.">${ARS(o.price_cash)}${ch}</td><td class="n" data-l="Lista / tarjeta">${ARS(o.price_list)}</td>${conCu?`<td data-l="Cuotas">${cu}</td>`:""}<td data-l="Stock">${st}</td><td class="go"><a target="_blank" rel="noopener nofollow" href="${esc(o.url)}">Ir a la tienda ↗</a><button type="button" class="repb" data-rep-s="${esc(o.store)}" data-rep-p="${esc(o.price_cash??o.price_list??"")}">¿Precio mal?</button></td></tr>`}).join("");
   };
-  DET.offersTable = (g, ctx) => `<div class="tw2 offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th><th>Cuotas</th><th>Stock</th><th></th></tr>${DET.offerRows(g, ctx)}</table></div>`;
+  DET.offersTable = (g, ctx) => `${DET.chip(g)}<div class="tw2 offt" tabindex="0" role="region" aria-label="Precios por tienda"><table><tr><th>Tienda</th><th class="n">Efectivo / transf.</th><th class="n">Lista / tarjeta</th>${DET.cuotasTh(g, ctx)}<th>Stock</th><th></th></tr>${DET.offerRows(g, ctx)}</table></div>`;
+  /* mejoras 27/12 · 5: ¿alguna tienda de este producto publica cuotas (en su página o con la regla de la tienda)? */
+  DET.hayCuotas = (g, CFG) => (g.offers || []).concat(g.old_offers || []).some(o => CT.cuotas(o, ((CFG && CFG.stores) || {})[o.store]));
+  DET.cuotasTh = (g, ctx) => DET.hayCuotas(g, ctx && ctx.CFG) ? "<th>Cuotas</th>" : "";
+  /* mejoras 27/12 · 9 (juez 09): el mismo chip y la misma memoria, más barato en otra marca o modelo (build_data →
+     mark_cheaper_chip). No es la misma placa: se dice, con el stock de cada una. */
+  DET.chip = function (g) {
+    const c = g && g.chip;
+    if (!c || !Array.isArray(c.o) || !c.o.length) return "";
+    const li = c.o.map(x => `<li><a href="${esc(DET.url(x.id))}">${esc(x.name)}</a>: <b>${ARS(x.p)}</b> en ${esc(x.s)}${x.c ? "" : ' <span class="sub">(stock a confirmar)</span>'}</li>`).join("");
+    const mas = c.n > c.o.length ? `<span class="sub">Hay ${c.n - c.o.length} más con este chip.</span> ` : "";
+    return `<div class="vd sub chipx" role="note"><b>${esc(c.t)}: hay ${c.n === 1 ? "otra placa más barata" : "otras placas más baratas"} con el mismo chip</b><ul style="margin:4px 0;padding-left:20px">${li}</ul>${mas}<span class="sub">No son la misma placa: pueden cambiar la marca, el tamaño (por ejemplo, Low Profile) o la refrigeración. Comparalas antes de comprar.</span></div>`;
+  };
   DET.url = id => "producto.html?id=" + encodeURIComponent(id);
   /* act. 55: parte del catálogo de un producto (data/p512/NN.json: el producto completo, con los enlaces a las tiendas, y
      el historial de sus ofertas). Misma cuenta que build_data.py → shard_of; la carpeta lleva la cantidad de partes

@@ -873,3 +873,30 @@ console.log(n + " pruebas de JavaScript OK");
   });
   console.log("auditoría 18/12 (herramientas de armado): OK");
 }
+
+/* ---------- mejoras 27/12 · 5 y 9: cuotas solo donde hay dato y «mismo chip más barato» en la ficha ---------- */
+{
+  const ctx = { CFG: { stores: {} }, REP: { badge: () => "" }, stale: () => "", META: {} };
+  const sin = { offers: [{ store: "A", price_cash: 100, url: "u", stock: true }, { store: "B", price_cash: 120, url: "v" }] };
+  const t1 = DET.offersTable(sin, ctx);
+  assert(!/Cuotas/.test(t1) && !/consultar/.test(t1), "sin cuotas en ninguna tienda, la columna no aparece");
+  assert.strictEqual(DET.cuotasTh(sin, ctx), "");
+  const con = { offers: [{ store: "A", price_cash: 100, url: "u", stock: true }, { store: "B", price_cash: 120, url: "v", cuotas: "3 cuotas sin interés de $ 40" }] };
+  const t2 = DET.offersTable(con, ctx);
+  assert(/<th>Cuotas<\/th>/.test(t2) && (t2.match(/data-l="Cuotas"/g) || []).length === 2, "con una tienda con cuotas, la columna está en todas las filas");
+  assert(/no las publica/.test(t2) && !/consultar/.test(t2), "la que no publica cuotas lo dice, sin «consultar»");
+  // la regla de cuotas de la tienda (config) también cuenta como dato
+  assert(DET.hayCuotas(sin, { stores: { A: { cuotas: { n: 6, sin_interes: true } } } }) === false, "sin precio de lista no hay cuota que calcular");
+  assert(DET.hayCuotas({ offers: [{ store: "A", price_cash: 100, price_list: 120 }] }, { stores: { A: { cuotas: { n: 6, sin_interes: true } } } }));
+  // mismo chip más barato
+  assert.strictEqual(DET.chip(sin), "", "sin dato no se muestra nada");
+  const g = Object.assign({}, con, { chip: { t: "GeForce RTX 3050 de 6 GB", n: 1, o: [{ id: "palit 3050", name: "Palit RTX 3050 <StormX>", p: 400000, s: "Logg", c: false }] } });
+  const t3 = DET.offersTable(g, ctx);
+  assert(t3.indexOf("chipx") < t3.indexOf("<table>"), "el aviso va arriba de la tabla de tiendas");
+  assert(/GeForce RTX 3050 de 6 GB: hay otra placa más barata con el mismo chip/.test(t3) && /\$400\.000/.test(t3) && /en Logg/.test(t3));
+  assert(/stock a confirmar/.test(t3) && /No son la misma placa/.test(t3) && /&lt;StormX&gt;/.test(t3) && t3.includes('href="' + DET.url("palit 3050") + '"'));
+  g.chip.n = 5; g.chip.o[0].c = true;
+  const t4 = DET.chip(g);
+  assert(/otras placas más baratas/.test(t4) && /Hay 4 más con este chip/.test(t4) && !/stock a confirmar/.test(t4));
+  console.log("mejoras 27/12 · 5 y 9 (cuotas y mismo chip): OK");
+}
