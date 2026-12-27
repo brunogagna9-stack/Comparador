@@ -4,7 +4,7 @@
 {
 "tipo": "caro",
 "id": "mouse-logitech-m170-inal-mbrico-negro",
-"producto": "MOUSE LOGITECH WIRELESS M170 USB BLACK 2,4GHZ",
+"producto": "Mouse Logitech Wireless M170 USB Black 2,4GHZ",
 "tienda": "Nickhard",
 "precio": 27885.0,
 "mediana_otras": 12470,
@@ -14,7 +14,7 @@
 {
 "tipo": "caro",
 "id": "mouse-logitech-m170-wireless-red",
-"producto": "MOUSE LOGITECH WIRELESS M170 USB RED 2,4GHZ",
+"producto": "Mouse Logitech Wireless M170 USB Red 2,4GHZ",
 "tienda": "Nickhard",
 "precio": 24895.0,
 "mediana_otras": 11999,
@@ -714,7 +714,7 @@
 {
 "tipo": "caro",
 "id": "fuente-550w-lnz-sx550-ts-cables-largos-color-metal",
-"producto": "Fuente LNZ SX550-TS (CABLES LARGOS COLOR METAL )",
+"producto": "Fuente LNZ SX550-TS (Cables Largos Color Metal )",
 "tienda": "Nickhard",
 "precio": 33735.0,
 "mediana_otras": 21456,
@@ -724,7 +724,7 @@
 {
 "tipo": "caro",
 "id": "fuente-550w-lnz-sx550-ts-cables-largos-color-metal",
-"producto": "Fuente LNZ SX550-TS (CABLES LARGOS COLOR METAL )",
+"producto": "Fuente LNZ SX550-TS (Cables Largos Color Metal )",
 "tienda": "Integrados Argentinos",
 "precio": 42848.25,
 "mediana_otras": 21456,
@@ -904,7 +904,7 @@
 {
 "tipo": "caro",
 "id": "mouse-pad-trust-benya-xxl-blue",
-"producto": "MOUSE PAD TRUST BENYA XXL BLUE",
+"producto": "Mouse Pad Trust Benya XXL Blue",
 "tienda": "Nickhard",
 "precio": 47385.0,
 "mediana_otras": 32565,
@@ -924,7 +924,7 @@
 {
 "tipo": "caro",
 "id": "mouse-pad-trust-benya-xxl-black",
-"producto": "MOUSE PAD TRUST BENYA XXL BLACK",
+"producto": "Mouse Pad Trust Benya XXL Black",
 "tienda": "Nickhard",
 "precio": 47385.0,
 "mediana_otras": 32565,
@@ -1024,7 +1024,7 @@
 {
 "tipo": "caro",
 "id": "mouse-logitech-wir-m190-black-red-910-005904",
-"producto": "MOUSE WIRWLESS LOGITECH M190 BLACK/RED 910-005904",
+"producto": "Mouse Wirwless Logitech M190 Black/Red 910-005904",
 "tienda": "Backup Computación",
 "precio": 34290.0,
 "mediana_otras": 16509,
@@ -1200,6 +1200,16 @@
 "mediana_otras": 40327,
 "dif_pct": 56.4,
 "url": "https://backupcomputacion.com.ar/producto/teclado-gamer-raptor-fireclaw-m104-mecanico-retroiluminado-switch-red-outemu-white-7862/"
+},
+{
+"tipo": "caro",
+"id": "teclado-inal-mbrico-logitech-k270-espa-ol",
+"producto": "Teclado Inalámbrico Logitech K270 Español USB Unifying",
+"tienda": "Nickhard",
+"precio": 44135.0,
+"mediana_otras": 30524,
+"dif_pct": 44.6,
+"url": "https://nickhard.com.ar/productos/teclado-inalambrico-logitech-k270-espanol/"
 },
 {
 "tipo": "caro",
@@ -1464,7 +1474,7 @@
 {
 "tipo": "caro",
 "id": "disco-solido-ssd-msi-spatium-s270-240gb-sata",
-"producto": "Disco SSD MSI 240GB SPATIUM S270 SATA 2.5\" (1151)",
+"producto": "Disco SSD MSI 240GB Spatium S270 SATA 2.5\" (1151)",
 "tienda": "Backup Computación",
 "precio": 113040.0,
 "mediana_otras": 79285,
@@ -1656,9 +1666,9 @@
 "id": "mouse-trust-matt-primo-wireless-white",
 "producto": "Mouse Trust Matt Primo Wireless White",
 "tienda": "Nickhard",
-"precio": 23335.0,
+"precio": 25935.0,
 "mediana_otras": 10530,
-"dif_pct": 121.6,
+"dif_pct": 146.3,
 "url": "https://nickhard.com.ar/productos/mouse-trust-matt-primo-wireless-white/"
 },
 {
@@ -1824,7 +1834,7 @@
 {
 "tipo": "caro",
 "id": "cooler-fan-120mm-argb-pmw-raidmax-infinita-air-white-1",
-"producto": "COOLER FAN 120mm ARGB PMW RAIDMAX INFINITA-AIR WHITE",
+"producto": "Cooler Fan 120mm ARGB PMW Raidmax Infinita-Air White",
 "tienda": "Nickhard",
 "precio": 31135.0,
 "mediana_otras": 16339,
@@ -1884,7 +1894,7 @@
 {
 "tipo": "caro",
 "id": "cooler-fan-120mm-argb-pmw-raidmax-x-air-white-1",
-"producto": "COOLER FAN 120mm ARGB PMW RAIDMAX X-AIR WHITE",
+"producto": "Cooler Fan 120mm ARGB PMW Raidmax X-Air White",
 "tienda": "Nickhard",
 "precio": 29185.0,
 "mediana_otras": 14014,
@@ -1924,7 +1934,7 @@
 {
 "tipo": "caro",
 "id": "auricular-genius-hs-200c-single-jack-cable",
-"producto": "AURICULAR GENIUS HS-200C SINGLE JACK CABLE",
+"producto": "Auricular Genius HS-200C Single Jack Cable",
 "tienda": "Nickhard",
 "precio": 23335.0,
 "mediana_otras": 8474,
@@ -2054,7 +2064,7 @@
 {
 "tipo": "caro",
 "id": "mouse-pad-trust-bigfoot-red",
-"producto": "MOUSE PAD TRUST BIGFOOT RED",
+"producto": "Mouse Pad Trust Bigfoot Red",
 "tienda": "Nickhard",
 "precio": 26585.0,
 "mediana_otras": 12143,
@@ -2106,9 +2116,9 @@
 "id": "mouse-trust-matt-primo-wireless-blue",
 "producto": "Mouse Trust Matt Primo Wireless Blue",
 "tienda": "Nickhard",
-"precio": 23335.0,
+"precio": 25935.0,
 "mediana_otras": 11279,
-"dif_pct": 106.9,
+"dif_pct": 129.9,
 "url": "https://nickhard.com.ar/productos/mouse-trust-matt-primo-wireless-blue/"
 },
 {
@@ -2244,7 +2254,7 @@
 {
 "tipo": "caro",
 "id": "mouse-wireless-genius-nx-7125-iron-gray",
-"producto": "MOUSE WIRELESS GENIUS NX-7125 IRON/GRAY",
+"producto": "Mouse Wireless Genius NX-7125 Iron/Gray",
 "tienda": "Nickhard",
 "precio": 27885.0,
 "mediana_otras": 13494,
@@ -2254,7 +2264,7 @@
 {
 "tipo": "caro",
 "id": "mouse-wireless-genius-nx-7125-silver",
-"producto": "MOUSE WIRELESS GENIUS NX-7125 SILVER",
+"producto": "Mouse Wireless Genius NX-7125 Silver",
 "tienda": "Nickhard",
 "precio": 27885.0,
 "mediana_otras": 12991,
@@ -2264,7 +2274,7 @@
 {
 "tipo": "caro",
 "id": "mouse-wireless-genius-nx-8080s-bt-2-4ghz-black",
-"producto": "MOUSE WIRELESS GENIUS NX-8080S BT-2.4Ghz BLACK",
+"producto": "Mouse Wireless Genius NX-8080S BT-2.4Ghz Black",
 "tienda": "Nickhard",
 "precio": 32435.0,
 "mediana_otras": 18760,
@@ -2294,7 +2304,7 @@
 {
 "tipo": "caro",
 "id": "mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pine-wo",
-"producto": "MOUSE WIRELESS MINI GENIUS ERGO 9000S PRO RECARGABLE PINE/WOOD",
+"producto": "Mouse Wireless Mini Genius Ergo 9000S Pro Recargable Pine/Wood",
 "tienda": "Nickhard",
 "precio": 31785.0,
 "mediana_otras": 19139,
@@ -2394,7 +2404,7 @@
 {
 "tipo": "caro",
 "id": "teclado-curvo-ergonomico-genius-ergo-kb-700-black-usb",
-"producto": "TECLADO CURVO ERGONOMICO GENIUS ERGO KB-700 BLACK USB",
+"producto": "Teclado Curvo Ergonómico Genius Ergo KB-700 Black USB",
 "tienda": "Nickhard",
 "precio": 47385.0,
 "mediana_otras": 33668,
@@ -2424,7 +2434,7 @@
 {
 "tipo": "caro",
 "id": "teclado-trust-bluethooth-basics-es",
-"producto": "TECLADO TRUST BLUETHOOTH BASICS ES",
+"producto": "Teclado Trust Bluethooth Basics ES",
 "tienda": "Nickhard",
 "precio": 40885.0,
 "mediana_otras": 26099,
@@ -3304,7 +3314,7 @@
 {
 "tipo": "caro",
 "id": "watercooler-240mm-msi-mag-coreliquid-e240",
-"producto": "WATERCOOLER 240MM MSI MAG CORELIQUID E240",
+"producto": "Watercooler 240MM MSI MAG Coreliquid E240",
 "tienda": "Max Tecno",
 "precio": 210032.61,
 "mediana_otras": 139135,
@@ -3606,9 +3616,9 @@
 "id": "teclado-y-mouse-c-cable-xtech-xtk-301s-negro",
 "producto": "Teclado y Mouse c/Cable Xtech XTK-301S Negro",
 "tienda": "Nickhard",
-"precio": 29315.0,
+"precio": 32435.0,
 "mediana_otras": 18610,
-"dif_pct": 57.5,
+"dif_pct": 74.3,
 "url": "https://nickhard.com.ar/productos/teclado-y-mouse-c-cable-xtech-xtk-301s-negro/"
 },
 {
@@ -3786,9 +3796,9 @@
 "id": "teclado-xtech-usb-multi-espa-ol-negro",
 "producto": "Teclado Xtech USB Multi Español Negro",
 "tienda": "Nickhard",
-"precio": 25025.0,
+"precio": 27885.0,
 "mediana_otras": 13640,
-"dif_pct": 83.5,
+"dif_pct": 104.4,
 "url": "https://nickhard.com.ar/productos/teclado-xtech-usb-multi-espanol-negro/"
 },
 {
@@ -3826,9 +3836,9 @@
 "id": "teclado-c-cable-logitech-k120-negro",
 "producto": "Teclado c/Cable Logitech K120 Negro",
 "tienda": "Nickhard",
-"precio": 26325.0,
+"precio": 29185.0,
 "mediana_otras": 14849,
-"dif_pct": 77.3,
+"dif_pct": 96.5,
 "url": "https://nickhard.com.ar/productos/teclado-c-cable-logitech-k120-negro/"
 },
 {
@@ -3844,7 +3854,7 @@
 {
 "tipo": "caro",
 "id": "ean6950376750570",
-"producto": "JOYSTICK REDRAGON G807 SATURN PC/PS3",
+"producto": "Joystick Redragon G807 Saturn PC/PS3",
 "tienda": "Rocket Hard",
 "precio": 49440.0,
 "mediana_otras": 27745,
