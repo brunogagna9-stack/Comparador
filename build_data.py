@@ -674,7 +674,7 @@ def gpu_key(name):
     chip, brand = gpu_chip(n), partner_brand(name)   # act. 55
     # mejoras 27/12 · 9 (juez 10): la memoria también se lee del código de fabricante («GT710-SL 2GD5», «DUAL-RTX3050-O6G»);
     # sin eso esas fichas no se unían con las del mismo modelo escritas «2GB» (la GT 710 de ASUS estaba partida en dos)
-    vram = re.search(r"\b(\d{1,2})\s?gb?\b", n) or re.search(r"(?<![a-z0-9])o?(\d{1,2})gd?\d?(?![a-z0-9])", n)
+    vram = re.search(r"\b(\d{1,2})\s?gb?\b", n) or re.search(r"(?<![a-z0-9])o?(\d{1,2})g(?:b|d\d?)?(?![a-z0-9])", n)
     if not chip or not brand or not vram:
         return None
     toks = set(re.split(r"[^a-z0-9]+", n.replace("x 2", "x2").replace("x 3", "x3")))
@@ -686,7 +686,7 @@ def gpu_key(name):
     line = line | {f"fans{_gpu_fans(name)}"} | _marks(name, "placas-de-video")
     color = frozenset(_SYN_COLOR.get(_SYN55.get(t, t), _SYN55.get(t, t)) for t in toks & (GPU_COLOR | {"ice", "snow"}))   # act. 55: White = Blanca = Ice
     oc = "oc" in toks or any(re.fullmatch(r"\d+oc", t) for t in toks)   # act. 57: «Infinity 2oc» = «Infinity 2 OC»
-    oc = oc or any(re.fullmatch(r"o\d{1,2}g", t) for t in toks)   # mejoras 27/12 · 9: código ASUS «O6G» = OC de 6 GB
+    oc = oc or any(re.fullmatch(r"o\d{1,2}gb?", t) for t in toks)   # mejoras 27/12 · 9: código ASUS «O6G» = OC de 6 GB
     return (brand, chip, int(vram.group(1)), line, oc, color, is_used(name))
 
 

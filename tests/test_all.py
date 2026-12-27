@@ -984,6 +984,7 @@ def test_mejoras_27_12_orden_y_mismo_chip():
     assert k("Placa de Video ASUS AMD Radeon DUAL RX9050 O8G") != k("Placa de Video ASUS Dual RX 9050 8GB"), "O8G es OC"
     assert k("Placa de Video ASUS DUAL RTX 3050 O6G") != k("Placa de Video ASUS Dual RTX 3050 OC 8GB"), "otra memoria"
     assert k("Placa de Video MSI GT 710 2GD3 LP DDR3") == k("VGA MSI GeForce GT 710 2G LP DDR3") is not None
+    assert k("PLACA DE VIDEO ASUS DUAL RTX 3050 O6GB") == k("Placa de Video ASUS NVIDIA GeForce DUAL RTX 3050 O6G") == k("Placa de Video ASUS DUAL GeForce RTX 3050 6GB GDDR6 OC") is not None
     items = [{"name": n, "store": s, "category": "placas-de-video", "price_cash": p, "url": f"https://{s}/x"} for n, s, p in (
         ("Placa de Video ASUS GT710-SL 2GD5 BRK EVO", "GoldenTech", 128067), ("Placa de Video ASUS GT710-SL 2GD5 BRK EVO", "Quantum", 129362),
         ("Placa de Video ASUS GeForce GT710 2GB D5 Evo SL", "SCP", 122490), ("Placa de Video ASUS GT 710 SL BRK EVO 2GB", "Click", 144000))]
