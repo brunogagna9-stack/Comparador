@@ -94,7 +94,7 @@
 {
 "tipo": "caro",
 "id": "100100000263box",
-"producto": "Procesador Amd Ryzen 7 5700g 100-100000263box De 8 Núcleos Y 4.6ghz De Frecuencia Con Gráfica Integrada",
+"producto": "Procesador AMD Ryzen 7 5700G 8C 3.8GHz 4.6GHz 20MB Cache con Gráficos Integrados AM4",
 "tienda": "GoldenTech",
 "precio": 779012.8,
 "mediana_otras": 420295,
@@ -316,9 +316,9 @@
 "id": "100100001590box",
 "producto": "Procesador Amd Ryzen 7 8700F 8 Núcleos 16 Hilos 5.0Ghz Am5 Sin Gráficos Integrados",
 "tienda": "Nickhard",
-"precio": 662935.0,
+"precio": 760435.0,
 "mediana_otras": 453596,
-"dif_pct": 46.2,
+"dif_pct": 67.6,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-7-8700f-5-0ghz-am5-ddr5/"
 },
 {
@@ -516,9 +516,9 @@
 "id": "mouse-logitech-m170-inal-mbrico-azul-gris",
 "producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
 "tienda": "Nickhard",
-"precio": 24895.0,
+"precio": 27885.0,
 "mediana_otras": 12666,
-"dif_pct": 96.5,
+"dif_pct": 120.2,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
 },
 {
@@ -526,9 +526,9 @@
 "id": "mouse-logitech-m170-inal-mbrico-rojo",
 "producto": "Mouse Logitech M170 Inalámbrico Rojo",
 "tienda": "Nickhard",
-"precio": 24895.0,
+"precio": 27885.0,
 "mediana_otras": 12490,
-"dif_pct": 99.3,
+"dif_pct": 123.3,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-rojo/"
 },
 {
@@ -546,10 +546,10 @@
 "id": "mouse-logitech-m280-inal-mbrico-negro",
 "producto": "Mouse Logitech M280 Inalámbrico Negro",
 "tienda": "Nickhard",
-"precio": 30615.0,
+"precio": 33085.0,
 "mediana_otras": 19434,
-"dif_pct": 57.5,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-negro/"
+"dif_pct": 70.2,
+"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-black/"
 },
 {
 "tipo": "caro",
@@ -1636,9 +1636,9 @@
 "id": "mouse-logitech-m280-inalambrico-gris",
 "producto": "Mouse Logitech M280 Inalámbrico Gris",
 "tienda": "Nickhard",
-"precio": 30615.0,
+"precio": 34385.0,
 "mediana_otras": 19200,
-"dif_pct": 59.5,
+"dif_pct": 79.1,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-gris/"
 },
 {
@@ -2567,9 +2567,29 @@
 "producto": "Mouse Pad Corsair MM Anti-fray Cloth Medium Black",
 "tienda": "SCP Hardstore",
 "precio": 19695.0,
-"mediana_otras": 38438,
-"dif_pct": -48.8,
+"mediana_otras": 40388,
+"dif_pct": -51.2,
 "url": "https://www.scphardstore.com/producto/mouse-pad-corsair-mm-anti-fray-cloth-medium-black/"
+},
+{
+"tipo": "caro",
+"id": "mouse-pad-corsair-mm-anti-fray-cloth-medium-black",
+"producto": "Mouse Pad Corsair MM Anti-fray Cloth Medium Black",
+"tienda": "Nickhard",
+"precio": 41535.0,
+"mediana_otras": 29468,
+"dif_pct": 41.0,
+"url": "https://nickhard.com.ar/productos/mouse-pad-corsair-mm-anti-fray-cloth-medium-black-c798r/"
+},
+{
+"tipo": "barato",
+"id": "mouse-pad-corsair-mm-anti-fray-cloth-large-black",
+"producto": "Mouse Pad Corsair MM Anti-fray Cloth Large Black",
+"tienda": "SCP Hardstore",
+"precio": 25385.0,
+"mediana_otras": 43752,
+"dif_pct": -42.0,
+"url": "https://www.scphardstore.com/producto/mouse-pad-corsair-mm-anti-fray-cloth-large-black/"
 },
 {
 "tipo": "caro",
@@ -2577,8 +2597,8 @@
 "producto": "Mouse Pad Corsair MM Anti-fray Cloth Large Black",
 "tienda": "Backup Computación",
 "precio": 46620.0,
-"mediana_otras": 31185,
-"dif_pct": 49.5,
+"mediana_otras": 33135,
+"dif_pct": 40.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-pad-corsair-mm-anti-fray-cloth-large-black/"
 },
 {
@@ -3627,8 +3647,8 @@
 "producto": "Microprocesador AMD Ryzen 5 5600X 32 MB 3.7GHz Socket AM4",
 "tienda": "Slot One",
 "precio": 315268.01,
-"mediana_otras": 679501,
-"dif_pct": -53.6,
+"mediana_otras": 680987,
+"dif_pct": -53.7,
 "url": "https://www.slot-one.com.ar/productos/microprocesador-amd-ryzen-5-5600x-am4/?entry_path=category"
 },
 {
@@ -3736,9 +3756,9 @@
 "id": "mouse-bluetooth-logitech-m196-blanco",
 "producto": "Mouse Bluetooth Logitech M196 Blanco",
 "tienda": "Dinobyte",
-"precio": 27100.0,
+"precio": 28100.0,
 "mediana_otras": 16068,
-"dif_pct": 68.7,
+"dif_pct": 74.9,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m196-blanco/"
 },
 {
