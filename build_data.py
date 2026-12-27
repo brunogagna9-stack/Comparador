@@ -343,10 +343,16 @@ def load_extra_images():
 
 # mejoras 27/12 · 11 (juez 06): algunas tiendas escriben «Gforce» en placas de video de NVIDIA. Se corrige a «GeForce»
 # solo cuando el nombre habla de una placa NVIDIA (RTX, GTX, GT 1030…), así no se toca otra marca que se llame parecido.
-# Las MAYÚSCULAS (12 % de los nombres) no se tocan todavía: probado sobre los 29.378 nombres, pasarlas a minúscula deja a
-# la vista tildes que la tienda no puso («Camara», «Maxima», «Neon») y estropea siglas y marcas; queda para decidir.
+# Las MAYÚSCULAS (14 % de los nombres): Bruno eligió pasarlas a letra normal (27/12). scripts/minusculas.py aprende de los
+# nombres que las tiendas ya escriben bien: deja las siglas y marcas (MSI, RGB, HDMI), pone las tildes («Cámara») y no toca
+# lo que lleva números (16GB, B850M-E). Solo cambian mayúsculas y tildes: ninguna palabra se agrega, quita ni mueve.
 # El id del producto no sale del nombre: cambiar el nombre no cambia su página ni su historial.
+_MINUS = None   # mejoras 27/12 · 2 (Bruno): nombres en MAYÚSCULAS a letra normal; se arma en build() con todos los nombres
+
+
 def nice_name(name):
+    if _MINUS is not None:
+        name = _MINUS.nombre(name)
     if re.search(r"\b(rtx|gtx|gt\s?\d{3,4}|nvidia)\b", name, re.I):
         name = re.sub(r"\bG-?force\b", "GeForce", name, flags=re.I)
     return name
@@ -939,6 +945,9 @@ def pick_title(offers, top=None):
 
 def build(all_items, extra_images=None, prev=None, prev_alias=None):
     from scrapers.common import is_service, is_non_hardware, fix_category
+    from scripts.minusculas import Minusculas
+    global _MINUS
+    _MINUS = Minusculas([i.get("name") or "" for i in all_items])
     fixed = []
     for i in all_items:
         cat = fix_category(i["name"], i["category"])

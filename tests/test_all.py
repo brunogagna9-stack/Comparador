@@ -3307,6 +3307,7 @@ def test_mejoras_27_12_k2():
     assert "Lista / tarjeta" not in det + pr and '<th class="n">Con tarjeta</th>' in det and "precio del medio de su historial" in det
     assert 'id="ereset"' in pr and "No encontramos «" in pr and '"No se pudo completar: "+m' not in rd("cuenta.html")
     bd = importlib.import_module("build_data")
+    bd._MINUS = None   # acá se prueba solo «Gforce» y las palabras repetidas; las MAYÚSCULAS tienen su prueba (mayusculas_a_letra_normal)
     assert bd.clean_name("PLACA DE VIDEO ASUS NVIDIA GFORCE DUAL RTX 5060 8GB") == "PLACA DE VIDEO ASUS NVIDIA GeForce DUAL RTX 5060 8GB"
     assert bd.clean_name("Placa Gforce Gt 1030 2GB") == "Placa GeForce Gt 1030 2GB" and bd.clean_name("Joystick G-Force Pro") == "Joystick G-Force Pro"
     assert bd.clean_name("GEFORCE RTX 4060 GEFORCE") == "GEFORCE RTX 4060"   # lo de antes (palabras repetidas) sigue igual
@@ -3329,3 +3330,29 @@ def test_mejoras_27_12_k2():
     if shutil.which("node"):
         subprocess.run(["node", str(root / "tests" / "test_mejoras_27_12.js")], check=True)
     print("mejoras 27/12 (k2): OK")
+
+
+def test_mejoras_27_12_mayusculas_a_letra_normal():
+    """mejoras 27/12 · 2 (Bruno eligió hacerlo): los nombres escritos todo en MAYÚSCULAS pasan a letra normal, aprendiendo de
+    los nombres que las tiendas ya escriben bien. Siglas y marcas quedan (MSI, RGB), se ponen tildes («Mecánico») y lo que
+    lleva números no se toca. Un nombre ya bien escrito no cambia."""
+    from scripts.minusculas import Minusculas
+    bien = ["Teclado Mecánico Redragon Kumara RGB", "Teclado Mecánico HyperX Alloy RGB", "Placa de Video MSI Ventus RTX 4060",
+            "Monitor MSI Pro 24", "Cámara Web Logitech C920", "Cámara IP Hikvision Domo", "Mouse Logitech G203 RGB Negro",
+            "Mouse Redragon Cobra RGB Negro", "Auricular Redragon Zeus RGB Negro"] * 3
+    m = Minusculas(bien)
+    assert m.nombre("TECLADO MECANICO REDRAGON KUMARA K552 RGB NEGRO") == "Teclado Mecánico Redragon Kumara K552 RGB Negro"
+    assert m.nombre("PLACA DE VIDEO MSI RTX 4060 VENTUS 2X 8GB") == "Placa de Video MSI RTX 4060 Ventus 2X 8GB"
+    assert m.nombre("CAMARA WEB LOGITECH C920 USB A+C") == "Cámara Web Logitech C920 USB A+C"
+    assert m.nombre("Teclado Mecánico Redragon Kumara RGB") == "Teclado Mecánico Redragon Kumara RGB"   # ya bien: igual
+    assert m.nombre("SSD 1TB") == "SSD 1TB"   # pocas letras: no se toca
+    for n in ("MOTHER ASUS TUF GAMING B850M-E WIFI AM5 DDR5", "CABLE UTP CAT.5E 305MTS GLC EXTERIOR NEGRO"):
+        r = m.nombre(n)
+        assert r.lower().replace("á", "a").replace("é", "e") == n.lower(), r   # solo cambian mayúsculas y tildes
+        assert [w for w in r.split() if any(c.isdigit() for c in w)] == [w for w in n.split() if any(c.isdigit() for c in w)]
+    import build_data as bd
+    viejo, bd._MINUS = bd._MINUS, m
+    try:
+        assert bd.clean_name("MOUSE LOGITECH G203 RGB NEGRO NEGRO") == "Mouse Logitech G203 RGB Negro"
+    finally:
+        bd._MINUS = viejo
