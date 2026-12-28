@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-27",
+"fecha": "2026-12-28",
 "items": [
 {
 "tipo": "caro",
@@ -17,8 +17,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Rocket Hard",
 "precio": 1211798.0,
-"mediana_otras": 93200,
-"dif_pct": 1200.2,
+"mediana_otras": 96238,
+"dif_pct": 1159.2,
 "url": "https://rockethard.com.ar/hardware/procesador-amd/proces-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-yd3200c6m2fhof-165212.html"
 },
 {
@@ -27,8 +27,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Backup Computación",
 "precio": 1327950.0,
-"mediana_otras": 93200,
-"dif_pct": 1324.8,
+"mediana_otras": 96238,
+"dif_pct": 1279.9,
 "url": "https://backupcomputacion.com.ar/producto/proces-amd-athlon-3000g-am4-tray-c-video-s-cooler-x-12u/"
 },
 {
@@ -37,8 +37,8 @@
 "producto": "Micro Procesador AMD Ryzen 3 3200G 4.0 GHz Turbo (OEM) S/Cooler – AM4",
 "tienda": "Nickhard",
 "precio": 1480635.0,
-"mediana_otras": 93200,
-"dif_pct": 1488.7,
+"mediana_otras": 96238,
+"dif_pct": 1438.5,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-3-3200g-am4-tray-c-video-s-cooler-x-12u-di1fr/"
 },
 {
@@ -84,7 +84,7 @@
 {
 "tipo": "caro",
 "id": "100100000263box",
-"producto": "Procesador AMD Ryzen 7 5700G 8C 3.8GHz 4.6GHz 20MB Cache con Gráficos Integrados AM4",
+"producto": "Procesador Amd Ryzen 7 5700g 100-100000263box De 8 Núcleos Y 4.6ghz De Frecuencia Con Gráfica Integrada",
 "tienda": "GoldenTech",
 "precio": 779012.8,
 "mediana_otras": 420295,
@@ -782,14 +782,14 @@
 "url": "https://backupcomputacion.com.ar/producto/pasta-termica-corsair-xtm60-de-alto-rendimiento-para-cpu-gpu/"
 },
 {
-"tipo": "barato",
+"tipo": "caro",
 "id": "memoria-sodimm-ddr4-8gb-3200mhz-cl22-1-2v-8-gbit",
 "producto": "Memoria Sodimm Ddr4 8Gb 3200Mhz Cl22 1.2V 8 Gbit",
-"tienda": "GoldenTech",
-"precio": 115615.16,
-"mediana_otras": 233616,
-"dif_pct": -50.5,
-"url": "https://goldentechstore.com.ar/producto/memoria-sodimm-ddr4-8gb-3200mhz-cl22-1-2v-8-gbit/"
+"tienda": "Nickhard",
+"precio": 263185.0,
+"mediana_otras": 120300,
+"dif_pct": 118.8,
+"url": "https://nickhard.com.ar/productos/memoria-sodimm-ddr4-8gb-3200mhz-cl22-1-2v-8-gbit/"
 },
 {
 "tipo": "caro",
@@ -1102,24 +1102,44 @@
 "url": "https://nickhard.com.ar/productos/fuente-cromax-kc-daa-600-600w-atx-24-pines/"
 },
 {
-"tipo": "barato",
+"tipo": "caro",
 "id": "memoria-ram-sodimm-kingston-kvr-16gb-ddr4-3200mhz-cl22-1-20v",
 "producto": "Memoria Ram Sodimm Kingston Kvr 16Gb Ddr4 3200Mhz Cl22 1.20V Single Negro",
-"tienda": "GoldenTech",
-"precio": 233882.03,
-"mediana_otras": 423639,
-"dif_pct": -44.8,
-"url": "https://goldentechstore.com.ar/producto/memoria-ram-sodimm-kingston-kvr-16gb-ddr4-3200mhz-cl22-1-20v-single-negro/"
+"tienda": "Quantum Hardstore",
+"precio": 393091.32,
+"mediana_otras": 246679,
+"dif_pct": 59.4,
+"url": "https://quantumhardstore.com/productos/memoria-ram-sodimm-kingston-kvr-16gb-ddr4-3200mhz-cl22-1-20v-single-negro-1p693/"
 },
 {
-"tipo": "barato",
+"tipo": "caro",
+"id": "memoria-ram-sodimm-kingston-kvr-16gb-ddr4-3200mhz-cl22-1-20v",
+"producto": "Memoria Ram Sodimm Kingston Kvr 16Gb Ddr4 3200Mhz Cl22 1.20V Single Negro",
+"tienda": "Nickhard",
+"precio": 483535.0,
+"mediana_otras": 246679,
+"dif_pct": 96.0,
+"url": "https://nickhard.com.ar/productos/memoria-ram-sodimm-kingston-kvr-16gb-ddr4-3200mhz-cl22-1-20v-single-negro/"
+},
+{
+"tipo": "caro",
 "id": "memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200-mhz-cl16",
 "producto": "Memoria Ram Udimm Kingston Fury Beast 8Gb Ddr4 3200Mhz Cl16 1.35V Single Negro",
-"tienda": "GoldenTech",
-"precio": 118945.72,
-"mediana_otras": 239139,
-"dif_pct": -50.3,
-"url": "https://goldentechstore.com.ar/producto/memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200mhz-cl16-1-35v-single-negro/"
+"tienda": "Quantum Hardstore",
+"precio": 217900.0,
+"mediana_otras": 123758,
+"dif_pct": 76.1,
+"url": "https://quantumhardstore.com/productos/memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200mhz-cl16-1-35v-single-negro-rtky2/"
+},
+{
+"tipo": "caro",
+"id": "memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200-mhz-cl16",
+"producto": "Memoria Ram Udimm Kingston Fury Beast 8Gb Ddr4 3200Mhz Cl16 1.35V Single Negro",
+"tienda": "Nickhard",
+"precio": 276835.0,
+"mediana_otras": 123758,
+"dif_pct": 123.7,
+"url": "https://nickhard.com.ar/productos/memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200mhz-cl16-1-35v-single-negro/"
 },
 {
 "tipo": "caro",
@@ -1140,16 +1160,6 @@
 "mediana_otras": 39313,
 "dif_pct": 40.4,
 "url": "https://nickhard.com.ar/productos/fuente-aureox-500w-arxgp-500/"
-},
-{
-"tipo": "caro",
-"id": "fuente-aureox-500w-arxe-500",
-"producto": "Fuente Generica Aureox Energy Series 500W ARXE-500",
-"tienda": "Nickhard",
-"precio": 37635.0,
-"mediana_otras": 22198,
-"dif_pct": 69.5,
-"url": "https://nickhard.com.ar/productos/fuente-aureox-500w-arxe-500/"
 },
 {
 "tipo": "caro",
@@ -1287,8 +1297,8 @@
 "producto": "Perifericos Teclado Bluetooth Logitech K250 Pebble Graphite 920-013445",
 "tienda": "Backup Computación",
 "precio": 48780.0,
-"mediana_otras": 27850,
-"dif_pct": 75.2,
+"mediana_otras": 28053,
+"dif_pct": 73.9,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-bluetooth-k250-pebble-graphite-920-013445/"
 },
 {
@@ -1510,6 +1520,16 @@
 "mediana_otras": 22646,
 "dif_pct": 66.2,
 "url": "https://nickhard.com.ar/productos/mouse-pad-razer-pro-glide-soft-medium-360x275mm-19rj8/"
+},
+{
+"tipo": "caro",
+"id": "disco-solido-ssd-240gb-hiksemi-wave-sata",
+"producto": "Disco Solido SSD 240 GB SATA Hiksemi Wave",
+"tienda": "Nickhard",
+"precio": 110435.0,
+"mediana_otras": 75111,
+"dif_pct": 47.0,
+"url": "https://nickhard.com.ar/productos/disco-solido-ssd-240-gb-sata-hiksemi-wave/"
 },
 {
 "tipo": "caro",
@@ -2847,8 +2867,8 @@
 "producto": "Teclado Logitech G213 RGB Prodigy Gaming Español 920-008086(5901)",
 "tienda": "Backup Computación",
 "precio": 105840.0,
-"mediana_otras": 75480,
-"dif_pct": 40.2,
+"mediana_otras": 73000,
+"dif_pct": 45.0,
 "url": "https://backupcomputacion.com.ar/producto/teclado-logitech-g213-rgb-prodigy-gaming-espanol-920-0080865901/"
 },
 {
@@ -3660,6 +3680,26 @@
 "mediana_otras": 680987,
 "dif_pct": -53.7,
 "url": "https://www.slot-one.com.ar/productos/microprocesador-amd-ryzen-5-5600x-am4/?entry_path=category"
+},
+{
+"tipo": "barato",
+"id": "memoria-ram-udimm-kingston-fury-beast-16gb-ddr4-3200-mhz-cl1",
+"producto": "Memoria Ram UDIMM KINGSTON Fury Beast 16GB DDR4 3200 Mhz CL16 1.35V Single Negro",
+"tienda": "Max Tecno",
+"precio": 252869.11,
+"mediana_otras": 448395,
+"dif_pct": -43.6,
+"url": "https://maxtecno.com.ar/producto/memoria-ram-udimm-kingston-fury-beast-16gb-ddr4-3200mhz-cl16-1-35v-single-negro/"
+},
+{
+"tipo": "caro",
+"id": "memoria-ram-udimm-kingston-fury-beast-16gb-ddr4-3200-mhz-cl1",
+"producto": "Memoria Ram UDIMM KINGSTON Fury Beast 16GB DDR4 3200 Mhz CL16 1.35V Single Negro",
+"tienda": "ShopGamer",
+"precio": 535476.92,
+"mediana_otras": 307091,
+"dif_pct": 74.4,
+"url": "https://www.shopgamer.com.ar/productos/shp-memoria-ram-kingston-16gb-3200mhz-ddr4-fury-beast-black-kf432c16bb-16/"
 },
 {
 "tipo": "caro",
