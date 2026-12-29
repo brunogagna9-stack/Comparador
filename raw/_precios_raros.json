@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-28",
+"fecha": "2026-12-29",
 "items": [
 {
 "tipo": "caro",
@@ -54,7 +54,7 @@
 {
 "tipo": "caro",
 "id": "100100000263box",
-"producto": "Procesador AMD Ryzen 7 5700G 8C 3.8GHz 4.6GHz 20MB Cache con Gráficos Integrados AM4",
+"producto": "Procesador Amd Ryzen 7 5700g 100-100000263box De 8 Núcleos Y 4.6ghz De Frecuencia Con Gráfica Integrada",
 "tienda": "GoldenTech",
 "precio": 779012.8,
 "mediana_otras": 416745,
@@ -67,8 +67,8 @@
 "producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
 "tienda": "SCP Hardstore",
 "precio": 587490.0,
-"mediana_otras": 404324,
-"dif_pct": 45.3,
+"mediana_otras": 400691,
+"dif_pct": 46.6,
 "url": "https://www.scphardstore.com/producto/micro-procesador-amd-ryzen-7-5700x-4-6-ghz-turbo-s-cooler-am4/"
 },
 {
@@ -77,8 +77,8 @@
 "producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
 "tienda": "Click Gaming",
 "precio": 609000.0,
-"mediana_otras": 404324,
-"dif_pct": 50.6,
+"mediana_otras": 400691,
+"dif_pct": 52.0,
 "url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700x-sin-cooler/"
 },
 {
@@ -87,8 +87,8 @@
 "producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
 "tienda": "Max Tecno",
 "precio": 619489.12,
-"mediana_otras": 404324,
-"dif_pct": 53.2,
+"mediana_otras": 400691,
+"dif_pct": 54.6,
 "url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-7-5700x-32mb-3-4ghz-am4-sin-cooler/"
 },
 {
@@ -97,8 +97,8 @@
 "producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
 "tienda": "ShopGamer",
 "precio": 638914.18,
-"mediana_otras": 404324,
-"dif_pct": 58.0,
+"mediana_otras": 400691,
+"dif_pct": 59.5,
 "url": "https://www.shopgamer.com.ar/productos/shp-proces-amd-ryzen-7-5700x-sin-video-sin-cooler-100-100000926wof/"
 },
 {
@@ -107,8 +107,8 @@
 "producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
 "tienda": "Nickhard",
 "precio": 682140.0,
-"mediana_otras": 404324,
-"dif_pct": 68.7,
+"mediana_otras": 400691,
+"dif_pct": 70.2,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-7-5700x-3-40ghz-am4-ddr4/"
 },
 {
@@ -773,6 +773,26 @@
 },
 {
 "tipo": "caro",
+"id": "notebook-hp-200-g2a-r5-220-16-16gb-512-freedos",
+"producto": "Notebook HP 200 G2a R5-220 16″ 16GB/512 FreeDos",
+"tienda": "Nickhard",
+"precio": 2692140.0,
+"mediana_otras": 1902302,
+"dif_pct": 41.5,
+"url": "https://nickhard.com.ar/productos/notebook-hp-200-g2a-r5-220-16-16gb-512-freedos/"
+},
+{
+"tipo": "caro",
+"id": "notebook-hp-200-g2a-r3-210-16-8gb-256-freedos",
+"producto": "Notebook HP 200 G2a R3-210 16″ 8GB/256 FreeDos",
+"tienda": "Nickhard",
+"precio": 2035740.0,
+"mediana_otras": 1442663,
+"dif_pct": 41.1,
+"url": "https://nickhard.com.ar/productos/notebook-hp-200-g2a-r3-210-16-8gb-256-freedos/"
+},
+{
+"tipo": "caro",
 "id": "auricular-c-microfono-logitech-h390-negro-981-000014",
 "producto": "Perifericos Auricular Logitech H390 Black USB 981-000014",
 "tienda": "Backup Computación",
@@ -983,16 +1003,6 @@
 },
 {
 "tipo": "caro",
-"id": "memoria-ram-sodimm-kingston-kvr-16gb-ddr4-3200mhz-cl22-1-20v",
-"producto": "Memoria Ram Sodimm Kingston Kvr 16Gb Ddr4 3200Mhz Cl22 1.20V Single Negro",
-"tienda": "Quantum Hardstore",
-"precio": 393091.32,
-"mediana_otras": 246679,
-"dif_pct": 59.4,
-"url": "https://quantumhardstore.com/productos/memoria-ram-sodimm-kingston-kvr-16gb-ddr4-3200mhz-cl22-1-20v-single-negro-1p693/"
-},
-{
-"tipo": "caro",
 "id": "fuente-sfx-500w-20-4-sata",
 "producto": "Fuente Sfx 500W 20+4 SATA",
 "tienda": "Nickhard",
@@ -1007,8 +1017,8 @@
 "producto": "Fuente Generica Aureox Energy Series 500W ARXE-500",
 "tienda": "Nickhard",
 "precio": 34740.0,
-"mediana_otras": 22095,
-"dif_pct": 57.2,
+"mediana_otras": 22198,
+"dif_pct": 56.5,
 "url": "https://nickhard.com.ar/productos/fuente-aureox-500w-arxe-500/"
 },
 {
@@ -1480,16 +1490,6 @@
 "mediana_otras": 19200,
 "dif_pct": 65.3,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-gris/"
-},
-{
-"tipo": "barato",
-"id": "placa-de-video-msi-geforce-rtx-5050-shadow-2x-oc-8gb",
-"producto": "Placa de Video MSI NVIDIA Geforce RTX 5050 8G SHADOW 2X OC",
-"tienda": "Nickhard",
-"precio": 570089.79,
-"mediana_otras": 965900,
-"dif_pct": -41.0,
-"url": "https://nickhard.com.ar/productos/placa-de-video-msi-nvidia-geforce-rtx-5050-8g-shadow-2x-oc/"
 },
 {
 "tipo": "caro",
@@ -2043,16 +2043,6 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-wireless-mini-genius-ergo-9000s-2-4g-bt-champagne-tita",
-"producto": "Mouse Wireless Mini Genius Ergo 9000S 2.4G/BT Champagne/titanium",
-"tienda": "Nickhard",
-"precio": 25140.0,
-"mediana_otras": 12974,
-"dif_pct": 93.8,
-"url": "https://nickhard.com.ar/productos/mouse-wireless-mini-genius-ergo-9000s-2-4g-bt-champagne-titanium/"
-},
-{
-"tipo": "caro",
 "id": "mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pine-wo",
 "producto": "Mouse Wireless Mini Genius Ergo 9000S Pro Recargable Pine/Wood",
 "tienda": "Nickhard",
@@ -2177,8 +2167,8 @@
 "producto": "Teclado USB Genius KB-117 Black",
 "tienda": "Nickhard",
 "precio": 23340.0,
-"mediana_otras": 10574,
-"dif_pct": 120.7,
+"mediana_otras": 11061,
+"dif_pct": 111.0,
 "url": "https://nickhard.com.ar/productos/teclado-usb-genius-kb-117-black/"
 },
 {
@@ -2827,8 +2817,8 @@
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync Black Gamer 910-005793",
 "tienda": "Backup Computación",
 "precio": 55170.0,
-"mediana_otras": 31964,
-"dif_pct": 72.6,
+"mediana_otras": 31749,
+"dif_pct": 73.8,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-black-910-005793/"
 },
 {
@@ -3013,6 +3003,26 @@
 },
 {
 "tipo": "caro",
+"id": "memoria-ram-ddr4-kingston-8gb-3200mhz-fury-beast",
+"producto": "Memoria Ddr4 8 Gb 3200 Mhz Kingston Fury Beast",
+"tienda": "Max Tecno",
+"precio": 262505.25,
+"mediana_otras": 182725,
+"dif_pct": 43.7,
+"url": "https://maxtecno.com.ar/producto/memoria-ddr4-8-gb-3200-mhz-kingston-fury-beast/"
+},
+{
+"tipo": "caro",
+"id": "memoria-ram-ddr4-kingston-8gb-3200mhz-fury-beast",
+"producto": "Memoria Ddr4 8 Gb 3200 Mhz Kingston Fury Beast",
+"tienda": "Backup Computación",
+"precio": 267570.0,
+"mediana_otras": 182725,
+"dif_pct": 46.4,
+"url": "https://backupcomputacion.com.ar/producto/memoria-ddr4-kingston-8gb-3200-mhz-fury-beast/"
+},
+{
+"tipo": "caro",
 "id": "watercooler-240mm-msi-mag-coreliquid-e240",
 "producto": "Watercooler 240MM MSI MAG Coreliquid E240",
 "tienda": "Max Tecno",
@@ -3027,8 +3037,8 @@
 "producto": "Memoria SODIMM DDR4 Lexar 16GB 3200MHz",
 "tienda": "Nickhard",
 "precio": 365940.0,
-"mediana_otras": 239000,
-"dif_pct": 53.1,
+"mediana_otras": 237665,
+"dif_pct": 54.0,
 "url": "https://nickhard.com.ar/productos/memoria-lexar-sodimm-ddr4-16gb-3200mhz/"
 },
 {
@@ -3367,8 +3377,8 @@
 "producto": "Mouse Bluetooth Logitech M196 Blanco",
 "tienda": "Dinobyte",
 "precio": 27000.0,
-"mediana_otras": 18686,
-"dif_pct": 44.5,
+"mediana_otras": 18083,
+"dif_pct": 49.3,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m196-blanco/"
 },
 {
@@ -3377,8 +3387,8 @@
 "producto": "Mouse Bluetooth Logitech M196 Blanco",
 "tienda": "Nickhard",
 "precio": 29340.0,
-"mediana_otras": 18686,
-"dif_pct": 57.0,
+"mediana_otras": 18083,
+"dif_pct": 62.3,
 "url": "https://nickhard.com.ar/productos/mouse-bluetooth-logitech-m196-blanco/"
 },
 {
@@ -3530,16 +3540,6 @@
 "mediana_otras": 19536,
 "dif_pct": 62.5,
 "url": "https://nickhard.com.ar/productos/mouse-pad-logitech-m-grafito/"
-},
-{
-"tipo": "barato",
-"id": "mouse-inal-mbrico-redragon-king-m916-pro-negro",
-"producto": "Mouse Inalámbrico Redragon K1NG Pro M916 4K Negro",
-"tienda": "Nickhard",
-"precio": 50503.98,
-"mediana_otras": 85267,
-"dif_pct": -40.8,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-redragon-king-m916-pro-negro/"
 },
 {
 "tipo": "caro",
