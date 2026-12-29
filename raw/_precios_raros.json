@@ -3013,16 +3013,6 @@
 },
 {
 "tipo": "caro",
-"id": "memoria-ram-ddr4-kingston-8gb-3200mhz-fury-beast",
-"producto": "Memoria Ddr4 8 Gb 3200 Mhz Kingston Fury Beast",
-"tienda": "Backup Computación",
-"precio": 267570.0,
-"mediana_otras": 182725,
-"dif_pct": 46.4,
-"url": "https://backupcomputacion.com.ar/producto/memoria-ddr4-kingston-8gb-3200-mhz-fury-beast/"
-},
-{
-"tipo": "caro",
 "id": "watercooler-240mm-msi-mag-coreliquid-e240",
 "producto": "Watercooler 240MM MSI MAG Coreliquid E240",
 "tienda": "Max Tecno",
