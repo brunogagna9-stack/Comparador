@@ -57,19 +57,9 @@
 "producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
 "tienda": "Click Gaming",
 "precio": 609000.0,
-"mediana_otras": 399990,
-"dif_pct": 52.3,
+"mediana_otras": 401300,
+"dif_pct": 51.8,
 "url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700x-sin-cooler/"
-},
-{
-"tipo": "caro",
-"id": "100100000926wof",
-"producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
-"tienda": "Nickhard",
-"precio": 682140.0,
-"mediana_otras": 399990,
-"dif_pct": 70.5,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-7-5700x-3-40ghz-am4-ddr4/"
 },
 {
 "tipo": "caro",
@@ -77,19 +67,9 @@
 "producto": "Micro AMD Ryzen 5 7600X - 6 Núcleos / 12 Threads 5.3Ghz + Radeon Graphics AM5",
 "tienda": "Click Gaming",
 "precio": 636000.0,
-"mediana_otras": 440698,
-"dif_pct": 44.3,
+"mediana_otras": 449700,
+"dif_pct": 41.4,
 "url": "https://clickgaming.com.ar/producto/procesador-amd-am5-ryzen-5-7600x/"
-},
-{
-"tipo": "caro",
-"id": "100100000593wof",
-"producto": "Micro AMD Ryzen 5 7600X - 6 Núcleos / 12 Threads 5.3Ghz + Radeon Graphics AM5",
-"tienda": "Nickhard",
-"precio": 712740.0,
-"mediana_otras": 440698,
-"dif_pct": 61.7,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-7600x-4-70ghz-am5-ddr5/"
 },
 {
 "tipo": "caro",
@@ -97,59 +77,19 @@
 "producto": "Micro AMD Ryzen 9 7900X - 12 Núcleos / 24 Threads 5.6Ghz + Radeon Graphics AM5",
 "tienda": "Click Gaming",
 "precio": 1159000.0,
-"mediana_otras": 776240,
-"dif_pct": 49.3,
+"mediana_otras": 786513,
+"dif_pct": 47.4,
 "url": "https://clickgaming.com.ar/producto/procesador-amd-am5-ryzen-9-7900x/"
 },
 {
 "tipo": "caro",
-"id": "100100000589wof",
-"producto": "Micro AMD Ryzen 9 7900X - 12 Núcleos / 24 Threads 5.6Ghz + Radeon Graphics AM5",
-"tienda": "Nickhard",
-"precio": 1298340.0,
-"mediana_otras": 776240,
-"dif_pct": 67.3,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-9-7900x-4-70ghz-am5-ddr5/"
-},
-{
-"tipo": "caro",
-"id": "100100001237box",
-"producto": "Procesador AMD RYZEN 5 8600G 4.3GHZ - 5.0GHZ 22MB CACHE AM5 (100-100001237BOX)",
+"id": "100100000743sbx",
+"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "Click Gaming",
-"precio": 483000.0,
-"mediana_otras": 343334,
-"dif_pct": 40.7,
-"url": "https://clickgaming.com.ar/producto/procesador-amd-am5-ryzen-5-8600g/"
-},
-{
-"tipo": "caro",
-"id": "100100001237box",
-"producto": "Procesador AMD RYZEN 5 8600G 4.3GHZ - 5.0GHZ 22MB CACHE AM5 (100-100001237BOX)",
-"tienda": "Nickhard",
-"precio": 541140.0,
-"mediana_otras": 343334,
-"dif_pct": 57.6,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-8600g-4-30ghz-am5-ddr5/"
-},
-{
-"tipo": "caro",
-"id": "100100001236box",
-"producto": "Micro AMD Ryzen 7 8700G - 8 Núcleos / 16 Threads 5.1Ghz + Radeon Graphics AM5",
-"tienda": "MEXX",
-"precio": 879119.0,
-"mediana_otras": 504900,
-"dif_pct": 74.1,
-"url": "https://www.mexx.com.ar/productos-rubro/procesadores/46866-procesador-amd-ryzen-7-8700g-5.1-ghz-am5.html"
-},
-{
-"tipo": "caro",
-"id": "100100000931box",
-"producto": "Micro AMD Ryzen 5 8500G - 6 Núcleos / 12 Threads 5.0Ghz + Radeon Graphics AM5",
-"tienda": "Nickhard",
-"precio": 430140.0,
-"mediana_otras": 298668,
-"dif_pct": 44.0,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-8500g-3-50ghz-am5-ddr5/"
+"precio": 634000.0,
+"mediana_otras": 327892,
+"dif_pct": 93.4,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700/"
 },
 {
 "tipo": "caro",
@@ -173,23 +113,13 @@
 },
 {
 "tipo": "caro",
-"id": "100100001590box",
-"producto": "Procesador Amd Ryzen 7 8700F 8 Núcleos 16 Hilos 5.0Ghz Am5 Sin Gráficos Integrados",
-"tienda": "Nickhard",
-"precio": 701940.0,
-"mediana_otras": 450100,
-"dif_pct": 56.0,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-7-8700f-5-0ghz-am5-ddr5/"
-},
-{
-"tipo": "caro",
-"id": "100100001405wof",
-"producto": "Procesador AMD Ryzen 5 9600X 6 Núcleos 5.4GHz AM5 Radeon Graphics",
-"tienda": "Nickhard",
-"precio": 660540.0,
-"mediana_otras": 468572,
-"dif_pct": 41.0,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-9600x-3-9ghz-am5-s-cooler/"
+"id": "bx80768245kf",
+"producto": "Procesador Intel Core Ultra 5 245KF 5.2Ghz Turbo Socket 1851 Arrow Lake",
+"tienda": "Compufan Store",
+"precio": 601500.0,
+"mediana_otras": 429495,
+"dif_pct": 40.0,
+"url": "https://www.compufanstore.com.ar/DETALLE/Procesador-Intel-Core-Ultra-5-245KF-52GHz-LGA1851/ITEM_ID=5200/compufanstore.aspx"
 },
 {
 "tipo": "caro",
@@ -230,26 +160,6 @@
 "mediana_otras": 159999,
 "dif_pct": -48.4,
 "url": "https://compragamer.com/producto/Cooler_CPU_Corsair_ICUE_TITAN_LINK_240_RX_RGB_White_Water_Cooler_20986"
-},
-{
-"tipo": "caro",
-"id": "100100001721wof",
-"producto": "Procesador AMD Ryzen 5 7600X3D 4.7GHz Turbo AM5 - No incluye cooler",
-"tienda": "ShopGamer",
-"precio": 706829.32,
-"mediana_otras": 498008,
-"dif_pct": 41.9,
-"url": "https://www.shopgamer.com.ar/productos/shp-procesador-amd-ryzen-5-7600x3d-4-7ghz-am5-6-core-r-100-100001721wof/"
-},
-{
-"tipo": "caro",
-"id": "100100001721wof",
-"producto": "Procesador AMD Ryzen 5 7600X3D 4.7GHz Turbo AM5 - No incluye cooler",
-"tienda": "Nickhard",
-"precio": 754740.0,
-"mediana_otras": 498008,
-"dif_pct": 51.6,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-7600x3d-4-7ghz-am5-6-core-r/"
 },
 {
 "tipo": "caro",
@@ -333,23 +243,23 @@
 },
 {
 "tipo": "caro",
+"id": "motherboard-1700-14-gen-gigabyte-h610m-k-ddr4",
+"producto": "Mother Gigabyte H610M K DDR4 GEN 5 1700 (12va/13va/14va Gen)",
+"tienda": "Backup Computación",
+"precio": 176400.0,
+"mediana_otras": 115938,
+"dif_pct": 52.2,
+"url": "https://backupcomputacion.com.ar/producto/mother-gigabyte-h610m-k-ddr4-gen-5-1700-12va-13va-14va-gen-0514/"
+},
+{
+"tipo": "caro",
 "id": "micro-amd-ryzen-5-5500-s-video-c-cooler-box-am4",
 "producto": "Procesador AMD Ryzen 5 5500 6 Núcleos 4.2GHz AM4 Sin Video Cooler",
 "tienda": "Click Gaming",
 "precio": 322000.0,
-"mediana_otras": 195950,
-"dif_pct": 64.3,
+"mediana_otras": 199190,
+"dif_pct": 61.7,
 "url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-5-5500-3-6ghz/"
-},
-{
-"tipo": "caro",
-"id": "100100000457box",
-"producto": "Procesador Amd Ryzen 5 5500 4.2Ghz Turbo Am4 6 Núcleos 12 Hilos Sin Gráficos",
-"tienda": "Nickhard",
-"precio": 360540.0,
-"mediana_otras": 211150,
-"dif_pct": 70.8,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-5-5500-3-60ghz-am4-ddr4/"
 },
 {
 "tipo": "caro",
@@ -357,69 +267,9 @@
 "producto": "Micro Procesador INTEL Core Ultra 7 265F S/Video C/Cooler – LGA1851",
 "tienda": "Max Tecno",
 "precio": 1103420.11,
-"mediana_otras": 780885,
-"dif_pct": 41.3,
+"mediana_otras": 772995,
+"dif_pct": 42.7,
 "url": "https://maxtecno.com.ar/producto/microprocesador-intel-core-ultra-7-265f/"
-},
-{
-"tipo": "caro",
-"id": "mouse-logitech-m170-inal-mbrico-negro",
-"producto": "Mouse Logitech Wireless M170 USB Black 2,4GHZ",
-"tienda": "Nickhard",
-"precio": 25740.0,
-"mediana_otras": 13129,
-"dif_pct": 96.1,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-negro/"
-},
-{
-"tipo": "caro",
-"id": "mouse-logitech-m170-inal-mbrico-azul-gris",
-"producto": "Mouse Inalámbrico Logitech M170 Azul/Gris",
-"tienda": "Nickhard",
-"precio": 25740.0,
-"mediana_otras": 13004,
-"dif_pct": 97.9,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-azul/"
-},
-{
-"tipo": "caro",
-"id": "mouse-logitech-m170-inal-mbrico-rojo",
-"producto": "Mouse Logitech M170 Inalámbrico Rojo",
-"tienda": "Nickhard",
-"precio": 25740.0,
-"mediana_otras": 12747,
-"dif_pct": 101.9,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-rojo/"
-},
-{
-"tipo": "caro",
-"id": "mouse-logitech-m170-inal-mbrico-blanco",
-"producto": "Mouse Logitech M170 Inalámbrico Blanco",
-"tienda": "Nickhard",
-"precio": 25740.0,
-"mediana_otras": 13004,
-"dif_pct": 97.9,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m170-blanco/"
-},
-{
-"tipo": "caro",
-"id": "mouse-logitech-m280-inal-mbrico-negro",
-"producto": "Mouse Logitech M280 Inalámbrico Negro",
-"tienda": "Nickhard",
-"precio": 31740.0,
-"mediana_otras": 19433,
-"dif_pct": 63.3,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-black/"
-},
-{
-"tipo": "caro",
-"id": "mouse-gamer-redragon-m601-centrophorus-rgb",
-"producto": "Mouse Gamer Redragon M601 Centrophorus Rgb",
-"tienda": "Nickhard",
-"precio": 35940.0,
-"mediana_otras": 24430,
-"dif_pct": 47.1,
-"url": "https://nickhard.com.ar/productos/mouse-redragon-centrophorus-rgb-m601/"
 },
 {
 "tipo": "caro",
@@ -430,26 +280,6 @@
 "mediana_otras": 57785,
 "dif_pct": 41.0,
 "url": "https://backupcomputacion.com.ar/producto/gabinete-raptor-thunder-strike-tg-x2-mid-tower-rgb-fan-x1-white/"
-},
-{
-"tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "Click Gaming",
-"precio": 634000.0,
-"mediana_otras": 328800,
-"dif_pct": 92.8,
-"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700/"
-},
-{
-"tipo": "caro",
-"id": "100100000743sbx",
-"producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
-"tienda": "Dinobyte",
-"precio": 660400.0,
-"mediana_otras": 328800,
-"dif_pct": 100.9,
-"url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-7-5700/"
 },
 {
 "tipo": "caro",
@@ -507,8 +337,8 @@
 "producto": "Fuente Lnz Xt550-ss (cables Largos, Color Negra)",
 "tienda": "Nickhard",
 "precio": 32340.0,
-"mediana_otras": 20981,
-"dif_pct": 54.1,
+"mediana_otras": 20916,
+"dif_pct": 54.6,
 "url": "https://nickhard.com.ar/productos/fuente-lnz-xt550-ss-negra-cables-largos/"
 },
 {
@@ -535,41 +365,11 @@
 "tipo": "caro",
 "id": "pasta-t-rmica-corsair-xtm60-de-alto-rendimiento-para-cpu-gpu",
 "producto": "Pasta Térmica Corsair Xtm60 De Alto Rendimiento Para Cpu / Gpu",
-"tienda": "Nickhard",
-"precio": 37740.0,
-"mediana_otras": 26450,
-"dif_pct": 42.7,
-"url": "https://nickhard.com.ar/productos/pasta-termica-corsair-de-alto-rendimiento-xtm60/"
-},
-{
-"tipo": "caro",
-"id": "pasta-t-rmica-corsair-xtm60-de-alto-rendimiento-para-cpu-gpu",
-"producto": "Pasta Térmica Corsair Xtm60 De Alto Rendimiento Para Cpu / Gpu",
 "tienda": "Backup Computación",
 "precio": 46170.0,
-"mediana_otras": 26450,
-"dif_pct": 74.6,
+"mediana_otras": 25338,
+"dif_pct": 82.2,
 "url": "https://backupcomputacion.com.ar/producto/pasta-termica-corsair-xtm60-de-alto-rendimiento-para-cpu-gpu/"
-},
-{
-"tipo": "caro",
-"id": "procesador-amd-ryzen-5-5600-6c-12t-sin-video",
-"producto": "Microprocesador AMD Ryzen 5 5600 32MB 3.5GHz Socket AM4",
-"tienda": "Max Tecno",
-"precio": 483473.98,
-"mediana_otras": 280350,
-"dif_pct": 72.5,
-"url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-5-5600-32mb-3-5ghz-socket-am4/"
-},
-{
-"tipo": "caro",
-"id": "procesador-amd-ryzen-5-5600-6c-12t-sin-video",
-"producto": "Microprocesador AMD Ryzen 5 5600 32MB 3.5GHz Socket AM4",
-"tienda": "Dinobyte",
-"precio": 485000.0,
-"mediana_otras": 280350,
-"dif_pct": 73.0,
-"url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-5-5600/"
 },
 {
 "tipo": "caro",
@@ -785,10 +585,20 @@
 "tipo": "caro",
 "id": "fuente-aureox-500w-arxe-500",
 "producto": "Fuente Generica Aureox Energy Series 500W ARXE-500",
+"tienda": "Gaming City",
+"precio": 31409.0,
+"mediana_otras": 22301,
+"dif_pct": 40.8,
+"url": "https://www.gamingcity.com.ar/fuentes-fuente-500w-aureox-arxe-500--det--5922"
+},
+{
+"tipo": "caro",
+"id": "fuente-aureox-500w-arxe-500",
+"producto": "Fuente Generica Aureox Energy Series 500W ARXE-500",
 "tienda": "Nickhard",
 "precio": 34740.0,
-"mediana_otras": 22198,
-"dif_pct": 56.5,
+"mediana_otras": 22301,
+"dif_pct": 55.8,
 "url": "https://nickhard.com.ar/productos/fuente-aureox-500w-arxe-500/"
 },
 {
@@ -833,16 +643,6 @@
 },
 {
 "tipo": "caro",
-"id": "fan-cooler-cooler-master-mf120-lite-black-argb-120mm",
-"producto": "FAN Cooler MASTER MF120 Lite Black ARGB 120MM",
-"tienda": "Nickhard",
-"precio": 27540.0,
-"mediana_otras": 15610,
-"dif_pct": 76.4,
-"url": "https://nickhard.com.ar/productos/fan-cooler-master-mf120-lite-argb-120mm-black/"
-},
-{
-"tipo": "caro",
 "id": "microfono-raptor-vox-pro-rgb-usb-p-streaming",
 "producto": "Microfono Raptor Vox PRO RGB USB p/Streaming",
 "tienda": "Backup Computación",
@@ -857,8 +657,8 @@
 "producto": "Cooler Cpu Mag Corefrozr Aa13 Black Msi",
 "tienda": "Liontech Gaming",
 "precio": 61999.99,
-"mediana_otras": 43207,
-"dif_pct": 43.5,
+"mediana_otras": 41422,
+"dif_pct": 49.7,
 "url": "https://www.liontech-gaming.com/product/cpu-cooler-msi-mag-corefrozr-aa13-black/"
 },
 {
@@ -867,8 +667,8 @@
 "producto": "Cooler Cpu Mag Corefrozr Aa13 Black Msi",
 "tienda": "Backup Computación",
 "precio": 68220.0,
-"mediana_otras": 43207,
-"dif_pct": 57.9,
+"mediana_otras": 41422,
+"dif_pct": 64.7,
 "url": "https://backupcomputacion.com.ar/producto/cpu-cooler-msi-mag-corefrozr-aa13-black-5743/"
 },
 {
@@ -890,6 +690,16 @@
 "mediana_otras": 34055,
 "dif_pct": 64.4,
 "url": "https://backupcomputacion.com.ar/producto/fan-cooler-corsair-rs120-argb-120mm-black-4121/"
+},
+{
+"tipo": "caro",
+"id": "pendrive-hiksemi-32gb-m200-classic-usb-3-0",
+"producto": "Pen Drive 32gb Classic M200 U3 3.0 Usb Hiksemi",
+"tienda": "Backup Computación",
+"precio": 33300.0,
+"mediana_otras": 16456,
+"dif_pct": 102.4,
+"url": "https://backupcomputacion.com.ar/producto/pen-drive-hiksemi-32gb-m200-classic-usb-3-0-6843/"
 },
 {
 "tipo": "caro",
@@ -1133,6 +943,16 @@
 },
 {
 "tipo": "caro",
+"id": "fuente-msi-mag-a650bn-650w-80-plus-bronze",
+"producto": "Fuente MSI MAG A650BN 650W 80 Plus Bronze (9627)",
+"tienda": "Backup Computación",
+"precio": 127170.0,
+"mediana_otras": 90519,
+"dif_pct": 40.5,
+"url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a650bn-650w-80-plus-bronze/"
+},
+{
+"tipo": "caro",
 "id": "mouse-pad-razer-pro-glide-soft-medium-360-x-275-mm",
 "producto": "Mouse PAD RAZER Pro Glide Soft Medium 360 x 275 MM",
 "tienda": "Nickhard",
@@ -1157,8 +977,8 @@
 "producto": "Mouse Razer Deathadder Essential Ergonomic Black",
 "tienda": "Backup Computación",
 "precio": 57780.0,
-"mediana_otras": 37342,
-"dif_pct": 54.7,
+"mediana_otras": 36132,
+"dif_pct": 59.9,
 "url": "https://backupcomputacion.com.ar/producto/mouse-razer-deathadder-essential-ergonomic-black-3265/"
 },
 {
@@ -1223,33 +1043,13 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-logitech-m190-inal-mbrico-negro",
-"producto": "Mouse Logitech M190 Inalámbrico Negro/Gris",
-"tienda": "Nickhard",
-"precio": 28740.0,
-"mediana_otras": 16326,
-"dif_pct": 76.0,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m190-negro/"
-},
-{
-"tipo": "caro",
 "id": "mouse-logitech-m280-inalambrico-gris",
 "producto": "Mouse Logitech M280 Inalámbrico Gris",
 "tienda": "Dinobyte",
 "precio": 28800.0,
-"mediana_otras": 19517,
-"dif_pct": 47.6,
+"mediana_otras": 18600,
+"dif_pct": 54.8,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m280-gris/"
-},
-{
-"tipo": "caro",
-"id": "mouse-logitech-m280-inalambrico-gris",
-"producto": "Mouse Logitech M280 Inalámbrico Gris",
-"tienda": "Nickhard",
-"precio": 31740.0,
-"mediana_otras": 19517,
-"dif_pct": 62.6,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-gris/"
 },
 {
 "tipo": "caro",
@@ -1257,19 +1057,29 @@
 "producto": "Mouse Logitech M185 Inalámbrico Azul",
 "tienda": "Dinobyte",
 "precio": 25300.0,
-"mediana_otras": 16374,
-"dif_pct": 54.5,
+"mediana_otras": 15660,
+"dif_pct": 61.6,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m185-azul/"
 },
 {
 "tipo": "caro",
-"id": "mouse-inal-mbrico-logitech-m185-azul",
-"producto": "Mouse Logitech M185 Inalámbrico Azul",
-"tienda": "Nickhard",
-"precio": 28140.0,
-"mediana_otras": 16374,
-"dif_pct": 71.9,
-"url": "https://nickhard.com.ar/productos/mouse-logitech-wireless-azul-m185/"
+"id": "gamepad-razer-kishi-v3-usb-c-android-iphone",
+"producto": "Gamepad Razer Kishi V3 USB-C Android / Iphone",
+"tienda": "NET Gaming",
+"precio": 209978.0,
+"mediana_otras": 149592,
+"dif_pct": 40.4,
+"url": "https://netgaming.ar/accesorios/todos-los-accesorios/gamepad-razer-kishi-v3-usb-c-android-iphone-212095.html"
+},
+{
+"tipo": "caro",
+"id": "joystick-razer-wolverine-v3-tournament-edt-black-xbox-licenc",
+"producto": "Joystick Razer Wolverine V3 Tournament EDT Black Xbox Licenced",
+"tienda": "NET Gaming",
+"precio": 241205.0,
+"mediana_otras": 171838,
+"dif_pct": 40.4,
+"url": "https://netgaming.ar/accesorios/todos-los-accesorios/joystick-razer-wolverine-v3-tournament-edt-black-xbox-licenced-rz06-05210100-r3u1-275186.html"
 },
 {
 "tipo": "caro",
@@ -1290,6 +1100,16 @@
 "mediana_otras": 322258,
 "dif_pct": 94.5,
 "url": "https://netgaming.ar/almacenamiento/todo-en-almacenamiento/disco-ssd-m.2-nvme-1tb-wd-green-sn350-gen3-240075.html"
+},
+{
+"tipo": "caro",
+"id": "procesador-amd-5600x-6-nucleos-am4-s-cooler-y-s-video",
+"producto": "Procesador Amd Ryzen 5 5600x 6 Nucleos 4.6ghz Am4 C-cooler S-video",
+"tienda": "Max Tecno",
+"precio": 680002.04,
+"mediana_otras": 371832,
+"dif_pct": 82.9,
+"url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-5-5600x-32mb-3-7ghz-socket-am4/"
 },
 {
 "tipo": "barato",
@@ -1600,16 +1420,6 @@
 "mediana_otras": 12792,
 "dif_pct": 96.5,
 "url": "https://nickhard.com.ar/productos/mouse-mini-wireless-genius-nx-9000bt-silver-recargable/"
-},
-{
-"tipo": "caro",
-"id": "mouse-pad-genius-g-pad-rs2-230s-black",
-"producto": "Mouse Pad GENIUS G-PAD RS2 230S BLACK",
-"tienda": "Nickhard",
-"precio": 21540.0,
-"mediana_otras": 9747,
-"dif_pct": 121.0,
-"url": "https://nickhard.com.ar/productos/mouse-pad-genius-g-pad-rs2-230s-black/"
 },
 {
 "tipo": "caro",
@@ -1997,8 +1807,8 @@
 "producto": "Teclado Corsair CLIPPER CORE 100 RGB Mecanico Linear Red Black",
 "tienda": "Backup Computación",
 "precio": 107100.0,
-"mediana_otras": 71990,
-"dif_pct": 48.8,
+"mediana_otras": 70689,
+"dif_pct": 51.5,
 "url": "https://backupcomputacion.com.ar/producto/teclado-corsair-clipper-core-100-rgb-mecanico-linear-red-black/"
 },
 {
@@ -2022,24 +1832,34 @@
 "url": "https://backupcomputacion.com.ar/producto/teclado-gamer-raptor-fireclaw-m81-mecanico-retroiluminado-switch-red-outemu-black/"
 },
 {
-"tipo": "barato",
-"id": "mouse-pad-corsair-mm-anti-fray-cloth-medium-black",
-"producto": "Mouse Pad Corsair MM Anti-fray Cloth Medium Black",
-"tienda": "SCP Hardstore",
-"precio": 19695.0,
-"mediana_otras": 38790,
-"dif_pct": -49.2,
-"url": "https://www.scphardstore.com/producto/mouse-pad-corsair-mm-anti-fray-cloth-medium-black/"
+"tipo": "caro",
+"id": "mouse-pad-corsair-mm-pro-control-premium-medium-gray",
+"producto": "Mouse Pad Corsair MM PRO Control Premium Medium Gray",
+"tienda": "Backup Computación",
+"precio": 76230.0,
+"mediana_otras": 53836,
+"dif_pct": 41.6,
+"url": "https://backupcomputacion.com.ar/producto/mouse-pad-corsair-mm-pro-control-premium-medium-gray/"
 },
 {
-"tipo": "barato",
+"tipo": "caro",
+"id": "mouse-pad-corsair-mm-anti-fray-cloth-medium-black",
+"producto": "Mouse Pad Corsair MM Anti-fray Cloth Medium Black",
+"tienda": "Backup Computación",
+"precio": 39240.0,
+"mediana_otras": 21992,
+"dif_pct": 78.4,
+"url": "https://backupcomputacion.com.ar/producto/mouse-pad-corsair-mm-anti-fray-cloth-medium-black/"
+},
+{
+"tipo": "caro",
 "id": "mouse-pad-corsair-mm-anti-fray-cloth-large-black",
 "producto": "Mouse Pad Corsair MM Anti-fray Cloth Large Black",
-"tienda": "SCP Hardstore",
-"precio": 25385.0,
-"mediana_otras": 45780,
-"dif_pct": -44.6,
-"url": "https://www.scphardstore.com/producto/mouse-pad-corsair-mm-anti-fray-cloth-large-black/"
+"tienda": "Backup Computación",
+"precio": 46620.0,
+"mediana_otras": 28273,
+"dif_pct": 64.9,
+"url": "https://backupcomputacion.com.ar/producto/mouse-pad-corsair-mm-anti-fray-cloth-large-black/"
 },
 {
 "tipo": "caro",
@@ -2177,8 +1997,8 @@
 "producto": "Microfono Raptor Vox Rgb Usb P/streaming White",
 "tienda": "Backup Computación",
 "precio": 81450.0,
-"mediana_otras": 54778,
-"dif_pct": 48.7,
+"mediana_otras": 53364,
+"dif_pct": 52.6,
 "url": "https://backupcomputacion.com.ar/producto/microfono-raptor-vox-rgb-usb-p-streaming-white-2906/"
 },
 {
@@ -2567,7 +2387,7 @@
 "producto": "Perifericos Mouse Inalambrico Logitech G305 Black Lightspeed Gamer 910-005281",
 "tienda": "Backup Computación",
 "precio": 80820.0,
-"mediana_otras": 52575,
+"mediana_otras": 52570,
 "dif_pct": 53.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-black-910-005281/"
 },
@@ -2587,8 +2407,8 @@
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync Black Gamer 910-005793",
 "tienda": "Backup Computación",
 "precio": 55170.0,
-"mediana_otras": 31749,
-"dif_pct": 73.8,
+"mediana_otras": 32750,
+"dif_pct": 68.5,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-black-910-005793/"
 },
 {
@@ -2597,8 +2417,8 @@
 "producto": "Memoria RAM DDR4 Kingston 16 GB 3200 MHz",
 "tienda": "Liontech Gaming",
 "precio": 507999.99,
-"mediana_otras": 332670,
-"dif_pct": 52.7,
+"mediana_otras": 270495,
+"dif_pct": 87.8,
 "url": "https://www.liontech-gaming.com/product/memoria-ram-ddr4-16gb-3200mhz-kingston/"
 },
 {
@@ -2707,8 +2527,8 @@
 "producto": "Mouse Gamer Wireless Logitech G305 Blanco",
 "tienda": "ShopGamer",
 "precio": 125767.85,
-"mediana_otras": 55506,
-"dif_pct": 126.6,
+"mediana_otras": 54556,
+"dif_pct": 130.5,
 "url": "https://www.shopgamer.com.ar/productos/shp-mouse-inalambrico-logitech-g305-x-blanco-910-007746/"
 },
 {
@@ -2733,33 +2553,13 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-inal-mbrico-genius-recargable-eco-8015-plata",
-"producto": "Mouse Inalámbrico Genius Recargable Eco-8015 Plata",
-"tienda": "Nickhard",
-"precio": 31140.0,
-"mediana_otras": 21025,
-"dif_pct": 48.1,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-recargable-eco-8015-plata/"
-},
-{
-"tipo": "caro",
-"id": "mouse-inal-mbrico-genius-recargable-eco-8015-gris",
-"producto": "Mouse Inalámbrico Genius Recargable Eco-8015 Gris",
-"tienda": "Nickhard",
-"precio": 31140.0,
-"mediana_otras": 21025,
-"dif_pct": 48.1,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-recargable-eco-8015-gris/"
-},
-{
-"tipo": "caro",
-"id": "mouse-inal-mbrico-genius-nx-7010-rojo",
-"producto": "Mouse Inalámbrico Genius NX-7010 Rojo",
-"tienda": "Nickhard",
-"precio": 24540.0,
-"mediana_otras": 15500,
-"dif_pct": 58.3,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-genius-nx-7010-rojo/"
+"id": "memoria-ram-ddr4-kingston-8gb-3200mhz-fury-beast",
+"producto": "Memoria Ddr4 8 Gb 3200 Mhz Kingston Fury Beast",
+"tienda": "Click Gaming",
+"precio": 227000.0,
+"mediana_otras": 143025,
+"dif_pct": 58.7,
+"url": "https://clickgaming.com.ar/producto/memoria-ddr4-kingston-8gb-3200-mhz-fury-beast-9910/"
 },
 {
 "tipo": "caro",
@@ -2767,19 +2567,9 @@
 "producto": "Memoria Ddr4 8 Gb 3200 Mhz Kingston Fury Beast",
 "tienda": "Max Tecno",
 "precio": 262505.25,
-"mediana_otras": 182725,
-"dif_pct": 43.7,
+"mediana_otras": 143025,
+"dif_pct": 83.5,
 "url": "https://maxtecno.com.ar/producto/memoria-ddr4-8-gb-3200-mhz-kingston-fury-beast/"
-},
-{
-"tipo": "caro",
-"id": "memoria-ram-ddr4-kingston-8gb-3200mhz-fury-beast",
-"producto": "Memoria Ddr4 8 Gb 3200 Mhz Kingston Fury Beast",
-"tienda": "Backup Computación",
-"precio": 267570.0,
-"mediana_otras": 182725,
-"dif_pct": 46.4,
-"url": "https://backupcomputacion.com.ar/producto/memoria-ddr4-kingston-8gb-3200-mhz-fury-beast/"
 },
 {
 "tipo": "caro",
@@ -3043,53 +2833,23 @@
 },
 {
 "tipo": "caro",
-"id": "procesador-amd-5600x-6-nucleos-am4-s-cooler-y-s-video",
-"producto": "Procesador Amd Ryzen 5 5600x 6 Nucleos 4.6ghz Am4 C-cooler S-video",
-"tienda": "XT-PC",
-"precio": 644140.0,
-"mediana_otras": 372889,
-"dif_pct": 72.7,
-"url": "https://www.xt-pc.com.ar/prod/17680/micro-amd-ryzen-5-5600x-s-video-c-cooler-am4"
-},
-{
-"tipo": "caro",
-"id": "procesador-amd-5600x-6-nucleos-am4-s-cooler-y-s-video",
-"producto": "Procesador Amd Ryzen 5 5600x 6 Nucleos 4.6ghz Am4 C-cooler S-video",
-"tienda": "Dinobyte",
-"precio": 679000.0,
-"mediana_otras": 372889,
-"dif_pct": 82.1,
-"url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-5-5600x/"
-},
-{
-"tipo": "caro",
-"id": "procesador-amd-5600x-6-nucleos-am4-s-cooler-y-s-video",
-"producto": "Procesador Amd Ryzen 5 5600x 6 Nucleos 4.6ghz Am4 C-cooler S-video",
+"id": "procesador-amd-ryzen-5-5600-6c-12t-sin-video",
+"producto": "Microprocesador AMD Ryzen 5 5600 32MB 3.5GHz Socket AM4",
 "tienda": "Max Tecno",
-"precio": 680002.04,
-"mediana_otras": 372889,
-"dif_pct": 82.4,
-"url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-5-5600x-32mb-3-7ghz-socket-am4/"
+"precio": 483473.98,
+"mediana_otras": 287625,
+"dif_pct": 68.1,
+"url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-5-5600-32mb-3-5ghz-socket-am4/"
 },
 {
 "tipo": "caro",
-"id": "procesador-amd-5600x-6-nucleos-am4-s-cooler-y-s-video",
-"producto": "Procesador Amd Ryzen 5 5600x 6 Nucleos 4.6ghz Am4 C-cooler S-video",
-"tienda": "Nickhard",
-"precio": 738540.0,
-"mediana_otras": 372889,
-"dif_pct": 98.1,
-"url": "https://nickhard.com.ar/productos/microprocesador-amd-ryzen-5-5600x-32-mb-3-7ghz-socket-am4-1gd7t/"
-},
-{
-"tipo": "caro",
-"id": "teclado-y-mouse-c-cable-xtech-xtk-301s-negro",
-"producto": "Teclado y Mouse c/Cable Xtech XTK-301S Negro",
-"tienda": "Nickhard",
-"precio": 29940.0,
-"mediana_otras": 18610,
-"dif_pct": 60.9,
-"url": "https://nickhard.com.ar/productos/teclado-y-mouse-c-cable-xtech-xtk-301s-negro/"
+"id": "procesador-amd-ryzen-5-5600-6c-12t-sin-video",
+"producto": "Microprocesador AMD Ryzen 5 5600 32MB 3.5GHz Socket AM4",
+"tienda": "Dinobyte",
+"precio": 485000.0,
+"mediana_otras": 287625,
+"dif_pct": 68.6,
+"url": "https://dinobyte.ar/producto/microprocesador-amd-ryzen-5-5600/"
 },
 {
 "tipo": "caro",
@@ -3103,32 +2863,12 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-pad-logitech-m-rosa",
-"producto": "Mouse Pad Logitech M Rosa",
-"tienda": "Nickhard",
-"precio": 31740.0,
-"mediana_otras": 20897,
-"dif_pct": 51.9,
-"url": "https://nickhard.com.ar/productos/mouse-pad-logitech-m-rosa/"
-},
-{
-"tipo": "caro",
-"id": "mouse-pad-logitech-m-azul",
-"producto": "Mouse Pad Logitech M Azul",
-"tienda": "Nickhard",
-"precio": 31740.0,
-"mediana_otras": 20358,
-"dif_pct": 55.9,
-"url": "https://nickhard.com.ar/productos/mouse-pad-logitech-m-azul/"
-},
-{
-"tipo": "caro",
 "id": "mouse-bluetooth-logitech-m196-blanco",
 "producto": "Mouse Bluetooth Logitech M196 Blanco",
 "tienda": "Dinobyte",
 "precio": 27000.0,
-"mediana_otras": 18083,
-"dif_pct": 49.3,
+"mediana_otras": 18686,
+"dif_pct": 44.5,
 "url": "https://dinobyte.ar/producto/mouse-wireless-logitech-m196-blanco/"
 },
 {
@@ -3137,8 +2877,8 @@
 "producto": "Mouse Bluetooth Logitech M196 Blanco",
 "tienda": "Nickhard",
 "precio": 29340.0,
-"mediana_otras": 18083,
-"dif_pct": 62.3,
+"mediana_otras": 18686,
+"dif_pct": 57.0,
 "url": "https://nickhard.com.ar/productos/mouse-bluetooth-logitech-m196-blanco/"
 },
 {
@@ -3202,6 +2942,26 @@
 "url": "https://www.shopgamer.com.ar/productos/shp-memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200mhz-cl16-1-35v-single-negro-kf432c16bb-8/"
 },
 {
+"tipo": "barato",
+"id": "memoria-ram-kingston-8gb-3200mhz-ddr4-non-ecc-cl22x8",
+"producto": "Memoria RAM Kingston 8 GB 3200Mhz DDR4 NON-ECC CL22X8",
+"tienda": "Nickhard",
+"precio": 104652.27,
+"mediana_otras": 226776,
+"dif_pct": -53.9,
+"url": "https://nickhard.com.ar/productos/memoria-ram-kingston-8gb-3200mhz-ddr4-non-ecc-cl22x8/"
+},
+{
+"tipo": "caro",
+"id": "memoria-ram-kingston-8gb-3200mhz-ddr4-non-ecc-cl22x8",
+"producto": "Memoria RAM Kingston 8 GB 3200Mhz DDR4 NON-ECC CL22X8",
+"tienda": "ShopGamer",
+"precio": 231274.82,
+"mediana_otras": 163465,
+"dif_pct": 41.5,
+"url": "https://www.shopgamer.com.ar/productos/shp-memoria-ram-udimm-kingston-kvr-8gb-ddr4-3200mhz-cl22-1-20v-single-negro-kvr32n22s8-8/"
+},
+{
 "tipo": "caro",
 "id": "accesorios-trust-maletin-bologna-notebook-14-blue",
 "producto": "Accesorios Trust Maletin Bologna Notebook 14 Blue",
@@ -3233,16 +2993,6 @@
 },
 {
 "tipo": "caro",
-"id": "teclado-xtech-usb-multi-espa-ol-negro",
-"producto": "Teclado Xtech USB Multi Español Negro",
-"tienda": "Nickhard",
-"precio": 25740.0,
-"mediana_otras": 13640,
-"dif_pct": 88.7,
-"url": "https://nickhard.com.ar/productos/teclado-xtech-usb-multi-espanol-negro/"
-},
-{
-"tipo": "caro",
 "id": "numpad-trust-xalas-usb-1",
 "producto": "Numpad Trust Xalas Usb",
 "tienda": "Nickhard",
@@ -3253,36 +3003,6 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-logitech-m280-inal-mbrico-azul",
-"producto": "Mouse Logitech M280 Inalámbrico Azul",
-"tienda": "Nickhard",
-"precio": 31740.0,
-"mediana_otras": 19517,
-"dif_pct": 62.6,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m280-azul/"
-},
-{
-"tipo": "caro",
-"id": "teclado-c-cable-logitech-k120-negro",
-"producto": "Teclado c/Cable Logitech K120 Negro",
-"tienda": "Nickhard",
-"precio": 26940.0,
-"mediana_otras": 14849,
-"dif_pct": 81.4,
-"url": "https://nickhard.com.ar/productos/teclado-c-cable-logitech-k120-negro/"
-},
-{
-"tipo": "caro",
-"id": "mouse-pad-logitech-m-grafito",
-"producto": "Mouse Pad Logitech M Grafito",
-"tienda": "Nickhard",
-"precio": 31740.0,
-"mediana_otras": 19536,
-"dif_pct": 62.5,
-"url": "https://nickhard.com.ar/productos/mouse-pad-logitech-m-grafito/"
-},
-{
-"tipo": "caro",
 "id": "auricular-logitech-h111-negro",
 "producto": "Auricular LOGITECH H111 Negro",
 "tienda": "Nickhard",
@@ -3290,16 +3010,6 @@
 "mediana_otras": 25651,
 "dif_pct": 40.1,
 "url": "https://nickhard.com.ar/productos/auricular-logitech-h111-negro/"
-},
-{
-"tipo": "caro",
-"id": "mouse-logitech-m190-inal-mbrico-azul",
-"producto": "Mouse Logitech M190 Inalámbrico Azul",
-"tienda": "Nickhard",
-"precio": 28740.0,
-"mediana_otras": 15826,
-"dif_pct": 81.6,
-"url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m190-azul/"
 }
 ]
 }
