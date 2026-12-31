@@ -165,16 +165,6 @@
 "tipo": "caro",
 "id": "fuente-sentey-epp600-gt-600w-80-plus-bronze",
 "producto": "Fuente Sentey EPP600-GT, 600W 80+ PLUS BRONZE REAL, ATX 2.31",
-"tienda": "Nickhard",
-"precio": 99540.0,
-"mediana_otras": 70399,
-"dif_pct": 41.4,
-"url": "https://nickhard.com.ar/productos/fuente-sentey-600w-epp600-gt-80-plus-bronze-atx-2-3/"
-},
-{
-"tipo": "caro",
-"id": "fuente-sentey-epp600-gt-600w-80-plus-bronze",
-"producto": "Fuente Sentey EPP600-GT, 600W 80+ PLUS BRONZE REAL, ATX 2.31",
 "tienda": "Max Tecno",
 "precio": 100294.91,
 "mediana_otras": 70399,
@@ -183,12 +173,22 @@
 },
 {
 "tipo": "caro",
+"id": "fuente-sentey-epp600-gt-600w-80-plus-bronze",
+"producto": "Fuente Sentey EPP600-GT, 600W 80+ PLUS BRONZE REAL, ATX 2.31",
+"tienda": "Nickhard",
+"precio": 104340.0,
+"mediana_otras": 70399,
+"dif_pct": 48.2,
+"url": "https://nickhard.com.ar/productos/fuente-sentey-600w-epp600-gt-80-plus-bronze-atx-2-3/"
+},
+{
+"tipo": "caro",
 "id": "fuente-850w-gamemax-80-plus-gold-gx-850-m",
 "producto": "Fuente Certificada Gamemax 850W 80 Plus Gold Modular GX-850",
 "tienda": "NET Gaming",
 "precio": 251686.0,
-"mediana_otras": 172140,
-"dif_pct": 46.2,
+"mediana_otras": 178140,
+"dif_pct": 41.3,
 "url": "https://netgaming.ar/fuentes/todas-las-fuentes/fuente-gamemax-gx-850-pro-negro-850w-80-plus-gold-238869.html"
 },
 {
@@ -220,16 +220,6 @@
 "mediana_otras": 389980,
 "dif_pct": 42.2,
 "url": "https://dinobyte.ar/producto/motherboard-am5-msi-b850-gaming-plus-wifi-pz/"
-},
-{
-"tipo": "caro",
-"id": "micro-amd-ryzen-5-5500-s-video-c-cooler-box-am4",
-"producto": "Procesador AMD Ryzen 5 5500 6 Núcleos 4.2GHz AM4 Sin Video Cooler",
-"tienda": "Click Gaming",
-"precio": 322000.0,
-"mediana_otras": 199190,
-"dif_pct": 61.7,
-"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-5-5500-3-6ghz/"
 },
 {
 "tipo": "caro",
@@ -373,6 +363,16 @@
 },
 {
 "tipo": "caro",
+"id": "micro-amd-ryzen-5-5500-s-video-c-cooler-box-am4",
+"producto": "Procesador AMD Ryzen 5 5500 6 Núcleos 4.2GHz AM4 Sin Video Cooler",
+"tienda": "Click Gaming",
+"precio": 322000.0,
+"mediana_otras": 199190,
+"dif_pct": 61.7,
+"url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-5-5500-3-6ghz/"
+},
+{
+"tipo": "caro",
 "id": "100100000743sbx",
 "producto": "Procesador AMD Ryzen 7 5700 8 núcleos 3.7 GHz 4.6 GHz 20 MB AM4 sin video",
 "tienda": "Click Gaming",
@@ -506,19 +506,29 @@
 "id": "mouse-pad-trust-xxl-purple-gxt759p",
 "producto": "Mouse PAD TRUST XXL Purple GXT759P",
 "tienda": "Nickhard",
-"precio": 38340.0,
+"precio": 39540.0,
 "mediana_otras": 26751,
-"dif_pct": 43.3,
+"dif_pct": 47.8,
 "url": "https://nickhard.com.ar/productos/mouse-pad-trust-xxl-purple-gxt759p/"
+},
+{
+"tipo": "caro",
+"id": "mouse-pad-trust-xxl-abstract-gxt759",
+"producto": "Mouse Pad Trust GXT759 XXL Abstract",
+"tienda": "Nickhard",
+"precio": 40740.0,
+"mediana_otras": 28539,
+"dif_pct": 42.8,
+"url": "https://nickhard.com.ar/productos/mouse-pad-trust-xxl-abstract-gxt759/"
 },
 {
 "tipo": "caro",
 "id": "mouse-pad-trust-xxl-gxt759",
 "producto": "Mouse Pad Trust GXT759 XXL",
 "tienda": "Nickhard",
-"precio": 38340.0,
+"precio": 40140.0,
 "mediana_otras": 27048,
-"dif_pct": 41.8,
+"dif_pct": 48.4,
 "url": "https://nickhard.com.ar/productos/mouse-pad-trust-xxl-gxt759/"
 },
 {
@@ -546,9 +556,9 @@
 "id": "mouse-pad-trust-l-gxt754",
 "producto": "Mouse Pad Trust L GXT754",
 "tienda": "Nickhard",
-"precio": 32940.0,
+"precio": 34740.0,
 "mediana_otras": 21564,
-"dif_pct": 52.8,
+"dif_pct": 61.1,
 "url": "https://nickhard.com.ar/productos/mouse-pad-trust-l-gxt754/"
 },
 {
@@ -556,20 +566,30 @@
 "id": "mouse-pad-trust-bigfoot-black",
 "producto": "Mouse Pad Trust Bigfoot Black",
 "tienda": "Nickhard",
-"precio": 25140.0,
+"precio": 25740.0,
 "mediana_otras": 12346,
-"dif_pct": 103.6,
+"dif_pct": 108.5,
 "url": "https://nickhard.com.ar/productos/mouse-pad-trust-bigfoot-black/"
 },
 {
 "tipo": "caro",
-"id": "mouse-pad-logitech-g640-gaming-943-000797",
-"producto": "Mouse Pad Logitech G640 Gaming 943-000797",
-"tienda": "Backup Computación",
-"precio": 85500.0,
-"mediana_otras": 59779,
-"dif_pct": 43.0,
-"url": "https://backupcomputacion.com.ar/producto/mouse-pad-logitech-g640-gaming-943-000797/"
+"id": "mouse-pad-trust-benya-xxl-purple",
+"producto": "Mouse PAD TRUST Benya XXL Purple",
+"tienda": "Nickhard",
+"precio": 44940.0,
+"mediana_otras": 32033,
+"dif_pct": 40.3,
+"url": "https://nickhard.com.ar/productos/mouse-pad-trust-benya-xxl-purple/"
+},
+{
+"tipo": "caro",
+"id": "mouse-pad-trust-benya-xxl-green",
+"producto": "Mouse PAD TRUST Benya XXL Green",
+"tienda": "Nickhard",
+"precio": 44940.0,
+"mediana_otras": 31796,
+"dif_pct": 41.3,
+"url": "https://nickhard.com.ar/productos/mouse-pad-trust-benya-xxl-green/"
 },
 {
 "tipo": "caro",
@@ -600,6 +620,16 @@
 "mediana_otras": 50548,
 "dif_pct": 49.4,
 "url": "https://backupcomputacion.com.ar/producto/auricular-gamer-raptor-inferno-pro-rgb-7-1-usb-negro-7169/"
+},
+{
+"tipo": "caro",
+"id": "mouse-gamer-trust-bayo-ii-ergo-wired-black",
+"producto": "Mouse Gamer Trust Bayo Ii Ergo Wired Black",
+"tienda": "Nickhard",
+"precio": 43140.0,
+"mediana_otras": 30734,
+"dif_pct": 40.4,
+"url": "https://nickhard.com.ar/productos/mouse-gamer-trust-bayo-ii-ergo-wired-black/"
 },
 {
 "tipo": "caro",
@@ -715,20 +745,10 @@
 "tipo": "caro",
 "id": "fuente-aureox-500w-arxe-500",
 "producto": "Fuente Generica Aureox Energy Series 500W ARXE-500",
-"tienda": "Gaming City",
-"precio": 31409.0,
-"mediana_otras": 22301,
-"dif_pct": 40.8,
-"url": "https://www.gamingcity.com.ar/fuentes-fuente-500w-aureox-arxe-500--det--5922"
-},
-{
-"tipo": "caro",
-"id": "fuente-aureox-500w-arxe-500",
-"producto": "Fuente Generica Aureox Energy Series 500W ARXE-500",
 "tienda": "Nickhard",
-"precio": 34740.0,
+"precio": 35940.0,
 "mediana_otras": 22301,
-"dif_pct": 55.8,
+"dif_pct": 61.2,
 "url": "https://nickhard.com.ar/productos/fuente-aureox-500w-arxe-500/"
 },
 {
@@ -747,8 +767,8 @@
 "producto": "Monitor Gamer AOC 24″ 180Hz FHD 1MS Fast IPS Gaming 24G42E",
 "tienda": "Slot One",
 "precio": 258690.77,
-"mediana_otras": 441228,
-"dif_pct": -41.4,
+"mediana_otras": 443328,
+"dif_pct": -41.6,
 "url": "https://www.slot-one.com.ar/productos/monitor-aoc-led-24-24g42e-180hz-ips-fhd-0-5ms-g-sync1/?entry_path=category"
 },
 {
@@ -896,9 +916,9 @@
 "id": "web-cam-kelyx-1080p-full-hd-c-microfono",
 "producto": "Web Cam Kelyx 1080p Full Hd C/microfono",
 "tienda": "Nickhard",
-"precio": 29340.0,
+"precio": 30540.0,
 "mediana_otras": 18824,
-"dif_pct": 55.9,
+"dif_pct": 62.2,
 "url": "https://nickhard.com.ar/productos/webcam-kelyx-1080p-full-hd-c-microfono-1t6et/"
 },
 {
@@ -1077,8 +1097,8 @@
 "producto": "Fuente MSI MAG A650BN 650W 80 Plus Bronze (9627)",
 "tienda": "Backup Computación",
 "precio": 127170.0,
-"mediana_otras": 89823,
-"dif_pct": 41.6,
+"mediana_otras": 90546,
+"dif_pct": 40.4,
 "url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a650bn-650w-80-plus-bronze/"
 },
 {
@@ -1166,9 +1186,9 @@
 "id": "mouse-wireless-genius-nx-7125-chocolate",
 "producto": "Mouse Genius Nx-7125 Chocolate Wireless",
 "tienda": "Nickhard",
-"precio": 25740.0,
+"precio": 26340.0,
 "mediana_otras": 13494,
-"dif_pct": 90.7,
+"dif_pct": 95.2,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-genius-nx-7125-chocolate/"
 },
 {
@@ -1276,9 +1296,9 @@
 "id": "mouse-trust-carve-con-cable-usb-para-oficina-negro",
 "producto": "Mouse Trust Carve con cable USB para Oficina negro",
 "tienda": "Nickhard",
-"precio": 20340.0,
+"precio": 20940.0,
 "mediana_otras": 8746,
-"dif_pct": 132.6,
+"dif_pct": 139.4,
 "url": "https://nickhard.com.ar/productos/mouse-trust-carve-con-cable-usb-para-oficina-negro/"
 },
 {
@@ -1296,9 +1316,9 @@
 "id": "mouse-trust-matt-primo-wireless-black",
 "producto": "Mouse Trust Matt Primo Wireless Black",
 "tienda": "Nickhard",
-"precio": 23940.0,
+"precio": 25140.0,
 "mediana_otras": 10559,
-"dif_pct": 126.7,
+"dif_pct": 138.1,
 "url": "https://nickhard.com.ar/productos/mouse-trust-matt-primo-wireless-black/"
 },
 {
@@ -1306,9 +1326,9 @@
 "id": "mouse-trust-jacx-gxt930",
 "producto": "Mouse Trust Jacx Gxt930",
 "tienda": "Nickhard",
-"precio": 23940.0,
+"precio": 25140.0,
 "mediana_otras": 11956,
-"dif_pct": 100.2,
+"dif_pct": 110.3,
 "url": "https://nickhard.com.ar/productos/mouse-trust-jacx-gxt930/"
 },
 {
@@ -1316,9 +1336,9 @@
 "id": "mouse-trust-mydo-silent-wireless-eco-blue",
 "producto": "Mouse Trust Mydo Silent Wireless Eco Blue",
 "tienda": "Nickhard",
-"precio": 26940.0,
+"precio": 27540.0,
 "mediana_otras": 14917,
-"dif_pct": 80.6,
+"dif_pct": 84.6,
 "url": "https://nickhard.com.ar/productos/mouse-trust-mydo-silent-wireless-eco-blue/"
 },
 {
@@ -1326,9 +1346,9 @@
 "id": "mouse-trust-zaya-wrl-recargable-blk",
 "producto": "Mouse Trust Zaya Wrl recargable Blk",
 "tienda": "Nickhard",
-"precio": 25740.0,
+"precio": 26940.0,
 "mediana_otras": 14012,
-"dif_pct": 83.7,
+"dif_pct": 92.3,
 "url": "https://nickhard.com.ar/productos/mouse-trust-zaya-wrl-recargable-blk/"
 },
 {
@@ -1336,9 +1356,9 @@
 "id": "mouse-trust-voca-confort",
 "producto": "Mouse Trust Voca Confort",
 "tienda": "Nickhard",
-"precio": 26340.0,
+"precio": 27540.0,
 "mediana_otras": 14613,
-"dif_pct": 80.3,
+"dif_pct": 88.5,
 "url": "https://nickhard.com.ar/productos/mouse-trust-voca-confort/"
 },
 {
@@ -1346,9 +1366,9 @@
 "id": "mouse-inal-mbrico-trust-sura-c-modo-con-rueda-met-lica-negro",
 "producto": "Mouse inalámbrico Trust Sura Cómodo con Rueda Metálica negro",
 "tienda": "Nickhard",
-"precio": 27540.0,
+"precio": 28740.0,
 "mediana_otras": 18563,
-"dif_pct": 48.4,
+"dif_pct": 54.8,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-trust-sura-comodo-con-rueda-metalica-negro/"
 },
 {
@@ -1356,9 +1376,9 @@
 "id": "mouse-trust-fyda-eco",
 "producto": "Mouse Trust Fyda Eco",
 "tienda": "Nickhard",
-"precio": 28140.0,
+"precio": 29340.0,
 "mediana_otras": 17074,
-"dif_pct": 64.8,
+"dif_pct": 71.8,
 "url": "https://nickhard.com.ar/productos/mouse-trust-fyda-eco/"
 },
 {
@@ -1366,9 +1386,9 @@
 "id": "mouse-trust-gaming-eco-ybar-gxt922",
 "producto": "Mouse Trust Gaming Eco Ybar Gxt922",
 "tienda": "Nickhard",
-"precio": 31740.0,
+"precio": 32940.0,
 "mediana_otras": 20626,
-"dif_pct": 53.9,
+"dif_pct": 59.7,
 "url": "https://nickhard.com.ar/productos/mouse-trust-gaming-eco-ybar-gxt922/"
 },
 {
@@ -1376,10 +1396,20 @@
 "id": "mouse-gamer-trust-qudos-rgb-gxt900",
 "producto": "Mouse gamer Trust Qudos RGB GXT900",
 "tienda": "Nickhard",
-"precio": 32340.0,
+"precio": 34140.0,
 "mediana_otras": 21073,
-"dif_pct": 53.5,
+"dif_pct": 62.0,
 "url": "https://nickhard.com.ar/productos/mouse-gamer-trust-qudos-rgb-gxt900/"
+},
+{
+"tipo": "caro",
+"id": "mouse-gamer-gxtrust-929w-helox-inal-mbrico-recargable-ultral",
+"producto": "Mouse gamer Gxtrust 929W Helox inalámbrico recargable Ultraliviano RGB blanco",
+"tienda": "Nickhard",
+"precio": 41340.0,
+"mediana_otras": 29250,
+"dif_pct": 41.3,
+"url": "https://nickhard.com.ar/productos/mouse-gamer-gxtrust-929w-helox-inalambrico-recargable-ultraliviano-rgb-blanco/"
 },
 {
 "tipo": "caro",
@@ -1393,12 +1423,22 @@
 },
 {
 "tipo": "caro",
+"id": "teclado-trust-primo-silencioso-y-resistente-a-salpicaduras-u",
+"producto": "Teclado Trust Primo silencioso y resistente A Salpicaduras USB negro",
+"tienda": "Nickhard",
+"precio": 29940.0,
+"mediana_otras": 21242,
+"dif_pct": 40.9,
+"url": "https://nickhard.com.ar/productos/teclado-trust-primo-silencioso-y-resistente-a-salpicaduras-usb-negro/"
+},
+{
+"tipo": "caro",
 "id": "teclado-gamer-trust-azor-gxt-835-idioma-ingles",
 "producto": "Teclado gamer Trust Azor GXT 835 / Idioma inglés",
 "tienda": "Nickhard",
-"precio": 35940.0,
+"precio": 37140.0,
 "mediana_otras": 25620,
-"dif_pct": 40.3,
+"dif_pct": 45.0,
 "url": "https://nickhard.com.ar/productos/teclado-gamer-trust-azor-gxt-835-idioma-ingles/"
 },
 {
@@ -1406,9 +1446,9 @@
 "id": "cooler-fan-120mm-argb-pmw-raidmax-infinita-air-black-1",
 "producto": "Cooler Fan 120Mm Argb Pmw Raidmax Infinita-Air Black",
 "tienda": "Nickhard",
-"precio": 28740.0,
+"precio": 29940.0,
 "mediana_otras": 16410,
-"dif_pct": 75.1,
+"dif_pct": 82.4,
 "url": "https://nickhard.com.ar/productos/cooler-fan-120mm-argb-pmw-raidmax-infinita-air-black/"
 },
 {
@@ -1416,9 +1456,9 @@
 "id": "cooler-fan-120mm-argb-pmw-raidmax-infinita-air-white-1",
 "producto": "Cooler Fan 120mm ARGB PMW Raidmax Infinita-Air White",
 "tienda": "Nickhard",
-"precio": 28740.0,
+"precio": 29940.0,
 "mediana_otras": 16339,
-"dif_pct": 75.9,
+"dif_pct": 83.2,
 "url": "https://nickhard.com.ar/productos/cooler-fan-120mm-argb-pmw-raidmax-infinita-air-white/"
 },
 {
@@ -1426,9 +1466,9 @@
 "id": "mouse-gamer-tt-esports-talon-elite-combo-rgb-black",
 "producto": "Mouse Gamer Tt Esports Talon Elite Combo RGB Black",
 "tienda": "Nickhard",
-"precio": 31140.0,
+"precio": 32340.0,
 "mediana_otras": 18908,
-"dif_pct": 64.7,
+"dif_pct": 71.0,
 "url": "https://nickhard.com.ar/productos/mouse-gamer-tt-esports-talon-elite-combo-rgb-black/"
 },
 {
@@ -1436,9 +1476,9 @@
 "id": "soporte-intelaid-plegable-para-notebook-apto-10-a-17-5kg",
 "producto": "Soporte Intelaid Plegable Para Notebook Apto 10 A 17 5kg",
 "tienda": "Nickhard",
-"precio": 52140.0,
+"precio": 54540.0,
 "mediana_otras": 36225,
-"dif_pct": 43.9,
+"dif_pct": 50.6,
 "url": "https://nickhard.com.ar/productos/soporte-intelaid-plegable-para-notebook-apto-10-a-17-5kg/"
 },
 {
@@ -1446,9 +1486,9 @@
 "id": "cooler-fan-120mm-argb-pmw-raidmax-x-air-black-1",
 "producto": "Cooler Fan 120Mm Argb Pmw Raidmax X-Air Black",
 "tienda": "Nickhard",
-"precio": 26940.0,
+"precio": 28140.0,
 "mediana_otras": 14301,
-"dif_pct": 88.4,
+"dif_pct": 96.8,
 "url": "https://nickhard.com.ar/productos/cooler-fan-120mm-argb-pmw-raidmax-x-air-black/"
 },
 {
@@ -1456,9 +1496,9 @@
 "id": "cooler-fan-120mm-argb-pmw-raidmax-x-air-white-1",
 "producto": "Cooler Fan 120mm ARGB PMW Raidmax X-Air White",
 "tienda": "Nickhard",
-"precio": 26940.0,
+"precio": 28140.0,
 "mediana_otras": 14014,
-"dif_pct": 92.2,
+"dif_pct": 100.8,
 "url": "https://nickhard.com.ar/productos/cooler-fan-120mm-argb-pmw-raidmax-x-air-white/"
 },
 {
@@ -1466,9 +1506,9 @@
 "id": "accesorios-funda-de-silicona-trust-joystick-xbox-trans-gxt74",
 "producto": "Accesorios Funda De Silicona Trust Joystick Xbox Trans GXT749",
 "tienda": "Nickhard",
-"precio": 31140.0,
+"precio": 32340.0,
 "mediana_otras": 17976,
-"dif_pct": 73.2,
+"dif_pct": 79.9,
 "url": "https://nickhard.com.ar/productos/accesorios-funda-de-silicona-trust-joystick-xbox-trans-gxt749/"
 },
 {
@@ -1476,9 +1516,9 @@
 "id": "accesorios-trust-grip-joystick-x4-gxt267",
 "producto": "Accesorios Trust Grip Joystick X4 GXT267",
 "tienda": "Nickhard",
-"precio": 27540.0,
+"precio": 28740.0,
 "mediana_otras": 14631,
-"dif_pct": 88.2,
+"dif_pct": 96.4,
 "url": "https://nickhard.com.ar/productos/accesorios-trust-grip-joystick-x4-gxt267/"
 },
 {
@@ -1486,9 +1526,9 @@
 "id": "auricular-genius-hs-200c-single-jack-cable",
 "producto": "Auricular Genius HS-200C Single Jack Cable",
 "tienda": "Nickhard",
-"precio": 21540.0,
+"precio": 22740.0,
 "mediana_otras": 8474,
-"dif_pct": 154.2,
+"dif_pct": 168.4,
 "url": "https://nickhard.com.ar/productos/auricular-genius-hs-200c-single-jack-cable/"
 },
 {
@@ -1496,9 +1536,9 @@
 "id": "auricular-genius-rs2-hs-300n-foldable-single-jack-cable",
 "producto": "Auricular Genius Rs2 Hs-300n Foldable Single Jack Cable",
 "tienda": "Nickhard",
-"precio": 27540.0,
+"precio": 28740.0,
 "mediana_otras": 15113,
-"dif_pct": 82.2,
+"dif_pct": 90.2,
 "url": "https://nickhard.com.ar/productos/auricular-genius-rs2-hs-300n-foldable-single-jack-cable/"
 },
 {
@@ -1506,9 +1546,9 @@
 "id": "auricular-trust-primo-touch-bt-mint",
 "producto": "Auricular Trust Primo Touch Bt Mint",
 "tienda": "Nickhard",
-"precio": 31140.0,
+"precio": 32340.0,
 "mediana_otras": 18883,
-"dif_pct": 64.9,
+"dif_pct": 71.3,
 "url": "https://nickhard.com.ar/productos/auricular-trust-primo-touch-bt-mint/"
 },
 {
@@ -1516,9 +1556,9 @@
 "id": "mouse-aureox-lasersight-white-gaming-gm400w",
 "producto": "Mouse Aureox Lasersight White Gaming Gm400W",
 "tienda": "Nickhard",
-"precio": 32940.0,
+"precio": 34740.0,
 "mediana_otras": 22081,
-"dif_pct": 49.2,
+"dif_pct": 57.3,
 "url": "https://nickhard.com.ar/productos/mouse-aureox-lasersight-white-gaming-gm400w/"
 },
 {
@@ -1536,9 +1576,9 @@
 "id": "mouse-gamer-trust-felox-pink-gxt109p",
 "producto": "Mouse Gamer Trust Felox Pink Gxt109P",
 "tienda": "Nickhard",
-"precio": 29340.0,
+"precio": 30540.0,
 "mediana_otras": 17614,
-"dif_pct": 66.6,
+"dif_pct": 73.4,
 "url": "https://nickhard.com.ar/productos/mouse-gamer-trust-felox-pink-gxt109p/"
 },
 {
@@ -1546,9 +1586,9 @@
 "id": "mouse-gamer-trust-felox-white-gxt109w",
 "producto": "Mouse Gamer Trust Felox White Gxt109W",
 "tienda": "Nickhard",
-"precio": 29940.0,
+"precio": 31140.0,
 "mediana_otras": 18244,
-"dif_pct": 64.1,
+"dif_pct": 70.7,
 "url": "https://nickhard.com.ar/productos/mouse-gamer-trust-felox-white-gxt109w/"
 },
 {
@@ -1556,9 +1596,9 @@
 "id": "mouse-mini-wireless-genius-nx-9000bt-gold-recargable",
 "producto": "Mouse Mini Wireless Genius NX-9000BT Gold Recargable",
 "tienda": "Nickhard",
-"precio": 25140.0,
+"precio": 25740.0,
 "mediana_otras": 12792,
-"dif_pct": 96.5,
+"dif_pct": 101.2,
 "url": "https://nickhard.com.ar/productos/mouse-mini-wireless-genius-nx-9000bt-gold-recargable/"
 },
 {
@@ -1566,9 +1606,9 @@
 "id": "mouse-mini-wireless-genius-nx-9000bt-silver-recargable",
 "producto": "Mouse Mini Wireless Genius NX-9000BT Silver Recargable",
 "tienda": "Nickhard",
-"precio": 25140.0,
+"precio": 25740.0,
 "mediana_otras": 12792,
-"dif_pct": 96.5,
+"dif_pct": 101.2,
 "url": "https://nickhard.com.ar/productos/mouse-mini-wireless-genius-nx-9000bt-silver-recargable/"
 },
 {
@@ -1586,19 +1626,29 @@
 "id": "mouse-pad-trust-bigfoot-red",
 "producto": "Mouse Pad Trust Bigfoot Red",
 "tienda": "Nickhard",
-"precio": 24540.0,
+"precio": 25740.0,
 "mediana_otras": 12143,
-"dif_pct": 102.1,
+"dif_pct": 112.0,
 "url": "https://nickhard.com.ar/productos/mouse-pad-trust-bigfoot-red/"
+},
+{
+"tipo": "caro",
+"id": "mouse-trust-fyda-multidispositivo-wireless",
+"producto": "Mouse Trust Fyda Multidispositivo Wireless",
+"tienda": "Nickhard",
+"precio": 38940.0,
+"mediana_otras": 27043,
+"dif_pct": 44.0,
+"url": "https://nickhard.com.ar/productos/mouse-trust-fyda-multidispositivo-wireless/"
 },
 {
 "tipo": "caro",
 "id": "mouse-trust-fyda-wireless-eco",
 "producto": "Mouse Trust Fyda Wireless Eco",
 "tienda": "Nickhard",
-"precio": 34140.0,
+"precio": 35340.0,
 "mediana_otras": 22567,
-"dif_pct": 51.3,
+"dif_pct": 56.6,
 "url": "https://nickhard.com.ar/productos/mouse-trust-fyda-wireless-eco/"
 },
 {
@@ -1606,9 +1656,9 @@
 "id": "mouse-trust-gaming-ybar-wireless-black-gxt923",
 "producto": "Mouse Trust Gaming Ybar Wireless Black Gxt923",
 "tienda": "Nickhard",
-"precio": 37740.0,
+"precio": 39540.0,
 "mediana_otras": 26914,
-"dif_pct": 40.2,
+"dif_pct": 46.9,
 "url": "https://nickhard.com.ar/productos/mouse-trust-gaming-ybar-wireless-black-gxt923/"
 },
 {
@@ -1616,9 +1666,9 @@
 "id": "mouse-trust-gaming-ybar-wireless-white-gxt923w",
 "producto": "Mouse Trust Gaming Ybar Wireless White Gxt923W",
 "tienda": "Nickhard",
-"precio": 37740.0,
+"precio": 39540.0,
 "mediana_otras": 26914,
-"dif_pct": 40.2,
+"dif_pct": 46.9,
 "url": "https://nickhard.com.ar/productos/mouse-trust-gaming-ybar-wireless-white-gxt923w/"
 },
 {
@@ -1636,9 +1686,9 @@
 "id": "mouse-trust-primo-bluethoot-black",
 "producto": "Mouse Trust Primo Bluethoot Black",
 "tienda": "Nickhard",
-"precio": 25740.0,
+"precio": 26940.0,
 "mediana_otras": 13754,
-"dif_pct": 87.1,
+"dif_pct": 95.9,
 "url": "https://nickhard.com.ar/productos/mouse-trust-primo-bluethoot-black/"
 },
 {
@@ -1646,9 +1696,9 @@
 "id": "mouse-trust-puck-wrl-recargable-blue",
 "producto": "Mouse Trust Puck Wrl Recargable Blue",
 "tienda": "Nickhard",
-"precio": 34740.0,
+"precio": 35940.0,
 "mediana_otras": 23901,
-"dif_pct": 45.4,
+"dif_pct": 50.4,
 "url": "https://nickhard.com.ar/productos/mouse-trust-puck-wrl-recargable-blue/"
 },
 {
@@ -1656,9 +1706,9 @@
 "id": "mouse-trust-sketch-silent-wireless-blue",
 "producto": "Mouse Trust Sketch Silent Wireless Blue",
 "tienda": "Nickhard",
-"precio": 27540.0,
+"precio": 28740.0,
 "mediana_otras": 15708,
-"dif_pct": 75.3,
+"dif_pct": 83.0,
 "url": "https://nickhard.com.ar/productos/mouse-trust-sketch-silent-wireless-blue/"
 },
 {
@@ -1666,9 +1716,9 @@
 "id": "mouse-trust-sketch-silent-wireless-red",
 "producto": "Mouse Trust Sketch Silent Wireless Red",
 "tienda": "Nickhard",
-"precio": 27540.0,
+"precio": 28740.0,
 "mediana_otras": 15708,
-"dif_pct": 75.3,
+"dif_pct": 83.0,
 "url": "https://nickhard.com.ar/productos/mouse-trust-sketch-silent-wireless-red/"
 },
 {
@@ -1676,9 +1726,9 @@
 "id": "mouse-trust-ybar-gaming-eco-white-gxt922w",
 "producto": "Mouse Trust Ybar Gaming Eco White Gxt922W",
 "tienda": "Nickhard",
-"precio": 36540.0,
+"precio": 38340.0,
 "mediana_otras": 26083,
-"dif_pct": 40.1,
+"dif_pct": 47.0,
 "url": "https://nickhard.com.ar/productos/mouse-trust-ybar-gaming-eco-white-gxt922w/"
 },
 {
@@ -1686,9 +1736,9 @@
 "id": "mouse-trust-yvi-multi-device-wireless-black",
 "producto": "Mouse Trust Yvi Multi-device Wireless Black",
 "tienda": "Nickhard",
-"precio": 28140.0,
+"precio": 29340.0,
 "mediana_otras": 16791,
-"dif_pct": 67.6,
+"dif_pct": 74.7,
 "url": "https://nickhard.com.ar/productos/mouse-trust-yvi-multi-device-wireless-black/"
 },
 {
@@ -1696,9 +1746,9 @@
 "id": "mouse-trust-yvi-multi-device-wireless-blue",
 "producto": "Mouse Trust Yvi Multi-Device Wireless Blue",
 "tienda": "Nickhard",
-"precio": 28140.0,
+"precio": 29340.0,
 "mediana_otras": 16791,
-"dif_pct": 67.6,
+"dif_pct": 74.7,
 "url": "https://nickhard.com.ar/productos/mouse-trust-yvi-multi-device-wireless-blue/"
 },
 {
@@ -1706,9 +1756,9 @@
 "id": "mouse-trust-yvi-multi-device-wireless-white",
 "producto": "Mouse Trust Yvi Multi-Device Wireless White",
 "tienda": "Nickhard",
-"precio": 28140.0,
+"precio": 29340.0,
 "mediana_otras": 16791,
-"dif_pct": 67.6,
+"dif_pct": 74.7,
 "url": "https://nickhard.com.ar/productos/mouse-trust-yvi-multi-device-wireless-white/"
 },
 {
@@ -1716,9 +1766,9 @@
 "id": "mouse-trust-yvi-wireless-eco-black",
 "producto": "Mouse Trust Yvi Wireless Eco Black",
 "tienda": "Nickhard",
-"precio": 23340.0,
+"precio": 24540.0,
 "mediana_otras": 11087,
-"dif_pct": 110.5,
+"dif_pct": 121.3,
 "url": "https://nickhard.com.ar/productos/mouse-trust-yvi-wireless-eco-black/"
 },
 {
@@ -1726,9 +1776,9 @@
 "id": "mouse-trust-yvi-wireless-eco-blue",
 "producto": "Mouse Trust Yvi Wireless Eco Blue",
 "tienda": "Nickhard",
-"precio": 23340.0,
+"precio": 24540.0,
 "mediana_otras": 11087,
-"dif_pct": 110.5,
+"dif_pct": 121.3,
 "url": "https://nickhard.com.ar/productos/mouse-trust-yvi-wireless-eco-blue/"
 },
 {
@@ -1736,9 +1786,9 @@
 "id": "mouse-trust-yvi-wireless-eco-red",
 "producto": "Mouse Trust Yvi Wireless Eco Red",
 "tienda": "Nickhard",
-"precio": 23340.0,
+"precio": 24540.0,
 "mediana_otras": 11087,
-"dif_pct": 110.5,
+"dif_pct": 121.3,
 "url": "https://nickhard.com.ar/productos/mouse-trust-yvi-wireless-eco-red/"
 },
 {
@@ -1746,9 +1796,9 @@
 "id": "mouse-trust-zaya-wireless-recargable-blue",
 "producto": "Mouse Trust Zaya Wireless Recargable Blue",
 "tienda": "Nickhard",
-"precio": 25740.0,
+"precio": 26940.0,
 "mediana_otras": 13739,
-"dif_pct": 87.3,
+"dif_pct": 96.1,
 "url": "https://nickhard.com.ar/productos/mouse-trust-zaya-wireless-recargable-blue/"
 },
 {
@@ -1756,9 +1806,9 @@
 "id": "mouse-wireless-genius-nx-7125-iron-gray",
 "producto": "Mouse Wireless Genius NX-7125 Iron/Gray",
 "tienda": "Nickhard",
-"precio": 25740.0,
+"precio": 26340.0,
 "mediana_otras": 13494,
-"dif_pct": 90.7,
+"dif_pct": 95.2,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-genius-nx-7125-iron-gray/"
 },
 {
@@ -1766,9 +1816,9 @@
 "id": "mouse-wireless-genius-nx-7125-silver",
 "producto": "Mouse Wireless Genius NX-7125 Silver",
 "tienda": "Nickhard",
-"precio": 25740.0,
+"precio": 26340.0,
 "mediana_otras": 12991,
-"dif_pct": 98.1,
+"dif_pct": 102.8,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-genius-nx-7125-silver/"
 },
 {
@@ -1776,9 +1826,9 @@
 "id": "mouse-wireless-genius-nx-8080s-bt-2-4ghz-black",
 "producto": "Mouse Wireless Genius NX-8080S BT-2.4Ghz Black",
 "tienda": "Nickhard",
-"precio": 29940.0,
+"precio": 31740.0,
 "mediana_otras": 18760,
-"dif_pct": 59.6,
+"dif_pct": 69.2,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-genius-nx-8080s-bt-2-4ghz-black/"
 },
 {
@@ -1786,9 +1836,9 @@
 "id": "mouse-wireless-mini-genius-ergo-9000s-2-4g-bt-blue",
 "producto": "Mouse Wireless Mini Genius Ergo 9000S 2.4G/BT Blue",
 "tienda": "Nickhard",
-"precio": 25140.0,
+"precio": 26340.0,
 "mediana_otras": 12974,
-"dif_pct": 93.8,
+"dif_pct": 103.0,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-mini-genius-ergo-9000s-2-4g-bt-blue/"
 },
 {
@@ -1796,9 +1846,9 @@
 "id": "mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pine-wo",
 "producto": "Mouse Wireless Mini Genius Ergo 9000S Pro Recargable Pine/Wood",
 "tienda": "Nickhard",
-"precio": 29340.0,
+"precio": 30540.0,
 "mediana_otras": 19139,
-"dif_pct": 53.3,
+"dif_pct": 59.6,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-mini-genius-ergo-9000s-pro-recargable-pine-wood/"
 },
 {
@@ -1806,9 +1856,9 @@
 "id": "mouse-wireless-recargable-genius-eco-8015-chocolate",
 "producto": "Mouse Wireless Recargable Genius ECO-8015 Chocolate",
 "tienda": "Nickhard",
-"precio": 29340.0,
+"precio": 30540.0,
 "mediana_otras": 17599,
-"dif_pct": 66.7,
+"dif_pct": 73.5,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-recargable-genius-eco-8015-chocolate/"
 },
 {
@@ -1816,9 +1866,9 @@
 "id": "mouse-wireless-recargable-genius-eco-8015-iron-gray",
 "producto": "Mouse Wireless Recargable Genius ECO-8015 Iron Gray",
 "tienda": "Nickhard",
-"precio": 29340.0,
+"precio": 30540.0,
 "mediana_otras": 17620,
-"dif_pct": 66.5,
+"dif_pct": 73.3,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-recargable-genius-eco-8015-iron-gray/"
 },
 {
@@ -1826,9 +1876,9 @@
 "id": "mouse-wireless-recargable-genius-eco-8015-silver",
 "producto": "Mouse Wireless Recargable Genius ECO-8015 Silver",
 "tienda": "Nickhard",
-"precio": 31140.0,
+"precio": 32340.0,
 "mediana_otras": 19595,
-"dif_pct": 58.9,
+"dif_pct": 65.0,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-recargable-genius-eco-8015-silver/"
 },
 {
@@ -1836,9 +1886,9 @@
 "id": "mouse-wireless-recargable-genius-eco-8100-black",
 "producto": "Mouse Wireless Recargable Genius Eco-8100 Black",
 "tienda": "Nickhard",
-"precio": 30540.0,
+"precio": 31740.0,
 "mediana_otras": 18594,
-"dif_pct": 64.3,
+"dif_pct": 70.7,
 "url": "https://nickhard.com.ar/productos/mouse-wireless-recargable-genius-eco-8100-black/"
 },
 {
@@ -1846,9 +1896,9 @@
 "id": "combo-teclado-mouse-trust-primo-black-usb-silencioso",
 "producto": "Combo Teclado + Mouse Trust Primo Black USB Silencioso",
 "tienda": "Nickhard",
-"precio": 32340.0,
+"precio": 33540.0,
 "mediana_otras": 21921,
-"dif_pct": 47.5,
+"dif_pct": 53.0,
 "url": "https://nickhard.com.ar/productos/combo-teclado-mouse-trust-primo-black-usb-silencioso/"
 },
 {
@@ -1856,9 +1906,9 @@
 "id": "mouse-trust-mydo-silent-wireless-black",
 "producto": "Mouse Trust Mydo Silent Wireless Black",
 "tienda": "Nickhard",
-"precio": 26940.0,
+"precio": 28140.0,
 "mediana_otras": 14414,
-"dif_pct": 86.9,
+"dif_pct": 95.2,
 "url": "https://nickhard.com.ar/productos/mouse-trust-mydo-silent-wireless-black/"
 },
 {
@@ -1866,9 +1916,9 @@
 "id": "mouse-trust-nito-wireless-black",
 "producto": "Mouse Trust Nito Wireless Black",
 "tienda": "Nickhard",
-"precio": 32340.0,
+"precio": 33540.0,
 "mediana_otras": 21638,
-"dif_pct": 49.5,
+"dif_pct": 55.0,
 "url": "https://nickhard.com.ar/productos/mouse-trust-nito-wireless-black/"
 },
 {
@@ -1876,9 +1926,9 @@
 "id": "teclado-mouse-combo-usb-genius-km-123-black",
 "producto": "Teclado + Mouse Combo USB Genius KM-123 Black",
 "tienda": "Nickhard",
-"precio": 28140.0,
+"precio": 29340.0,
 "mediana_otras": 16500,
-"dif_pct": 70.5,
+"dif_pct": 77.8,
 "url": "https://nickhard.com.ar/productos/teclado-mouse-combo-usb-genius-km-123-black/"
 },
 {
@@ -1886,9 +1936,9 @@
 "id": "teclado-mouse-wireless-genius-luxemate-q8100-black",
 "producto": "Teclado + Mouse Wireless Genius Luxemate Q8100 Black",
 "tienda": "Nickhard",
-"precio": 37740.0,
+"precio": 39540.0,
 "mediana_otras": 26159,
-"dif_pct": 44.3,
+"dif_pct": 51.2,
 "url": "https://nickhard.com.ar/productos/teclado-mouse-wireless-genius-luxemate-q8100-black/"
 },
 {
@@ -1896,9 +1946,9 @@
 "id": "teclado-gamer-led-trust-ziva-es",
 "producto": "Teclado Gamer Led Trust Ziva Es",
 "tienda": "Nickhard",
-"precio": 29940.0,
+"precio": 31140.0,
 "mediana_otras": 18253,
-"dif_pct": 64.0,
+"dif_pct": 70.6,
 "url": "https://nickhard.com.ar/productos/teclado-gamer-led-trust-ziva-es/"
 },
 {
@@ -1906,19 +1956,29 @@
 "id": "teclado-trust-bluethooth-basics-es",
 "producto": "Teclado Trust Bluethooth Basics ES",
 "tienda": "Nickhard",
-"precio": 37740.0,
+"precio": 38940.0,
 "mediana_otras": 26099,
-"dif_pct": 44.6,
+"dif_pct": 49.2,
 "url": "https://nickhard.com.ar/productos/teclado-trust-bluethooth-basics-es/"
+},
+{
+"tipo": "caro",
+"id": "teclado-trust-thado-tkl-black-es-gxt833",
+"producto": "Teclado Trust Thado Tkl Black Es GXT833",
+"tienda": "Nickhard",
+"precio": 43740.0,
+"mediana_otras": 30725,
+"dif_pct": 42.4,
+"url": "https://nickhard.com.ar/productos/teclado-trust-thado-tkl-black-es-gxt833/"
 },
 {
 "tipo": "caro",
 "id": "teclado-usb-genius-kb-117-black",
 "producto": "Teclado USB Genius KB-117 Black",
 "tienda": "Nickhard",
-"precio": 23340.0,
+"precio": 24540.0,
 "mediana_otras": 11061,
-"dif_pct": 111.0,
+"dif_pct": 121.9,
 "url": "https://nickhard.com.ar/productos/teclado-usb-genius-kb-117-black/"
 },
 {
@@ -1926,9 +1986,9 @@
 "id": "trust-gxt266-thumb-ps5-grip-joystick-x4",
 "producto": "Trust GXT266 Thumb PS5 Grip Joystick X4",
 "tienda": "Nickhard",
-"precio": 31140.0,
+"precio": 32340.0,
 "mediana_otras": 19067,
-"dif_pct": 63.3,
+"dif_pct": 69.6,
 "url": "https://nickhard.com.ar/productos/trust-gxt266-thumb-ps5-grip-joystick-x4/"
 },
 {
@@ -1936,9 +1996,9 @@
 "id": "auricular-mic-headset-genius-hs-04su-dual-plug",
 "producto": "Auricular + Mic Headset Genius HS-04SU Dual Plug",
 "tienda": "Nickhard",
-"precio": 28740.0,
+"precio": 38940.0,
 "mediana_otras": 16503,
-"dif_pct": 74.2,
+"dif_pct": 136.0,
 "url": "https://nickhard.com.ar/productos/auricular-mic-headset-genius-hs-04su-dual-plug/"
 },
 {
@@ -1946,10 +2006,20 @@
 "id": "mouse-gamer-gx-gaming-scorpion-m6-600-black",
 "producto": "Mouse Gamer Gx Gaming Scorpion M6-600 Black",
 "tienda": "Nickhard",
-"precio": 34140.0,
+"precio": 35340.0,
 "mediana_otras": 23969,
-"dif_pct": 42.4,
+"dif_pct": 47.4,
 "url": "https://nickhard.com.ar/productos/mouse-gamer-gx-gaming-scorpion-m6-600-black/"
+},
+{
+"tipo": "caro",
+"id": "mouse-gamer-gx-gaming-scorpion-m8-610-wg-black",
+"producto": "Mouse Gamer Gx Gaming Scorpion M8-610 Wg Black",
+"tienda": "Nickhard",
+"precio": 37740.0,
+"mediana_otras": 26056,
+"dif_pct": 44.8,
+"url": "https://nickhard.com.ar/productos/mouse-gamer-gx-gaming-scorpion-m8-610-wg-black/"
 },
 {
 "tipo": "caro",
@@ -2076,9 +2146,9 @@
 "id": "combo-gamer-raptor-teclado-membrana-mouse-4-botones",
 "producto": "Combo Gamer Raptor Teclado Membrana + Mouse 4 botones",
 "tienda": "Nickhard",
-"precio": 33540.0,
+"precio": 34740.0,
 "mediana_otras": 21360,
-"dif_pct": 57.0,
+"dif_pct": 62.6,
 "url": "https://nickhard.com.ar/productos/combo-gamer-raptor-teclado-membrana-mouse-4-botones-l4p9c/"
 },
 {
@@ -2167,8 +2237,8 @@
 "producto": "Auricular Gamer Raptor Shadow Core RGB 7.1 cancelacion sonido USB",
 "tienda": "Backup Computación",
 "precio": 54990.0,
-"mediana_otras": 38297,
-"dif_pct": 43.6,
+"mediana_otras": 39197,
+"dif_pct": 40.3,
 "url": "https://backupcomputacion.com.ar/producto/auricular-gamer-raptor-shadow-core-rgb-7-1-cancelacion-sonido-usb-2184/"
 },
 {
@@ -2212,23 +2282,13 @@
 "url": "https://backupcomputacion.com.ar/producto/mouse-corsair-harpoon-rgb-wireless-slipstream-0750/"
 },
 {
-"tipo": "caro",
-"id": "teclado-corsair-k55-rgb-pro-gaming-macro-key",
-"producto": "Teclado Corsair K55 RGB PRO Gaming Macro Key",
-"tienda": "Backup Computación",
-"precio": 74790.0,
-"mediana_otras": 52918,
-"dif_pct": 41.3,
-"url": "https://backupcomputacion.com.ar/producto/teclado-corsair-k55-rgb-pro-gaming-macro-key-1835/"
-},
-{
 "tipo": "barato",
 "id": "mouse-corsair-katar-elite-wireless",
 "producto": "Mouse Corsair Katar Elite Wireless",
 "tienda": "Slot One",
 "precio": 69225.68,
-"mediana_otras": 122373,
-"dif_pct": -43.4,
+"mediana_otras": 125073,
+"dif_pct": -44.7,
 "url": "https://www.slot-one.com.ar/productos/mouse-corsair-katar-elite-wireless/?entry_path=category"
 },
 {
@@ -2297,8 +2357,8 @@
 "producto": "Mouse Genius NX-8000S BlueEye Red",
 "tienda": "SCP Hardstore",
 "precio": 11997.0,
-"mediana_otras": 27015,
-"dif_pct": -55.6,
+"mediana_otras": 27615,
+"dif_pct": -56.6,
 "url": "https://www.scphardstore.com/producto/mouse-genius-nx-8000s-blueeye-red/"
 },
 {
@@ -2307,8 +2367,8 @@
 "producto": "Mouse Genius NX-8000S BlueEye Red",
 "tienda": "Backup Computación",
 "precio": 28890.0,
-"mediana_otras": 18568,
-"dif_pct": 55.6,
+"mediana_otras": 19168,
+"dif_pct": 50.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-genius-nx-8000s-blueeye-red-9121/"
 },
 {
@@ -2317,9 +2377,19 @@
 "producto": "Mouse Genius DX-120,USB-C,Black",
 "tienda": "SCP Hardstore",
 "precio": 6192.0,
-"mediana_otras": 20325,
-"dif_pct": -69.5,
+"mediana_otras": 20625,
+"dif_pct": -70.0,
 "url": "https://www.scphardstore.com/producto/mouse-genius-dx-120-usb-c-black/"
+},
+{
+"tipo": "caro",
+"id": "mouse-genius-dx-120-usb-c-black",
+"producto": "Mouse Genius DX-120,USB-C,Black",
+"tienda": "Nickhard",
+"precio": 19740.0,
+"mediana_otras": 13851,
+"dif_pct": 42.5,
+"url": "https://nickhard.com.ar/productos/mouse-genius-dx-120usb-cblack-14n5v/"
 },
 {
 "tipo": "caro",
@@ -2327,8 +2397,8 @@
 "producto": "Mouse Genius DX-120,USB-C,Black",
 "tienda": "Backup Computación",
 "precio": 21510.0,
-"mediana_otras": 12666,
-"dif_pct": 69.8,
+"mediana_otras": 12966,
+"dif_pct": 65.9,
 "url": "https://backupcomputacion.com.ar/producto/mouse-genius-dx-120usb-cblack-2299/"
 },
 {
@@ -2407,8 +2477,8 @@
 "producto": "Soporte Raptor Arclaw p/Auricular Gamer",
 "tienda": "SCP Hardstore",
 "precio": 15449.0,
-"mediana_otras": 30810,
-"dif_pct": -49.9,
+"mediana_otras": 31410,
+"dif_pct": -50.8,
 "url": "https://www.scphardstore.com/producto/soporte-raptor-arclaw-p-auricular-gamer/"
 },
 {
@@ -2417,8 +2487,8 @@
 "producto": "Soporte Raptor Arclaw p/Auricular Gamer",
 "tienda": "Backup Computación",
 "precio": 33480.0,
-"mediana_otras": 21794,
-"dif_pct": 53.6,
+"mediana_otras": 22394,
+"dif_pct": 49.5,
 "url": "https://backupcomputacion.com.ar/producto/soporte-raptor-arclaw-p-auricular-gamer-7398/"
 },
 {
@@ -2476,9 +2546,9 @@
 "id": "mouse-raptor-storm-grip-3600dpi-4-botones-7-colores",
 "producto": "Mouse Gamer Raptor Storm Grip 4 botones 3600dpi 7 colores",
 "tienda": "Nickhard",
-"precio": 20940.0,
+"precio": 21540.0,
 "mediana_otras": 8162,
-"dif_pct": 156.6,
+"dif_pct": 163.9,
 "url": "https://nickhard.com.ar/productos/mouse-gamer-raptor-storm-grip-4-botones-3600dpi-7-colores-iin1u/"
 },
 {
@@ -2517,8 +2587,8 @@
 "producto": "Mouse Logitech G305 Lightspeed Wireless Lila 910-006021",
 "tienda": "Backup Computación",
 "precio": 82350.0,
-"mediana_otras": 55310,
-"dif_pct": 48.9,
+"mediana_otras": 56260,
+"dif_pct": 46.4,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-lila-910-006021/"
 },
 {
@@ -2737,8 +2807,8 @@
 "producto": "Memoria Ddr4 8 Gb 3200 Mhz Kingston Fury Beast",
 "tienda": "Click Gaming",
 "precio": 227000.0,
-"mediana_otras": 148800,
-"dif_pct": 52.6,
+"mediana_otras": 150000,
+"dif_pct": 51.3,
 "url": "https://clickgaming.com.ar/producto/memoria-ddr4-kingston-8gb-3200-mhz-fury-beast-9910/"
 },
 {
@@ -2747,8 +2817,8 @@
 "producto": "Memoria Ddr4 8 Gb 3200 Mhz Kingston Fury Beast",
 "tienda": "Max Tecno",
 "precio": 262505.25,
-"mediana_otras": 148800,
-"dif_pct": 76.4,
+"mediana_otras": 150000,
+"dif_pct": 75.0,
 "url": "https://maxtecno.com.ar/producto/memoria-ddr4-8-gb-3200-mhz-kingston-fury-beast/"
 },
 {
@@ -2837,8 +2907,8 @@
 "producto": "Mouse Gamer Raptor Storm Grip 9 botones 8000dpi retroiluminado Black",
 "tienda": "Liontech Gaming",
 "precio": 16499.0,
-"mediana_otras": 31245,
-"dif_pct": -47.2,
+"mediana_otras": 31845,
+"dif_pct": -48.2,
 "url": "https://www.liontech-gaming.com/product/mouse-raptor-storm-grip-9-botones-black-8000dpi-retroiluminado/"
 },
 {
@@ -2847,8 +2917,8 @@
 "producto": "Mouse Gamer Raptor Storm Grip 9 botones 8000dpi retroiluminado Black",
 "tienda": "Backup Computación",
 "precio": 33750.0,
-"mediana_otras": 22620,
-"dif_pct": 49.2,
+"mediana_otras": 23220,
+"dif_pct": 45.4,
 "url": "https://backupcomputacion.com.ar/producto/mouse-gamer-raptor-storm-grip-9-botones-8000dpi-retroiluminado-black-2951/"
 },
 {
@@ -2917,8 +2987,8 @@
 "producto": "Gabinete Raptor Sentinel TG Mid-Tower RGB Fan x4 w/button control",
 "tienda": "Backup Computación",
 "precio": 93690.0,
-"mediana_otras": 65370,
-"dif_pct": 43.3,
+"mediana_otras": 66870,
+"dif_pct": 40.1,
 "url": "https://backupcomputacion.com.ar/producto/gabinete-raptor-sentinel-tg-mid-tower-rgb-fan-x4-w-button-control-6718/"
 },
 {
@@ -3126,9 +3196,9 @@
 "id": "accesorios-trust-maletin-bologna-notebook-14-blue",
 "producto": "Accesorios Trust Maletin Bologna Notebook 14 Blue",
 "tienda": "Nickhard",
-"precio": 36540.0,
+"precio": 38340.0,
 "mediana_otras": 25630,
-"dif_pct": 42.6,
+"dif_pct": 49.6,
 "url": "https://nickhard.com.ar/productos/accesorios-trust-maletin-bologna-notebook-14-blue/"
 },
 {
@@ -3136,9 +3206,9 @@
 "id": "accesorios-trust-maletin-bologna-notebook-14-black",
 "producto": "Accesorios Trust Maletin Bologna Notebook 14 Black",
 "tienda": "Nickhard",
-"precio": 36540.0,
+"precio": 38340.0,
 "mediana_otras": 25630,
-"dif_pct": 42.6,
+"dif_pct": 49.6,
 "url": "https://nickhard.com.ar/productos/accesorios-trust-maletin-bologna-notebook-14-black/"
 },
 {
@@ -3166,9 +3236,9 @@
 "id": "numpad-trust-xalas-usb-1",
 "producto": "Numpad Trust Xalas Usb",
 "tienda": "Nickhard",
-"precio": 23340.0,
+"precio": 24540.0,
 "mediana_otras": 12056,
-"dif_pct": 93.6,
+"dif_pct": 103.5,
 "url": "https://nickhard.com.ar/productos/numpad-trust-xalas-usb/"
 },
 {
