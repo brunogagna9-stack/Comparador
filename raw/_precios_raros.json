@@ -165,6 +165,16 @@
 "tipo": "caro",
 "id": "fuente-sentey-epp600-gt-600w-80-plus-bronze",
 "producto": "Fuente Sentey EPP600-GT, 600W 80+ PLUS BRONZE REAL, ATX 2.31",
+"tienda": "Nickhard",
+"precio": 99540.0,
+"mediana_otras": 70399,
+"dif_pct": 41.4,
+"url": "https://nickhard.com.ar/productos/fuente-sentey-600w-epp600-gt-80-plus-bronze-atx-2-3/"
+},
+{
+"tipo": "caro",
+"id": "fuente-sentey-epp600-gt-600w-80-plus-bronze",
+"producto": "Fuente Sentey EPP600-GT, 600W 80+ PLUS BRONZE REAL, ATX 2.31",
 "tienda": "Max Tecno",
 "precio": 100294.91,
 "mediana_otras": 70399,
@@ -173,13 +183,13 @@
 },
 {
 "tipo": "caro",
-"id": "fuente-sentey-epp600-gt-600w-80-plus-bronze",
-"producto": "Fuente Sentey EPP600-GT, 600W 80+ PLUS BRONZE REAL, ATX 2.31",
-"tienda": "Nickhard",
-"precio": 103740.0,
-"mediana_otras": 70399,
-"dif_pct": 47.4,
-"url": "https://nickhard.com.ar/productos/fuente-sentey-600w-epp600-gt-80-plus-bronze-atx-2-3/"
+"id": "fuente-850w-gamemax-80-plus-gold-gx-850-m",
+"producto": "Fuente Certificada Gamemax 850W 80 Plus Gold Modular GX-850",
+"tienda": "NET Gaming",
+"precio": 251686.0,
+"mediana_otras": 172140,
+"dif_pct": 46.2,
+"url": "https://netgaming.ar/fuentes/todas-las-fuentes/fuente-gamemax-gx-850-pro-negro-850w-80-plus-gold-238869.html"
 },
 {
 "tipo": "caro",
@@ -187,19 +197,9 @@
 "producto": "Memoria Ram DDR4 - 8Gb 3200 Mhz Kingston Fury Beast Rgb",
 "tienda": "MEXX",
 "precio": 259599.0,
-"mediana_otras": 153848,
-"dif_pct": 68.7,
+"mediana_otras": 152990,
+"dif_pct": 69.7,
 "url": "https://www.mexx.com.ar/productos-rubro/memorias-ram/40456-memoria-ram-ddr4-8gb-3200-mhz-kingston-fury-beast-rgb.html"
-},
-{
-"tipo": "caro",
-"id": "memoria-ddr4-kingston-16gb-3200-mhz-fury-beast",
-"producto": "Memoria Ram DDR4 - 16Gb 3200 Mhz Kingston Fury Beast",
-"tienda": "MEXX",
-"precio": 494639.0,
-"mediana_otras": 325495,
-"dif_pct": 52.0,
-"url": "https://www.mexx.com.ar/productos-rubro/memorias-ram/40525-memoria-ram-ddr4-16gb-3200-mhz-kingston-fury-beast.html"
 },
 {
 "tipo": "barato",
@@ -357,8 +357,8 @@
 "producto": "Mouse Gamer Redragon M601 Centrophorus Rgb",
 "tienda": "Nickhard",
 "precio": 35940.0,
-"mediana_otras": 24430,
-"dif_pct": 47.1,
+"mediana_otras": 24499,
+"dif_pct": 46.7,
 "url": "https://nickhard.com.ar/productos/mouse-redragon-centrophorus-rgb-m601/"
 },
 {
@@ -693,6 +693,16 @@
 },
 {
 "tipo": "caro",
+"id": "memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200-mhz-cl16",
+"producto": "Memoria Ram Udimm Kingston Fury Beast 8Gb Ddr4 3200Mhz Cl16 1.35V Single Negro",
+"tienda": "Quantum Hardstore",
+"precio": 224866.0,
+"mediana_otras": 123758,
+"dif_pct": 81.7,
+"url": "https://quantumhardstore.com/productos/memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200mhz-cl16-1-35v-single-negro-rtky2/"
+},
+{
+"tipo": "caro",
 "id": "fuente-sfx-500w-20-4-sata",
 "producto": "Fuente Sfx 500W 20+4 SATA",
 "tienda": "Nickhard",
@@ -737,8 +747,8 @@
 "producto": "Monitor Gamer AOC 24″ 180Hz FHD 1MS Fast IPS Gaming 24G42E",
 "tienda": "Slot One",
 "precio": 258690.77,
-"mediana_otras": 447158,
-"dif_pct": -42.1,
+"mediana_otras": 441228,
+"dif_pct": -41.4,
 "url": "https://www.slot-one.com.ar/productos/monitor-aoc-led-24-24g42e-180hz-ips-fhd-0-5ms-g-sync1/?entry_path=category"
 },
 {
@@ -1063,6 +1073,16 @@
 },
 {
 "tipo": "caro",
+"id": "fuente-msi-mag-a650bn-650w-80-plus-bronze",
+"producto": "Fuente MSI MAG A650BN 650W 80 Plus Bronze (9627)",
+"tienda": "Backup Computación",
+"precio": 127170.0,
+"mediana_otras": 89823,
+"dif_pct": 41.6,
+"url": "https://backupcomputacion.com.ar/producto/fuente-msi-mag-a650bn-650w-80-plus-bronze/"
+},
+{
+"tipo": "caro",
 "id": "mouse-pad-razer-pro-glide-soft-medium-360-x-275-mm",
 "producto": "Mouse PAD RAZER Pro Glide Soft Medium 360 x 275 MM",
 "tienda": "Nickhard",
@@ -1213,13 +1233,23 @@
 },
 {
 "tipo": "caro",
-"id": "procesador-amd-5600x-6-nucleos-am4-s-cooler-y-s-video",
-"producto": "Procesador Amd Ryzen 5 5600x S/video Integrado C/cooler Am4",
+"id": "microprocesador-amd-ryzen-5-5600x-am4",
+"producto": "Microprocesador AMD Ryzen 5 5600X 32 MB 3.7GHz Socket AM4",
 "tienda": "Max Tecno",
 "precio": 680002.04,
-"mediana_otras": 370774,
-"dif_pct": 83.4,
+"mediana_otras": 388637,
+"dif_pct": 75.0,
 "url": "https://maxtecno.com.ar/producto/microprocesador-amd-ryzen-5-5600x-32mb-3-7ghz-socket-am4/"
+},
+{
+"tipo": "caro",
+"id": "microprocesador-amd-ryzen-5-5600x-am4",
+"producto": "Microprocesador AMD Ryzen 5 5600X 32 MB 3.7GHz Socket AM4",
+"tienda": "Nickhard",
+"precio": 738540.0,
+"mediana_otras": 388637,
+"dif_pct": 90.0,
+"url": "https://nickhard.com.ar/productos/microprocesador-amd-ryzen-5-5600x-32-mb-3-7ghz-socket-am4-1gd7t/"
 },
 {
 "tipo": "caro",
@@ -1972,14 +2002,14 @@
 "url": "https://www.scphardstore.com/producto/mouse-pad-corsair-mm-anti-fray-cloth-medium-black/"
 },
 {
-"tipo": "barato",
+"tipo": "caro",
 "id": "mouse-pad-corsair-mm-anti-fray-cloth-large-black",
 "producto": "Mouse Pad Corsair MM Anti-fray Cloth Large Black",
-"tienda": "SCP Hardstore",
-"precio": 25385.0,
-"mediana_otras": 45780,
-"dif_pct": -44.6,
-"url": "https://www.scphardstore.com/producto/mouse-pad-corsair-mm-anti-fray-cloth-large-black/"
+"tienda": "Backup Computación",
+"precio": 46620.0,
+"mediana_otras": 31562,
+"dif_pct": 47.7,
+"url": "https://backupcomputacion.com.ar/producto/mouse-pad-corsair-mm-anti-fray-cloth-large-black/"
 },
 {
 "tipo": "caro",
@@ -2197,8 +2227,8 @@
 "producto": "Mouse Corsair Katar Elite Wireless",
 "tienda": "Slot One",
 "precio": 69225.68,
-"mediana_otras": 127173,
-"dif_pct": -45.6,
+"mediana_otras": 122373,
+"dif_pct": -43.4,
 "url": "https://www.slot-one.com.ar/productos/mouse-corsair-katar-elite-wireless/?entry_path=category"
 },
 {
