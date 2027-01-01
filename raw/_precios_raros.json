@@ -42,13 +42,23 @@
 "url": "https://nickhard.com.ar/productos/mouse-logitech-g-g203-rgb-lightsync-black/"
 },
 {
+"tipo": "barato",
+"id": "mouse-logitech-wireless-m190-red",
+"producto": "Mouse Inalambrico Logitech M190 Red",
+"tienda": "Compragamer",
+"precio": 15000,
+"mediana_otras": 25390,
+"dif_pct": -40.9,
+"url": "https://compragamer.com/producto/Mouse_Logitech_Wireless_M190_Red_11975"
+},
+{
 "tipo": "caro",
 "id": "mouse-logitech-wireless-m190-red",
 "producto": "Mouse Inalambrico Logitech M190 Red",
 "tienda": "Nickhard",
 "precio": 29940.0,
-"mediana_otras": 16673,
-"dif_pct": 79.6,
+"mediana_otras": 17920,
+"dif_pct": 67.1,
 "url": "https://nickhard.com.ar/productos/mouse-inalambrico-logitech-m190-red/"
 },
 {
@@ -57,8 +67,8 @@
 "producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
 "tienda": "Click Gaming",
 "precio": 609000.0,
-"mediana_otras": 405834,
-"dif_pct": 50.1,
+"mediana_otras": 403712,
+"dif_pct": 50.9,
 "url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700x-sin-cooler/"
 },
 {
@@ -80,16 +90,6 @@
 "mediana_otras": 790495,
 "dif_pct": 46.6,
 "url": "https://clickgaming.com.ar/producto/procesador-amd-am5-ryzen-9-7900x/"
-},
-{
-"tipo": "caro",
-"id": "100100001590box",
-"producto": "Procesador Amd Ryzen 7 8700F 8 Núcleos 16 Hilos 5.0Ghz Am5 Sin Gráficos Integrados",
-"tienda": "Nickhard",
-"precio": 701940.0,
-"mediana_otras": 450100,
-"dif_pct": 56.0,
-"url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-7-8700f-5-0ghz-am5-ddr5/"
 },
 {
 "tipo": "caro",
@@ -1233,16 +1233,6 @@
 },
 {
 "tipo": "caro",
-"id": "microprocesador-amd-ryzen-5-5600x-am4",
-"producto": "Microprocesador AMD Ryzen 5 5600X 32 MB 3.7GHz Socket AM4",
-"tienda": "Nickhard",
-"precio": 738540.0,
-"mediana_otras": 394294,
-"dif_pct": 87.3,
-"url": "https://nickhard.com.ar/productos/microprocesador-amd-ryzen-5-5600x-32-mb-3-7ghz-socket-am4-1gd7t/"
-},
-{
-"tipo": "caro",
 "id": "micro-procesador-amd-ryzen-7-9700x-5-5-ghz-turbo-oem-s-coole",
 "producto": "Micro Procesador AMD Ryzen 7 9700X 5.5 GHz Turbo (OEM) S/Cooler – AM5",
 "tienda": "XT-PC",
@@ -1260,16 +1250,6 @@
 "mediana_otras": 617534,
 "dif_pct": -59.3,
 "url": "https://nickhard.com.ar/productos/monitor-aoc-g2790vx-27-va-fhd-1920-x-1080-144hz-1ms-gaming-ficha-usa/"
-},
-{
-"tipo": "caro",
-"id": "memoria-ram-ddr4-sodimm-16-gb-3200-mhz-hiksemi",
-"producto": "Memoria RAM SODIMM Hiksemi 16GB DDR4 3200MHz",
-"tienda": "Nickhard",
-"precio": 364140.0,
-"mediana_otras": 245725,
-"dif_pct": 48.2,
-"url": "https://nickhard.com.ar/productos/memoria-ddr4-sodimm-16-gb-3200-mhz-hiksemi/"
 },
 {
 "tipo": "caro",
@@ -2087,8 +2067,8 @@
 "producto": "Perifericos Mouse Inalambrico Logitech M170 Black 910-004940",
 "tienda": "Backup Computación",
 "precio": 30060.0,
-"mediana_otras": 12566,
-"dif_pct": 139.2,
+"mediana_otras": 13200,
+"dif_pct": 127.7,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m170-black-blister-910-004940/"
 },
 {
@@ -2157,8 +2137,8 @@
 "producto": "Mouse LOGITECH Blueetooth M240 Silent Black 910-007113",
 "tienda": "Backup Computación",
 "precio": 47880.0,
-"mediana_otras": 26774,
-"dif_pct": 78.8,
+"mediana_otras": 27550,
+"dif_pct": 73.8,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-bluetooth-m240-silent-black-910-007113/"
 },
 {
@@ -2307,8 +2287,8 @@
 "producto": "Perifericos Mouse Inalambrico Logitech G305 White Lightspeed Gamer 910-005290",
 "tienda": "Backup Computación",
 "precio": 75870.0,
-"mediana_otras": 51399,
-"dif_pct": 47.6,
+"mediana_otras": 50060,
+"dif_pct": 51.6,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-white-910-005290/"
 },
 {
@@ -2317,8 +2297,8 @@
 "producto": "Perifericos Mouse Inalambrico Logitech G305 Blue Lightspeed Gamer 910-006013",
 "tienda": "Backup Computación",
 "precio": 82260.0,
-"mediana_otras": 52795,
-"dif_pct": 55.8,
+"mediana_otras": 54105,
+"dif_pct": 52.0,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-blue-910-006013/"
 },
 {
@@ -2547,8 +2527,8 @@
 "producto": "Perifericos Mouse Inalambrico Logitech G305 Menta Lightspeed Gamer 910-006377",
 "tienda": "Backup Computación",
 "precio": 76680.0,
-"mediana_otras": 51378,
-"dif_pct": 49.2,
+"mediana_otras": 52470,
+"dif_pct": 46.1,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-mint-910-006377/"
 },
 {
@@ -2577,8 +2557,8 @@
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync Blue Gamer 910-005795",
 "tienda": "Backup Computación",
 "precio": 57060.0,
-"mediana_otras": 32799,
-"dif_pct": 74.0,
+"mediana_otras": 32950,
+"dif_pct": 73.2,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-blue-910-005795/"
 },
 {
@@ -2597,8 +2577,8 @@
 "producto": "Memoria RAM DDR4 Kingston 16 GB 3200 MHz",
 "tienda": "Liontech Gaming",
 "precio": 507999.99,
-"mediana_otras": 289170,
-"dif_pct": 75.7,
+"mediana_otras": 279270,
+"dif_pct": 81.9,
 "url": "https://www.liontech-gaming.com/product/memoria-ram-ddr4-16gb-3200mhz-kingston/"
 },
 {
@@ -2790,6 +2770,16 @@
 "mediana_otras": 150000,
 "dif_pct": 51.3,
 "url": "https://clickgaming.com.ar/producto/memoria-ddr4-kingston-8gb-3200-mhz-fury-beast-9910/"
+},
+{
+"tipo": "caro",
+"id": "watercooler-240mm-msi-mag-coreliquid-e240-white",
+"producto": "Watercooler 240MM MSI MAG Coreliquid E240 White",
+"tienda": "Max Tecno",
+"precio": 210939.69,
+"mediana_otras": 132000,
+"dif_pct": 59.8,
+"url": "https://maxtecno.com.ar/producto/watercooler-msi-mag-coreliquid-e240-white/"
 },
 {
 "tipo": "caro",
@@ -2993,16 +2983,6 @@
 },
 {
 "tipo": "caro",
-"id": "mouse-logitech-wir-m170-white-blister-910-006864",
-"producto": "Perifericos Mouse Inalambrico Logitech M170 Off White 910-006864",
-"tienda": "Backup Computación",
-"precio": 29880.0,
-"mediana_otras": 13074,
-"dif_pct": 128.5,
-"url": "https://backupcomputacion.com.ar/producto/mouse-logitech-wir-m170-white-blister-910-006864/"
-},
-{
-"tipo": "caro",
 "id": "auricular-c-microfono-logitech-h390-rose-981-001280",
 "producto": "Perifericos Auricular Logitech H390 Pink USB 981-001280",
 "tienda": "Backup Computación",
@@ -3176,10 +3156,20 @@
 "id": "memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200-mhz-cl16",
 "producto": "Memoria Ram Udimm Kingston Fury Beast 8Gb Ddr4 3200Mhz Cl16 1.35V Single Negro",
 "tienda": "Nickhard",
-"precio": 132540.0,
+"precio": 107670.99,
 "mediana_otras": 228898,
-"dif_pct": -42.1,
+"dif_pct": -53.0,
 "url": "https://nickhard.com.ar/productos/memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200mhz-cl16-1-35v-single-negro/"
+},
+{
+"tipo": "caro",
+"id": "memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200-mhz-cl16",
+"producto": "Memoria Ram Udimm Kingston Fury Beast 8Gb Ddr4 3200Mhz Cl16 1.35V Single Negro",
+"tienda": "ShopGamer",
+"precio": 232930.25,
+"mediana_otras": 166268,
+"dif_pct": 40.1,
+"url": "https://www.shopgamer.com.ar/productos/shp-memoria-ram-udimm-kingston-fury-beast-8gb-ddr4-3200mhz-cl16-1-35v-single-negro-kf432c16bb-8/"
 },
 {
 "tipo": "caro",
