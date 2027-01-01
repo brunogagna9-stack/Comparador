@@ -87,8 +87,8 @@
 "producto": "Procesador Amd Ryzen 7 8700F 8 Núcleos 16 Hilos 5.0Ghz Am5 Sin Gráficos Integrados",
 "tienda": "Nickhard",
 "precio": 701940.0,
-"mediana_otras": 453596,
-"dif_pct": 54.8,
+"mediana_otras": 450100,
+"dif_pct": 56.0,
 "url": "https://nickhard.com.ar/productos/procesador-amd-ryzen-7-8700f-5-0ghz-am5-ddr5/"
 },
 {
@@ -100,6 +100,16 @@
 "mediana_otras": 442815,
 "dif_pct": 49.6,
 "url": "https://quantumhardstore.com/productos/motherboard-asus-tuf-gaming-b850m-plus-wifi-am5-1a5v4/"
+},
+{
+"tipo": "caro",
+"id": "combo-logitech-teclado-mouse-mk250-wireless-bluetooth",
+"producto": "Combo Logitech Teclado + Mouse MK250 Wireless Bluetooth",
+"tienda": "Max Tecno",
+"precio": 55648.89,
+"mediana_otras": 39589,
+"dif_pct": 40.6,
+"url": "https://maxtecno.com.ar/producto/combo-teclado-y-mouse-bluetooth-logitech-mk250/"
 },
 {
 "tipo": "barato",
@@ -157,8 +167,8 @@
 "producto": "Memoria Ram DDR4 - 8Gb 3200 Mhz Kingston Fury Beast Rgb",
 "tienda": "MEXX",
 "precio": 259599.0,
-"mediana_otras": 152990,
-"dif_pct": 69.7,
+"mediana_otras": 161490,
+"dif_pct": 60.8,
 "url": "https://www.mexx.com.ar/productos-rubro/memorias-ram/40456-memoria-ram-ddr4-8gb-3200-mhz-kingston-fury-beast-rgb.html"
 },
 {
@@ -377,8 +387,8 @@
 "producto": "Mother Gigabyte H610M K V2 DDR5 1700 (12va/13va/14va Gen)",
 "tienda": "Backup Computación",
 "precio": 178200.0,
-"mediana_otras": 125764,
-"dif_pct": 41.7,
+"mediana_otras": 127068,
+"dif_pct": 40.2,
 "url": "https://backupcomputacion.com.ar/producto/mother-gigabyte-h610m-k-v2-ddr5-1700-12va-13va-14va-gen-0134/"
 },
 {
@@ -1183,6 +1193,16 @@
 },
 {
 "tipo": "caro",
+"id": "gamepad-razer-kishi-v3-usb-c-android-iphone",
+"producto": "Gamepad Razer Kishi V3 USB-C Android / Iphone",
+"tienda": "NET Gaming",
+"precio": 209978.0,
+"mediana_otras": 149592,
+"dif_pct": 40.4,
+"url": "https://netgaming.ar/accesorios/todos-los-accesorios/gamepad-razer-kishi-v3-usb-c-android-iphone-212095.html"
+},
+{
+"tipo": "caro",
 "id": "joystick-razer-wolverine-v3-tournament-edt-black-xbox-licenc",
 "producto": "Joystick Razer Wolverine V3 Tournament EDT Black Xbox Licenced",
 "tienda": "NET Gaming",
@@ -1217,8 +1237,8 @@
 "producto": "Microprocesador AMD Ryzen 5 5600X 32 MB 3.7GHz Socket AM4",
 "tienda": "Nickhard",
 "precio": 738540.0,
-"mediana_otras": 388637,
-"dif_pct": 90.0,
+"mediana_otras": 394294,
+"dif_pct": 87.3,
 "url": "https://nickhard.com.ar/productos/microprocesador-amd-ryzen-5-5600x-32-mb-3-7ghz-socket-am4-1gd7t/"
 },
 {
@@ -1507,8 +1527,8 @@
 "producto": "Auricular Genius Rs2 Hs-300n Foldable Single Jack Cable",
 "tienda": "Nickhard",
 "precio": 28740.0,
-"mediana_otras": 15179,
-"dif_pct": 89.3,
+"mediana_otras": 15113,
+"dif_pct": 90.2,
 "url": "https://nickhard.com.ar/productos/auricular-genius-rs2-hs-300n-foldable-single-jack-cable/"
 },
 {
