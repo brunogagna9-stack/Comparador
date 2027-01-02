@@ -67,8 +67,8 @@
 "producto": "Procesador Amd Ryzen 7 5700X 4.6Ghz Turbo Am4 8 Núcleos 16 Hilos Sin Gráficos",
 "tienda": "Click Gaming",
 "precio": 609000.0,
-"mediana_otras": 403712,
-"dif_pct": 50.9,
+"mediana_otras": 405834,
+"dif_pct": 50.1,
 "url": "https://clickgaming.com.ar/producto/procesador-amd-am4-ryzen-7-5700x-sin-cooler/"
 },
 {
@@ -307,8 +307,8 @@
 "producto": "Mouse Gamer Redragon M601 Centrophorus Rgb",
 "tienda": "Nickhard",
 "precio": 37140.0,
-"mediana_otras": 24499,
-"dif_pct": 51.6,
+"mediana_otras": 24430,
+"dif_pct": 52.0,
 "url": "https://nickhard.com.ar/productos/mouse-redragon-centrophorus-rgb-m601/"
 },
 {
@@ -1066,9 +1066,9 @@
 "id": "fuente-corsair-650w-cx650-80-plus-bronze-no-modular",
 "producto": "Fuente Corsair 650W CX650 80 Plus Bronze No Modular",
 "tienda": "Max Tecno",
-"precio": 131210.28,
+"precio": 132923.66,
 "mediana_otras": 93058,
-"dif_pct": 41.0,
+"dif_pct": 42.8,
 "url": "https://maxtecno.com.ar/producto/fuente-corsair-cx650-650w-80-bronze/"
 },
 {
@@ -1170,6 +1170,16 @@
 "mediana_otras": 16374,
 "dif_pct": 75.5,
 "url": "https://nickhard.com.ar/productos/mouse-logitech-wireless-azul-m185/"
+},
+{
+"tipo": "barato",
+"id": "placa-de-video-msi-geforce-rtx-5050-shadow-2x-oc-8gb",
+"producto": "Placa de Video MSI NVIDIA Geforce RTX 5050 8G SHADOW 2X OC",
+"tienda": "Nickhard",
+"precio": 570089.79,
+"mediana_otras": 965900,
+"dif_pct": -41.0,
+"url": "https://nickhard.com.ar/productos/placa-de-video-msi-nvidia-geforce-rtx-5050-8g-shadow-2x-oc/"
 },
 {
 "tipo": "caro",
@@ -2277,8 +2287,8 @@
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync White Gamer 910-005794",
 "tienda": "Backup Computación",
 "precio": 58770.0,
-"mediana_otras": 32120,
-"dif_pct": 83.0,
+"mediana_otras": 32950,
+"dif_pct": 78.4,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-white-910-005794/"
 },
 {
@@ -2507,8 +2517,8 @@
 "producto": "Mouse Logitech G305 Lightspeed Wireless Lila 910-006021",
 "tienda": "Backup Computación",
 "precio": 82350.0,
-"mediana_otras": 56260,
-"dif_pct": 46.4,
+"mediana_otras": 55300,
+"dif_pct": 48.9,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-lila-910-006021/"
 },
 {
@@ -2517,8 +2527,8 @@
 "producto": "Perifericos Mouse Inalambrico Logitech G305 Black Lightspeed Gamer 910-005281",
 "tienda": "Backup Computación",
 "precio": 80820.0,
-"mediana_otras": 52870,
-"dif_pct": 52.9,
+"mediana_otras": 53455,
+"dif_pct": 51.2,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g305-lightspeed-wireless-black-910-005281/"
 },
 {
@@ -2537,8 +2547,8 @@
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync Black Gamer 910-005793",
 "tienda": "Backup Computación",
 "precio": 55170.0,
-"mediana_otras": 32750,
-"dif_pct": 68.5,
+"mediana_otras": 32464,
+"dif_pct": 69.9,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-black-910-005793/"
 },
 {
@@ -2803,6 +2813,16 @@
 },
 {
 "tipo": "caro",
+"id": "monitor-gamer-msi-27-mag-274qp-qhd-oled-240hz-0-03ms-flat-2x-1",
+"producto": "Monitor Gamer MSI 27″ MAG 274QP QHD OLED 240Hz 0.03ms Flat 2xHDMI + 1xDP (II)",
+"tienda": "Max Tecno",
+"precio": 1544831.15,
+"mediana_otras": 1080540,
+"dif_pct": 43.0,
+"url": "https://maxtecno.com.ar/producto/monitor-gamer-msi-27-mag-274qp-qhd-oled-240hz-0-03ms-flat-2xhdmi-1xdp/"
+},
+{
+"tipo": "caro",
 "id": "mouse-bluetooth-logitech-m240-silent-white-910-007116",
 "producto": "Perifericos Mouse Bluetooth Logitech M240 Silent Off White 910-007116",
 "tienda": "Backup Computación",
@@ -2905,10 +2925,20 @@
 "tipo": "caro",
 "id": "memoria-sodimm-4gb-ddr3-1600-hiksemi-hiker",
 "producto": "Memoria RAM SODIMM DDR3 HIKSEMI 4 GB 1600 MHz Hiker 1.35V",
+"tienda": "Nickhard",
+"precio": 35940.0,
+"mediana_otras": 25400,
+"dif_pct": 41.5,
+"url": "https://nickhard.com.ar/productos/memoria-ram-sodimm-ddr3-hiksemi-4-gb-1600-mhz-hiker-1-35v-m9v63/"
+},
+{
+"tipo": "caro",
+"id": "memoria-sodimm-4gb-ddr3-1600-hiksemi-hiker",
+"producto": "Memoria RAM SODIMM DDR3 HIKSEMI 4 GB 1600 MHz Hiker 1.35V",
 "tienda": "Backup Computación",
 "precio": 41580.0,
-"mediana_otras": 25963,
-"dif_pct": 60.1,
+"mediana_otras": 25400,
+"dif_pct": 63.7,
 "url": "https://backupcomputacion.com.ar/producto/memoria-sodimm-ddr3-hiksemi-4gb-1600-mhz-hiker-1-35v-7482/"
 },
 {
