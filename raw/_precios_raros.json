@@ -1,5 +1,5 @@
 {
-"fecha": "2027-01-01",
+"fecha": "2027-01-02",
 "items": [
 {
 "tipo": "caro",
@@ -443,16 +443,6 @@
 },
 {
 "tipo": "caro",
-"id": "placa-de-video-asus-geforce-gt710-2gb-d5-evo-sl",
-"producto": "Placa De Video Nvidia Geforce Asus GT 710 2GB GDDR5 GT710-SL-2GD5-BRK-EVO",
-"tienda": "Acuario Insumos",
-"precio": 179826.0,
-"mediana_otras": 128068,
-"dif_pct": 40.4,
-"url": "https://insumosacuario.com.ar/hardware/placas-de-video-nvidia/placa-de-video-asus-geforce-gt-710-evo-2gb-gddr5-223166.html"
-},
-{
-"tipo": "caro",
 "id": "auricular-c-microfono-logitech-h151-blk-1-jack-981-000587",
 "producto": "Auricular c/Microfono Logitech H151 Blk 1 Jack 981-000587",
 "tienda": "Backup Computación",
@@ -697,19 +687,9 @@
 "producto": "Fuente Teros TE-1330S 250w Standard ATX 3.1",
 "tienda": "Nickhard",
 "precio": 41340.0,
-"mediana_otras": 28351,
-"dif_pct": 45.8,
+"mediana_otras": 28503,
+"dif_pct": 45.0,
 "url": "https://nickhard.com.ar/productos/fuente-teros-te-1330s-250w-atx-3-1-24-pines-black/"
-},
-{
-"tipo": "caro",
-"id": "fuente-cromax-kc-daa-600-600w-atx-24-pines",
-"producto": "Fuente de Alimentacion Cromax 600W ATX 24 Pines KC-DAA-600",
-"tienda": "Nickhard",
-"precio": 44940.0,
-"mediana_otras": 31800,
-"dif_pct": 41.3,
-"url": "https://nickhard.com.ar/productos/fuente-cromax-kc-daa-600-600w-atx-24-pines/"
 },
 {
 "tipo": "caro",
@@ -2113,16 +2093,6 @@
 },
 {
 "tipo": "caro",
-"id": "combo-gamer-raptor-teclado-mecanico-87-teclas-mouse-rgb-7200",
-"producto": "Combo Gamer RAPTOR Teclado Mecanico 87 Teclas + Mouse RGB 7200 DPI + Pad S",
-"tienda": "Backup Computación",
-"precio": 82170.0,
-"mediana_otras": 55745,
-"dif_pct": 47.4,
-"url": "https://backupcomputacion.com.ar/producto/combo-gamer-raptor-teclado-mecanico-87-teclas-mouse-rgb-7200dpi-mouse-pad-s-3071/"
-},
-{
-"tipo": "caro",
 "id": "auricular-raptor-shadow-core-rgb-jack-3-5mm",
 "producto": "Auricular Gamer Raptor Shadow Core RGB Jack 3.5mm",
 "tienda": "Backup Computación",
@@ -2307,8 +2277,8 @@
 "producto": "Perifericos Mouse USB Logitech G203 Lightsync White Gamer 910-005794",
 "tienda": "Backup Computación",
 "precio": 58770.0,
-"mediana_otras": 32950,
-"dif_pct": 78.4,
+"mediana_otras": 32120,
+"dif_pct": 83.0,
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-g203-gaming-lightsync-white-910-005794/"
 },
 {
@@ -2577,8 +2547,8 @@
 "producto": "Memoria RAM DDR4 Kingston 16 GB 3200 MHz",
 "tienda": "Liontech Gaming",
 "precio": 507999.99,
-"mediana_otras": 279270,
-"dif_pct": 81.9,
+"mediana_otras": 318270,
+"dif_pct": 59.6,
 "url": "https://www.liontech-gaming.com/product/memoria-ram-ddr4-16gb-3200mhz-kingston/"
 },
 {
@@ -2842,26 +2812,6 @@
 "url": "https://backupcomputacion.com.ar/producto/mouse-logitech-bluetooth-m240-silent-white-910-007116/"
 },
 {
-"tipo": "caro",
-"id": "mouse-gamer-raptor-storm-grip-9-botones-8000dpi-retroilumina-3",
-"producto": "Mouse Gamer Raptor Storm Grip 9 botones 8000dpi retroiluminado White",
-"tienda": "Nickhard",
-"precio": 30540.0,
-"mediana_otras": 20000,
-"dif_pct": 52.7,
-"url": "https://nickhard.com.ar/productos/mouse-gamer-raptor-storm-grip-9-botones-8000dpi-retroiluminado-white-3lljz/"
-},
-{
-"tipo": "caro",
-"id": "mouse-gamer-raptor-storm-grip-9-botones-8000dpi-retroilumina-3",
-"producto": "Mouse Gamer Raptor Storm Grip 9 botones 8000dpi retroiluminado White",
-"tienda": "Backup Computación",
-"precio": 34920.0,
-"mediana_otras": 20000,
-"dif_pct": 74.6,
-"url": "https://backupcomputacion.com.ar/producto/mouse-gamer-raptor-storm-grip-9-botones-8000dpi-retroiluminado-white-2937/"
-},
-{
 "tipo": "barato",
 "id": "mouse-gamer-raptor-storm-grip-9-botones-8000dpi-retroilumina-4",
 "producto": "Mouse Gamer Raptor Storm Grip 9 botones 8000dpi retroiluminado Black",
@@ -2957,8 +2907,8 @@
 "producto": "Memoria RAM SODIMM DDR3 HIKSEMI 4 GB 1600 MHz Hiker 1.35V",
 "tienda": "Backup Computación",
 "precio": 41580.0,
-"mediana_otras": 28813,
-"dif_pct": 44.3,
+"mediana_otras": 25963,
+"dif_pct": 60.1,
 "url": "https://backupcomputacion.com.ar/producto/memoria-sodimm-ddr3-hiksemi-4gb-1600-mhz-hiker-1-35v-7482/"
 },
 {
